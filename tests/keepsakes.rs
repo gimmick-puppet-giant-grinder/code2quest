@@ -33,10 +33,10 @@ fn on_the_way_out(dir: &TempDir) -> App {
     app
 }
 
-/// Whether Grandpa's compass still hangs in the kitchen.
-fn on_the_wall(app: &App) -> bool {
-    let compass = app.ctx.content.tile_index["compass_wall"];
-    app.session.as_ref().unwrap().field.tile(11, 6) == Some(compass)
+/// What is drawn where Grandpa's compass hangs in the kitchen.
+fn on_the_wall(app: &App) -> &str {
+    let tile = app.session.as_ref().unwrap().field.tile(11, 6).unwrap();
+    &app.ctx.content.tile(tile).id
 }
 
 /// How many of the cap and of the compass the party has.
@@ -61,7 +61,11 @@ fn the_hero_leaves_with_one_cap_and_one_compass_whether_or_not_he_goes_to_mum() 
         app.warp("lighthouse", 7, 8);
         settle(&mut app);
         app.session.as_mut().unwrap().banner = None;
-        assert!(on_the_wall(&app), "{visits} visits: not taken yet");
+        assert_eq!(
+            on_the_wall(&app),
+            "compass_wall_still",
+            "{visits} visits: not taken yet"
+        );
         app.press(Act::Left);
         ticks(&mut app, 8);
         let said = settle_reading(&mut app, true);
@@ -73,7 +77,11 @@ fn the_hero_leaves_with_one_cap_and_one_compass_whether_or_not_he_goes_to_mum() 
         );
         assert!(said.contains("points east"), "{visits} visits: {said}");
         assert_eq!(keepsakes(&app), (1, 1), "{visits} visits: one of each");
-        assert!(!on_the_wall(&app), "{visits} visits: off the wall");
+        assert_eq!(
+            on_the_wall(&app),
+            "floor_wood",
+            "{visits} visits: off the wall"
+        );
     }
 }
 

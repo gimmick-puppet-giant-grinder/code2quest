@@ -151,10 +151,11 @@ fn confirm_on_the_rest_of_the_furniture_does_nothing() {
 /// (tests/keepsakes.rs has the hero take it off the wall.)
 #[test]
 fn the_compass_spins_then_stops() {
-    for (flags, says) in [
-        (&[][..], "never makes up its mind"),
+    for (flags, tile, says) in [
+        (&[][..], "compass_wall", "never makes up its mind"),
         (
             &["bedtime", "massacre", "saw_family"][..],
+            "compass_wall_still",
             "isn't spinning any more",
         ),
     ] {
@@ -164,7 +165,15 @@ fn the_compass_spins_then_stops() {
             app.session.as_mut().unwrap().g.flags.insert(f.to_string());
         }
         go_to(&mut app, "lighthouse", (6, 2));
-        assert_eq!(tile_at(&app, (11, 6)), "compass_wall");
+        assert_eq!(tile_at(&app, (11, 6)), tile);
+        let drawn = app.ctx.art.sprites.get(tile).unwrap().frames.len();
+        if flags.is_empty() {
+            assert!(drawn > 1, "{tile}: the needle turns, {drawn} drawings");
+            assert!(app.ctx.content.anims.contains_key(tile), "{tile} moves");
+        } else {
+            assert_eq!(drawn, 1, "{tile}: the needle is still");
+            assert!(!app.ctx.content.anims.contains_key(tile), "{tile} rests");
+        }
         face_and_use(&mut app, (11, 6));
         let said = settle_reading(&mut app, true);
         let said = said.split_whitespace().collect::<Vec<_>>().join(" ");
