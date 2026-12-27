@@ -208,21 +208,32 @@ fn to_the_landing(app: &mut App) {
     );
     assert!(flag(app, "left_saltmere") && flag(app, "woke_in_vale"));
     // The landing on the Coast plays after the warp, to its last screen.
-    assert!(said.contains("shelter"), "the arrival on the beach: {said}");
+    let shelter = said.contains("shelter") || said.contains("riparo");
+    assert!(shelter, "the arrival on the beach: {said}");
 }
 
-/// The day goes in any order: Mum, Dad and the grave, or the grave, Dad and Mum, and Gran
-/// last. Either way the story plays through to the landing.
+/// The day goes in any order: Mum, Dad and the grave, or the grave, Dad and Mum, or with a
+/// talk to Gran in the middle, and Gran last. Either way, in both languages, the story plays
+/// through to the landing.
 #[test]
 fn the_island_is_played_in_either_order_to_the_landing() {
-    for order in [["mother", "father", "grave"], ["grave", "father", "mother"]] {
+    for (order, lang) in [
+        (&["mother", "father", "grave"][..], "en"),
+        (&["grave", "father", "mother"][..], "en"),
+        (&["father", "gran", "grave", "mother"][..], "en"),
+        (&["grave", "mother", "gran", "father"][..], "it"),
+        (&["father", "gran", "grave", "mother"][..], "it"),
+    ] {
         let dir = TempDir::new("order");
         let mut app = new_game(&dir);
-        for visit in order {
+        let mut settings = app.ctx.settings.clone();
+        settings.language = lang.into();
+        app.set_settings(settings);
+        for &visit in order {
             match visit {
-                "mother" => {
+                "mother" | "gran" => {
                     enter(&mut app, "lighthouse");
-                    talk_to(&mut app, "mother");
+                    talk_to(&mut app, visit);
                     leave_by(&mut app, (6, 9), Act::Down);
                 }
                 "father" => {

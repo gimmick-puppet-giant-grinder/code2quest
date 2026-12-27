@@ -3,6 +3,8 @@
 
 mod player;
 
+use code2quest::app::App;
+use code2quest::input::Act;
 use player::*;
 
 /// The morning after, on the way out of the house: the three lie in the kitchen and the hero
@@ -48,7 +50,10 @@ fn the_hero_leaves_with_one_cap_and_one_compass_whether_or_not_he_goes_to_mum() 
             assert_eq!(said.contains("the surprise"), n == 0, "visit {n}: {said}");
             assert_eq!(keepsakes(&app), (1, 0), "visit {n}: the cap, once");
         }
-        assert!(walk_to(&mut app, &[(7, 8)]));
+        // Beside the way out: walking there would already set the goodbye off.
+        app.warp("lighthouse", 7, 8);
+        settle(&mut app);
+        app.session.as_mut().unwrap().banner = None;
         app.press(Act::Left);
         ticks(&mut app, 8);
         let said = settle_reading(&mut app, true);
