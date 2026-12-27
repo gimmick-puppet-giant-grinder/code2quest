@@ -6,7 +6,7 @@
 //! The cells under the rug are open ground,
 //! whatever the story has changed in the room, and nobody and nothing stands there; the party
 //! lands on one of them coming back from the other floor, or just past it where a scene waits on
-//! the rug. The cell past the rug is open too (the lower one, where it covers two: furniture may
+//! the rug. The cell past the rug is open too, but for the two of `BESIDE` (the lower one, where it covers two: furniture may
 //! stand along the wall), and one walks from the rug to every other way in. The stone stairs of the dungeons are not
 //! rooms' and stay out of this.
 
@@ -30,6 +30,12 @@ const STEPS: [(&str, i32, i32); 4] = [
 ];
 /// The drawing the stairs down had before: a hole seen from the wrong side.
 const OLD_DOWN: &str = "stairs_wood_down";
+
+/// Furniture along the wall that stands past the rug of the stairs up, in the lighthouse.
+const BESIDE: [(&str, Cell, &str); 2] = [
+    ("lighthouse", (5, 2), "woodpile"),
+    ("lighthouse_gran", (5, 2), "shelf_pantry_floor"),
+];
 
 type Cell = (i32, i32);
 
@@ -161,8 +167,9 @@ fn wrong((c, art): &(Content, Art), rug: &str) -> Vec<String> {
                 } else if !t.starts_with(rug) {
                     say(at, format!("the mouth of a stair has {t}, not a rug{when}"));
                 }
-                if below.is_none() && !open(r, past) {
-                    let t = name(r, past);
+                let t = name(r, past);
+                let beside = BESIDE.contains(&(id.as_str(), past, t));
+                if below.is_none() && !open(r, past) && !beside {
                     say(past, format!("{t} is right by the rug of a stair{when}"));
                 }
             }

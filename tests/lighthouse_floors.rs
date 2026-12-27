@@ -254,8 +254,8 @@ fn the_story_keeps_its_places() {
         gran.def
             .triggers
             .iter()
-            .any(|t| t.id == "grandpa_room" && t.at == vec![(7, 3), (8, 3)]),
-        "Grandpa's room opens from both cells the door is entered from"
+            .any(|t| t.id == "grandpa_room" && t.at == vec![(6, 2)]),
+        "Grandpa's room opens from the rug at the foot of the stairs"
     );
 }
 

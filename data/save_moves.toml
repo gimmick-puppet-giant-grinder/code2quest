@@ -96,7 +96,13 @@ layout = 7
 # above layout 8's: from a cell that is closed now, or where somebody stands, to a free one beside
 # it. `tests/kept_places.rs` names any such cell without a row.
 
-# Layout 9: the lighthouse, where the furniture has changed place.
+# Layout 9: the lighthouse, where the furniture has changed place, and the mother stands by the
+# hearth.
+[[move]]
+map = "lighthouse"
+from = [3, 3, 3, 3]
+to = [4, 3]
+
 [[move]]
 map = "lighthouse"
 from = [5, 2, 5, 2]

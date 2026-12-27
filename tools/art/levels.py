@@ -47,7 +47,7 @@ keeps its ground. The edges run on the sides of the cells and turn at right angl
 A map built on levels keeps its heights beside it, in data/maps/<id>.levels:
 
     # comments start with #
-    long 15             optional, before the heights: on this map a straight edge fails from this
+    # long 15           optional, before the heights: on this map a straight edge fails from this
                         many cells on, instead of LONG
     0000000000          the heights, one digit a cell
     0011111100
@@ -594,7 +594,7 @@ def parse_levels(text):
     format with its letters included, raises LevelsError: nothing is guessed."""
     blocks, cur = [], []
     for line in text.split('\n'):
-        if line.startswith(('#', 'long ')):
+        if line.startswith('#'):
             continue
         if line.strip():
             cur.append(line.rstrip('\r'))
@@ -625,12 +625,12 @@ def parse_levels(text):
 
 
 def map_long(text):
-    """From how many cells on a straight edge fails on this map: its `long` line, else LONG."""
-    lines = [l.split() for l in text.split('\n') if l.startswith('long ')]
+    """From how many cells on a straight edge fails on this map: its `# long` line, else LONG."""
+    lines = [l.split()[1:] for l in text.split('\n') if l.startswith('# long ')]
     if not lines:
         return LONG
     if len(lines) > 1 or len(lines[0]) != 2 or not lines[0][1].isdigit() or int(lines[0][1]) < LONG:
-        raise LevelsError(f'one line "long N", N from {LONG} up')
+        raise LevelsError(f'one line "# long N", N from {LONG} up')
     return int(lines[0][1])
 
 
@@ -754,7 +754,7 @@ if __name__ == '__main__':
     assert rock[(4, 8)] == 'scarp_rock_s' and rock[(4, 9)] == 'scarp_surf' and (11, 4) not in rock
     sand = place(isle, skin=earth, ground=[['sand'] * 12 for _ in isle])
     assert sand[(4, 9)] == 'scarp_shade_sand' and (11, 4) not in sand
-    assert map_long('0') == LONG and map_long('# a map\nlong 15\n0') == 15 and parse_levels('long 15\n01')[0] == [[0, 1]]
+    assert map_long('0') == LONG and map_long('# a map\n# long 15\n0') == 15 and parse_levels('# long 15\n01')[0] == [[0, 1]]
     line = ['0' * 12, '0' + '1' * 10 + '0'] + ['0' + '1' * 10 + '0'] * 4 + ['0' * 12] * 2
     assert any('straight' in w for *_, w in problems(line)) and not any('straight' in w for *_, w in problems(line, long=15))
     import tempfile                                                        # the same isle in a map on sand
