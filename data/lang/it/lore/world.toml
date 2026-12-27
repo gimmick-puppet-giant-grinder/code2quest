@@ -75,7 +75,7 @@ text = "Un guardiano costruito con le tavolette stesse dell'Archivio. Studia i s
 id = "reedholm"
 section = "Luoghi"
 title = "Reedholm"
-text = "Una città di pescatori e costruttori di barche sul lago a nord-est della Valle, con le case sulla riva e sull'acqua, sopra i pontili. La rocca del re sta su un isolotto, in fondo a un lungo pontile. Tre chiuse regolano il livello del lago, e un vecchio del posto dice che il lago tiene tutto quello che prende. Il re Bertil è morto la notte del fascio verde, senza un segno addosso, e la pietra della sua corona si è spenta. Ora regna la figlia Ysmay, in lutto."
+text = "Una città di pescatori e costruttori di barche sul lago a nord-est della Valle, con le case sulla riva e sull'acqua, sopra i pontili. La rocca del re sta su un isolotto, in fondo a un lungo pontile. Tre chiuse regolano il livello del lago, e un vecchio del posto dice che il lago tiene tutto quello che prende. Il re Bertil è morto la notte della luce verde, senza un segno addosso, e la pietra della sua corona si è spenta. Ora regna la figlia Ysmay, in lutto."
 
 [[entry]]
 id = "reedholm_keep"
@@ -87,7 +87,7 @@ text = "Pietra grigia in basso e legno scuro in alto, su un isolotto davanti a R
 id = "king_bertil"
 section = "Persone"
 title = "Re Bertil di Reedholm"
-text = "Un uomo grande, a cui bastava parlare per riempire ogni stanza della rocca. Nelle ultime settimane scendeva al vecchio molo ogni sera, all'imbrunire, e teneva un registro dei livelli del lago. Diceva che il lago tiene tutto quello che prende. È morto la notte del fascio verde senza un segno addosso, e la pietra della sua corona si è spenta."
+text = "Un uomo grande, a cui bastava parlare per riempire ogni stanza della rocca. Nelle ultime settimane scendeva al vecchio molo ogni sera, all'imbrunire, e teneva un registro dei livelli del lago. Diceva che il lago tiene tutto quello che prende. È morto la notte della luce verde senza un segno addosso, e la pietra della sua corona si è spenta."
 
 [[entry]]
 id = "reedholm_shrine"

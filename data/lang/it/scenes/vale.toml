@@ -34,7 +34,7 @@ choices = [
 [scene.nodes.rest]
 say = [
   [
-    "Ti sciacqui la faccia e ti siedi un po' nel silenzio. Vi rialzate tutti in forze.",
+    "Ti sciacqui la faccia e ti siedi un momento. Quando ti rialzi, non fa più male niente.",
   ],
   [
     "Qualcuno ha lasciato una manciata d'orzo ai piedi della lanterna. Ti riposi, e il dolore se ne va dalle gambe.",

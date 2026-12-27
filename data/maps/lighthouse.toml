@@ -164,7 +164,7 @@ scene = "plant"
 
 [[signs]]
 at = [11, 5]
-text = ["A chart of the sea around the island. Past the rocks it's all blank."]
+text = ["A chart of the sea around the island. Past the rocks there's nothing drawn on it."]
 
 # The three, once covered. Last of the signs: their texts are translated by place in the list.
 [[signs]]

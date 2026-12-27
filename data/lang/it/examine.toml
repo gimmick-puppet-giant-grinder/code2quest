@@ -55,10 +55,10 @@ text = ["Incrostate di conchiglie. Tutte rivolte verso l'interno, come per ascol
 text = ["Fitta come un muro. Qua e là i rametti sono spezzati in basso, all'altezza di un bambino."]
 
 [tiles.lamp]
-text = ["Un lampione di ferro con IGNIS graffiato sul cappello. Si accende da solo al tramonto, più o meno."]
+text = ["Sul cappello del lampione è inciso IGNIS. Come a casa."]
 
 [tiles.lamp_grass]
-text = ["Un lampione di ferro con IGNIS graffiato sul cappello. Si accende da solo al tramonto, più o meno."]
+text = ["Sul cappello del lampione è inciso IGNIS. Come a casa."]
 
 [tiles.lever_down]
 text = ["Una leva di ferro, abbassata. Da qualche parte qualcosa è cambiato."]

@@ -44,13 +44,13 @@ talk = [
 ]
 
 [npc.nodes.prima_1]
-say = [["Welcome to Thornwick, stranger! Nothing ever happens here. A new face is a rare thing."]]
+say = [["Halt! Who goes there? ...Sorry, I've been waiting twelve years to say that. Welcome to Thornwick!"]]
 do = ["set:dozzo_prima_1"]
 go = "prima_1_hero"
 
 [npc.nodes.prima_1_hero]
 speaker = "hero"
-say = [["Who are you... are you one of the people of the east?"]]
+say = [["Are you... people of the east?"]]
 go = "prima_1_east"
 
 [npc.nodes.prima_1_east]
@@ -67,7 +67,7 @@ say = [["There's nothing to the west but water, friend. You've had too much sun.
 say = [["A man of mystery! Finally, something new."]]
 
 [npc.nodes.prima_2]
-say = [["Twelve years on guard. I stopped a goat. Once."]]
+say = [["In twelve years on guard I've stopped one goat. And it turned out the goat was right."]]
 do = ["set:dozzo_prima_2"]
 
 [npc.nodes.prima_3]
@@ -101,7 +101,7 @@ go = "sparito_2_goat"
 say = [["Is that a goat?"]]
 
 [npc.nodes.dopo_1]
-say = [["Welcome to Thornwick, stranger!"]]
+say = [["Halt! Who goes there? ...See? It came out better this time. Welcome to Thornwick, stranger!"]]
 do = ["set:dozzo_dopo_1"]
 go = "dopo_1_mira"
 
@@ -313,7 +313,7 @@ go = "after_road"
 
 [npc.nodes.after_road]
 speaker = "mira"
-say = [["That stone bastard took something of mine. You're looking for a green light, I'm looking for him. We'll take the road together."]]
+say = [["That stone bastard took something of mine. You're following a broken compass, I'm following him. For a while it's the same road."]]
 go = "after_east"
 
 [npc.nodes.after_east]
@@ -624,6 +624,8 @@ talk = [
   { when = ["flag:keeper_down"], node = "dopo_1" },
   { when = ["flag:night_passed", "!flag:keeper_down"], node = "sparito_1" },
   { when = ["!flag:night_passed", "!flag:twinda_prima_1"], node = "prima_1" },
+  { when = ["!flag:night_passed", "!flag:twinda_prima_2"], node = "prima_2" },
+  { when = ["!flag:night_passed", "!flag:twinda_prima_song"], node = "prima_song" },
   { when = ["!flag:night_passed"], node = "prima_2" },
 ]
 
@@ -649,6 +651,20 @@ say = [["That's it. For the good air."]]
 
 [npc.nodes.prima_2]
 say = [["Some nights I wake up sure I've heard crying. It's the wind."]]
+do = ["set:twinda_prima_2"]
+
+[npc.nodes.prima_song]
+say = [["IGNIS for the morning bread, AQUA for the sea and rain, VITA for whoever's hurt and..."]]
+do = ["set:twinda_prima_song"]
+go = "prima_song_hero"
+
+[npc.nodes.prima_song_hero]
+speaker = "hero"
+say = [["And wants to start again."]]
+go = "prima_song_end"
+
+[npc.nodes.prima_song_end]
+say = [["So that's how it ended. I wonder where I heard it."]]
 
 [npc.nodes.sparito_1]
 speaker = "hero"
@@ -1235,7 +1251,7 @@ talk = [
 ]
 
 [npc.nodes.prima_1]
-say = [["A new face. I haven't seen one since... forgive me, my memory plays tricks on me. I'm Aldren, the Bailiff. It's a title that means \"the one you complain to\"."]]
+say = [["A new face! I hadn't seen one since... I can't remember, would you believe it. Aldren, pleased to meet you. I'm the Bailiff. It means that if it rains, it's my fault."]]
 do = ["set:aldren_prima_1"]
 go = "prima_1_flooded"
 
@@ -1272,7 +1288,7 @@ choices = [
 go = "prima_1_house"
 
 [npc.nodes.prima_1_family]
-say = [["...I'm sorry. I can't imagine what it means to lose everyone."]]
+say = [["...I'm sorry. To lose everyone. I can't even imagine it."]]
 go = "prima_1_house"
 
 [npc.nodes.prima_1_stay]
@@ -1285,7 +1301,7 @@ say = [["You live alone in a house this big?"]]
 go = "prima_1_always"
 
 [npc.nodes.prima_1_always]
-say = [["I always have. I wonder about it myself, you know. I can't remember why I built it like this."]]
+say = [["I always have. I had it built myself, this big. If it ever comes to me why, I'll tell you."]]
 go = "prima_1_wolves"
 
 [npc.nodes.prima_1_wolves]

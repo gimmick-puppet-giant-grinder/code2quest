@@ -846,9 +846,9 @@ fn dads_lines_through_the_day_go_in_order_and_the_last_repeats() {
     let steps = [
         ("prima_1", "crab"),
         ("prima_2", "twenty"),
-        ("prima_3", "ladle"),
-        ("prima_4", "trimming"),
-        ("prima_4 again", "trimming"),
+        ("prima_3", "surprise"),
+        ("prima_4", "pretends"),
+        ("prima_4 again", "pretends"),
     ];
     for (i, (node, line)) in steps.into_iter().enumerate() {
         talk_to_open(&mut app, "father");

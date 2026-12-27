@@ -17,7 +17,7 @@ start = "a"
 # words begin. Any key or a click goes straight to the first frame. The first line is the
 # grave on the cliff (scene "grave"), word for word.
 [scene.prelude]
-lines = ["The sea keeps what it takes.", "So says Gran, and so says the grave on the cliff."]
+lines = ["The sea keeps what it takes.", "Gran says so, and so does the grave at the top of the cliff."]
 black_ms = 2000
 text_in_ms = 1000
 text_ms = 4500
@@ -27,7 +27,7 @@ rise_ms = 1500
 
 [scene.nodes.a]
 frame = "st1_birth"
-say = [["Far out in the western sea there is an island with one lighthouse, and one family."]]
+say = [["Far out in the western sea there's an island with a lighthouse. Just one family lives there."]]
 # Only a new game: on the island the clock waits for the story and the hero wears plain
 # clothes until Grandpa's wardrobe (data/start.toml). A save from before the island has
 # neither flag.
@@ -36,44 +36,44 @@ go = "b"
 
 [scene.nodes.b]
 frame = "st1_birth"
-say = [["One night, under the turning lamp, a new cry was heard in the house."]]
+say = [["One night, behind that lit window, a baby was born."]]
 go = "c"
 
 [scene.nodes.c]
 frame = "st1_birth"
 speaker = "gran"
-say = [["Look at those fists. This one will want a good strong name."]]
+say = [["Listen to that voice. This one needs a good strong name."]]
 do = ["create:name"]
 go = "d"
 
 [scene.nodes.d]
 frame = "st1_birth"
 speaker = "mother"
-say = [["{hero}. Hello, my love."]]
+say = [["Hello, {hero}. I'm your mum."]]
 go = "e"
 
 [scene.nodes.e]
 frame = "st1_birth"
 speaker = "father"
-say = [["Asleep?"]]
+say = [["Has he gone to sleep?"]]
 go = "f"
 
 [scene.nodes.f]
 frame = "st1_birth"
 speaker = "mother"
-say = [["Just now. Don't even breathe."]]
+say = [["Yes. And if you wake him, you're the one settling him again."]]
 go = "g"
 
 [scene.nodes.g]
 frame = "st1_growing"
-say = [["{hero} grew up between the rocks and the tide, a little taller every spring."]]
+say = [["{hero} grew up there, in among the rocks. He learned to fish first, and to read after that."]]
 do = ["create:look"]
 go = "h"
 
 [scene.nodes.h]
 frame = "st1_growing"
 speaker = "father"
-say = [["Mind that plank, {hero}. One of these days I'll fix this jetty."]]
+say = [["Don't lean out, that board wobbles. One of these days I'll fix this jetty."]]
 go = "i"
 
 # The hero is a child in these frames, and both are seen from behind: nobody turns round.
@@ -81,36 +81,36 @@ go = "i"
 frame = "st1_growing"
 speaker = "hero"
 portrait = false
-say = [["Dad, why don't we go fishing in Grandpa's spare boat?"]]
+say = [["Dad, why don't we go fishing in Grandpa's boat?"]]
 go = "j"
 
 [scene.nodes.j]
 frame = "st1_growing"
 speaker = "father"
-say = [["Because that one is not to be touched."]]
+say = [["The one under the tarp? No. That one's not to be touched."]]
 go = "k"
 
 [scene.nodes.k]
 frame = "st1_growing"
 speaker = "hero"
 portrait = false
-say = [["Why not?"]]
+say = [["Why?"]]
 go = "l"
 
 [scene.nodes.l]
 frame = "st1_growing"
 speaker = "father"
-say = [["Because Gran said so. Now hush, the fish can hear us."]]
+say = [["Because Gran says so. Now hush, the fish can hear us."]]
 go = "m"
 
 [scene.nodes.m]
 frame = "st1_beach"
-say = [["Days of kites, crabs in buckets and salt in the hair. Life went on without a care."]]
+say = [["There were no other children on the island. {hero} played on his own, until Mum called him in for supper."]]
 go = "n"
 
 [scene.nodes.n]
 frame = "st1_beach"
-say = [["And {hero} already had a favourite game."]]
+say = [["When he got tired of the kite, he'd pick up a stick and start another game."]]
 do = ["create:class"]
 go = "o"
 
@@ -118,28 +118,28 @@ go = "o"
 frame = "st1_warning"
 speaker = "hero"
 portrait = false
-say = [["Gran, what's out there?"]]
+say = [["Gran, what's out there, right at the end?"]]
 go = "p"
 
 [scene.nodes.p]
 frame = "st1_warning"
 speaker = "gran"
-say = [["The sea. And past the sea, more sea."]]
+say = [["More sea."]]
 go = "q"
 
 [scene.nodes.q]
 frame = "st1_warning"
 speaker = "hero"
 portrait = false
-say = [["And past that?"]]
+say = [["And after that?"]]
 go = "r"
 
 [scene.nodes.r]
 frame = "st1_warning"
 speaker = "gran"
 say = [[
-  "The people of the east. Hungry people, and cunning with it. Nobody survives out there.",
-  "That's why our family came to live here, a long time ago. This island is the only safe place.",
+  "After that there's the people of the east. Hungry people, with no regard for anyone.",
+  "That's just why our family has always lived here. This island is the only safe place there is.",
 ]]
 go = "s"
 
@@ -154,8 +154,8 @@ go = "t"
 frame = "st1_warning"
 speaker = "gran"
 say = [[
-  "He did. He left in the good boat, and the sea took him.",
-  "Promise me you'll never go.",
+  "He did, in the good boat. And the sea kept him.",
+  "You must never go there. Promise me.",
 ]]
 go = "u"
 
@@ -169,10 +169,46 @@ go = "v"
 [scene.nodes.v]
 frame = "st1_warning"
 speaker = "gran"
-say = [[
-  "Good boy. Now the three charms, and then bed. IGNIS for the hearth, AQUA for the sea...",
-  "...and VITA, for when you're being brave and scrape a knee. Say them back to me.",
-]]
+say = [["Good boy. Now the rhyme, and then bed."]]
+go = "v_2"
+
+[scene.nodes.v_2]
+frame = "st1_warning"
+speaker = "hero"
+portrait = false
+say = [["IGNIS for the morning bread, AQUA for the sea and rain..."]]
+go = "v_3"
+
+[scene.nodes.v_3]
+frame = "st1_warning"
+speaker = "gran"
+say = [["And then?"]]
+go = "v_4"
+
+[scene.nodes.v_4]
+frame = "st1_warning"
+speaker = "hero"
+portrait = false
+say = [["VITA for whoever's hurt..."]]
+go = "v_5"
+
+[scene.nodes.v_5]
+frame = "st1_warning"
+speaker = "gran"
+say = [["...and wants to start again."]]
+go = "v_6"
+
+[scene.nodes.v_6]
+frame = "st1_warning"
+speaker = "hero"
+portrait = false
+say = [["But why do they work, Gran?"]]
+go = "v_7"
+
+[scene.nodes.v_7]
+frame = "st1_warning"
+speaker = "gran"
+say = [["Because the world is old, and there are some words it still listens to. Now, bed."]]
 go = "runes"
 
 [scene.nodes.runes]
@@ -184,7 +220,7 @@ go = "w"
 
 [scene.nodes.w]
 frame = "st1_warning"
-say = [["{hero} had promised, and believed it. To him the island was the whole world."]]
+say = [["{hero} kept his promise, and it cost him nothing. Everything he knew was right there."]]
 go = "date"
 
 [scene.nodes.date]
@@ -205,16 +241,16 @@ talk = [
 
 [scene.nodes.first]
 say = [[
-  "A book of old sea tales. There's a bookmark at the start of one: \"The Twenty-Five Lamps\".",
+  "An old book of sea tales. The bookmark is still at one called \"The Twenty-Five Lamps\".",
   "\"There was a lightkeeper who had lost a friend at sea. Every year, for him, he lit one more lamp.\"",
-  "\"People told him: he won't come back. He answered: I know. And he lit another.\"",
-  "\"In the twenty-fifth year he lit them all. Then he put them out, one by one, and went to sleep.\"",
+  "\"People told him his friend would not come back. He answered that he knew, and lit another.\"",
+  "\"In the twenty-fifth year he lit them all together. Then he put them out, one by one, and went to sleep.\"",
 ]]
 do = ["set:seen_book_1"]
 
 [scene.nodes.again]
 speaker = "hero"
-say = [["When I was little I always wanted this one read to me. Gran did the voices."]]
+say = [["When I was little I had this one read to me every night. Gran did the voices."]]
 
 [scene.nodes.morning]
 say = [["The bookmark is where it was."]]
@@ -234,8 +270,8 @@ talk = [
 
 [scene.nodes.a]
 say = [[
-  "A plain grave at the edge of the cliff: \"Jonas Merrow. The sea keeps what it takes.\"",
-  "Mum always brings it fresh flowers. Gran hasn't climbed up here in years.",
+  "A plain grave at the top of the cliff: \"Jonas Merrow. The sea keeps what it takes.\"",
+  "Mum's flowers are fresh. Gran hasn't been up here in years. She says it's her legs.",
 ]]
 do = ["set:visited_grave", "set:seen_grave_1"]
 go = "shell"
@@ -244,23 +280,23 @@ go = "shell"
 speaker = "hero"
 say = [[
   "Hello, Grandpa. Mum says you used to tell good stories.",
-  "I'd have liked to hear one.",
+  "She tells them too, but she always forgets how they end.",
 ]]
 do = ["set:seen_grave_2"]
 
 [scene.nodes.third]
 speaker = "hero"
-say = [["Up here all you can hear is the wind."]]
+say = [["All you can hear up here is the wind."]]
 
 [scene.nodes.shell]
 when = ["flag:striped_found", "!flag:striped_left"]
-say = [["{hero} sets the striped shell down beside the flowers."]]
+say = [["{hero} sets the shell down beside the flowers."]]
 go = "shell_from_gran"
 
 [scene.nodes.shell_from_gran]
 when = ["flag:striped_found", "!flag:striped_left", "flag:shell_asked", "!flag:massacre"]
 speaker = "hero"
-say = [["Gran sends you this one."]]
+say = [["Gran sent you this."]]
 do = ["set:striped_left"]
 go = "shell_for_gran"
 
@@ -274,7 +310,7 @@ go = "shell_own"
 [scene.nodes.shell_own]
 when = ["flag:striped_found", "!flag:striped_left", "!flag:shell_asked"]
 speaker = "hero"
-say = [["This one's for you. I know you liked the striped ones."]]
+say = [["This one's for you. They say you liked the striped ones."]]
 do = ["set:striped_left"]
 
 [scene.nodes.morning]
@@ -287,7 +323,7 @@ start = "a"
 
 [scene.nodes.a]
 speaker = "hero"
-say = [["A striped shell. Grandpa liked them like this."]]
+say = [["A striped shell. Like the ones Grandpa used to like."]]
 do = ["set:striped_found"]
 
 # Grandpa's door, in Gran's room.
@@ -300,14 +336,14 @@ talk = [
 ]
 
 [scene.nodes.first]
-say = [["Grandpa's room. It's been locked for as long as I can remember, and Gran has the key."]]
+say = [["Grandpa's room. It's always been shut, and Gran keeps the key."]]
 do = ["set:seen_grandpa_door_1"]
 
 [scene.nodes.again]
-say = [["Once I looked through the keyhole. There was only darkness."]]
+say = [["Once I looked through the keyhole. You couldn't see anything."]]
 
 [scene.nodes.morning]
-say = [["The lock is still shut. They split the wood."]]
+say = [["The lock is still shut. They broke through the wood."]]
 
 # --- The night and the morning after --------------------------------------------------------------
 
@@ -323,13 +359,13 @@ talk = [
 ]
 
 [scene.nodes.day]
-say = [["My bed, made as badly as ever. It's still day."]]
+say = [["My bed. It's too early to go to sleep."]]
 
 [scene.nodes.gran_first]
-say = [["I'll go and see Gran first."]]
+say = [["I'll go and say goodnight to Gran first."]]
 
 [scene.nodes.slept]
-say = [["I slept through almost the whole night."]]
+say = [["The bed is still unmade."]]
 
 [scene.nodes.empty]
 say = [["An empty bed."]]
@@ -341,7 +377,7 @@ go = "b"
 
 [scene.nodes.b]
 frame = "st8_night"
-say = [["Past midnight, a green light flickers at the window. {hero} opens his eyes for a moment, then falls asleep again."]]
+say = [["In the dead of night, a green light comes in at the window. {hero} is asleep, and does not wake."]]
 # `clock_still` is for a save from 0.1.2.1, whose clock is running.
 do = ["set:massacre", "set:clock_still", "wake:6"]
 go = "c"
@@ -349,12 +385,15 @@ go = "c"
 # Back on the map, beside the bed. Nothing has been seen yet: the frame of the morning waits
 # for the kitchen (scene "discovery").
 [scene.nodes.c]
-say = [["Morning. There isn't a sound in the house."]]
+say = [[
+  "It's morning. By now Mum is already in the kitchen, and you can usually hear her all the way up here.",
+  "Not today.",
+]]
 go = "d"
 
 [scene.nodes.d]
 speaker = "hero"
-say = [["Mum? Dad? Gran?"]]
+say = [["...Mum?"]]
 
 # Gran's room, the morning after, on the way in from the stairs, before or after the kitchen.
 [[scene]]
@@ -363,7 +402,7 @@ start = "a"
 
 [scene.nodes.a]
 speaker = "hero"
-say = [["Grandpa's door... it's been smashed."]]
+say = [["Grandpa's door... They've broken it down."]]
 do = ["set:door_seen"]
 
 # Coming down into the kitchen the morning after: the frame alone for two seconds, then the
@@ -380,12 +419,12 @@ go = "b"
 [scene.nodes.b]
 frame = "st9_morning"
 speaker = "hero"
-say = [["Dad?"]]
+say = [["Gran...?"]]
 go = "c"
 
 [scene.nodes.c]
 frame = "st9_morning"
-say = [["Nobody moves."]]
+say = [["Nobody answers."]]
 # `clock_still` is for a save from 0.1.2.1, whose clock is running.
 do = ["set:saw_family", "set:clock_still", "warp:lighthouse:6:2"]
 
@@ -396,20 +435,20 @@ start = "a"
 
 [scene.nodes.a]
 speaker = "hero"
-say = [["I can't leave like this. I have to understand what happened."]]
+say = [["No. I can't leave them like this."]]
 do = ["warp:lighthouse:6:8"]
 go = "upstairs"
 
 [scene.nodes.upstairs]
 when = ["flag:saw_family", "!flag:door_seen"]
 speaker = "hero"
-say = [["I need to look upstairs too."]]
+say = [["And I haven't looked upstairs yet."]]
 go = "grandpa"
 
 [scene.nodes.grandpa]
 when = ["flag:saw_family", "flag:door_seen"]
 speaker = "hero"
-say = [["First I want to go into Grandpa's room."]]
+say = [["I have to see what's in Grandpa's room."]]
 
 # In front of Grandpa's door, once the hero has seen the family. If the door has not been
 # seen yet, the scene starts with the words of "door_seen".
@@ -420,12 +459,12 @@ start = "a"
 [scene.nodes.a]
 when = ["!flag:door_seen"]
 speaker = "hero"
-say = [["Grandpa's door... it's been smashed."]]
+say = [["Grandpa's door... They've broken it down."]]
 go = "b"
 
 [scene.nodes.b]
 speaker = "hero"
-say = [["In all these years I'd never seen it open."]]
+say = [["I'd never seen it open."]]
 do = ["set:door_seen"]
 
 # Heading back to the stairs before the wardrobe is opened.
@@ -438,12 +477,12 @@ talk = [
 
 [scene.nodes.first]
 speaker = "hero"
-say = [["Wait. I need to look more carefully."]]
+say = [["They broke the door down to get in here. I have to find out why."]]
 do = ["set:seen_look_again_1", "warp:lighthouse_attic:7:4"]
 
 [scene.nodes.again]
 speaker = "hero"
-say = [["They smashed the door to get in here. There must be a reason."]]
+say = [["I haven't looked in the wardrobe yet."]]
 do = ["warp:lighthouse_attic:7:4"]
 
 [[scene]]
@@ -451,12 +490,12 @@ id = "wardrobe"
 start = "a"
 
 [scene.nodes.a]
-say = [["The wardrobe creaks open. Inside, folded with care, are some of Grandpa's old travelling clothes and a bag."]]
+say = [["In the wardrobe are Grandpa's travelling clothes, folded with care, and a bag."]]
 go = "b"
 
 [scene.nodes.b]
 speaker = "hero"
-say = [["I can't stay here."]]
+say = [["I'm not spending another night in this house."]]
 go = "c"
 
 [scene.nodes.c]
@@ -471,33 +510,39 @@ start = "a"
 [scene.nodes.a]
 speaker = "hero"
 say = [[
-  "And now where do I go? There's nobody left to ask.",
-  "Last night I saw a green light at the window. And I went back to sleep. I didn't hear a thing, not even the door.",
-  "Whoever it was walked right past my bed. Why did they leave me alone? I want to know.",
-  "Gran used to say the island was the only safe place. It wasn't.",
-  "My window looks east. The light came from there.",
+  "They broke down a door right above my head, and I didn't hear a thing.",
+  "To get up here they went straight past my bed. And they left me there.",
+  "Why not me?",
+  "Gran always said it, about the people of the east. People with no regard for anyone.",
+  "If they came from somewhere, they came from there.",
 ]]
 go = "map"
 
 [scene.nodes.map]
 when = ["flag:map_seen"]
 speaker = "hero"
-say = [["And that way, on Grandpa's map, there's a coast."]]
+say = [["On Grandpa's map there's a coast, over that way."]]
 go = "boat"
 
 [scene.nodes.boat]
 speaker = "hero"
-say = [["There's the spare boat in the boathouse."]]
+say = [["There's still the spare boat, in the boathouse."]]
 do = ["set:take_boat"]
 
 # On the mat before the door, with the boat in mind: the hero covers the three. The screen
 # goes black as the first line ends; when it comes back they are covered.
 [[scene]]
 id = "farewell"
-start = "a"
+start = "cap"
+
+[scene.nodes.cap]
+when = ["!flag:cap_taken"]
+say = [["Mum is holding a lightkeeper's cap. Inside, stitched by hand, is {hero}'s name."]]
+do = ["give:lighthouse_cap:1", "set:cap_taken"]
+go = "a"
 
 [scene.nodes.a]
-say = [["{hero} takes the blankets from the beds and lays them over Gran, over Mum and over Dad, one by one."]]
+say = [["{hero} takes the blankets from the beds and lays them over the three of them. Over Gran, over Mum, over Dad."]]
 fade = true
 do = ["set:farewell"]
 go = "b"
@@ -508,11 +553,22 @@ say = [[
   "I don't know what you're supposed to say, at a time like this. Gran would have known.",
   "We were happy here.",
 ]]
+go = "compass"
+
+[scene.nodes.compass]
+say = [["Grandpa's compass has stopped spinning. The needle points east."]]
+go = "compass_hero"
+
+[scene.nodes.compass_hero]
+speaker = "hero"
+say = [["It never could make up its mind."]]
+do = ["give:grandpa_compass:1", "set:compass_taken"]
 
 # --- The boat ---------------------------------------------------------------------------------------
 
 # Grandpa's spare boat, in the boathouse: asleep under its tarp until the hero takes it. The
 # choice is there because there is no coming back.
+
 [[scene]]
 id = "launch"
 talk = [
@@ -522,11 +578,11 @@ talk = [
 ]
 
 [scene.nodes.first]
-say = [["Grandpa's spare boat, asleep under its tarp. Heaven help anyone who touches it."]]
+say = [["Grandpa's spare boat, under its tarp. Heaven help anyone who touches it."]]
 do = ["set:seen_launch_1"]
 
 [scene.nodes.again]
-say = [["The good one ended up at the bottom of the sea."]]
+say = [["The sea kept the good one."]]
 
 [scene.nodes.a]
 speaker = "hero"
@@ -543,17 +599,20 @@ go = "c"
 
 [scene.nodes.c]
 frame = "st11_launch"
-say = [["{hero} pulls the tarp away. The boat is old, but it still looks sound."]]
+say = [["{hero} pulls the tarp away. The boat is old, but the hull is still sound. On the bow, Grandpa had painted AQUA."]]
 go = "d"
 
 [scene.nodes.d]
 frame = "st11_launch"
-say = [["He pushes it down the slipway, into the grey water."]]
+say = [["He pushes it out into the water, until he feels it float."]]
 go = "e"
 
 [scene.nodes.e]
 frame = "st11_depart"
-say = [["The boat catches the wind and clears the broken jetty. Behind {hero} the lighthouse is dark. Nobody will light it tonight."]]
+say = [[
+  "The wind fills the sail, and the island grows smaller and smaller.",
+  "The lighthouse is dark. Tonight it was {hero}'s turn to light it.",
+]]
 go = "f"
 
 [scene.nodes.f]
@@ -572,7 +631,7 @@ start = "a"
 
 [scene.nodes.a]
 frame = "st12_arrival"
-say = [["Some days later, the boat runs aground on a beach. {hero} climbs out, and his legs have forgotten how to stand still."]]
+say = [["After some days at sea, the boat runs aground on a beach. {hero} climbs out, and the ground still seems to be moving."]]
 go = "b"
 
 [scene.nodes.b]

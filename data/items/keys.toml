@@ -118,7 +118,7 @@ use = { scene = "whistle" }
 id = "shell_1"
 name = "Shell"
 kind = "key"
-description = "A splendid shell. It might be worth something."
+description = "There isn't another one like it. It might be worth something."
 description_when = [{ when = ["flag:heard_nilo"], text = "It was someone." }]
 use = { scene = "listen_shell_1" }
 
@@ -126,7 +126,7 @@ use = { scene = "listen_shell_1" }
 id = "shell_2"
 name = "Shell"
 kind = "key"
-description = "A splendid shell. It might be worth something."
+description = "There isn't another one like it. It might be worth something."
 description_when = [{ when = ["flag:heard_nilo"], text = "It was someone." }]
 use = { scene = "listen_shell_2" }
 
@@ -134,7 +134,7 @@ use = { scene = "listen_shell_2" }
 id = "shell_3"
 name = "Shell"
 kind = "key"
-description = "A splendid shell. It might be worth something."
+description = "There isn't another one like it. It might be worth something."
 description_when = [{ when = ["flag:heard_nilo"], text = "It was someone." }]
 use = { scene = "listen_shell_3" }
 
@@ -142,7 +142,7 @@ use = { scene = "listen_shell_3" }
 id = "shell_4"
 name = "Shell"
 kind = "key"
-description = "A splendid shell. It might be worth something."
+description = "There isn't another one like it. It might be worth something."
 description_when = [{ when = ["flag:heard_nilo"], text = "It was someone." }]
 use = { scene = "listen_shell_4" }
 
@@ -150,7 +150,7 @@ use = { scene = "listen_shell_4" }
 id = "shell_5"
 name = "Shell"
 kind = "key"
-description = "A splendid shell. It might be worth something."
+description = "There isn't another one like it. It might be worth something."
 description_when = [{ when = ["flag:heard_nilo"], text = "It was someone." }]
 use = { scene = "listen_shell_5" }
 
@@ -158,7 +158,7 @@ use = { scene = "listen_shell_5" }
 id = "shell_6"
 name = "Shell"
 kind = "key"
-description = "A splendid shell. It might be worth something."
+description = "There isn't another one like it. It might be worth something."
 description_when = [{ when = ["flag:heard_nilo"], text = "It was someone." }]
 use = { scene = "listen_shell_6" }
 
@@ -166,7 +166,7 @@ use = { scene = "listen_shell_6" }
 id = "shell_7"
 name = "Shell"
 kind = "key"
-description = "A splendid shell. It might be worth something."
+description = "There isn't another one like it. It might be worth something."
 description_when = [{ when = ["flag:heard_nilo"], text = "It was someone." }]
 use = { scene = "listen_shell_7" }
 
@@ -174,7 +174,7 @@ use = { scene = "listen_shell_7" }
 id = "bottle_message"
 name = "Message in a Bottle"
 kind = "key"
-description = "A bottle with what looks like a message inside. The message is written in a language nobody can make out."
+description = "Inside there's a rolled-up sheet, covered in marks nobody can read."
 
 # Thornwick, chapter 1, from the night on. Nilo's shell starts as the small one and becomes his
 # once heard (take + give). The raw whistle is the one Nilo gives Mira at the end.
@@ -203,3 +203,10 @@ id = "whistle_raw"
 name = "Rough Whistle"
 kind = "key"
 description = "It doesn't play yet. Mira won't let anyone touch it."
+
+# Grandpa's broken compass, from the kitchen wall: it stopped the morning after, pointing east.
+[[item]]
+id = "grandpa_compass"
+name = "Grandpa's Compass"
+kind = "key"
+description = "It had always spun and never settled. One morning it made up its mind."

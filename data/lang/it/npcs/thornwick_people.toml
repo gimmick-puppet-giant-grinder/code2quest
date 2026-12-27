@@ -8,10 +8,10 @@ occupation = "Guardia all'ingresso"
 knows = ["A Thornwick non succede mai niente.", "Fa la guardia all'ingresso da dodici anni."]
 
 [npc.nodes.prima_1]
-say = [["Benvenuto a Thornwick, forestiero! Qui non succede mai niente, è raro vedere dei volti nuovi."]]
+say = [["Altolà! Chi va là? ...Scusa, sono dodici anni che aspetto di dirlo. Benvenuto a Thornwick!"]]
 
 [npc.nodes.prima_1_hero]
-say = [["Tu chi sei... fai parte della gente dell'est?"]]
+say = [["Sei... gente dell'est?"]]
 
 [npc.nodes.prima_1_east]
 say = [["Est? Dipende da dove vieni."]]
@@ -27,7 +27,7 @@ say = [["A ovest c'è solo acqua, amico. Hai preso troppo sole."]]
 say = [["Un uomo misterioso! Finalmente una novità."]]
 
 [npc.nodes.prima_2]
-say = [["Dodici anni di guardia. Ho fermato una capra. Una volta."]]
+say = [["In dodici anni di guardia ho fermato una capra. E poi aveva ragione lei."]]
 
 [npc.nodes.prima_3]
 say = [["Perché non vai a farti un giro?"]]
@@ -51,7 +51,7 @@ say = [["Hai visto Nilo?"]]
 say = [["È una capra?"]]
 
 [npc.nodes.dopo_1]
-say = [["Benvenuta a Thornwick, forestiera!"]]
+say = [["Altolà! Chi va là? ...Visto? Stavolta mi è venuto meglio. Benvenuta a Thornwick, forestiera!"]]
 
 [npc.nodes.dopo_1_mira]
 say = [["Dozzo, sei ubriaco?"]]
@@ -186,7 +186,7 @@ say = [["LO SAPEVO!"]]
 say = [["...Diciamo dodici."]]
 
 [npc.nodes.after_road]
-say = [["Quello stronzo di pietra si è portato via qualcosa di mio. Tu cerchi una luce verde, io cerco lui. Facciamo la strada insieme."]]
+say = [["Quello stronzo di pietra si è portato via qualcosa di mio. Tu segui una bussola rotta, io seguo lui. Per un pezzo la strada è la stessa."]]
 
 [npc.nodes.after_east]
 say = [["Il mare è tornato al suo posto. Andiamo a vedere la strada a est."]]
@@ -390,6 +390,15 @@ say = [["Ecco. Per l'aria buona."]]
 
 [npc.nodes.prima_2]
 say = [["Certe notti mi sveglio convinta di aver sentito piangere. È il vento."]]
+
+[npc.nodes.prima_song]
+say = [["IGNIS per il pane, AQUA per il mare, VITA a chi si è fatto male e..."]]
+
+[npc.nodes.prima_song_hero]
+say = [["E vuole ricominciare."]]
+
+[npc.nodes.prima_song_end]
+say = [["Ecco come finiva. Chissà dove l'ho sentita."]]
 
 [npc.nodes.sparito_1]
 say = [["Hai visto un bambino?"]]
@@ -777,7 +786,7 @@ occupation = "Balivo di Thornwick"
 knows = ["È il Balivo: quello da cui si va a lamentarsi.", "La strada verso l'interno è sott'acqua.", "Dei lupi si sono spinti fino alle siepi della città."]
 
 [npc.nodes.prima_1]
-say = [["Un volto nuovo. Non ne vedo da... scusa, la memoria mi gioca brutti scherzi. Io sono Aldren, il Balivo. È un titolo che significa \"quello con cui lamentarsi\"."]]
+say = [["Una faccia nuova! Non ne vedevo una da... non me lo ricordo, figurati. Aldren, piacere. Sono il Balivo. Vuol dire che se piove è colpa mia."]]
 
 [npc.nodes.prima_1_flooded]
 say = [["La strada è sott'acqua."]]
@@ -799,7 +808,7 @@ choices = [
 ]
 
 [npc.nodes.prima_1_family]
-say = [["...Mi dispiace. Non riesco a immaginare che cosa significhi perdere tutti."]]
+say = [["...Mi dispiace. Perdere tutti. Non riesco nemmeno a immaginarlo."]]
 
 [npc.nodes.prima_1_stay]
 say = [["Allora potresti averlo già trovato."]]
@@ -808,7 +817,7 @@ say = [["Allora potresti averlo già trovato."]]
 say = [["Vivi da solo in una casa così grande?"]]
 
 [npc.nodes.prima_1_always]
-say = [["Da sempre. Me lo chiedo anch'io, sai? Non ricordo perché l'ho costruita così."]]
+say = [["Da sempre. L'ho fatta costruire io, così grande. Se mi viene in mente perché, te lo dico."]]
 
 [npc.nodes.prima_1_wolves]
 say = [["Un branco di lupi si è spinto fino alle siepi. Dozzo li ha affrontati nascondendosi. Se li allontani, ti pago, e il letto da Burpina lo offro io."]]

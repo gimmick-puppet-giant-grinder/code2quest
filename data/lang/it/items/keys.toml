@@ -87,49 +87,49 @@ description = "Intagliato a mano. Sul lato c'è una N storta."
 [[item]]
 id = "shell_1"
 name = "Conchiglia"
-description = "Una conchiglia splendida, potrebbe valere qualcosa."
+description = "Non ce n'è un'altra uguale. Forse vale qualcosa."
 description_when = [{ text = "Era qualcuno." }]
 
 [[item]]
 id = "shell_2"
 name = "Conchiglia"
-description = "Una conchiglia splendida, potrebbe valere qualcosa."
+description = "Non ce n'è un'altra uguale. Forse vale qualcosa."
 description_when = [{ text = "Era qualcuno." }]
 
 [[item]]
 id = "shell_3"
 name = "Conchiglia"
-description = "Una conchiglia splendida, potrebbe valere qualcosa."
+description = "Non ce n'è un'altra uguale. Forse vale qualcosa."
 description_when = [{ text = "Era qualcuno." }]
 
 [[item]]
 id = "shell_4"
 name = "Conchiglia"
-description = "Una conchiglia splendida, potrebbe valere qualcosa."
+description = "Non ce n'è un'altra uguale. Forse vale qualcosa."
 description_when = [{ text = "Era qualcuno." }]
 
 [[item]]
 id = "shell_5"
 name = "Conchiglia"
-description = "Una conchiglia splendida, potrebbe valere qualcosa."
+description = "Non ce n'è un'altra uguale. Forse vale qualcosa."
 description_when = [{ text = "Era qualcuno." }]
 
 [[item]]
 id = "shell_6"
 name = "Conchiglia"
-description = "Una conchiglia splendida, potrebbe valere qualcosa."
+description = "Non ce n'è un'altra uguale. Forse vale qualcosa."
 description_when = [{ text = "Era qualcuno." }]
 
 [[item]]
 id = "shell_7"
 name = "Conchiglia"
-description = "Una conchiglia splendida, potrebbe valere qualcosa."
+description = "Non ce n'è un'altra uguale. Forse vale qualcosa."
 description_when = [{ text = "Era qualcuno." }]
 
 [[item]]
 id = "bottle_message"
 name = "Bottiglia con messaggio"
-description = "Una bottiglia con dentro quello che sembra essere un messaggio. Il messaggio è scritto in una lingua incomprensibile."
+description = "Dentro c'è un foglio arrotolato, fitto di segni che non si leggono."
 
 [[item]]
 id = "shell_small"
@@ -150,3 +150,8 @@ description = "Odora di pesce e di buone intenzioni."
 id = "whistle_raw"
 name = "Fischietto grezzo"
 description = "Non suona ancora. Mira non lo lascia toccare a nessuno."
+
+[[item]]
+id = "grandpa_compass"
+name = "Bussola del nonno"
+description = "Girava a vuoto da sempre. Una mattina si è decisa."

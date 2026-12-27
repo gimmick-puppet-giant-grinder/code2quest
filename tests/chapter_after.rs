@@ -764,8 +764,8 @@ fn tells(text: &str) -> bool {
     let text = text.to_lowercase();
     let mut words = text.split(|ch: char| !ch.is_alphabetic());
     words.any(|w| WORDS.iter().any(|x| w.starts_with(x)))
-        || text.contains("for whom")
-        || text.contains("per chi")
+        || text.contains("drew ignis")
+        || text.contains("ignis non l'ha rifatto")
 }
 
 /// The morning after, until the hero comes down into the kitchen: every room upstairs can be

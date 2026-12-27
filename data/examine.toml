@@ -57,10 +57,10 @@ text = ["Crusted with shells. All of them face inwards, as if to listen."]
 text = ["Thick as a wall. Here and there the twigs are snapped, low down, about the height of a child."]
 
 [tiles.lamp]
-text = ["An iron lamp with IGNIS scratched on the cap. It lights itself at dusk, more or less."]
+text = ["IGNIS is carved into the cap of the lamp. Just like at home."]
 
 [tiles.lamp_grass]
-text = ["An iron lamp with IGNIS scratched on the cap. It lights itself at dusk, more or less."]
+text = ["IGNIS is carved into the cap of the lamp. Just like at home."]
 
 [tiles.lever_down]
 text = ["An iron lever, down. Something somewhere has changed."]

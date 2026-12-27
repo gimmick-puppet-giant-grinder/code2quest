@@ -4,16 +4,16 @@
 id = "coast_boat"
 
 [scene.nodes.first]
-say = [["Sono appena arrivato. Devo smetterla di farmi prendere dalla paura e di pensare a tornare indietro."]]
+say = [["La barca del nonno. Ha retto meglio di me."]]
 
 [scene.nodes.again]
-say = [["Se tornassi, troverei soltanto silenzio."]]
+say = [["Potrei tornare indietro. Ma da chi?"]]
 
 [[scene]]
 id = "coast_wreck"
 
 [scene.nodes.first]
-say = [["Questi resti sembrano molto antichi. Chissà da quanto tempo sono qui."]]
+say = [["Era una nave grande. Adesso è una casa per granchi."]]
 
 [scene.nodes.again]
 say = [["Il legno si sbriciola appena lo tocco."]]
@@ -22,7 +22,7 @@ say = [["Il legno si sbriciola appena lo tocco."]]
 id = "coast_wreck_nest"
 
 [scene.nodes.a]
-say = [["In cima all'albero c'è un nido."]]
+say = [["In cima all'albero c'è un nido. Qualcuno, qui, si è sistemato bene."]]
 
 [[scene]]
 id = "coast_wreck_overturned"
@@ -34,64 +34,64 @@ say = [["La prua è rivolta verso il mare. Questa nave non stava arrivando. Stav
 id = "shell_pick_1"
 
 [scene.nodes.first]
-say = [["Una conchiglia. È liscia, fredda... Ma non è come quelle dell'isola."]]
+say = [["Una conchiglia. Così, sull'isola, non ne avevo mai viste."]]
 
 [scene.nodes.next]
-say = [["Un'altra. Nessuna è uguale all'altra."]]
+say = [["Un'altra ancora. Sono tutte diverse."]]
 
 [[scene]]
 id = "shell_pick_2"
 
 [scene.nodes.first]
-say = [["Una conchiglia. È liscia, fredda... Ma non è come quelle dell'isola."]]
+say = [["Una conchiglia. Così, sull'isola, non ne avevo mai viste."]]
 
 [scene.nodes.next]
-say = [["Un'altra. Nessuna è uguale all'altra."]]
+say = [["Un'altra ancora. Sono tutte diverse."]]
 
 [[scene]]
 id = "shell_pick_3"
 
 [scene.nodes.first]
-say = [["Una conchiglia. È liscia, fredda... Ma non è come quelle dell'isola."]]
+say = [["Una conchiglia. Così, sull'isola, non ne avevo mai viste."]]
 
 [scene.nodes.next]
-say = [["Un'altra. Nessuna è uguale all'altra."]]
+say = [["Un'altra ancora. Sono tutte diverse."]]
 
 [[scene]]
 id = "shell_pick_4"
 
 [scene.nodes.first]
-say = [["Una conchiglia. È liscia, fredda... Ma non è come quelle dell'isola."]]
+say = [["Una conchiglia. Così, sull'isola, non ne avevo mai viste."]]
 
 [scene.nodes.next]
-say = [["Un'altra. Nessuna è uguale all'altra."]]
+say = [["Un'altra ancora. Sono tutte diverse."]]
 
 [[scene]]
 id = "shell_pick_5"
 
 [scene.nodes.first]
-say = [["Una conchiglia. È liscia, fredda... Ma non è come quelle dell'isola."]]
+say = [["Una conchiglia. Così, sull'isola, non ne avevo mai viste."]]
 
 [scene.nodes.next]
-say = [["Un'altra. Nessuna è uguale all'altra."]]
+say = [["Un'altra ancora. Sono tutte diverse."]]
 
 [[scene]]
 id = "shell_pick_6"
 
 [scene.nodes.first]
-say = [["Una conchiglia. È liscia, fredda... Ma non è come quelle dell'isola."]]
+say = [["Una conchiglia. Così, sull'isola, non ne avevo mai viste."]]
 
 [scene.nodes.next]
-say = [["Un'altra. Nessuna è uguale all'altra."]]
+say = [["Un'altra ancora. Sono tutte diverse."]]
 
 [[scene]]
 id = "shell_pick_7"
 
 [scene.nodes.first]
-say = [["Una conchiglia. È liscia, fredda... Ma non è come quelle dell'isola."]]
+say = [["Una conchiglia. Così, sull'isola, non ne avevo mai viste."]]
 
 [scene.nodes.next]
-say = [["Un'altra. Nessuna è uguale all'altra."]]
+say = [["Un'altra ancora. Sono tutte diverse."]]
 
 [[scene]]
 id = "listen_shell_1"
@@ -184,7 +184,7 @@ id = "coast_bottle"
 say = [["C'è qualcosa sotto la sabbia."]]
 
 [scene.nodes.b]
-say = [["Non riconosco nemmeno una lettera. Eppure qualcuno voleva essere letto."]]
+say = [["Non si capisce una parola. Però qualcuno ci teneva, a farsi leggere."]]
 
 [[scene]]
 id = "coast_leave"
@@ -208,13 +208,13 @@ id = "thornwick_night"
 say = [["Il mare smette di fare rumore."]]
 
 [scene.nodes.c]
-say = [["Quella luce...!"]]
+say = [["Non si sente niente. Come quella mattina."]]
 
 [scene.nodes.d]
-say = [["No. Non di nuovo."]]
+say = [["No. Un'altra volta no."]]
 
 [scene.nodes.e]
-say = [["Burpina sta bestemmiando in cucina. È viva."]]
+say = [["...Burpina sta bestemmiando in cucina. Stanno tutti bene."]]
 
 [[scene]]
 id = "whistle_hint"
@@ -474,10 +474,10 @@ say = [["Eri tu, sull'isola? Hai ucciso la mia famiglia?"]]
 say = [["Quale isola? Io non vado così lontano. Fuori si mangia malissimo."]]
 
 [scene.nodes.meet_15]
-say = [["La luce verde. Era la stessa."]]
+say = [["La bussola indica te."]]
 
 [scene.nodes.meet_16]
-say = [["La luce, forse. La mano, no. Io non lascio corpi: è uno spreco."]]
+say = [["Indica la luce, mica la mano. Io non lascio corpi: è uno spreco."]]
 
 [scene.nodes.meet_17]
 say = [["Allora chi era?"]]
@@ -573,10 +573,10 @@ say = [["Eri tu, sull'isola? Hai ucciso la mia famiglia?"]]
 say = [["Quale isola? Io non vado così lontano. Fuori si mangia malissimo."]]
 
 [scene.nodes.meet_15]
-say = [["La luce verde. Era la stessa."]]
+say = [["La bussola indica te."]]
 
 [scene.nodes.meet_16]
-say = [["La luce, forse. La mano, no. Io non lascio corpi: è uno spreco."]]
+say = [["Indica la luce, mica la mano. Io non lascio corpi: è uno spreco."]]
 
 [scene.nodes.meet_17]
 say = [["Allora chi era?"]]
@@ -681,10 +681,10 @@ say = [["Da lontano, piccolissimo, un fischio storto, stonato.", "Mira non si vo
 id = "statue"
 
 [scene.nodes.first]
-say = [["Una statua maestosa domina la piazza. Ha il volto nascosto da un cappuccio e tiene tra le mani un grande libro aperto."]]
+say = [["Una statua alta come una casa. Ha un cappuccio che le copre la faccia e un libro aperto tra le mani."]]
 
 [scene.nodes.again]
-say = [["La pietra è antica, eppure non ha neanche una crepa. Non c'è scritto chi sia, né chi l'abbia scolpita."]]
+say = [["La pietra è vecchissima, e non ha una crepa. Non c'è scritto chi è."]]
 
 [[scene]]
 id = "town_well"
