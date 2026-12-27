@@ -221,8 +221,9 @@ pub enum Step {
     WarpRefused(Refusal),
 }
 
-/// Why a warp stays shut: the words shown, and who says them, if anyone.
+/// Why a warp stays shut: the map it leads to, the words shown, and who says them, if anyone.
 pub struct Refusal {
+    pub to: String,
     pub speaker: Option<String>,
     pub text: String,
 }
@@ -1164,6 +1165,7 @@ impl Field {
         if let Some(w) = self.warp_at(nx, ny, content) {
             if !g.check_all(&w.when, content) {
                 return Step::WarpRefused(Refusal {
+                    to: w.to,
                     speaker: w.blocked_speaker,
                     text: w
                         .blocked

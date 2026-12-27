@@ -56,7 +56,7 @@ config/            default settings, keybindings and AI settings
 
 The game runs at 30 frames per second (`web::play` locally, `c2q_tick` online). Each frame it reads pending keys, gives them to the screen on top of the mode stack, advances that screen by one tick, drains the event queue, polls the AI orchestrator without blocking, and draws. Screens below the top one keep their state untouched, so closing a menu returns to exactly where the player was.
 
-**Holding a direction.** The page reports key presses, repeats and releases. `App::held` lists the direction keys that are down, and a step that ends starts the next one at once while a direction is held, so walking keeps the game's pace (one tile every 5 frames) and stops when the key goes up, without an extra tile. Repeats of a direction key are ignored, so they never queue a step that outlasts the key. Losing focus clears it.
+**Holding a direction.** The page reports key presses, repeats and releases. `App::held` lists the direction keys that are down. On every tick the hero stands still on the map, the last direction tapped and then the ones held, newest first, are tried, and the first open one is taken. A step once begun always ends at its own pace (4 ticks, 8 in the Vale). Repeats of a direction key are ignored. Directions down when walking opens a scene or a message do not count until they are let go, and after a change of map they do not lead back to the map just left. Losing focus clears all of it.
 
 ## Rendering
 
