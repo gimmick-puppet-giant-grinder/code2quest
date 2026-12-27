@@ -7873,6 +7873,15 @@ glyph = "%"
 color = "tan"
 layer = "object"
 
+[[tile]]
+id = "compass_wall"
+sprite = "compass_wall"
+walk = false
+encounter = 0.0
+glyph = "%"
+color = "gold"
+layer = "object"
+
 # The table_long after it gave way: the same two cells, split and fallen in.
 [[tile]]
 id = "table_long_broken_n"

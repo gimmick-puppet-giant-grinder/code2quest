@@ -674,6 +674,9 @@ def beach():
         # A little fish cut from bone, on a cord with a red bead.
         'grumbolt_charm': art('n.........n.', '.n.......n..', '..U.....U...', '...U...U....', '....URU.....', '.....r......',
                               '4...5555....', '54.5WWWW55..', '.545WWWWKW5.', '.4455555555.', '43.4454443..', '3...3333....'),
+        # The cap a lighthouse keeper wears: sea-blue cloth, a gold cord, a lamp for a badge.
+        'lighthouse_cap': art('....BBBBBB....', '..BBccccBBBb..', '.BccccBBBBBBb.', 'BcccBBBBBBBBbb', 'BcBBBBLLBBBBbb', '.BBBBYLLYBBbb.',
+                              '..bbbYLLYbbb..', '..YLYYyyYYyy..', '..bbbbbbbbbb..', '.223333322221.', '..2222222111..'),
         'coin_pouch': art('..n....n..', '..Un..nU..', '...UnnU...', '..YyYyYy..', '...nUUu.L.', '..nnUUUu.y', '.nnUUuUUu.',
                           'nnUUUUuUUu', 'nUUUUUUUUu', 'nUUUUUUUuu', '.UUUUUUuu.', '..uuuuuu..'),
         # Nilo's, finished: smooth, a slot, a crooked N cut in the side, a red cord.
@@ -708,6 +711,7 @@ def all_icons():
     out = {}
     for part in (weapons(), armour(), consumables(), keys(), reedholm(), nomads(), beach(), generic()):
         out.update(part)
+    out['grandpa_compass'] = out['tidewright_compass']             # another compass, the same make
     return out
 
 
