@@ -96,6 +96,22 @@ layout = 7
 # above layout 8's: from a cell that is closed now, or where somebody stands, to a free one beside
 # it. `tests/kept_places.rs` names any such cell without a row.
 
+# Twinda and Twondo's kitchen: the table and its chairs stand in the middle.
+[[move]]
+map = "hesper_house"
+from = [3, 4, 3, 4]
+to = [2, 4]
+
+[[move]]
+map = "hesper_house"
+from = [4, 4, 4, 4]
+to = [4, 3]
+
+[[move]]
+map = "hesper_house"
+from = [4, 5, 4, 5]
+to = [3, 5]
+
 # Layout 8: maps redrawn in 0.1.3.1, where whoever saved in 0.1.3 stays where they were unless
 # their cell has been closed or somebody stands there now. `tests/kept_places.rs` names any such
 # cell without a row here.
