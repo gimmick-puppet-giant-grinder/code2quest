@@ -625,7 +625,7 @@ talk = [
   { when = ["flag:night_passed", "!flag:keeper_down"], node = "sparito_1" },
   { when = ["!flag:night_passed", "!flag:twinda_prima_1"], node = "prima_1" },
   { when = ["!flag:night_passed", "!flag:twinda_prima_2"], node = "prima_2" },
-  { when = ["!flag:night_passed", "!flag:twinda_prima_song"], node = "prima_song" },
+  { when = ["!flag:night_passed", "!flag:twinda_prima_song"], node = "prima_song_turn" },
   { when = ["!flag:night_passed"], node = "prima_2" },
 ]
 
@@ -652,6 +652,11 @@ say = [["That's it. For the good air."]]
 [npc.nodes.prima_2]
 say = [["Some nights I wake up sure I've heard crying. It's the wind."]]
 do = ["set:twinda_prima_2"]
+
+# She sings to the basket of wood across the room.
+[npc.nodes.prima_song_turn]
+do = ["turn:twinda:right"]
+go = "prima_song"
 
 [npc.nodes.prima_song]
 say = [["IGNIS for the morning bread, AQUA for the sea and rain, VITA for whoever's hurt and..."]]

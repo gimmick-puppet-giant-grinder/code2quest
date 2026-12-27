@@ -3,7 +3,8 @@
 
 mod player;
 
-use code2quest::app::App;
+use code2quest::app::{App, demo};
+use code2quest::game::state::Dir;
 use code2quest::input::Act;
 use player::*;
 
@@ -66,6 +67,38 @@ fn the_hero_leaves_with_one_cap_and_one_compass_whether_or_not_he_goes_to_mum() 
         assert!(said.contains("points east"), "{visits} visits: {said}");
         assert_eq!(keepsakes(&app), (1, 1), "{visits} visits: one of each");
     }
+}
+
+/// She sings to the basket of wood across the room, not to the hero below her.
+#[test]
+fn twinda_sings_to_the_basket_of_wood() {
+    let dir = TempDir::new("basket");
+    let mut app = landed(&dir);
+    app.warp("hesper_house", 2, 4);
+    settle(&mut app);
+    let s = app.session.as_mut().unwrap();
+    s.banner = None;
+    for f in ["twinda_prima_1", "twinda_prima_2"] {
+        s.g.flags.insert(f.into());
+    }
+    face_and_use(&mut app, (2, 3));
+    let mut sung = 0;
+    for n in 0..600 {
+        if n > 0 && top(&app) == "explore" {
+            break;
+        }
+        if demo::said(&app).contains("IGNIS") {
+            sung += 1;
+            let npcs = &app.session.as_ref().unwrap().field.npcs;
+            let twinda = npcs.iter().find(|n| n.npc == "twinda").unwrap();
+            assert_eq!(twinda.facing, Dir::Right, "frame {n}");
+        }
+        if n % 4 == 0 {
+            app.press(Act::Confirm);
+        }
+        app.tick();
+    }
+    assert!(sung > 0, "the rhyme is sung");
 }
 
 /// Twinda greets, then talks, then sings the rhyme the hero ends for her. She sings it once.
