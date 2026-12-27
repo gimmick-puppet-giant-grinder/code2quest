@@ -542,10 +542,9 @@ def lighthouse(night=False):
     if night:
         halo(g)
     for x in range(10, LW - 10):                                    # grass at the foot of the footing
-        if g[LH - 1][x] == '.' and speck(x, 3, 4) > 0.45:
-            g[LH - 1][x] = 'h' if speck(x, 4, 4) > 0.5 else 'G'
-            if speck(x, 5, 4) > 0.6:
-                g[LH - 2][x] = 'h' if g[LH - 2][x] == '.' else g[LH - 2][x]
+        foot = next((y for y in range(LH - 1, LH - 40, -1) if g[y][x] != '.'), LH)
+        if foot < LH - 1 and speck(x, 3, 4) > 0.45:                 # along its curve
+            g[foot + 1][x] = 'h' if speck(x, 4, 4) > 0.5 else 'G'
     return g
 
 BW, BH = 112, 144                  # the boathouse's sprite, standing on its doors' middle tile
