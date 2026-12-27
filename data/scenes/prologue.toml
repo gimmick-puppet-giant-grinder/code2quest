@@ -412,7 +412,8 @@ say = [["Grandpa's door... They've broken it down."]]
 do = ["set:door_seen"]
 
 # Coming down into the kitchen the morning after: the frame alone for two seconds, then the
-# hero. The warp happens under the frame, and the three appear on the map as it ends.
+# hero. It starts in the black between the two floors, and the warp happens under the frame:
+# the three have been on the kitchen's floor since the night.
 [[scene]]
 id = "discovery"
 start = "a"
