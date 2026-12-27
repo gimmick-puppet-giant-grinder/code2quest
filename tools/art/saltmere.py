@@ -963,38 +963,6 @@ def boat_tarp():
     return ink(g, 'm')
 
 
-def door_gramps(broken=False):
-    """The grandfather's door, 16x24 like `door`: oak planks banded in iron with a lock plate,
-    shut fast. Broken: split down the middle, the lock torn off, one panel hanging, splinters on
-    the sill, the dark room behind."""
-    g = grid(16, 24)
-    for y in range(2, 24):
-        for x in range(1, 15):
-            edge = x in (1, 14) or y == 2
-            c = 'm' if edge else ('n' if x < 4 else 'U' if x < 11 else 'u')
-            if not edge and x in (5, 9):
-                c = 'u'
-            if not edge and y in (7, 17):
-                c = '2'                                               # iron bands
-            g[y][x] = c
-    for x in range(0, 16):
-        g[1][x] = 'u'; g[0][x] = 'n' if x < 12 else 'U'
-    if not broken:
-        rows_to(g, 10, 11, ['44', '4m', '44'])                        # lock plate and keyhole
-        return g
-    for y in range(3, 23):                                            # the dark room through the split
-        for x in range(4, 12):
-            if abs(x - 8 + (y % 5 - 2) * 0.6) < 2.2 + (y > 12) * 1.5:
-                g[y][x] = 'K'
-    for y in range(10, 22):                                           # a panel hanging askew
-        x = 11 + (y - 10) // 4
-        g[y][x] = 'n'; g[y][x + 1] = 'U'
-    for x, y in ((3, 23), (6, 22), (12, 23), (9, 23), (14, 22)):      # splinters
-        g[y][x] = 'n'
-    g[12][10] = 'K'; g[11][10] = 'K'                                  # where the lock was
-    return g
-
-
 def wardrobe(open_=False):
     """A tall oak wardrobe, 16x32. Open: the doors swung wide and the grandfather's old coat
     and clothes hanging inside."""
@@ -1212,7 +1180,7 @@ def covered_body():
     return [[BLANKET.get(c, '.') for c in r] for r in COVERED]
 
 
-# ---- the floors, one kind for each storey, and the low partition -----------------------------
+# ---- the floors, one kind for each storey -----------------------------
 
 FLOOR_KEYS = {
     'flag': ('floor_stone', dict(zip('W54', '443'))),     # the kitchen: dark flagstones
@@ -1251,50 +1219,6 @@ def floors():
     return out
 
 
-def partition(kind):
-    """A partition as high as a person's waist, 16x24, standing on its cell: `h` runs across the
-    room; `v` runs away from the viewer and shows only its cap; `v_s` is the near end of a `v`."""
-    g = grid(16, 24)
-    if kind == 'h':
-        for y in range(7, 24):
-            for x in range(16):
-                g[y][x] = ('m' if y in (7, 11, 23) else 'X' if y == 8 else 'n' if y < 11 else 'u' if y == 22 or x % 5 == 0
-                           else 'n' if x % 5 == 1 else 'U')
-        return g
-    for y in range(24):
-        for x in range(3, 14):                                        # the cap, then its side falling to the floor
-            front = kind == 'v_s' and y > 11
-            edge = x in (3, 13) or (kind == 'v_s' and (y == 23 or (y == 11 and x < 10)))
-            if front:
-                c = 'u' if y == 22 or x > 9 else 'n' if x == 4 else 'U'
-            else:
-                c = 'X' if x < 6 else 'n' if x < 9 else 'm' if x == 9 else 'u' if (y % 6) == 5 else 'U'
-            g[y][x] = 'm' if edge else c
-    return g
-
-
-def wall_across(floor, end=False):
-    """A wall across a room, 16x24: the smooth top seen from above, then its face like the room's
-    back wall, with the rail and the skirting. `end`: it stops on the right."""
-    f = FLOORS[floor]
-    g = grid(16, 24)
-    for x in range(16):
-        for y in range(24):
-            if y in (0, 6, 23):
-                c = 'm'
-            elif y < 6:
-                c = '5' if y == 1 else '3' if y == 5 else '4'
-            elif y < 14:
-                c = f['shade'] if speck(x, y, 7) > .95 or y == 7 else f['upper']
-            else:
-                c = f['trim'] if y == 14 else f['lower_shade'] if x % 5 == 0 or y > 20 else f['lower']
-            g[y][x] = c
-    if end:
-        for y in range(24):
-            g[y][15] = 'm'
-    return g
-
-
 def desk_hutch(dusty=False):
     """A writing desk against the wall, 16x24: the town's desk with a row of pigeonholes on its back."""
     g = grid(16, 24)
@@ -1320,10 +1244,6 @@ def sprites():
     out.append((OUT, sprite_text('lh_desk_dusty', 16, 24, [('base', desk_hutch(True))], "The grandfather's desk, dust on its shelf.")))
     for kind, frames in floors():
         out.append((OUT, sprite_text(f'lh_floor_{kind}', 16, 16, frames, 'A floor of the lighthouse (tools/art/saltmere.py).')))
-    for kind in ('v', 'v_s'):
-        out.append((OUT, sprite_text(f'lh_part_{kind}', 16, 24, [('base', partition(kind))], 'The low partition inside the lighthouse.')))
-    for floor, end in (('sleep', ''), ('sleep', 'e')):
-        out.append((OUT, sprite_text(f'lh_wall_{floor}' + (end and '_' + end), 16, 24, [('base', wall_across(floor, end))], 'A wall across the room, in the lighthouse.')))
     for floor in FLOORS:
         whole = [a[:] for g in ring_pieces(floor, door=floor == 'living') for a in g]
         # The back wall stands on row 2, on the blocking cells 3 and 9, so the furniture of that row
@@ -1361,8 +1281,6 @@ def sprites():
         (OUT, sprite_text('cliff_side_w', 16, 16, [('base', cliff_side('w'))], "The ledge's west edge.")),
         (OUT, sprite_text('cliff_side_e', 16, 16, [('base', cliff_side('e'))], "The ledge's east edge.")),
         (OUT, sprite_text('shed_doors', 16, 24, [('base', shed_doors())], "The shed's doors, one ajar.")),
-        (OUT, sprite_text('door_gramps', 16, 24, [('base', door_gramps())], "The grandfather's door, locked.")),
-        (OUT, sprite_text('door_gramps_broken', 16, 24, [('base', door_gramps(True))], "The grandfather's door, broken in.")),
         (OUT, sprite_text('wardrobe', 16, 32, [('base', wardrobe())], 'A tall oak wardrobe, shut.')),
         (OUT, sprite_text('wardrobe_open', 16, 32, [('base', wardrobe(True))], "The wardrobe open: the grandfather's clothes.")),
         (OUT, sprite_text('table_broken', 16, 16, [('base', table_broken())], 'A table thrown over.')),

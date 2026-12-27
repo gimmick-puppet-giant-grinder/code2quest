@@ -1,8 +1,9 @@
 //! In front of every stair indoors lies the rug, and never a piece of furniture. A wooden stair
 //! that leads somewhere is taken from the side of its first step (`enter_from` on the tile), and
 //! the rug there is exactly as wide as that step: where the step is taller than a cell the rug
-//! covers two, and each of them leads onto the stair. The door to Grandpa's room in the
-//! lighthouse has its rug below, as wide as the door. The cells under the rug are open ground,
+//! covers two, and each of them leads onto the stair. The stairs to Grandpa's room in the
+//! lighthouse are shut by his door until the story breaks it in, and have their rug all along.
+//! The cells under the rug are open ground,
 //! whatever the story has changed in the room, and nobody and nothing stands there; the party
 //! lands on one of them coming back from the other floor, or just past it where a scene waits on
 //! the rug. The cell past the rug is open too (the lower one, where it covers two: furniture may
@@ -21,27 +22,27 @@ const RUG: &str = "stair_rug";
 /// whole near side of the flight, from its foot to the top of the first step, railing and all, as
 /// far up as the floor goes: the wall begins there. The drawings do not tell it from the steps
 /// behind, so these are measured by eye.
-const STEPS: [(&str, i32, i32); 3] = [
+const STEPS: [(&str, i32, i32); 4] = [
     ("stair_up_", -16, 14),
     ("stair_round_", 0, 14),
+    ("stair_gramps_", 0, 14),
     ("stair_down_", -10, 12),
 ];
-/// The first and last columns of pixels of Grandpa's door with its frame, from the left of its
-/// cell.
-const DOOR: (i32, i32) = (1, 14);
 /// The drawing the stairs down had before: a hole seen from the wrong side.
 const OLD_DOWN: &str = "stairs_wood_down";
 
 type Cell = (i32, i32);
 
 fn is_stair(tile: &str) -> bool {
-    ["stair_up_", "stair_down_", "stair_round_", "stairs_wood_"]
-        .iter()
-        .any(|s| tile.starts_with(s))
-}
-
-fn is_door(tile: &str) -> bool {
-    tile.starts_with("door_gramps")
+    [
+        "stair_up_",
+        "stair_down_",
+        "stair_round_",
+        "stair_gramps_",
+        "stairs_wood_",
+    ]
+    .iter()
+    .any(|s| tile.starts_with(s))
 }
 
 fn content(change: impl Fn(&str, &str) -> String) -> (Content, Art) {
@@ -55,15 +56,15 @@ fn content(change: impl Fn(&str, &str) -> String) -> (Content, Art) {
     (c, art)
 }
 
-/// The first and last rows (or columns) of pixels drawn by a tile, from the top left of its cell.
-fn drawn(c: &Content, art: &Art, t: usize, rows: bool) -> Option<(i32, i32)> {
+/// The first and last rows of pixels drawn by a tile, from the top of its cell.
+fn drawn(c: &Content, art: &Art, t: usize) -> Option<(i32, i32)> {
     let sp = art.sprite(&c.tile(t).sprite)?;
     // A sprite taller than its cell stands on the cell's bottom edge.
     let up = sp.height as i32 - 16;
     let at = (0..sp.height)
         .flat_map(|y| (0..sp.width).map(move |x| (x, y)))
         .filter(|&(x, y)| sp.pixel(&sp.frames[0], x, y).is_some())
-        .map(|(x, y)| if rows { y as i32 - up } else { x as i32 });
+        .map(|(_, y)| y as i32 - up);
     let (min, max) = (at.clone().min()?, at.max()?);
     Some((min, max))
 }
@@ -119,11 +120,10 @@ fn wrong((c, art): &(Content, Art), rug: &str) -> Vec<String> {
         stairs.extend(m.def.warps.iter().map(|w| (w.at, Some(w))));
         for (&stair, &w) in &stairs {
             let names: Vec<&str> = (0..rooms.len()).map(|r| name(r, stair)).collect();
-            let door = names.iter().any(|t| is_door(t));
-            let (at, past) = if door {
-                ((stair.0, stair.1 + 1), (stair.0, stair.1 + 2))
-            } else if names.iter().any(|t| is_stair(t)) {
-                let side = tile(0, stair.0, stair.1).and_then(|t| c.tile(t).enter_from);
+            let (at, past) = if names.iter().any(|t| is_stair(t)) {
+                // As drawn, or once the story opens it.
+                let side = (0..rooms.len())
+                    .find_map(|r| tile(r, stair.0, stair.1).and_then(|t| c.tile(t).enter_from));
                 let Some(side) = side else {
                     out.insert(format!(
                         "{id} {stair:?}: {} is entered from every side: it has no enter_from",
@@ -143,9 +143,7 @@ fn wrong((c, art): &(Content, Art), rug: &str) -> Vec<String> {
             let leads = |w: Option<&Warp>| w.map(|w| (w.to.clone(), w.pos));
             let other = |dy: i32| {
                 let next = (stair.0, stair.1 + dy);
-                let twin = stairs
-                    .get(&next)
-                    .filter(|_| !door && is_stair(name(0, next)))?;
+                let twin = stairs.get(&next).filter(|_| is_stair(name(0, next)))?;
                 if leads(*twin) != leads(w) {
                     say(
                         stair,
@@ -169,28 +167,23 @@ fn wrong((c, art): &(Content, Art), rug: &str) -> Vec<String> {
                 }
             }
             // The rug against the step, once for the two cells.
-            let side = |at: Cell, rows| {
+            let side = |at: Cell| {
                 let t = tile(0, at.0, at.1).filter(|t| c.tile(*t).id.starts_with(rug))?;
-                drawn(c, art, t, rows)
+                drawn(c, art, t)
             };
-            let (step, laid) = if door {
-                (Some(DOOR), side(at, false))
-            } else {
-                let step = STEPS.iter().find(|(s, ..)| names[0].starts_with(s));
-                let step = step.map(|s| (s.1, s.2));
-                let low = side(at, true);
-                let high = above
-                    .and_then(|_| side((at.0, at.1 - 1), true))
-                    .map(|(a, b)| (a - 16, b - 16));
-                // Two pieces with a gap between them are not one rug.
-                let whole = match (high, low) {
-                    (Some((a, b)), Some((c, d))) if b + 1 == c => Some((a, d)),
-                    (Some(_), _) => None,
-                    (None, low) => low,
-                };
-                (step, whole)
+            let step = STEPS.iter().find(|(s, ..)| names[0].starts_with(s));
+            let step = step.map(|s| (s.1, s.2));
+            let low = side(at);
+            let high = above
+                .and_then(|_| side((at.0, at.1 - 1)))
+                .map(|(a, b)| (a - 16, b - 16));
+            // Two pieces with a gap between them are not one rug.
+            let laid = match (high, low) {
+                (Some((a, b)), Some((c, d))) if b + 1 == c => Some((a, d)),
+                (Some(_), _) => None,
+                (None, low) => low,
             };
-            if below.is_none() && step != laid && side(at, true).is_some() {
+            if below.is_none() && step != laid && side(at).is_some() {
                 say(at, format!("the rug goes {laid:?}, the step {step:?}"));
             }
             // On foot from the mouth, in the room as drawn.

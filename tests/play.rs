@@ -135,7 +135,7 @@ fn the_night_and_the_morning_after(app: &mut App) {
     settle(app);
     assert!(flag(app, "take_boat"));
     let s = app.session.as_ref().unwrap();
-    assert_eq!((s.g.map.as_str(), s.g.x, s.g.y), ("lighthouse_gran", 7, 3));
+    assert_eq!((s.g.map.as_str(), s.g.x, s.g.y), ("lighthouse_gran", 6, 2));
     assert!(!plain(app), "Grandpa's clothes");
 }
 
