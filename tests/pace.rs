@@ -58,7 +58,7 @@ fn one_step(map: &str) -> u32 {
 
 #[test]
 fn a_step_is_slower_in_the_vale_than_in_town_and_indoors() {
-    assert_eq!((OVERWORLD_STEP_FRAMES, PLACE_STEP_FRAMES), (16, 4));
+    assert_eq!((OVERWORLD_STEP_FRAMES, PLACE_STEP_FRAMES), (8, 4));
     assert_eq!(
         one_step("vale"),
         OVERWORLD_STEP_FRAMES,
@@ -141,27 +141,12 @@ fn let_go_after(frames: u32) -> (u32, i32, u64) {
 }
 
 #[test]
-fn letting_go_stops_the_hero_on_the_tile_it_stands_on_at_once() {
+fn a_step_once_begun_ends_in_its_own_time_after_letting_go() {
     let step = OVERWORLD_STEP_FRAMES;
-    // Just into the second step of a held walk: it is taken back, with no step added.
-    let (moving, gone, steps) = let_go_after(step + 2);
-    assert!(
-        moving <= PLACE_STEP_FRAMES,
-        "{moving} frames after letting go"
-    );
-    assert_eq!((gone, steps), (1, 1), "back on the first tile");
-    // Past half way into it: the hero is on the next tile, and the step ends there.
-    let (moving, gone, steps) = let_go_after(step + step * 3 / 4);
-    assert!(
-        moving <= PLACE_STEP_FRAMES,
-        "{moving} frames after letting go"
-    );
-    assert_eq!((gone, steps), (2, 2));
-    // A tap still takes one step, and ends it at once.
-    let (moving, gone, steps) = let_go_after(1);
-    assert!(
-        moving <= PLACE_STEP_FRAMES,
-        "{moving} frames after letting go"
-    );
-    assert_eq!((gone, steps), (1, 1));
+    // Just into the second step of a held walk: it goes on to the next tile.
+    assert_eq!(let_go_after(step + 2), (step - 2, 2, 2));
+    // Past half way into it: no faster.
+    assert_eq!(let_go_after(step + step * 3 / 4), (step / 4, 2, 2));
+    // A tap takes one step, as long as any other.
+    assert_eq!(let_go_after(1), (step - 1, 1, 1));
 }

@@ -75,8 +75,8 @@ fn a_held_key_walks_at_the_game_pace_without_repeats() {
     ticks(&mut app, 4 * frames);
     assert_eq!(
         steps(&app) - start,
-        4,
-        "the step just begun is taken back: the hero stops on the tile it stands on"
+        5,
+        "the step just begun ends, and no other follows"
     );
     assert!(app.held.is_empty());
 }
@@ -97,8 +97,8 @@ fn repeats_do_not_add_steps_after_the_release() {
     ticks(&mut app, 4 * frames);
     assert_eq!(
         steps(&app) - start,
-        2,
-        "two whole steps; the one just begun is taken back"
+        3,
+        "two whole steps, and the one just begun ends"
     );
 }
 
