@@ -80,34 +80,8 @@ at = [2, 3]
 text = ["My desk. IGNIS, AQUA and VITA, copied out until my hand hurt."]
 
 [[signs]]
-at = [3, 3]
-text = ["My chair. One leg is shorter than the others."]
-
-[[signs]]
-at = [1, 5]
-text = ["My clothes. The good shirt is at the bottom."]
-
-[[signs]]
 at = [11, 4]
 text = ["Stories about the lands across the sea. I don't know if they're true."]
-
-[[signs]]
-at = [3, 7]
-text = ["Things the sea brought in: rope, corks, a bottle with no message."]
-
-[[signs]]
-at = [11, 6]
-text = ["Shells from the beach. Not a striped one among them."]
-
-[[signs]]
-at = [2, 7]
-text = ["Fish I caught off the rocks. I should take it down to the kitchen."]
-scene = "my_fish"
-when = ["flag:massacre"]
-
-[[signs]]
-at = [8, 8]
-text = ["An old pot. I keep my best pebbles in it."]
 
 # Your own sea chest, by your bed: a herb put by.
 [[chests]]

@@ -121,32 +121,8 @@ at = [4, 2]
 text = ["Gran's books. The ones about the runes are on the top shelf."]
 
 [[signs]]
-at = [6, 2]
-text = ["Stories of the sea, worn at the corners."]
-
-[[signs]]
-at = [5, 2]
-text = ["Gran's armchair. The cushion has kept her shape."]
-
-[[signs]]
-at = [8, 2]
-text = ["Dried herbs, every jar with its name on."]
-
-[[signs]]
-at = [2, 3]
-text = ["Gran's chest of drawers. Even the handkerchiefs are ironed."]
-
-[[signs]]
-at = [11, 4]
-text = ["A plant grown from one of Mum's."]
-
-[[signs]]
 at = [4, 6]
 text = ["Gran's lectern. This is where I learned the runes."]
-
-[[signs]]
-at = [10, 7]
-text = ["Balls of wool, grey and blue."]
 
 [[signs]]
 at = [8, 2]
