@@ -1,10 +1,12 @@
 //! The player's own keys and the first steps card, through the real interface: the controls
-//! screen opened over the game, keys pressed on it, Apply, and the keys found again after a
+//! page of the settings, keys pressed on it, Apply, and the keys found again after a
 //! restart (natively in `settings.toml`, online in the cassette).
 
-use code2quest::app::controls::Controls;
-use code2quest::app::{App, CardKind, Ctx, Mode, Settings, explore, title};
-use code2quest::input::{Act, Keymap};
+use code2quest::app::controls::{Ask, Controls};
+use code2quest::app::menu::{Menu, Page};
+use code2quest::app::options::{Section, SettingsUi};
+use code2quest::app::{App, CardKind, Click, Ctx, Mode, Settings, demo, explore, title};
+use code2quest::input::{Act, Keymap, MAX_KEYS};
 use code2quest::key::{KeyCode, KeyEvent, KeyModifiers};
 use code2quest::persistence::cassette::Shelf;
 use std::collections::BTreeMap;
@@ -38,14 +40,16 @@ fn press(app: &mut App, code: KeyCode) {
 
 /// The controls screen, opened over whatever is on screen.
 fn open_controls(app: &mut App) {
-    let c = Controls::new(app, true);
-    app.stack.push(Mode::Controls(Box::new(c)));
+    let s = SettingsUi::at(app, Section::Controls, true);
+    app.stack.push(Mode::Settings(Box::new(s)));
+    // From the sections to the first row.
+    press(app, KeyCode::Down);
 }
 
 fn controls(app: &App) -> &Controls {
     match app.stack.last() {
-        Some(Mode::Controls(c)) => c,
-        _ => panic!("the controls screen is not on top"),
+        Some(Mode::Settings(s)) => s.controls(),
+        _ => panic!("the settings are not on top"),
     }
 }
 
@@ -214,6 +218,20 @@ fn the_players_keys_travel_in_the_cassette() {
     );
 }
 
+/// Settings written by an older version, with an entry the game no longer has.
+#[test]
+fn a_settings_file_with_a_removed_entry_still_loads() {
+    let dir = TempDir::new("old-settings");
+    std::fs::write(
+        dir.0.join("settings.toml"),
+        "text_speed = \"fast\"\ndays_away = 7\nbattle_speed = \"slow\"\n",
+    )
+    .unwrap();
+    let app = boot(&dir);
+    assert_eq!(app.ctx.settings.text_speed, "fast");
+    assert_eq!(app.ctx.settings.battle_speed, "slow");
+}
+
 #[test]
 fn keys_from_a_file_are_cleaned_up() {
     let dir = TempDir::new("keys-file");
@@ -254,9 +272,27 @@ fn a_key_of_another_action_swaps_or_moves_and_never_leaves_one_without_keys() {
     open_controls(&mut app);
     down(&mut app, row(Act::Inventory));
 
-    // In place of I: M was the map's, the map takes I.
+    // In place of I: M is the map's. Asked whether to swap them, no leaves both as they are.
     press(&mut app, KeyCode::Enter);
     press(&mut app, KeyCode::Char('m'));
+    let taken = Ask::Take {
+        name: "m".into(),
+        other: Act::Map,
+    };
+    assert_eq!(controls(&app).ask(), Some(&taken));
+    let text = demo::text(&demo::render(&app, 133, 50));
+    assert!(
+        text.contains("M is already a key of Map. Swap them?"),
+        "{text}"
+    );
+    press(&mut app, KeyCode::Down);
+    press(&mut app, KeyCode::Enter);
+    assert_eq!(controls(&app).ask(), None);
+    assert!(!controls(&app).changed(&app));
+    // Yes: the map takes I.
+    press(&mut app, KeyCode::Enter);
+    press(&mut app, KeyCode::Char('m'));
+    press(&mut app, KeyCode::Enter);
     let draft = controls(&app).draft();
     assert_eq!(keys(draft, Act::Inventory), ["m"]);
     assert_eq!(keys(draft, Act::Map), ["i"]);
@@ -269,6 +305,12 @@ fn a_key_of_another_action_swaps_or_moves_and_never_leaves_one_without_keys() {
     press(&mut app, KeyCode::Right);
     press(&mut app, KeyCode::Enter);
     press(&mut app, KeyCode::Char('c'));
+    let text = demo::text(&demo::render(&app, 133, 50));
+    assert!(
+        text.contains("C is already a key of Status. Move it here?"),
+        "{text}"
+    );
+    press(&mut app, KeyCode::Enter);
     let draft = controls(&app).draft();
     assert_eq!(keys(draft, Act::Inventory), ["m", "c"]);
     assert!(keys(draft, Act::Character).is_empty());
@@ -316,18 +358,76 @@ fn a_key_of_another_action_swaps_or_moves_and_never_leaves_one_without_keys() {
     press(&mut app, KeyCode::Enter);
     press(&mut app, KeyCode::Esc);
     assert!(!controls(&app).listening());
-    assert!(matches!(app.stack.last(), Some(Mode::Controls(_))));
+    assert!(matches!(app.stack.last(), Some(Mode::Settings(_))));
+}
 
-    // Back with changes not applied asks once, then leaves them.
+/// Items' only key, I, becomes N, not applied yet.
+fn change_a_key(app: &mut App) {
+    open_controls(app);
+    down(app, row(Act::Inventory));
+    press(app, KeyCode::Enter);
+    press(app, KeyCode::Char('n'));
+    assert!(controls(app).changed(app));
+}
+
+#[test]
+fn leaving_with_changes_asks_whether_to_apply_drop_or_stay() {
+    // Which answer, whether it leaves, and whose key N is after.
+    for (answer, leaves, n) in [
+        (0, true, Some(Act::Inventory)),
+        (1, true, None),
+        (2, false, None),
+    ] {
+        let mut app = App::new(Ctx::boot(None).expect("content loads"));
+        change_a_key(&mut app);
+        press(&mut app, KeyCode::Esc);
+        assert_eq!(controls(&app).ask(), Some(&Ask::Leave));
+        let text = demo::text(&demo::render(&app, 133, 50));
+        for a in ["Apply", "Drop the changes", "Stay here"] {
+            assert!(text.contains(a), "{a}\n{text}");
+        }
+        down(&mut app, answer);
+        press(&mut app, KeyCode::Enter);
+        let there = matches!(app.stack.last(), Some(Mode::Settings(_)));
+        assert_eq!(there, !leaves, "answer {answer}");
+        assert_eq!(char_act(&app, 'n'), n, "answer {answer}");
+        if there {
+            assert!(controls(&app).changed(&app), "the changes are still there");
+        }
+    }
+    // With nothing changed, Esc just leaves.
+    let mut app = App::new(Ctx::boot(None).expect("content loads"));
+    open_controls(&mut app);
     press(&mut app, KeyCode::Esc);
-    assert!(matches!(app.stack.last(), Some(Mode::Controls(_))));
-    assert_eq!(
-        controls(&app).note(),
-        Some("Changes not applied. Esc again to leave without them.")
-    );
-    press(&mut app, KeyCode::Esc);
-    assert!(!matches!(app.stack.last(), Some(Mode::Controls(_))));
-    assert_eq!(app.ctx.keys, app.ctx.default_keys, "nothing applied");
+    assert!(!matches!(app.stack.last(), Some(Mode::Settings(_))));
+}
+
+#[test]
+fn apply_works_only_with_something_to_apply() {
+    let mut app = App::new(Ctx::boot(None).expect("content loads"));
+    open_controls(&mut app);
+    // Reset is the last row: past it, the sections again.
+    down(&mut app, RESET + 1);
+    press(&mut app, KeyCode::Right);
+    let section = |app: &App| match app.stack.last() {
+        Some(Mode::Settings(s)) => s.section(),
+        _ => panic!("the settings are not on top"),
+    };
+    assert_eq!(section(&app), Section::Game);
+    let applies = |app: &App| {
+        let _ = demo::render(app, 133, 50);
+        let what = 1000 + APPLY * code2quest::input::MAX_KEYS;
+        app.hits
+            .borrow()
+            .iter()
+            .any(|(_, c)| *c == Click::Pick(what))
+    };
+    app.stack.pop();
+    open_controls(&mut app);
+    assert!(!applies(&app), "nothing to click either");
+    app.stack.pop();
+    change_a_key(&mut app);
+    assert!(applies(&app));
 }
 
 #[test]
@@ -341,6 +441,13 @@ fn reset_brings_back_the_default_keys_once_applied() {
     assert_eq!(keys(controls(&app).draft(), Act::Inventory), ["n"]);
 
     down(&mut app, RESET);
+    press(&mut app, KeyCode::Enter);
+    // It asks first, no under the cursor.
+    assert_eq!(controls(&app).ask(), Some(&Ask::Reset));
+    press(&mut app, KeyCode::Enter);
+    assert_eq!(keys(controls(&app).draft(), Act::Inventory), ["n"]);
+    press(&mut app, KeyCode::Enter);
+    press(&mut app, KeyCode::Up);
     press(&mut app, KeyCode::Enter);
     assert_eq!(controls(&app).draft(), &app.ctx.default_keys);
     assert_eq!(
@@ -357,7 +464,7 @@ fn reset_brings_back_the_default_keys_once_applied() {
 }
 
 #[test]
-fn the_settings_open_the_controls_screen_from_their_last_row() {
+fn the_title_and_the_menu_open_the_same_controls() {
     let mut app = App::new(Ctx::boot(None).expect("content loads"));
     assert!(matches!(app.stack.last(), Some(Mode::Title(_))));
     let settings = title::Title::entries(&app)
@@ -366,17 +473,98 @@ fn the_settings_open_the_controls_screen_from_their_last_row() {
         .unwrap();
     down(&mut app, settings);
     press(&mut app, KeyCode::Enter);
-    let q = std::mem::take(&mut app.queue);
-    app.stack.extend(q);
-    assert!(matches!(app.stack.last(), Some(Mode::Settings(_))));
-    // Text speed, battle speed, effects, days away, language, AI, then the keys.
-    down(&mut app, 6);
-    press(&mut app, KeyCode::Enter);
-    let q = std::mem::take(&mut app.queue);
-    app.stack.extend(q);
+    let table = |app: &App| {
+        let text = demo::text(&demo::render(app, 133, 50));
+        for t in [
+            "Game",
+            "Audio and graphics",
+            "Controls",
+            "Talk, open, confirm",
+            "Restore the defaults",
+            "Apply changes",
+            "Up and Down: choose",
+            "Left and Right: change",
+            "Esc: back",
+        ] {
+            assert!(text.contains(t), "{t}\n{text}");
+        }
+    };
+    // From the first section to the last, one to the left.
+    press(&mut app, KeyCode::Left);
+    table(&app);
     assert!(controls(&app).draft() == &app.ctx.keys);
     press(&mut app, KeyCode::Esc);
-    assert!(matches!(app.stack.last(), Some(Mode::Settings(_))));
+    assert!(matches!(app.stack.last(), Some(Mode::Title(_))));
+
+    let mut app = demo::village(Ctx::boot(None).expect("content loads"));
+    let menu = Menu::open(&app, Page::Keys);
+    app.stack.push(Mode::Menu(Box::new(menu)));
+    press(&mut app, KeyCode::Enter);
+    assert!(controls(&app).draft() == &app.ctx.keys);
+    table(&app);
+}
+
+/// Every section and every question, at the sizes people play at, in both languages: the
+/// sections, the buttons and the keys at the foot are always there, whole.
+#[test]
+fn nothing_of_the_settings_is_cut_at_any_size() {
+    for lang in ["en", "it"] {
+        let mut ctx = Ctx::boot(None).expect("content loads");
+        ctx.set_settings(Settings {
+            language: lang.into(),
+            ..Settings::default()
+        });
+        let mut app = demo::village(ctx);
+        let it = lang == "it";
+        let t = |en: &'static str, italian: &'static str| if it { italian } else { en };
+        for (w, h) in [(1280, 720), (1366, 640), (1920, 950), (800, 600)] {
+            let (cols, rows, _) = code2quest::web::proto::grid_for(w, h, 100, 0);
+            for full in [true, false] {
+                for section in [Section::Game, Section::Picture, Section::Controls] {
+                    if !full {
+                        let menu = Menu::open(&app, Page::Settings);
+                        app.stack.push(Mode::Menu(Box::new(menu)));
+                    }
+                    let s = SettingsUi::at(&app, section, full);
+                    app.stack.push(Mode::Settings(Box::new(s)));
+                    press(&mut app, KeyCode::Down);
+                    let text = demo::text(&demo::render(&app, cols, rows));
+                    let mut want = vec![
+                        t("Game", "Gioco"),
+                        t("Audio and graphics", "Audio e grafica"),
+                        t("Controls", "Comandi"),
+                        t("Up and Down: choose", "Su e Giù: scegli"),
+                        t("Left and Right: change", "Sinistra e Destra: cambia"),
+                        t("Esc: back", "Esc: indietro"),
+                        t(" Back ", " Indietro "),
+                    ];
+                    if section == Section::Controls {
+                        want.extend([
+                            t("Restore the defaults", "Ripristina predefiniti"),
+                            t("Apply changes", "Applica modifiche"),
+                        ]);
+                        // Every key of an action has its place, up to the last one.
+                        let first = 1000 + row(Act::Cancel) * MAX_KEYS;
+                        let places = app
+                            .hits
+                            .borrow()
+                            .iter()
+                            .filter(|(r, c)| {
+                                r.width >= 11
+                                    && matches!(c, Click::Pick(n)
+                                        if (first..first + MAX_KEYS).contains(n))
+                            })
+                            .count();
+                        assert_eq!(places, MAX_KEYS, "{lang} {w}x{h} full {full}");
+                    }
+                    for x in want {
+                        assert!(text.contains(x), "{lang} {w}x{h} {section:?}: {x}\n{text}");
+                    }
+                    app.stack.truncate(1);
+                }
+            }
+        }
+    }
 }
 
 /// Every action is looked up in one keymap, whatever the screen: a key of two actions would

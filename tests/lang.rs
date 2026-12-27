@@ -200,7 +200,7 @@ fn the_settings_switch_the_language_at_once() {
     // Title: New Game, Settings, ...
     app.press(Act::Down);
     app.press(Act::Confirm);
-    for _ in 0..4 {
+    for _ in 0..3 {
         app.press(Act::Down);
     }
     app.press(Act::Right);
@@ -218,7 +218,7 @@ fn the_settings_switch_the_language_at_once() {
     // Auto follows the system's or the browser's language. The title cursor is still on
     // Settings.
     app.press(Act::Confirm);
-    for _ in 0..4 {
+    for _ in 0..3 {
         app.press(Act::Down);
     }
     app.press(Act::Right);

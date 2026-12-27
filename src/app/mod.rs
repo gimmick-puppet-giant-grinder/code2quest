@@ -10,6 +10,7 @@ pub mod aisettings;
 pub mod banner;
 pub mod battle;
 pub mod controls;
+pub mod create;
 pub mod demo;
 pub mod explore;
 pub mod follow;
@@ -17,6 +18,7 @@ mod kit;
 pub mod mapdraw;
 pub mod menu;
 pub mod night;
+pub mod options;
 pub mod settings;
 mod sidebar;
 pub mod talk;
@@ -394,6 +396,15 @@ pub struct Pending {
     pub backdrop: Option<String>,
 }
 
+/// What a click on a place does.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Click {
+    /// The same as this key.
+    Key(Act),
+    /// Picks this among the choices of the screen on top, which numbers them itself.
+    Pick(usize),
+}
+
 /// What a mode wants after handling a key or a tick.
 pub enum Flow {
     Stay,
@@ -412,23 +423,20 @@ pub enum Mode {
     Prompt(town::Prompt),
     Battle(Box<battle::BattleUi>),
     Card(Card),
-    Settings(menu::SettingsUi),
+    Settings(Box<options::SettingsUi>),
     AiSettings(aisettings::AiSettings),
-    Controls(Box<controls::Controls>),
 }
 
 impl Mode {
     /// Full-screen modes hide everything below them.
     fn opaque(&self) -> bool {
         match self {
-            Mode::Title(_) | Mode::Explore | Mode::Battle(_) => true,
-            Mode::Create(c) => !c.in_story(),
+            Mode::Title(_) | Mode::Create(_) | Mode::Explore | Mode::Battle(_) => true,
             Mode::Card(c) => c.kind.full_screen(),
             Mode::Talk(t) => t.full_screen(),
             Mode::Slots(s) => s.full_screen,
             Mode::Settings(s) => s.full_screen,
             Mode::AiSettings(s) => s.full_screen,
-            Mode::Controls(c) => c.full_screen,
             _ => false,
         }
     }
@@ -453,9 +461,16 @@ impl Mode {
             Mode::Prompt(p) => p.key(app, act),
             Mode::Battle(b) => b.key(app, act),
             Mode::Card(c) => c.key(app, act),
-            Mode::Settings(s) => s.key(app, act),
+            Mode::Settings(s) => s.key(app, act, key),
             Mode::AiSettings(s) => s.key(app, act, key),
-            Mode::Controls(c) => c.key(app, act, key),
+        }
+    }
+
+    fn pick(&mut self, app: &mut App, what: usize) -> Flow {
+        match self {
+            Mode::Create(c) => c.pick(app, what),
+            Mode::Settings(s) => s.pick(app, what),
+            _ => Flow::Stay,
         }
     }
 
@@ -494,7 +509,6 @@ impl Mode {
             Mode::Card(c) => c.draw(app, buf, area),
             Mode::Settings(s) => s.draw(app, buf, area),
             Mode::AiSettings(s) => s.draw(app, buf, area),
-            Mode::Controls(c) => c.draw(app, buf, area),
         }
     }
 }
@@ -745,7 +759,7 @@ pub struct App {
     /// Where pixel art goes: images under the text grid.
     pub surface: crate::render::surface::Surface,
     /// What can be clicked on the screen last drawn, and the action a click there presses.
-    pub hits: std::cell::RefCell<Vec<(Rect, Act)>>,
+    pub hits: std::cell::RefCell<Vec<(Rect, Click)>>,
     /// What the page should do next, online; it takes it when it reads it.
     pub page_ask: Option<PageAsk>,
     /// A scene change (another map, a battle, the map after it) fading through black.
@@ -896,14 +910,19 @@ impl App {
     /// A click on cell (`x`, `y`): whatever can be clicked there on the screen last drawn
     /// does what its key does. Anywhere else a click does nothing.
     pub fn click(&mut self, x: u16, y: u16) {
-        let act = self
+        let click = self
             .hits
             .borrow()
             .iter()
             .find(|(r, _)| r.contains((x, y).into()))
-            .map(|(_, a)| *a);
-        if let Some(a) = act {
-            self.press(a);
+            .map(|(_, c)| *c);
+        match click {
+            Some(Click::Key(a)) => self.press(a),
+            Some(Click::Pick(i)) => {
+                self.ctx.enter_lang();
+                self.with_top(|m, app| m.pick(app, i));
+            }
+            None => {}
         }
     }
 
@@ -990,7 +1009,7 @@ impl App {
             .iter()
             .rev()
             .find(|m| m.opaque())
-            .is_some_and(|m| matches!(m, Mode::Talk(_)))
+            .is_some_and(|m| matches!(m, Mode::Talk(_) | Mode::Create(_)))
     }
 
     fn with_top(&mut self, f: impl FnOnce(&mut Mode, &mut App) -> Flow) {

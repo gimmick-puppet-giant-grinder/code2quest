@@ -5,14 +5,14 @@ use super::kit::{
     AMBER, CARD, CARD_HI, EDGE, LINE, SEA, bar, big_text, cap, hp_color, key_cap, on, portrait,
     style, wrap,
 };
-use super::settings::{self, BATTLE_SPEEDS, TEXT_SPEEDS};
+use super::options::{Section, SettingsUi};
 use super::talk::Talk;
 use super::town::{Prompt, PromptKind};
 use super::{App, Flow, Mode, view};
 use crate::content::script::QuestPhase;
 use crate::content::{ItemKind, SkillKind, Slot, Target};
 use crate::input::Act;
-use crate::lang::{Lang, tr, trf};
+use crate::lang::{tr, trf};
 use crate::render::png::{CH, CW};
 use crate::render::{Canvas, Rgb};
 use crate::ui::icons::{Icon, ink as icon_ink};
@@ -156,7 +156,20 @@ impl Page {
 
     /// Whether the page has something to choose, so Enter on the list moves into it.
     fn interactive(self) -> bool {
-        !matches!(self, Page::Map | Page::Keys | Page::Quit)
+        !matches!(self, Page::Map | Page::Quit)
+    }
+
+    /// Whether the page is the settings, which open over the menu: a screen of their own.
+    fn is_settings(self) -> bool {
+        matches!(self, Page::Settings | Page::Keys)
+    }
+
+    /// The section the settings open on from here.
+    fn section(self) -> Section {
+        match self {
+            Page::Keys => Section::Controls,
+            _ => Section::Game,
+        }
     }
 }
 
@@ -216,7 +229,6 @@ pub struct Menu {
     note: String,
     /// Opened with a shortcut: Esc closes instead of going back to the list.
     direct: bool,
-    settings: SettingsUi,
 }
 
 impl Menu {
@@ -232,14 +244,13 @@ impl Menu {
     pub fn open(_app: &App, page: Page) -> Menu {
         Menu {
             page,
-            nav: !page.interactive(),
+            nav: !page.interactive() || page.is_settings(),
             cursor: 0,
             member: 0,
             tab: 0,
             sub: Sub::None,
             note: String::new(),
             direct: true,
-            settings: SettingsUi::new(false),
         }
     }
 
@@ -272,7 +283,6 @@ impl Menu {
         self.cursor = 0;
         self.tab = 0;
         self.note.clear();
-        self.settings = SettingsUi::new(false);
     }
 
     fn nav_key(&mut self, app: &mut App, act: Option<Act>) -> Flow {
@@ -294,6 +304,10 @@ impl Menu {
                         tr("Quit to title"),
                     )))
                 }
+                p if p.is_settings() => {
+                    let ui = SettingsUi::at(app, p.section(), false);
+                    app.queue.push(Mode::Settings(Box::new(ui)));
+                }
                 p if p.interactive() => self.nav = false,
                 _ => {}
             },
@@ -301,7 +315,7 @@ impl Menu {
                 // A page's own key jumps to it.
                 if let Some(p) = PAGES.iter().find(|p| p.shortcut() == Some(a)) {
                     self.show(*p);
-                    self.nav = !p.interactive();
+                    self.nav = !p.interactive() || p.is_settings();
                 }
             }
             None => {}
@@ -321,10 +335,6 @@ impl Menu {
         }
         if matches!(act, Some(Act::Menu)) && self.sub == Sub::None {
             return Flow::Close;
-        }
-        if self.page == Page::Settings {
-            self.settings.key(app, act);
-            return Flow::Stay;
         }
         // Sub-choices first.
         match self.sub.clone() {
@@ -638,8 +648,9 @@ impl Menu {
             Page::World => self.draw_world(app, buf, body),
             Page::Map => self.draw_map(app, buf, body),
             Page::Save => self.draw_save(app, buf, body),
-            Page::Settings => self.settings.draw_page(app, buf, body, !self.nav),
-            Page::Keys => draw_keys(app, buf, body),
+            Page::Settings | Page::Keys => {
+                SettingsUi::at(app, self.page.section(), false).draw_page(app, buf, body, false)
+            }
             Page::Quit => {
                 buf.set_stringn(
                     body.x,
@@ -711,7 +722,6 @@ impl Menu {
                 _ => vec![back],
             },
             Page::Save => vec![(enter, tr("Save here")), back],
-            Page::Settings => vec![(sides, tr("Change")), back],
             _ => vec![back],
         }
     }
@@ -2515,20 +2525,6 @@ pub(super) fn hints(app: &App, buf: &mut Buffer, r: Rect, items: &[(Vec<String>,
     }
 }
 
-/// The keys and what they do, as the help card lists them.
-fn draw_keys(app: &App, buf: &mut Buffer, area: Rect) {
-    let card = super::explore::help_card(app);
-    for (k, line) in card.lines.iter().enumerate().take(usize::from(area.height)) {
-        buf.set_stringn(
-            area.x,
-            area.y + k as u16,
-            line,
-            usize::from(area.width),
-            style(TEXT),
-        );
-    }
-}
-
 /// The items in the bag that the Items page's tab `tab` shows.
 fn tab_items(app: &App, tab: usize) -> Vec<String> {
     let content = &app.ctx.content;
@@ -3061,354 +3057,4 @@ fn bestiary(app: &App) -> Vec<String> {
         }
     }
     list
-}
-
-/// A speed setting as the player reads it.
-fn speed_name(speed: &str) -> &'static str {
-    match speed {
-        "slow" => tr("slow"),
-        "fast" => tr("fast"),
-        "instant" => tr("instant"),
-        _ => tr("normal"),
-    }
-}
-
-/// The settings screen.
-pub struct SettingsUi {
-    cursor: usize,
-    pub full_screen: bool,
-}
-
-#[derive(Clone, Copy, PartialEq, Eq, Debug)]
-enum Row {
-    TextSpeed,
-    BattleSpeed,
-    Effects,
-    Away,
-    Language,
-    Ai,
-    Export,
-    Import,
-    Controls,
-}
-
-/// The rows of the settings screen. The online version has no AI yet, and its saves go in and
-/// out of the browser as files.
-fn settings_rows() -> &'static [Row] {
-    use Row::*;
-    if cfg!(target_arch = "wasm32") {
-        &[
-            TextSpeed,
-            BattleSpeed,
-            Effects,
-            Away,
-            Language,
-            Export,
-            Import,
-            Controls,
-        ]
-    } else {
-        &[
-            TextSpeed,
-            BattleSpeed,
-            Effects,
-            Away,
-            Language,
-            Ai,
-            Controls,
-        ]
-    }
-}
-
-impl Row {
-    /// What the setting does, in a line or two.
-    fn help(self) -> String {
-        let text = match self {
-            Row::TextSpeed => tr(
-                "How fast the words of a conversation appear. Enter always shows the rest of a line at once.",
-            ),
-            Row::BattleSpeed => tr("How long each move of a battle stays on screen."),
-            Row::Effects => {
-                tr("Fades between scenes, flashes and shaking. Off makes every change immediate.")
-            }
-            Row::Away => {
-                let hours = settings::AWAY_SECONDS_PER_DAY / 3600;
-                return trf(
-                    "While the game is closed, a day passes for every {hours} hours away, up to this many: factions trade, prices change and rumours spread.",
-                    &[("hours", &hours.to_string())],
-                );
-            }
-            Row::Language => tr("The game's language. Auto follows your system or browser."),
-            Row::Ai => tr(
-                "An optional language model that gives people their own words. Enter to set it up.",
-            ),
-            Row::Export => {
-                tr("Every save in a file, to keep a copy or to play in another browser.")
-            }
-            Row::Import => tr("Saves from a file exported before."),
-            Row::Controls => tr("The keys for each action. Enter to change them."),
-        };
-        text.into()
-    }
-
-    fn label(self) -> &'static str {
-        match self {
-            Row::TextSpeed => tr("Text speed"),
-            Row::BattleSpeed => tr("Battle speed"),
-            Row::Effects => tr("Effects"),
-            Row::Away => tr("World while away"),
-            Row::Language => tr("Language"),
-            Row::Ai => tr("AI"),
-            Row::Export => tr("Export saves"),
-            Row::Import => tr("Import saves"),
-            Row::Controls => tr("Controls"),
-        }
-    }
-}
-
-impl SettingsUi {
-    pub fn new(full_screen: bool) -> SettingsUi {
-        SettingsUi {
-            cursor: 0,
-            full_screen,
-        }
-    }
-
-    pub fn key(&mut self, app: &mut App, act: Option<Act>) -> Flow {
-        let rows = settings_rows();
-        let n = rows.len();
-        match act {
-            Some(Act::Cancel | Act::Menu) => return Flow::Close,
-            Some(Act::Up) => self.cursor = (self.cursor + n - 1) % n,
-            Some(Act::Down) => self.cursor = (self.cursor + 1) % n,
-            Some(Act::Left | Act::Right | Act::Confirm) => {
-                let d = if act == Some(Act::Left) { -1 } else { 1 };
-                let mut s = app.ctx.settings.clone();
-                match rows[self.cursor] {
-                    Row::TextSpeed => {
-                        s.text_speed = settings::cycle(&s.text_speed, &TEXT_SPEEDS, d)
-                    }
-                    Row::BattleSpeed => {
-                        s.battle_speed = settings::cycle(&s.battle_speed, &BATTLE_SPEEDS, d)
-                    }
-                    Row::Effects => s.effects = !s.effects,
-                    Row::Language => {
-                        s.language = settings::cycle(&s.language, &settings::LANGUAGES, d)
-                    }
-                    Row::Away => {
-                        let i = settings::DAYS_AWAY
-                            .iter()
-                            .position(|v| *v == s.days_away)
-                            .unwrap_or(0) as i32;
-                        let n = settings::DAYS_AWAY.len() as i32;
-                        s.days_away = settings::DAYS_AWAY[(i + d).rem_euclid(n) as usize];
-                    }
-                    Row::Ai => {
-                        app.queue
-                            .push(Mode::AiSettings(super::aisettings::AiSettings::new(
-                                self.full_screen,
-                            )));
-                        return Flow::Stay;
-                    }
-                    Row::Export => {
-                        let any = app
-                            .ctx
-                            .store
-                            .as_ref()
-                            .and_then(|st| st.latest().ok().flatten())
-                            .is_some();
-                        if any {
-                            app.page_ask = Some(super::PageAsk::Export);
-                        } else {
-                            app.toast(tr("No saves to export yet."));
-                        }
-                        return Flow::Stay;
-                    }
-                    Row::Import => {
-                        app.page_ask = Some(super::PageAsk::Import);
-                        return Flow::Stay;
-                    }
-                    Row::Controls => {
-                        let c = super::controls::Controls::new(app, self.full_screen);
-                        app.queue.push(Mode::Controls(Box::new(c)));
-                        return Flow::Stay;
-                    }
-                }
-                app.set_settings(s);
-            }
-            _ => {}
-        }
-        Flow::Stay
-    }
-
-    pub fn draw(&self, app: &App, buf: &mut Buffer, area: Rect) {
-        let t = &app.ctx.theme;
-        if self.full_screen {
-            buf.set_style(area, t.base());
-        }
-        let rect = ui::centered(area, area.width.min(96), area.height.min(34));
-        let inner = t.frame(buf, rect, tr("Settings"));
-        let inner = Rect::new(
-            inner.x + 1,
-            inner.y + 1,
-            inner.width.saturating_sub(2),
-            inner.height.saturating_sub(1),
-        );
-        self.draw_page(app, buf, inner, true);
-    }
-
-    /// The settings in their groups: choices side by side, values between arrows, buttons;
-    /// under them, what the chosen setting does. `focused`: the keys are on this page.
-    pub fn draw_page(&self, app: &App, buf: &mut Buffer, area: Rect, focused: bool) {
-        let s = &app.ctx.settings;
-        let rows = settings_rows();
-        let groups: Vec<(&str, Vec<Row>)> = [
-            (
-                tr("Game"),
-                vec![Row::TextSpeed, Row::BattleSpeed, Row::Effects],
-            ),
-            (tr("World"), vec![Row::Away]),
-            (tr("Language"), vec![Row::Language, Row::Ai]),
-            (tr("Saves"), vec![Row::Export, Row::Import]),
-            (tr("Keyboard"), vec![Row::Controls]),
-        ]
-        .into_iter()
-        .map(|(g, rs)| {
-            (
-                g,
-                rs.into_iter()
-                    .filter(|r| rows.contains(r))
-                    .collect::<Vec<_>>(),
-            )
-        })
-        .filter(|(_, rs)| !rs.is_empty())
-        .collect();
-        let tall = groups.len() * 2 + rows.len() * 2 + 4;
-        let step: u16 = if usize::from(area.height) >= tall {
-            2
-        } else {
-            1
-        };
-        let label_w = rows
-            .iter()
-            .map(|r| r.label().chars().count())
-            .max()
-            .unwrap_or(0) as u16;
-        let val_x = area.x + 2 + (label_w + 4).max(24).min(area.width / 2);
-        let language = match Lang::parse(&s.language) {
-            Some(l) => l.name().to_string(),
-            None => trf(
-                "Auto ({language})",
-                &[("language", app.ctx.system_lang.name())],
-            ),
-        };
-        let mut y = area.y;
-        for (title, group) in &groups {
-            if y >= area.bottom() {
-                return;
-            }
-            buf.set_string(area.x, y, *title, style(GOLD));
-            y += 1;
-            let card =
-                Rect::new(area.x, y, area.width, group.len() as u16 * step).intersection(area);
-            buf.set_style(card, on(TEXT, CARD));
-            for row in group {
-                if y >= area.bottom() {
-                    return;
-                }
-                let k = rows.iter().position(|r| r == row).unwrap_or(0);
-                let here = focused && k == self.cursor;
-                let bg = if here { CARD_HI } else { CARD };
-                if here {
-                    buf.set_style(Rect::new(area.x, y, area.width, 1), on(TEXT, bg));
-                    let mut mark = Canvas::new(CW, CH, bg);
-                    mark.fill_rect(0, 0, 2, CH as i32, GOLD);
-                    app.surface
-                        .paint_fine(buf, Rect::new(area.x, y, 1, 1), &mark);
-                }
-                buf.set_string(
-                    area.x + 2,
-                    y,
-                    row.label(),
-                    on(if here { LEMON } else { TEXT }, bg),
-                );
-                let choices = |buf: &mut Buffer, opts: &[(&str, bool)]| {
-                    let mut x = val_x;
-                    for (name, on_it) in opts {
-                        let text = format!(" {name} ");
-                        let w = text.chars().count() as u16;
-                        if x + w > area.right() {
-                            break;
-                        }
-                        let st = if *on_it {
-                            on(LEMON, PILL)
-                        } else {
-                            on(DIM, LINE)
-                        };
-                        buf.set_string(x, y, &text, st);
-                        x += w + 1;
-                    }
-                };
-                let arrows = |buf: &mut Buffer, value: &str| {
-                    buf.set_stringn(
-                        val_x,
-                        y,
-                        format!("◂ {value} ▸"),
-                        usize::from(area.right().saturating_sub(val_x)),
-                        on(RUNE, bg),
-                    );
-                };
-                match row {
-                    Row::TextSpeed => choices(
-                        buf,
-                        &TEXT_SPEEDS.map(|v| (speed_name(v), v == s.text_speed)),
-                    ),
-                    Row::BattleSpeed => choices(
-                        buf,
-                        &BATTLE_SPEEDS.map(|v| (speed_name(v), v == s.battle_speed)),
-                    ),
-                    Row::Effects => choices(buf, &[(tr("on"), s.effects), (tr("off"), !s.effects)]),
-                    Row::Away => arrows(
-                        buf,
-                        &match s.days_away {
-                            0 => tr("off").to_string(),
-                            1 => tr("up to 1 day").to_string(),
-                            n => trf("up to {n} days", &[("n", &n.to_string())]),
-                        },
-                    ),
-                    Row::Language => arrows(buf, &language),
-                    Row::Ai => arrows(buf, &app.ai.status()),
-                    Row::Export | Row::Import | Row::Controls => {
-                        let (text, icon) = match row {
-                            Row::Export => (tr("to a file"), Icon::Scroll),
-                            Row::Import => (tr("from a file"), Icon::Scroll),
-                            _ => (tr("change keys"), Icon::Keycap),
-                        };
-                        let w = text.chars().count() as u16 + 5;
-                        buf.set_style(Rect::new(val_x, y, w, 1), on(TEXT, PILL));
-                        app.surface
-                            .paint_fine(buf, Rect::new(val_x, y, 2, 1), &icon.canvas(PILL));
-                        buf.set_string(val_x + 3, y, text, on(TEXT, PILL));
-                    }
-                }
-                y += step;
-            }
-            y += 1;
-        }
-        // What the chosen setting does.
-        let help = rows[self.cursor.min(rows.len() - 1)].help();
-        let lines = wrap(&help, usize::from(area.width.saturating_sub(6)));
-        let box_h = lines.len() as u16 + 2;
-        if focused && y + box_h <= area.bottom() {
-            buf.set_style(Rect::new(area.x, y, area.width, box_h), on(TEXT, CARD));
-            app.surface.paint_fine(
-                buf,
-                Rect::new(area.x + 1, y + 1, 2, 1),
-                &Icon::Help.canvas(CARD),
-            );
-            for (k, l) in lines.iter().enumerate() {
-                buf.set_string(area.x + 4, y + 1 + k as u16, l, on(TEXT, CARD));
-            }
-        }
-    }
 }

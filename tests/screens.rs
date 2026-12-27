@@ -1,5 +1,5 @@
 //! Windows keep their share of the screen: on every screen the browser may run on, the grid
-//! the page picks still gives the character creator and the menu most of the room.
+//! the page picks still gives the menu most of the room.
 
 use code2quest::app::{Ctx, demo};
 use code2quest::web::proto::grid_for;
@@ -48,17 +48,10 @@ fn window(buf: &Buffer, title: &str) -> (u16, u16) {
 #[test]
 fn windows_keep_their_share_of_every_screen() {
     let ctx = || Ctx::boot(None).expect("content loads");
-    let creator = demo::screen(ctx(), "create");
     let menu = demo::screen(ctx(), "menu");
     for (sw, sh, ratio) in SCREENS {
         let (cols, rows, _) = grid_for(sw, sh, ratio, 0);
         let pct = |part: u16, whole: u16| u32::from(part) * 100 / u32::from(whole);
-
-        let (w, h) = window(&demo::render(&creator, cols, rows), "A New Traveller");
-        assert!(
-            pct(w, cols) >= 70 && pct(h, rows) >= 70,
-            "{sw}x{sh}: creator {w}x{h} on {cols}x{rows}"
-        );
 
         let (w, h) = window(&demo::render(&menu, cols, rows), "Menu");
         assert!(

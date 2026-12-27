@@ -12,8 +12,6 @@ pub struct Settings {
     pub text_speed: String,
     pub battle_speed: String,
     pub effects: bool,
-    /// At most this many game days pass while the game is closed (0 turns it off).
-    pub days_away: u32,
     /// `auto` (the system's or browser's language), or a language code (`en`, `it`).
     pub language: String,
     /// The first-steps card (which keys walk, talk and open the menu) was read and closed.
@@ -33,7 +31,6 @@ impl Default for Settings {
             text_speed: "normal".into(),
             battle_speed: "normal".into(),
             effects: true,
-            days_away: 3,
             language: "auto".into(),
             guide_seen: false,
             panel: true,
@@ -45,10 +42,7 @@ impl Default for Settings {
 /// The choices offered for each setting, in cycling order.
 pub const TEXT_SPEEDS: [&str; 4] = ["slow", "normal", "fast", "instant"];
 pub const BATTLE_SPEEDS: [&str; 3] = ["slow", "normal", "fast"];
-pub const DAYS_AWAY: [u32; 4] = [0, 1, 3, 7];
 pub const LANGUAGES: [&str; 3] = ["auto", "en", "it"];
-/// Real time away that counts as one game day of the world moving on.
-pub const AWAY_SECONDS_PER_DAY: u64 = 8 * 3600;
 
 impl Settings {
     pub fn load(dir: Option<&Path>) -> Settings {
@@ -106,9 +100,6 @@ impl Settings {
         pick(&mut self.text_speed, &TEXT_SPEEDS, "normal");
         pick(&mut self.battle_speed, &BATTLE_SPEEDS, "normal");
         pick(&mut self.language, &LANGUAGES, "auto");
-        if !DAYS_AWAY.contains(&self.days_away) {
-            self.days_away = 3;
-        }
         // Unknown actions and keys are dropped, each key is kept once, and no action has
         // more than `MAX_KEYS`.
         let mut seen = std::collections::BTreeSet::new();
@@ -123,12 +114,6 @@ impl Settings {
             !keys.is_empty() || !crate::input::Act::parse(name).is_some_and(|a| a.essential())
         });
         self
-    }
-
-    /// Game days the world moves on after `seconds` of real time away: one per eight hours,
-    /// never more than the player allows.
-    pub fn days_for(&self, seconds: u64) -> u64 {
-        (seconds / AWAY_SECONDS_PER_DAY).min(u64::from(self.days_away))
     }
 
     /// The language chosen, or `system` when the choice is `auto`.
@@ -182,20 +167,10 @@ mod tests {
         std::fs::remove_dir_all(&dir).unwrap();
         assert_eq!(cycle("fast", &TEXT_SPEEDS, 1), "instant");
         assert_eq!(cycle("slow", &TEXT_SPEEDS, -1), "instant");
-        // Offline progression is bounded by the setting.
-        let s = Settings::default();
-        assert_eq!(s.days_for(7 * 3600), 0);
-        assert_eq!(s.days_for(17 * 3600), 2);
-        assert_eq!(s.days_for(400 * 24 * 3600), 3);
-        let off = Settings {
-            days_away: 0,
-            ..Settings::default()
-        };
-        assert_eq!(off.days_for(400 * 24 * 3600), 0);
     }
 
     #[test]
-    fn old_files_with_terminal_settings_still_load() {
+    fn old_files_with_settings_since_taken_away_still_load() {
         let dir = std::env::temp_dir().join(format!("c2q-settings-old-{}", std::process::id()));
         std::fs::create_dir_all(&dir).unwrap();
         std::fs::write(
@@ -205,7 +180,12 @@ mod tests {
         .unwrap();
         let s = Settings::load(Some(&dir));
         std::fs::remove_dir_all(&dir).unwrap();
-        assert_eq!(s.text_speed, "fast");
-        assert_eq!(s.days_away, 7);
+        assert_eq!(
+            s,
+            Settings {
+                text_speed: "fast".into(),
+                ..Settings::default()
+            }
+        );
     }
 }
