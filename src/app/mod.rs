@@ -212,18 +212,11 @@ pub struct Walk {
     pub frame: u32,
     /// A warp or exit to take when the step ends.
     pub then: Option<(String, i32, i32)>,
-    /// Started by a press of its own, not by a key still held from the step before.
-    pub fresh: bool,
-    /// The key came up: frames the step moves on each tick, so it ends in a few. 0 while
-    /// the key is down.
-    pub rush: u32,
-    /// Going back to the tile it left (`from` is then the tile it had stepped toward).
-    pub back: bool,
 }
 
-/// Frames a step takes out on the open land, where distances are long: 0.53 s, one art
-/// pixel a tick.
-pub const OVERWORLD_STEP_FRAMES: u32 = 16;
+/// Frames a step takes out on the open land, where distances are long: 0.27 s, two art
+/// pixels a tick.
+pub const OVERWORLD_STEP_FRAMES: u32 = 8;
 /// Frames a step takes in towns, interiors and dungeons: 0.13 s.
 pub const PLACE_STEP_FRAMES: u32 = 4;
 
@@ -271,7 +264,17 @@ pub struct Session {
     pub g: GameState,
     pub field: Field,
     pub walk: Option<Walk>,
+    /// The last direction pressed during the step in progress, taken at its end; not saved.
     pub queued: Option<Dir>,
+    /// The last other key pressed during the step in progress, done at its end; not saved.
+    pub command: Option<Act>,
+    /// Directions down when walking opened a scene or a message: they count no more until
+    /// they are let go. Not saved.
+    pub spent: Vec<Dir>,
+    /// Directions down as the party came from the map `left`: until they are let go they do
+    /// not lead back there. Not saved.
+    pub carried: Vec<Dir>,
+    pub left: String,
     /// Message history for the sidebar.
     pub log: VecDeque<String>,
     /// Cosmetic randomness (NPC wandering, dialogue variants); not saved.
@@ -348,6 +351,10 @@ impl Session {
             field,
             walk: None,
             queued: None,
+            command: None,
+            spent: Vec::new(),
+            carried: Vec::new(),
+            left: String::new(),
             log: VecDeque::new(),
             ui_rng,
             frames: 0,
@@ -863,6 +870,7 @@ impl App {
         {
             self.held.retain(|h| *h != a);
             self.held.push(a);
+            self.let_go(a);
         }
         self.with_top(|m, app| m.key(app, act, &key));
     }
@@ -876,34 +884,30 @@ impl App {
         if act == Act::Hasten {
             self.hasten_held = false;
         }
-        if self.held.contains(&act) {
-            self.held.retain(|h| *h != act);
-            // With no direction left down, the hero stops on the tile it stands on.
-            if self.held_dir().is_none()
-                && let Some(s) = self.session.as_mut()
-            {
-                explore::let_go(s);
-            }
-            // A step queued by this key must not outlast it.
-            if let Some(s) = self.session.as_mut()
-                && s.queued == explore::dir_of(Some(act))
-            {
-                s.queued = None;
-            }
+        self.held.retain(|h| *h != act);
+        self.let_go(act);
+    }
+
+    /// A direction was let go, or pressed anew: it counts in full again.
+    fn let_go(&mut self, act: Act) {
+        if let Some(d) = explore::dir_of(Some(act))
+            && let Some(s) = self.session.as_mut()
+        {
+            s.spent.retain(|x| *x != d);
+            s.carried.retain(|x| *x != d);
         }
     }
 
-    /// The direction being held: the last direction key still down.
-    pub fn held_dir(&self) -> Option<Dir> {
-        explore::dir_of(self.held.last().copied())
-    }
-
-    /// The window lost the focus: a key let go elsewhere never reports its release.
+    /// The window lost the focus: a key let go elsewhere never reports its release. A step in
+    /// progress ends as usual.
     pub fn keys_lost(&mut self) {
         self.held.clear();
         self.hasten_held = false;
         if let Some(s) = self.session.as_mut() {
-            explore::let_go(s);
+            s.queued = None;
+            s.command = None;
+            s.spent.clear();
+            s.carried.clear();
         }
     }
 
@@ -1102,6 +1106,13 @@ impl App {
         }
     }
 
+    /// Whether the chapter being played has not been opened yet.
+    fn chapter_due(&self) -> bool {
+        self.session.as_ref().is_some_and(|s| {
+            s.g.chapter > s.g.chapter_opened && self.ctx.content.chapter(s.g.chapter).is_some()
+        })
+    }
+
     /// Show the opening of the chapter being played once the party is back on the map, if it
     /// has not been shown yet. A chapter added to the game after a save finished the one
     /// before it opens the first time that save is played.
@@ -1109,12 +1120,12 @@ impl App {
         if !matches!(self.stack.last(), Some(Mode::Explore)) {
             return;
         }
-        let Some(s) = self.session.as_mut() else {
-            return;
-        };
-        if s.walk.is_some() || s.g.chapter <= s.g.chapter_opened {
+        if !self.chapter_due() {
             return;
         }
+        let Some(s) = self.session.as_mut().filter(|s| s.walk.is_none()) else {
+            return;
+        };
         let Some(ch) = self.ctx.content.chapter(s.g.chapter) else {
             return;
         };
@@ -1656,6 +1667,11 @@ impl App {
                 Some(p) if from.as_ref() != Some(&p) => Some(banner::Banner::new(&p)),
                 _ => None,
             };
+            // The directions down as the map changes, those pressed in the dark too, must
+            // not lead straight back.
+            let held = self.held.iter();
+            s.carried = held.filter_map(|a| explore::dir_of(Some(*a))).collect();
+            s.left = s.g.map.clone();
         }
         // Into a travelling merchant's camp: whose tent it was, and when it was pitched.
         let camp = content.nomads.as_ref().is_some_and(|n| n.camp_map(map));
@@ -1684,6 +1700,7 @@ impl App {
         }
         s.walk = None;
         s.queued = None;
+        s.command = None;
         follow::regroup(s);
         s.g.encounter_meter = 0.0;
         s.g.note("visit", map, content);
