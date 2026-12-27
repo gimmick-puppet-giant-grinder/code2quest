@@ -673,8 +673,8 @@ fn someone_turns_in_a_talk_until_it_is_over() {
     app.press(Act::Confirm);
     app.tick();
     assert!(talk(&app).is_none());
-    // Back at work, as after any talk.
-    ticks(&mut app, 30);
+    // Back at work, as after any talk: whoever works looks up again within 90 frames.
+    ticks(&mut app, 100);
     assert_eq!(facing(&app, "zz_singer"), Dir::Down);
 }
 
