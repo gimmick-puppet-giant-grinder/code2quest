@@ -6,8 +6,9 @@
 use code2quest::app::{App, Ctx, Settings, demo};
 use code2quest::assets::Assets;
 use code2quest::content::{Content, PERSON_FRAMES};
-use code2quest::input::Keymap;
+use code2quest::input::{Act, Keymap};
 use code2quest::render::Art;
+use code2quest::ui::TEXT;
 
 /// A 24 x 26 person in plain ink, with the given frames.
 fn tall_sprite(name: &str, frames: &[&str]) -> String {
@@ -93,17 +94,45 @@ fn the_class_sprite_dresses_the_hero_in_the_creator_and_in_old_saves() {
     let keys = Keymap::parse(Keymap::default_text()).unwrap();
     let ctx = Ctx::new(art, content, Settings::default(), keys);
 
-    // The demo creator shows the mage at the largest zoom that fits its preview, 45 x 27 cells
-    // of 12 x 24 pixels on a 160 x 48 grid: 22 for 24 x 26 (it would be 33 for the 16 x 16 hero).
-    let creator = demo::screen(ctx, "create");
+    // The mage in the creator, on the page about looks. On a 160 x 48 grid the page is 108 x 32
+    // cells of 6 x 12 pixels, and the figure has 22 rows of it, 264 pixels. With the light edge
+    // around it the 24 x 26 sprite is 26 x 28, so 9 times is the most that fits whole (10 would
+    // take 280). The 16 x 16 hero would be a square.
+    let mut creator = demo::screen(ctx, "create");
+    creator.press(Act::Cancel);
+    for _ in 0..20 {
+        creator.tick();
+    }
     demo::render(&creator, 160, 48);
-    let zooms: Vec<u32> = creator
-        .surface
-        .take_layers()
-        .iter()
-        .map(|l| l.zoom)
-        .collect();
-    assert!(zooms.contains(&22), "{zooms:?}");
+    let layers = creator.surface.take_layers();
+    assert_eq!(layers.len(), 1, "the page is one picture");
+    let page = &layers[0].canvas;
+    assert_eq!((page.width, page.height), (108 * 6, 32 * 12));
+    let palette = &creator.ctx.art.palette;
+    let ink = palette.colors[usize::from(palette.index('K').unwrap())];
+    // Out from the middle of the figure, as far as its plain ink goes.
+    let (cx, cy) = (page.width / 2, (7 + 11) * 12);
+    let left = (0..cx).rev().take_while(|&x| page.get(x, cy) == ink);
+    let right = (cx..page.width).take_while(|&x| page.get(x, cy) == ink);
+    let above = (0..cy).rev().take_while(|&y| page.get(cx, y) == ink);
+    let below = (cy..page.height).take_while(|&y| page.get(cx, y) == ink);
+    let (x0, y0) = (cx - left.count(), cy - above.count());
+    let (x1, y1) = (cx + right.count(), cy + below.count());
+    assert_eq!((x1 - x0, y1 - y0), (24 * 9, 26 * 9), "24 x 26, 9 times");
+    // Whole: nothing over it, and the edge on all four sides.
+    for y in y0..y1 {
+        for x in x0..x1 {
+            assert_eq!(page.get(x, y), ink, "the figure at {x}, {y}");
+        }
+        for x in (x0 - 9..x0).chain(x1..x1 + 9) {
+            assert_eq!(page.get(x, y), TEXT, "the edge at {x}, {y}");
+        }
+    }
+    for x in x0..x1 {
+        for y in (y0 - 9..y0).chain(y1..y1 + 9) {
+            assert_eq!(page.get(x, y), TEXT, "the edge at {x}, {y}");
+        }
+    }
 
     // A save from before the warrior had a sprite of its own.
     let mut app = App::new(creator.ctx);
