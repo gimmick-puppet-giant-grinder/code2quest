@@ -838,6 +838,18 @@ color = "pine"
 tall = true
 layer = "object"
 
+# The same hedge where a path runs along it: it stands on the grass, not on the path.
+[[tile]]
+id = "hedge_grass"
+sprite = "hedge"
+walk = false
+encounter = 0.0
+glyph = "*"
+color = "pine"
+tall = true
+layer = "object"
+ground = "grass"
+
 [[tile]]
 id = "flowerbed"
 sprite = "flowerbed"
