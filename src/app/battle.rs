@@ -5,6 +5,8 @@
 use super::{App, Card, CardKind, Flow, Mode};
 use crate::combat::{Aim, Battle, Cmd, Command, Ev, Outcome, Side, Unit};
 use crate::content::{ItemKind, SkillKind, Status, Target};
+use crate::game::state::counted;
+use crate::game::{Note, Received};
 use crate::input::Act;
 use crate::lang::{tr, trf};
 use crate::render::{Canvas, DrawOpts, Rgb};
@@ -95,6 +97,8 @@ pub struct BattleUi {
     changing: Option<(usize, u32, String)>,
     shake: u32,
     result: Vec<String>,
+    /// What the monsters left, to show once the result is read.
+    got: VecDeque<Received>,
     age: u64,
     /// All commands are in; resolve on the next chance.
     resolve_pending: bool,
@@ -217,6 +221,7 @@ impl BattleUi {
             fading: Vec::new(),
             shake: 0,
             result: Vec::new(),
+            got: VecDeque::new(),
             age: 0,
             resolve_pending: false,
             order: Vec::new(),
@@ -445,8 +450,22 @@ impl BattleUi {
                     self.wait = self.wait.min(2);
                 }
             }
+            // What the monsters left, one window after the other, once the result is read.
+            Phase::Won if self.result.is_empty() && !self.got.is_empty() => {
+                if act == Some(Act::Confirm) {
+                    self.got.pop_front();
+                    if self.got.is_empty() {
+                        app.autosave(false);
+                        return Flow::Close;
+                    }
+                }
+            }
             Phase::Won => {
                 if matches!(act, Some(Act::Confirm | Act::Cancel)) && self.age > 20 {
+                    if !self.got.is_empty() {
+                        self.result.clear();
+                        return Flow::Stay;
+                    }
                     app.autosave(false);
                     return Flow::Close;
                 }
@@ -946,18 +965,25 @@ impl BattleUi {
                 &[("gold", &back.to_string())],
             ));
         }
-        for i in &spoils.items {
-            if s.g.add_item(i, 1) > 0 {
-                lines.push(trf("Found {item}!", &[("item", &content.item(i).name)]));
-            }
-        }
+        self.got = counted(&spoils.items)
+            .into_iter()
+            .filter_map(|(i, n)| {
+                let fit = s.g.add_item(i, n);
+                (fit > 0).then(|| Received::item(i, fit, content))
+            })
+            .collect();
         s.g.award_xp(u64::from(spoils.xp), content);
         if let Some(f) = &self.win_flag {
             s.g.flags.insert(f.clone());
         }
         s.g.update_quests(content);
         s.field.refresh(&s.g, content);
-        lines.extend(s.take_messages());
+        for n in s.take_notes() {
+            match n {
+                Note::Line(l) => lines.push(l),
+                Note::Got(what) => self.got.push_back(what),
+            }
+        }
         self.result = lines;
         self.phase = Phase::Won;
         self.age = 0;
@@ -1019,6 +1045,8 @@ impl BattleUi {
                 })
                 .collect();
             Paragraph::new(lines).render(inner, buf);
+        } else if let (Phase::Won, Some(what)) = (&self.phase, self.got.front()) {
+            super::received::draw(app, buf, what);
         }
     }
 
@@ -2334,6 +2362,40 @@ mod tests {
     }
 
     #[test]
+    fn what_the_monsters_left_is_shown_after_the_result_one_window_each() {
+        let (mut app, mut b) = battle(&["gnawer", "gnawer"], 12);
+        let drop = |item: &str| crate::content::Drop {
+            item: item.into(),
+            chance: 1.0,
+        };
+        let foes = b.b.side(Side::Enemy);
+        b.b.units[foes[0]].drops = vec![drop("herb"), drop("leather_cap")];
+        b.b.units[foes[1]].drops = vec![drop("herb")];
+        let had = app.session.as_ref().unwrap().g.count("herb");
+        b.win(&mut app);
+        let herb = app.ctx.content.item("herb").name.clone();
+        let cap = app.ctx.content.item("leather_cap").name.clone();
+        assert_eq!(app.session.as_ref().unwrap().g.count("herb"), had + 2);
+        assert!(
+            !b.result.iter().any(|l| l.contains(&herb)),
+            "not in the result as well: {:?}",
+            b.result
+        );
+        b.age = 100;
+        assert!(matches!(b.key(&mut app, Some(Act::Confirm)), Flow::Stay));
+        for title in [format!("{herb} x2"), cap] {
+            assert!(b.result.is_empty(), "the result has been read");
+            assert_eq!(b.got.front().map(|w| &w.title), Some(&title));
+            assert!(matches!(b.key(&mut app, Some(Act::Cancel)), Flow::Stay));
+            assert_eq!(b.got.front().map(|w| &w.title), Some(&title));
+            let last = b.got.len() == 1;
+            let flow = b.key(&mut app, Some(Act::Confirm));
+            assert_eq!(matches!(flow, Flow::Close), last, "{title}");
+        }
+        assert!(b.got.is_empty());
+    }
+
+    #[test]
     fn a_thief_left_behind_keeps_the_gold_and_the_party_is_told() {
         let (mut app, mut b) = battle(&["gnawer"], 12);
         app.session.as_mut().unwrap().g.gold = 40;
@@ -2384,7 +2446,7 @@ mod tests {
         b.phase = Phase::Won;
         b.result = vec![
             tr("Victory!").to_string(),
-            trf("Found {item}!", &[("item", "Potion")]),
+            trf("You pick up {gold} gold.", &[("gold", "12")]),
             "Wren reaches level 7!".to_string(),
         ];
         let area = Rect::new(0, 0, 227, 64);

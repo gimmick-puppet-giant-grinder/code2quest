@@ -10,9 +10,9 @@ the back wall and rise a cell over its face.
   stair_down_{w,m,e}_{n,s}   the same opening going down: the steps sink east into the dark of
                              the cellar, a railing along the south rim.
   stair_down_round_{w,e}_{n,s}  the same opening two cells long, for the lighthouse.
-  stair_rug                  the rug under Grandpa's door, as wide as the door and half a cell
-                             deep, in the upper half of its cell.
-  stair_rug_{up,down}_{n,s}  the same rug turned, beside the first step of a flight of three cells
+  stair_gramps_{w,e}         the flight up in Gran's room, Grandpa's door at the top of it;
+                             stair_gramps_broken_{w,e} once it is broken in.
+  stair_rug_{up,down}_{n,s}  a rug half a cell deep beside the first step of a flight of three cells
   stair_rug_round            up, of any flight down and of the lighthouse's flight up: as long as
                              the side it touches, in the right half of its one or two cells.
   table_sq_{nw,ne,sw,se}     a square table of four cells laid for four: plates, mugs, a jug.
@@ -75,6 +75,35 @@ def flight(steps=STEPS, elev=ELEV, north=NORTH, south=SOUTH, h=48):
     return ink(g)
 
 
+def grandpas_flight(broken=False):
+    """The flight up in Gran's room, 32x48: two steps and a landing, lower than the other floors'
+    so that Grandpa's door fits on it under the round wall. The door is oak banded in iron with a
+    brass lock plate. Broken: split down the middle, dark behind, a plank hanging and two on the
+    landing."""
+    g = [r[:] for r in flight(steps=4, elev=[2, 4, 6, 6], north=35, south=45, h=48)]
+    x0, x1, top, foot = 17, 30, 11, 29                              # the door, frame included
+    rect(g, x0, top, x1, foot, 'm')
+    rect(g, x0 - 1, top - 1, x1 + 1, top - 1, 'n'); rect(g, x1 - 2, top - 1, x1 + 1, top - 1, 'U')
+    rect(g, x0 - 1, top, x1 + 1, top, 'u')                          # the lintel
+    rect(g, x0 + 1, top + 2, x0 + 3, foot, 'n')                     # planks, lit from the west
+    rect(g, x0 + 4, top + 2, x0 + 8, foot, 'U'); rect(g, x0 + 9, top + 2, x1 - 1, foot, 'u')
+    rect(g, x0 + 4, top + 2, x0 + 4, foot, 'u')
+    for y in (top + 4, foot - 4):
+        rect(g, x0 + 1, y, x1 - 1, y, '2'); put(g, x0 + 2, y, '4')  # iron bands and a nail
+    if not broken:
+        rect(g, x1 - 4, top + 8, x1 - 3, top + 10, 'Y'); put(g, x1 - 3, top + 9, 'K')
+        return g
+    gap = [2, 2, 3, 4, 4, 5, 6, 6, 7, 6, 7, 7, 6, 7, 7, 8, 8]        # the hole, wider at the foot
+    for k, n in enumerate(gap):
+        a = x0 + 7 - n // 2 + (k % 3 == 1)
+        rect(g, a, top + 2 + k, min(a + n - 1, x1 - 2), top + 2 + k, 'K')
+    for k in range(9):                                              # a plank hanging askew
+        put(g, x0 + 9 - k // 3, top + 8 + k, 'n'); put(g, x0 + 10 - k // 3, top + 8 + k, 'U')
+    rect(g, x0 + 1, foot + 2, x0 + 7, foot + 2, 'S'); rect(g, x0 + 1, foot + 3, x0 + 7, foot + 3, 'u')
+    rect(g, x0 + 9, foot + 3, x1, foot + 3, 'S'); rect(g, x0 + 9, foot + 4, x1, foot + 4, 'u')
+    return g
+
+
 def well(w=48, steps=STEPS):
     """The stairs down, by default 48x48 as flight(): an opening in the floor, its north side a
     stone face lit at the top and darker as it goes down, the steps going down east, each a step
@@ -111,12 +140,11 @@ def well(w=48, steps=STEPS):
 # flights up stand on the back wall's floor line, which their first tread rises over (to -20 and
 # to -2): the rug lies on the floor, so it starts there.
 MOUTHS = {'up': (-16, 14), 'round': (0, 14), 'down': (-10, 12)}
-DOOR = 1, 14                        # Grandpa's door, in pixel columns of its cell, frame included
 
 
 def stair_rug(n):
-    """The rug at the mouth of a flight, n pixels wide and half a cell deep, as it lies under a
-    door: red with a gold line, a fringe at the two ends and a gold lozenge or two."""
+    """The rug at the mouth of a flight, n pixels wide and half a cell deep, as it would
+    lie under a door: red with a gold line, a fringe at the two ends and a gold lozenge or two."""
     g = grid(n, 8)
     rect(g, 0, 0, n - 1, 7, 'R')
     rect(g, 0, 0, n - 1, 0, 'r'); rect(g, 0, 7, n - 1, 7, 'r')       # the long edges
@@ -137,11 +165,9 @@ def stair_rug(n):
 
 
 def stair_rugs():
-    """[(name, rows)]: the rug under Grandpa's door, against the door, and the rugs beside each kind
-    of flight, against its first step, as long as its side: over one cell or two."""
-    g = grid(16, 16)
-    rows_at(g, DOOR[0], 0, [''.join(r) for r in stair_rug(DOOR[1] - DOOR[0] + 1)])
-    out = [('stair_rug', g)]
+    """[(name, rows)]: the rugs beside each kind of flight, against its first step, as long as its
+    side: over one cell or two."""
+    out = []
     for kind, (top, bottom) in MOUTHS.items():
         g = grid(16, 32)
         rug = [''.join(reversed(c)) for c in zip(*stair_rug(bottom - top + 1))]
@@ -326,6 +352,28 @@ def sea_chart():
     return ink(g)
 
 
+def compass_wall():
+    """Grandpa's compass on its oak board, 16x20, leaning on the curved wall under the sea chart: a
+    big brass case, a pale glass, the marks of the four winds and a red and white needle."""
+    g = grid(16, 20)
+    rect(g, 1, 1, 13, 16, 'U'); rect(g, 1, 1, 13, 1, 'n'); rect(g, 1, 1, 1, 16, 'n')
+    rect(g, 14, 2, 14, 16, 'u'); rect(g, 1, 16, 13, 16, 'u')        # the board's edge, in shade
+    rows_at(g, 2, 3, ['...YLLYy...',
+                      '..YCWWCCy..',
+                      '.YCCC2CCCy.',
+                      'LCCCCCCCCDy',
+                      'LCWWW2RRRRy',
+                      'YCCCCCCCDDy',
+                      '.YCCC2CDDy.',
+                      '..YCDDDDy..',
+                      '...yyyyy...'])
+    put(g, 7, 2, 'Y')                                               # the ring it hangs by
+    rect(g, 5, 13, 9, 14, 'Y'); rect(g, 5, 14, 9, 14, 'y')          # a brass plate
+    for y in range(17, 19):                                         # the feet
+        rect(g, 3, y, 4, y, 'U'); rect(g, 11, y, 12, y, 'u')
+    return ink(g)
+
+
 def pieces():
     """[(name, w, h, rows)] for every piece."""
     out = []
@@ -344,11 +392,15 @@ def pieces():
     round_ = flight(steps=4, elev=[4, 8, 11, 15], north=19, south=29, h=32)
     for name, rows in cells(round_, [['stair_round_w', 'stair_round_e']]):
         out.append((name, 16, len(rows), rows))
+    for state in ('', '_broken'):
+        for name, rows in cells(grandpas_flight(bool(state)), [[f'stair_gramps{state}_w', f'stair_gramps{state}_e']]):
+            out.append((name, 16, len(rows), rows))
     down = well(w=32, steps=4)
     for name, rows in cells(down, [['stair_down_round_w_n', 'stair_down_round_e_n'], ['stair_down_round_w_s', 'stair_down_round_e_s']]):
         out.append((name, 16, len(rows), rows))
     out += [(name, 16, 16, rows) for name, rows in stair_rugs()]
     out.append(('sea_chart', 16, 24, sea_chart()))
+    out.append(('compass_wall', 16, 20, compass_wall()))
     out.append(('sideboard_tall', 16, 40, sideboard_tall()))
     out.append(('dresser_tall', 16, 32, dresser_tall()))
     out.append(('dresser_low', 16, 32, dresser_tall(candle=False)))

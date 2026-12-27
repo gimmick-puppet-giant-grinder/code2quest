@@ -5,6 +5,7 @@
 //! never a silent no-op in game. The engine is the only thing that executes actions; nothing
 //! else (in particular the AI) can produce them.
 
+use crate::game::Dir;
 use serde::{Deserialize, Serialize};
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Hash, Serialize, Deserialize)]
@@ -119,6 +120,9 @@ pub enum Action {
     /// `walk:ysmay:30:12` or `walk:ysmay:front:2:1`: in a scene on the map, someone walks to
     /// a cell; the scene goes on once everyone walking has got there.
     Walk(String, Spot),
+    /// `turn:ysmay:left`: someone on the map turns that way (up, down, left or right), and
+    /// stays so until the talk is over.
+    Turn(String, Dir),
 }
 
 /// Where someone in a scene walks to.
@@ -337,6 +341,7 @@ pub fn parse_action(text: &str) -> Result<Action, String> {
                 arg(3)?.parse().map_err(|_| bad())?,
             ),
         ),
+        "turn" if parts.len() == 3 => Action::Turn(arg(1)?, Dir::named(parts[2]).ok_or_else(bad)?),
         "wait" => match parts.get(1).copied() {
             Some(p @ ("dawn" | "day" | "dusk" | "night")) if parts.len() == 2 => {
                 Action::Wait(p.into())

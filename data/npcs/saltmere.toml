@@ -28,61 +28,88 @@ talk = [
 ]
 
 [npc.nodes.prima_1]
-say = [["There you are. Look how tall you've grown, {hero}. I'll never get used to it."]]
+say = [["There you are. Have you eaten?"]]
 # The runes and the codex pages are the opening's; a save from before it (0.1.2, in the middle
 # of the old prologue) gets them here. Known ones are kept quietly, so a new game hears nothing.
 do = ["set:talked_gran", "set:gran_prima_1", "rune:ignis", "rune:aqua", "rune:vita", "codex:first_runes", "codex:saltmere"]
+go = "prima_1_hero"
+
+[npc.nodes.prima_1_hero]
+speaker = "hero"
+say = [["Yes, Gran."]]
+go = "prima_1_end"
+
+[npc.nodes.prima_1_end]
+say = [["No, you haven't."]]
 go = "prima_1_shell"
 
 [npc.nodes.prima_1_shell]
 when = ["!flag:visited_grave"]
-say = [["If you go and see Grandpa, take him a shell. He liked the striped ones."]]
+say = [["If you go up to Grandpa, take him a shell. One of the striped ones, he liked those. I can't get up there any more, not with these legs."]]
 do = ["set:shell_asked"]
 go = "prima_1_grave"
 
 [npc.nodes.prima_1_grave]
 when = ["flag:visited_grave"]
-say = [["So you've already been up to see Grandpa. He'd have liked that."]]
+say = [["Been up to Grandpa already? Good. I can't get up there any more, not with these legs."]]
 
 [npc.nodes.prima_2]
-say = [["I still set out his cup, you know. After all this time. Silly old woman."]]
+say = [["I put five cups out again this morning."]]
 do = ["set:gran_prima_2"]
 go = "prima_2_hero"
 
 [npc.nodes.prima_2_hero]
 speaker = "hero"
-say = [["You're not silly."]]
+say = [["You always do."]]
 go = "prima_2_end"
 
 [npc.nodes.prima_2_end]
-say = [["A little. But it keeps me company."]]
+say = [["I know I always do. I forget to stop."]]
 
 [npc.nodes.prima_3]
-say = [["Don't go dreaming about what's out east. Not today."]]
+say = [["What are you looking at?"]]
 do = ["set:gran_prima_3"]
 go = "prima_3_hero"
 
 [npc.nodes.prima_3_hero]
 speaker = "hero"
-say = [["I wasn't thinking about it."]]
+say = [["Nothing. The sea."]]
 go = "prima_3_end"
 
 [npc.nodes.prima_3_end]
-say = [["You were looking out of the window."]]
+say = [["To the east?"]]
+go = "prima_3_sea"
+
+[npc.nodes.prima_3_sea]
+speaker = "hero"
+say = [["That's sea too, Gran."]]
+go = "prima_3_promise"
+
+[npc.nodes.prima_3_promise]
+say = [["You made me a promise."]]
+go = "prima_3_six"
+
+[npc.nodes.prima_3_six]
+speaker = "hero"
+say = [["I was six."]]
+go = "prima_3_so"
+
+[npc.nodes.prima_3_so]
+say = [["And?"]]
 
 [npc.nodes.prima_4]
 when = ["!flag:talked_mother"]
-say = [["Have you said good morning to your mother? Don't keep her waiting."]]
+say = [["Have you said good morning to your mother? Go on, it means a lot to her."]]
 go = "prima_4_father"
 
 [npc.nodes.prima_4_father]
 when = ["flag:talked_mother", "!flag:talked_father"]
-say = [["Your father's down at the boathouse. Go and see what he's up to."]]
+say = [["Your father's down at the boathouse. Go and see if he's working or only pretending to."]]
 go = "prima_4_grave"
 
 [npc.nodes.prima_4_grave]
 when = ["flag:talked_mother", "flag:talked_father", "!flag:visited_grave"]
-say = [["Now go up and see Grandpa, before it gets dark."]]
+say = [["Go on up to Grandpa, before it gets dark."]]
 
 # Once Mum, Dad and the grave are done, Gran sends the hero to bed. The clock turns to the
 # evening before she says the day is over; the family goes to bed while the screen is black.
@@ -93,13 +120,13 @@ go = "evening_late"
 
 [npc.nodes.evening_late]
 when = ["!flag:talked_gran"]
-say = [["There you are, at last. Off round the whole island, and only now you come to see your old gran."]]
+say = [["Ah, there you are. Out and about all day, and your gran's the last one you come to see."]]
 go = "evening_shell"
 
 [npc.nodes.evening_shell]
 when = ["flag:striped_left"]
 speaker = "hero"
-say = [["I took Grandpa a striped shell."]]
+say = [["I took Grandpa a shell. A striped one."]]
 go = "evening_shell_gran"
 
 [npc.nodes.evening_shell_gran]
@@ -108,7 +135,7 @@ say = [["Then he's happy tonight."]]
 go = "evening_bed"
 
 [npc.nodes.evening_bed]
-say = [["The lamp's lit and the day's done. Off to bed, {hero}."]]
+say = [["Your father's already lit the lamp. Time for bed."]]
 go = "evening_ask"
 
 [npc.nodes.evening_ask]
@@ -118,13 +145,13 @@ go = "evening_answer"
 
 [npc.nodes.evening_answer]
 say = [[
-  "I waited for him for years, every morning, looking out at the sea.",
+  "I waited for him for years. Every morning, looking out at the sea.",
   "Then I stopped. I had you to keep an eye on.",
 ]]
 go = "evening_night"
 
 [npc.nodes.evening_night]
-say = [["Go on, off you go. I'll need a hand in the garden tomorrow."]]
+say = [["Off to bed, now. I need you in the garden tomorrow, and I need you awake."]]
 fade = true
 # The same safety net as `prima_1`, for a save that comes to Gran only at the end of the day.
 do = ["set:talked_gran", "set:bedtime", "warp:lighthouse:6:8", "rune:ignis", "rune:aqua", "rune:vita", "codex:first_runes", "codex:saltmere"]
@@ -133,7 +160,7 @@ do = ["set:talked_gran", "set:bedtime", "warp:lighthouse:6:8", "rune:ignis", "ru
 speaker = ""
 say = [[
   "Gran is lying by the table. Around her neck is the key to Grandpa's room.",
-  "{hero} tries VITA, the way she taught him. Nothing happens.",
+  "{hero} says VITA, and says it again, and again. Gran does not start again.",
 ]]
 do = ["set:gran_fallen"]
 
@@ -162,65 +189,80 @@ talk = [
 ]
 
 [npc.nodes.prima_1]
+say = [["Morning, love. Gran didn't sleep a wink last night."]]
+go = "prima_1_hero"
+
+[npc.nodes.prima_1_hero]
+speaker = "hero"
+say = [["Because of Grandpa?"]]
+go = "prima_1_years"
+
+[npc.nodes.prima_1_years]
 say = [[
-  "Morning, love. Do you know what day it is?",
-  "It's twenty-five years today since we lost Grandpa.",
-  "It's a hard day for Gran. Be kind to her.",
+  "It's twenty-five years today. She says she's fine, but she isn't.",
+  "Be kind to her.",
 ]]
 go = "prima_1_go"
 
 [npc.nodes.prima_1_go]
 when = ["!flag:visited_grave"]
-say = [["And if you can, go up to Grandpa's grave."]]
+say = [["And pop up to the grave later on. I've already been this morning, to take the flowers."]]
 go = "prima_1_been"
 
 [npc.nodes.prima_1_been]
 when = ["flag:visited_grave"]
-say = [["You've already been up to Grandpa's grave, haven't you? Thank you."]]
-go = "prima_1_ladle"
+say = [["I saw you from the window, going up to the grave. Thank you."]]
+go = "prima_1_hide"
 
-[npc.nodes.prima_1_ladle]
-say = [["Oh, and if you find the good ladle, tell me. I've been looking for it since I got up."]]
+[npc.nodes.prima_1_hide]
+speaker = ""
+say = [["She's hiding something behind her back."]]
 do = ["set:talked_mother", "set:mother_prima_1"]
+go = "prima_1_secret"
+
+[npc.nodes.prima_1_secret]
+say = [["Don't look. And no questions."]]
 
 [npc.nodes.prima_2]
-say = [["The good ladle is nowhere. I've even looked under the beds."]]
+say = [["What size is your head?"]]
 do = ["set:mother_prima_2"]
 choices = [
-  { text = "It's in your hand.", go = "prima_2_hand" },
-  { text = "Dad must have taken it.", go = "prima_2_dad" },
+  { text = "Normal.", go = "prima_2_normal" },
+  { text = "Why?", go = "prima_2_why" },
 ]
 
-[npc.nodes.prima_2_hand]
-say = [["...Not a word to your father."]]
-do = ["set:ladle_found"]
+[npc.nodes.prima_2_normal]
+say = [["Normal, he says. Your father said normal too, and then nothing would fit him."]]
 
-[npc.nodes.prima_2_dad]
-say = [["I knew it. I always say so."]]
+[npc.nodes.prima_2_why]
+say = [["No reason. Can't a mother ask a question?"]]
 
 [npc.nodes.prima_3]
-say = [["The gulls are making a racket today. Every year, on this day, it's the same."]]
+say = [["Listen to the racket those gulls are making. It's the same every year, on this day. Must be chance."]]
 do = ["set:mother_prima_3"]
 
 [npc.nodes.prima_4]
-say = [["Wipe your feet. Sand gets everywhere, and I mean everywhere."]]
+say = [["And wipe your feet when you come in. I even find sand in the bread."]]
 
 [npc.nodes.fallen]
 speaker = ""
-say = [["Mum is on the floor by the hearth. She is holding the good ladle in both hands."]]
+say = [[
+  "Mum is on the floor by the hearth. She is holding a lightkeeper's cap.",
+  "Inside, stitched by hand, is {hero}'s name.",
+]]
 do = ["set:mother_fallen"]
 go = "fallen_found"
 
 [npc.nodes.fallen_found]
-when = ["!flag:ladle_found"]
 speaker = "hero"
-say = [["You'd found it."]]
-go = "fallen_still"
+say = [["So this was the surprise."]]
+go = "fallen_cap"
 
-[npc.nodes.fallen_still]
-when = ["flag:ladle_found"]
-speaker = "hero"
-say = [["You've still got it in your hand, Mum."]]
+[npc.nodes.fallen_cap]
+when = ["!flag:cap_taken"]
+speaker = ""
+say = [["He eases it out of her hands, as if not to wake her."]]
+do = ["give:lighthouse_cap:1", "set:cap_taken"]
 
 [npc.nodes.fallen_again]
 speaker = ""
@@ -248,14 +290,35 @@ talk = [
 ]
 
 [npc.nodes.prima_1]
-say = [[
-  "Ah, {hero}. If you see a crab wearing my left boot, tell it I want it back.",
-  "And stay off the jetty. Half the boards are only there out of habit.",
-]]
+say = [["Have you seen my left boot? A crab's gone off with it."]]
 do = ["set:talked_father", "set:father_prima_1"]
+go = "prima_1_hero"
+
+[npc.nodes.prima_1_hero]
+speaker = "hero"
+say = [["A crab?"]]
+go = "prima_1_lamp"
+
+[npc.nodes.prima_1_lamp]
+say = [[
+  "It was a big crab.",
+  "Listen, tomorrow night you're the one lighting the lamp.",
+]]
+go = "prima_1_alone"
+
+[npc.nodes.prima_1_alone]
+speaker = "hero"
+say = [["On my own?"]]
+go = "prima_1_end"
+
+[npc.nodes.prima_1_end]
+say = [[
+  "It's a lamp, not a boat. You say IGNIS and it lights. What could go wrong?",
+  "And stay off the jetty. If you end up in the water today of all days, I'll never hear the end of it from your mother.",
+]]
 
 [npc.nodes.prima_2]
-say = [["I'll fix that jetty, you'll see. I've been saying so for twenty years."]]
+say = [["I'll fix that jetty, I will. I've been saying so for twenty years."]]
 do = ["set:father_prima_2"]
 go = "prima_2_hero"
 
@@ -265,27 +328,23 @@ say = [["It was twenty last year too."]]
 go = "prima_2_end"
 
 [npc.nodes.prima_2_end]
-say = [["See? I'm nothing if not consistent."]]
+say = [["See? I'm a man of my word."]]
 
 [npc.nodes.prima_3]
-when = ["!flag:ladle_found"]
-say = [["Your mother's lost the ladle. She says it's my fault. She's probably right."]]
-do = ["set:father_prima_3"]
-go = "prima_3_found"
-
-[npc.nodes.prima_3_found]
-when = ["flag:ladle_found"]
-say = [["Your mother found the ladle. She won't tell me where it was."]]
+say = [["Tomorrow your mother's got a surprise for you. Look amazed."]]
 do = ["set:father_prima_3"]
 go = "prima_3_hero"
 
 [npc.nodes.prima_3_hero]
-when = ["flag:ladle_found"]
 speaker = "hero"
-say = [["Better not to ask."]]
+say = [["What surprise?"]]
+go = "prima_3_end"
+
+[npc.nodes.prima_3_end]
+say = [["There, just like that."]]
 
 [npc.nodes.prima_4]
-say = [["The lamp needs trimming again. It always needs trimming."]]
+say = [["If you're going home, look in on Gran. With me she pretends it's nothing."]]
 
 [npc.nodes.boot]
 speaker = "hero"
@@ -293,7 +352,7 @@ say = [["I found the crab with your boot."]]
 go = "boot_2"
 
 [npc.nodes.boot_2]
-say = [["And the boot?"]]
+say = [["And where's the boot?"]]
 go = "boot_3"
 
 [npc.nodes.boot_3]
@@ -302,7 +361,7 @@ say = [["It lives in it."]]
 go = "boot_4"
 
 [npc.nodes.boot_4]
-say = [["...How does it fit?"]]
+say = [["...And how does it fit in there?"]]
 go = "boot_5"
 
 [npc.nodes.boot_5]
@@ -316,7 +375,7 @@ do = ["set:boot_told"]
 
 [npc.nodes.fallen]
 speaker = ""
-say = [["Dad is at the foot of the stairs. He has the poker from the hearth in his hand."]]
+say = [["Dad is at the foot of the stairs. He still has the poker in his hand."]]
 do = ["set:father_fallen"]
 go = "fallen_hero"
 

@@ -49,6 +49,10 @@ fn maps_on_foot(
     let mut seen: BTreeMap<String, BTreeSet<Cell>> = BTreeMap::new();
     let mut arrivals = VecDeque::from([(from.0.to_string(), from.1)]);
     while let Some((map, at)) = arrivals.pop_front() {
+        // A scene takes the party as it arrives.
+        if avoid.contains(&(map.as_str(), at)) {
+            continue;
+        }
         let walked = seen.entry(map.clone()).or_default();
         if !walked.insert(at) {
             continue;
@@ -764,13 +768,14 @@ fn tells(text: &str) -> bool {
     let text = text.to_lowercase();
     let mut words = text.split(|ch: char| !ch.is_alphabetic());
     words.any(|w| WORDS.iter().any(|x| w.starts_with(x)))
-        || text.contains("for whom")
-        || text.contains("per chi")
+        || text.contains("drew ignis")
+        || text.contains("ignis non l'ha rifatto")
 }
 
 /// The morning after, until the hero comes down into the kitchen: every room upstairs can be
 /// walked and read, in either language, with nobody there and not a word of what has happened.
-/// Grandpa's room and the way out of the house wait for the kitchen.
+/// Grandpa's room and the way out of the house wait for the kitchen, and the kitchen is never
+/// walked before its scene.
 #[test]
 fn the_morning_gives_nothing_away_before_the_kitchen() {
     for lang in [Lang::En, Lang::It] {
@@ -785,7 +790,6 @@ fn the_morning_gives_nothing_away_before_the_kitchen() {
         };
         let maps = maps_on_foot(&c, &g, (&c.start.map, c.start.pos), &kitchen);
         let house = [
-            "lighthouse",
             "lighthouse_gran",
             "lighthouse_parents",
             "lighthouse_upstairs",
@@ -805,8 +809,9 @@ fn the_morning_gives_nothing_away_before_the_kitchen() {
         assert!(told.is_empty(), "{}: {told:#?}", lang.code());
 
         // Once they have been seen the cold hearth says it, and that is found.
-        let mut g = g;
+        let (mut g, mut maps) = (g, maps);
         g.flags.insert("saw_family".into());
+        maps.insert("lighthouse".into());
         let read = to_read(&c, &g, &maps, "discovery");
         assert!(read.iter().any(|t| tells(t)), "{}: {read:#?}", lang.code());
     }

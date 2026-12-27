@@ -10,9 +10,10 @@ heights   rows of digits (strings or lists of ints), 0 for the ground and the se
 skin      skin(x, y) -> 'earth', 'rock' or 'stone' (a paved level), for the level whose cell is
           (x, y). A face takes the skin of the level above it.
 ground    optional rows of the ground's ids ('grass', 'sand', 'water', 'path', ...) for the
-          shades: scarp_shade under a face on grass, scarp_shade_sand on sand, scarp_surf on
+          shades: scarp_shade under a face on grass, scarp_shade_sand on sand (scarp_shade_w and
+          scarp_shade_w_sand under its west end), scarp_surf on
           water, nothing on a path or anything else. Grass everywhere if left out.
-stairs    {(x, y): 'stairs' | 'stairs_l' | 'stairs_r'} on a face.
+stairs    {(x, y): 'stairs' | 'stairs_l' | 'stairs_m' | 'stairs_r'} on a face.
 water     optional rows of True where a cell is water (the sea, a lake, a pond, a river, or an
           object standing in one; a dock or a bridge is not), see wet_tile(). Only for check.
 check     refuse (LevelsError) heights that break a rule no piece can draw well: a level one
@@ -46,6 +47,8 @@ keeps its ground. The edges run on the sides of the cells and turn at right angl
 A map built on levels keeps its heights beside it, in data/maps/<id>.levels:
 
     # comments start with #
+    # long 15           optional, before the heights: on this map a straight edge fails from this
+                        many cells on, instead of LONG
     0000000000          the heights, one digit a cell
     0011111100
     0011222100
@@ -60,10 +63,11 @@ turns a file of the old format (one grid: digits earth, A-I earth with tall face
 into this one. Run this file to check the rules on small islands.
 Standard library only."""
 import os
+import re
 import tomllib
 
 SKINS = {'.': 'earth', 'r': 'rock', 's': 'stone'}
-LONG = 7          # a straight edge fails from 7 cells on: "longer than 6"
+LONG = 7          # a straight edge fails from 7 cells on, "longer than 6"; a map can raise it (map_long)
 
 
 END_GROUND = {'sand': '_sand', 'water': '_water'}    # s_w, s_e on sand or water: their variants
@@ -141,6 +145,9 @@ def place(heights, skin, ground=None, stairs=None, check=True, water=None):
     for (x, y) in faces:                                              # the shade a face casts
         if y + 1 < H and (x, y + 1) not in out:
             t = {'grass': 'scarp_shade', 'sand': 'scarp_shade_sand', 'water': 'scarp_surf'}.get(base(x, y + 1))
+            if t and t != 'scarp_surf' and out[(x, y)].startswith(('scarp_earth_', 'scarp_rock_')) \
+                    and re.search(r'_s(_low)?(_in_e)?_w(_sand|_water)?$', out[(x, y)]):
+                t = t.replace('shade', 'shade_w')                     # under a west end, from its first pixel
             if t:
                 out[(x, y + 1)] = t
     return out
@@ -283,8 +290,8 @@ def teeth(g, paved):
     return found
 
 
-def straights(g, natural):
-    """Straight edges of LONG cells or more between the same two classes: [((x, y), length,
+def straights(g, natural, long=LONG):
+    """Straight edges of `long` cells or more between the same two classes: [((x, y), length,
     'row' or 'column')], the first cell of the run."""
     H, W = len(g), len(g[0])
     found = []
@@ -298,7 +305,7 @@ def straights(g, natural):
             x0 = x
             while x < W and (g[y][x], g[y + 1][x]) == k and natural(*k, (x, y), (x, y + 1)):
                 x += 1
-            if x - x0 >= LONG:
+            if x - x0 >= long:
                 found.append(((x0, y), x - x0, 'row'))
     for x in range(W - 1):                                            # between columns x and x+1
         y = 0
@@ -310,7 +317,7 @@ def straights(g, natural):
             y0 = y
             while y < H and (g[y][x], g[y][x + 1]) == k and natural(*k, (x, y), (x + 1, y)):
                 y += 1
-            if y - y0 >= LONG:
+            if y - y0 >= long:
                 found.append(((x, y0), y - y0, 'column'))
     return found
 
@@ -505,7 +512,7 @@ def checkers(g):
             if g[y][x] == g[y + 1][x + 1] and g[y][x + 1] == g[y + 1][x] and g[y][x] != g[y][x + 1]]
 
 
-def problems(heights, skin=None, stairs=None, built=None, ground=None, water=None):
+def problems(heights, skin=None, stairs=None, built=None, ground=None, water=None, long=LONG):
     """The cells that break the rules, as [(x, y, what)]:
       1. a level one cell wide or one row deep;
       2. a stair of three or more steps 1 cell long on a level's edge (see stair_runs());
@@ -516,8 +523,8 @@ def problems(heights, skin=None, stairs=None, built=None, ground=None, water=Non
       5. a checkerboard: two diagonals of a corner at two heights (see checkers());
       6. a paved (stone) level that drops to the north, the east or the west: it has only its
          wall, on the south;
-      7. stairs_l with no stairs_r east of it (or the other way round), stairs not on a face;
-      8. a straight edge longer than 6 cells;
+      7. stairs_l with no stairs_r east of it (or the other way round; stairs_m may stand between), stairs not on a face;
+      8. a straight edge of `long` cells or more: longer than 6, unless the map allows more;
       9. a terrace with fewer than 2 free cells between two faces (see shallow_terraces());
      10. a corner of a level that touches water, even only diagonally (see level_water()).
     A cell is paved where its skin is stone or built(x, y) (a map's tile with stone in its id).
@@ -554,10 +561,10 @@ def problems(heights, skin=None, stairs=None, built=None, ground=None, water=Non
     for (x, y), t in sorted(stairs.items(), key=lambda s: (s[0][1], s[0][0])):
         if not (y > 0 and h(x, y - 1) > h(x, y)):
             out.append((x, y, f'{t} not on a face'))
-        elif t == 'stairs_l' and stairs.get((x + 1, y)) != 'stairs_r':
-            out.append((x, y, 'stairs_l with no stairs_r east of it'))
-        elif t == 'stairs_r' and stairs.get((x - 1, y)) != 'stairs_l':
-            out.append((x, y, 'stairs_r with no stairs_l west of it'))
+        elif t in ('stairs_l', 'stairs_m') and stairs.get((x + 1, y)) not in ('stairs_m', 'stairs_r'):
+            out.append((x, y, f'{t} with no stairs_r east of it'))
+        elif t in ('stairs_r', 'stairs_m') and stairs.get((x - 1, y)) not in ('stairs_m', 'stairs_l'):
+            out.append((x, y, f'{t} with no stairs_l west of it'))
     for (x, y), n, p in stair_runs(hts, natural):
         out.append((x, y, f'a stair of {n} steps of 1 cell between levels {p[0]} and {p[1]}'))
     for (x, y), v, w in teeth(hts, paved):
@@ -566,7 +573,7 @@ def problems(heights, skin=None, stairs=None, built=None, ground=None, water=Non
         out.append((x, y, 'a level touching another: no grass between their pieces'))
     for (x, y), a, b in checkers(hts):
         out.append((x, y, f'a checkerboard of levels {a} and {b} at the corner south-east of the cell'))
-    for (x, y), n, way in straights(hts, natural):
+    for (x, y), n, way in straights(hts, natural, long):
         out.append((x, y, f'a straight edge of {n} cells along a {way}'))
     for x, y in shallow_terraces(hts, lambda x, y: skin(x, y) == 'stone', ground):
         out.append((x, y, f'a terrace with fewer than {TERRACE} free cells between two faces'))
@@ -617,6 +624,16 @@ def parse_levels(text):
     return [[int(c) for c in r] for r in hts], (lambda x, y: SKINS[skin[y][x]])
 
 
+def map_long(text):
+    """From how many cells on a straight edge fails on this map: its `# long` line, else LONG."""
+    lines = [l.split()[1:] for l in text.split('\n') if l.startswith('# long ')]
+    if not lines:
+        return LONG
+    if len(lines) > 1 or len(lines[0]) != 2 or not lines[0][1].isdigit() or int(lines[0][1]) < LONG:
+        raise LevelsError(f'one line "# long N", N from {LONG} up')
+    return int(lines[0][1])
+
+
 def read_levels(path):
     """(heights, skin) from a .levels file."""
     return parse_levels(open(path).read())
@@ -637,7 +654,7 @@ def convert(text):
 
 
 GROUND = {'water': 'water', 'scarp_surf': 'water', 'sea_rock': 'water', 'sand': 'sand',
-          'scarp_shade_sand': 'sand', 'scarp_shade_e_sand': 'sand', 'dune_grass': 'sand',
+          'scarp_shade_sand': 'sand', 'scarp_shade_e_sand': 'sand', 'scarp_shade_w_sand': 'sand', 'dune_grass': 'sand',
           'path': 'path', 'canopy': 'wood'}
 
 
@@ -681,7 +698,7 @@ def check_map(map_path, levels_path, tiles=None):
             if want.get((x, y)) != (t if t.startswith('scarp_') and not t.startswith('scarp_shade_e') else None)
             and not one_wide_as_before(t, want.get((x, y)))]
     return diff, problems(heights, skin, stairs, built=lambda x, y: 'stone' in ids[y][x], ground=ground,
-                          water=water)
+                          water=water, long=map_long(open(levels_path).read()))
 
 
 def check_maps(root):
@@ -730,12 +747,16 @@ if __name__ == '__main__':
     assert ids[(4, 8)] == 'scarp_earth_s' and ids[(5, 8)] == 'scarp_earth_stairs'
     assert ids[(3, 8)] == 'scarp_earth_s_w' and ids[(8, 8)] == 'scarp_earth_s_e'
     assert ids[(4, 9)] == 'scarp_shade' and (5, 9) not in ids               # no shade under stairs
+    assert ids[(3, 9)] == 'scarp_shade_w' and ids[(8, 9)] == 'scarp_shade'   # from the west end's first pixel
     assert (11, 4) not in ids and (9, 2) not in ids                 # the engine draws the shade of a side
     assert all(t.startswith('scarp_earth_') or 'shade' in t for t in ids.values())
     rock = place(isle, skin=lambda x, y: 'rock', ground=[['water'] * 12 for _ in isle])
     assert rock[(4, 8)] == 'scarp_rock_s' and rock[(4, 9)] == 'scarp_surf' and (11, 4) not in rock
     sand = place(isle, skin=earth, ground=[['sand'] * 12 for _ in isle])
     assert sand[(4, 9)] == 'scarp_shade_sand' and (11, 4) not in sand
+    assert map_long('0') == LONG and map_long('# a map\n# long 15\n0') == 15 and parse_levels('# long 15\n01')[0] == [[0, 1]]
+    line = ['0' * 12, '0' + '1' * 10 + '0'] + ['0' + '1' * 10 + '0'] * 4 + ['0' * 12] * 2
+    assert any('straight' in w for *_, w in problems(line)) and not any('straight' in w for *_, w in problems(line, long=15))
     import tempfile                                                        # the same isle in a map on sand
     cells = [[sand.get((x, y), 'sand') for x in range(len(isle[0]))] for y in range(len(isle))]
     key = {t: chr(ord('A') + i) for i, t in enumerate(sorted({t for r in cells for t in r}))}
@@ -872,6 +893,9 @@ if __name__ == '__main__':
     assert rules(good, stairs={(3, 6): 'stairs_l'}) == ['stairs_l with no stairs_r east of it']
     assert rules(good, stairs={(3, 3): 'stairs'}) == ['stairs not on a face']
     assert problems(good, stairs={(2, 6): 'stairs_l', (3, 6): 'stairs_r'}) == []
+    wide = ['00000000', '01111110', '01111110', '01111110', '00000000', '00000000']
+    assert problems(wide, stairs={(2, 4): 'stairs_l', (3, 4): 'stairs_m', (4, 4): 'stairs_r'}) == []
+    assert rules(wide, stairs={(2, 4): 'stairs_l', (3, 4): 'stairs_m'}) == ['stairs_m with no stairs_r east of it']
     long_ = ['0000000000', '0111111110', '0111111110', '0111111110', '0000000000', '0000000000']
     assert rules(long_) == ['a straight edge']                              # 8 cells, on earth
     assert rules(long_, skin=lambda x, y: 'rock') == ['a straight edge']    # and on rock
