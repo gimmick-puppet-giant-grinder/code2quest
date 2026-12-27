@@ -1453,6 +1453,13 @@ impl App {
                         }
                     }
                 }
+                Request::Turn(npc, dir) => {
+                    if let Some(s) = self.session.as_mut()
+                        && !s.field.turn(&npc, dir)
+                    {
+                        tracing::warn!("turn:{npc}: they are not on {}", s.field.map_id);
+                    }
+                }
                 Request::EndChapter(n) => {
                     // `--check` makes sure the chapter exists.
                     if let Some(ch) = self.ctx.content.chapter(n) {

@@ -1732,6 +1732,16 @@ impl Field {
         }
     }
 
+    /// Have someone turn to `dir`; false if they are not on this map. Nobody on it moves
+    /// while a talk is open, so they stay so until it is over.
+    pub fn turn(&mut self, npc: &str, dir: Dir) -> bool {
+        let Some(n) = self.npcs.iter_mut().find(|n| n.npc == npc) else {
+            return false;
+        };
+        n.facing = dir;
+        true
+    }
+
     /// `appear:` in a scene: `npc` shows at `at` and is on stage until the scene ends. Whoever
     /// is already on the map starts from where they are. On a cell someone stands on they
     /// wait behind it, out of sight, and come out once it is free, so several who come in

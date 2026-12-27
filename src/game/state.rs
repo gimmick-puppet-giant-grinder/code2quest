@@ -52,6 +52,12 @@ impl Dir {
             Dir::Right => "right",
         }
     }
+    /// The way called `name`, as `name` gives it.
+    pub fn named(name: &str) -> Option<Dir> {
+        [Dir::Down, Dir::Up, Dir::Left, Dir::Right]
+            .into_iter()
+            .find(|d| d.name() == name)
+    }
     pub fn opposite(self) -> Dir {
         match self {
             Dir::Down => Dir::Up,
@@ -233,6 +239,8 @@ pub enum Request {
     Appear(String, (i32, i32)),
     /// In a scene: someone walks to this spot.
     Walk(String, Spot),
+    /// Someone on the map turns this way.
+    Turn(String, Dir),
 }
 
 impl GameState {
@@ -817,6 +825,7 @@ impl GameState {
             Action::Create(what) => return Some(Request::Create(what.clone())),
             Action::Appear(npc, x, y) => return Some(Request::Appear(npc.clone(), (*x, *y))),
             Action::Walk(npc, to) => return Some(Request::Walk(npc.clone(), *to)),
+            Action::Turn(npc, dir) => return Some(Request::Turn(npc.clone(), *dir)),
         }
         None
     }

@@ -609,3 +609,103 @@ fn a_game_left_during_the_scene_plays_it_again_from_the_step_before() {
     step(&mut app, Act::Left);
     assert!(talk(&app).is_none(), "the scene does not play a third time");
 }
+
+/// Someone at work facing down, who turns to the wood basket behind them to sing, and only
+/// then says the last words.
+const SINGER: &str = r#"
+[[npc]]
+id = "zz_singer"
+name = "Singer"
+sprite = "pell"
+species = "Human"
+age = 40
+occupation = "Singer"
+talk = [{ node = "hi" }]
+
+[npc.nodes.hi]
+say = [["Listen."]]
+do = ["turn:zz_singer:left"]
+go = "song"
+
+[npc.nodes.song]
+say = [["La, la."]]
+go = "end"
+
+[npc.nodes.end]
+say = [["That is how it ends."]]
+"#;
+
+/// The yard with the singer in it, a step west of where the hero will stand.
+fn yard_with_singer() -> (&'static str, String) {
+    yard_with(
+        "[[npcs]]\nnpc = \"grunk\"",
+        "[[npcs]]\nnpc = \"zz_singer\"\nat = [7, 6]\nfacing = \"down\"\n\n[[npcs]]\nnpc = \"grunk\"",
+    )
+}
+
+#[test]
+fn someone_turns_in_a_talk_until_it_is_over() {
+    use code2quest::game::Dir;
+    let (art, c) = load(&[
+        ("data/npcs/zz.toml", SINGER.to_string()),
+        yard_with_singer(),
+    ]);
+    let content = c.unwrap_or_else(|e| panic!("{}", e.join("\n")));
+    let settings = Settings {
+        effects: false,
+        language: "en".into(),
+        ..Settings::default()
+    };
+    let keys = Keymap::parse(Keymap::default_text()).unwrap();
+    let mut app = App::new(Ctx::new(art, content, settings, keys));
+    let g = game(&app.ctx.content, "yard", (8, 6));
+    play(&mut app, g);
+    let line = |app: &mut App, words: &str, dir: Dir| {
+        app.press(Act::Confirm);
+        ticks(app, 60);
+        assert_eq!(talk(app).expect("still talking").page(), words);
+        assert_eq!(facing(app, "zz_singer"), dir, "{words}");
+    };
+    // They turn to the hero to talk, then to the basket for the song, and stay so.
+    line(&mut app, "Listen.", Dir::Right);
+    line(&mut app, "La, la.", Dir::Left);
+    line(&mut app, "That is how it ends.", Dir::Left);
+    app.press(Act::Confirm);
+    app.tick();
+    assert!(talk(&app).is_none());
+    // Back at work, as after any talk.
+    ticks(&mut app, 30);
+    assert_eq!(facing(&app, "zz_singer"), Dir::Down);
+}
+
+#[test]
+fn check_wants_a_person_and_a_way_to_turn_them() {
+    use code2quest::game::Dir;
+    for dir in [Dir::Up, Dir::Down, Dir::Left, Dir::Right] {
+        assert_eq!(
+            parse_action(&format!("turn:grunk:{}", dir.name())).unwrap(),
+            Action::Turn("grunk".into(), dir)
+        );
+    }
+    for bad in [
+        "turn:grunk",
+        "turn:grunk:west",
+        "turn::up",
+        "turn:grunk:up:2",
+    ] {
+        let e = parse_action(bad).unwrap_err();
+        assert!(e.contains("bad action"), "{bad}: {e}");
+    }
+    let with = |action: &str| {
+        errors(&[
+            (
+                "data/npcs/zz.toml",
+                SINGER.replace("turn:zz_singer:left", action),
+            ),
+            yard_with_singer(),
+        ])
+    };
+    assert_eq!(with("turn:zz_singer:left"), "");
+    assert!(with("turn:nobody:right").contains("unknown npc nobody"));
+    assert!(with("turn:zz_singer:west").contains("bad action"));
+}
