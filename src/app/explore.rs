@@ -29,34 +29,64 @@ pub fn key(app: &mut App, act: Option<Act>, key: &KeyEvent) -> Flow {
     if dir.is_some() && key.kind == KeyEventKind::Repeat {
         return Flow::Stay;
     }
-    if let Some(d) = dir {
-        let s = app.session.as_mut().unwrap();
-        if s.walk.is_some() {
-            s.queued = Some(d);
-        } else {
-            try_move(app, d, true);
+    let s = app.session.as_mut().unwrap();
+    let walking = s.walk.is_some();
+    if dir.is_some() {
+        // During a step the last direction pressed waits for its end, let go or not.
+        s.queued = dir;
+        if !walking {
+            choose(app);
         }
         return Flow::Stay;
     }
-    if app.session.as_ref().unwrap().walk.is_some() {
+    if walking {
+        if key.kind != KeyEventKind::Repeat && act.is_some_and(commands) {
+            s.command = act;
+        }
         return Flow::Stay;
     }
+    command(app, act);
+    Flow::Stay
+}
+
+/// Whether an action does something on the map besides walking.
+fn commands(act: Act) -> bool {
+    matches!(
+        act,
+        Act::Confirm
+            | Act::Cancel
+            | Act::Menu
+            | Act::Inventory
+            | Act::Character
+            | Act::Party
+            | Act::Map
+            | Act::Journal
+            | Act::Codex
+            | Act::Bestiary
+            | Act::Save
+            | Act::Help
+            | Act::Panel
+    )
+}
+
+/// Do what a key other than a direction asks for, with the hero standing still.
+fn command(app: &mut App, act: Option<Act>) {
     // Enter or Esc takes a place's banner away, and does only that.
     if matches!(act, Some(Act::Confirm | Act::Cancel)) {
         let s = app.session.as_mut().unwrap();
         if s.banner.take().is_some() {
-            return Flow::Stay;
+            return;
         }
     }
     let page = match act {
         Some(Act::Confirm) => {
             interact(app);
-            return Flow::Stay;
+            return;
         }
         Some(Act::Menu | Act::Cancel) => {
             let m = menu::Menu::main(app);
             app.queue.push(Mode::Menu(Box::new(m)));
-            return Flow::Stay;
+            return;
         }
         Some(Act::Inventory) => Some(menu::Page::Items),
         Some(Act::Character) => Some(menu::Page::Status),
@@ -68,23 +98,21 @@ pub fn key(app: &mut App, act: Option<Act>, key: &KeyEvent) -> Flow {
         Some(Act::Save) => Some(menu::Page::Save),
         Some(Act::Help) => {
             app.queue.push(Mode::Card(help_card(app)));
-            return Flow::Stay;
+            return;
         }
         // Kept for the next game too, like any setting.
         Some(Act::Panel) => {
             let mut s = app.ctx.settings.clone();
             s.panel = !s.panel;
             app.set_settings(s);
-            return Flow::Stay;
+            return;
         }
         _ => None,
     };
     if let Some(p) = page {
         app.queue
             .push(Mode::Menu(Box::new(menu::Menu::open(app, p))));
-        return Flow::Stay;
     }
-    Flow::Stay
 }
 
 /// The keys that walk, as the player reads them: "Arrows or WASD" with the default keys.
@@ -182,68 +210,74 @@ fn key_rows(rows: Vec<(String, &str)>) -> Vec<String> {
     lines.into_iter().map(|l| format!("{l:<width$}")).collect()
 }
 
-fn try_move(app: &mut App, dir: Dir, fresh: bool) {
+/// Take the way the keys ask for: the direction pressed last, then the ones still down from
+/// the newest to the oldest. The first that is open is taken at once; with none open the hero
+/// turns to the first of them.
+fn choose(app: &mut App) {
     let content = &app.ctx.content;
     let s = app.session.as_mut().unwrap();
-    s.g.facing = dir;
-    match s.field.step(&s.g, dir, content) {
-        Step::Blocked => {}
-        Step::Moved => start_walk(s, dir, None, fresh),
-        Step::Warp(m, x, y) => start_walk(s, dir, Some((m, x, y)), fresh),
-        Step::Exit(m, x, y) => app.walk_to(&m, x, y),
-        Step::WarpRefused(why) => match why.speaker {
-            Some(who) => {
-                let t = Talk::said_by(app, &who, why.text);
-                app.queue.push(Mode::Talk(Box::new(t)));
+    let held = app.held.iter().rev().filter_map(|a| dir_of(Some(*a)));
+    let asked = s.queued.take().into_iter();
+    let mut turn = None;
+    for d in asked.chain(held.filter(|d| !s.spent.contains(d))) {
+        let step = s.field.step(&s.g, d, content);
+        // A key down since the map before does not lead back there.
+        let to = match &step {
+            Step::Warp(m, ..) | Step::Exit(m, ..) => Some(m),
+            Step::WarpRefused(why) => Some(&why.to),
+            Step::Moved | Step::Blocked => None,
+        };
+        if to.is_some_and(|m| *m == s.left) && s.carried.contains(&d) {
+            continue;
+        }
+        if matches!(step, Step::Blocked) {
+            turn = turn.or(Some(d));
+            continue;
+        }
+        s.g.facing = d;
+        match step {
+            Step::Blocked => {}
+            Step::Moved => start_walk(s, d, None),
+            Step::Warp(m, x, y) => start_walk(s, d, Some((m, x, y))),
+            Step::Exit(m, x, y) => app.walk_to(&m, x, y),
+            Step::WarpRefused(why) => {
+                spend(app);
+                match why.speaker {
+                    Some(who) => {
+                        let t = Talk::said_by(app, &who, why.text);
+                        app.queue.push(Mode::Talk(Box::new(t)));
+                    }
+                    None => app.show_lines(vec![why.text]),
+                }
             }
-            None => app.show_lines(vec![why.text]),
-        },
+        }
+        return;
+    }
+    if let Some(d) = turn {
+        s.g.facing = d;
     }
 }
 
-fn start_walk(s: &mut super::Session, dir: Dir, then: Option<(String, i32, i32)>, fresh: bool) {
+/// Walking has opened a scene or a message: the directions down now count no more until they
+/// are let go, or it would open again as soon as it closes.
+fn spend(app: &mut App) {
+    let held: Vec<Dir> = app.held.iter().filter_map(|a| dir_of(Some(*a))).collect();
+    if let Some(s) = app.session.as_mut() {
+        s.spent = held;
+    }
+}
+
+fn start_walk(s: &mut super::Session, dir: Dir, then: Option<(String, i32, i32)>) {
     let (dx, dy) = dir.delta();
     super::follow::advance(s, (s.g.x, s.g.y));
     s.walk = Some(Walk {
         from: (s.g.x, s.g.y),
         frame: 0,
         then,
-        fresh,
-        rush: 0,
-        back: false,
     });
     s.g.x += dx;
     s.g.y += dy;
     s.g.steps += 1;
-}
-
-/// The direction key came up mid-step: the hero stops on the tile it stands on, at once.
-/// Early in a step taken while the key was held, it goes back to the tile it left, so
-/// letting go never adds a step; a tap, a step past half way or a step into a door ends.
-/// Either way it takes at most a town step's frames.
-pub fn let_go(s: &mut super::Session) {
-    let frames = s.step_frames();
-    let Some(w) = s.walk.as_mut() else {
-        return;
-    };
-    if w.rush > 0 {
-        return;
-    }
-    let mut left = frames.saturating_sub(w.frame);
-    if !w.fresh && w.then.is_none() && w.frame * 2 < frames {
-        let (dx, dy) = s.g.facing.delta();
-        w.from = (s.g.x, s.g.y);
-        s.g.x -= dx;
-        s.g.y -= dy;
-        s.g.steps -= 1;
-        w.back = true;
-        left = w.frame;
-        w.frame = frames - left;
-    }
-    w.rush = left.div_ceil(super::PLACE_STEP_FRAMES).max(1);
-    if w.back {
-        super::follow::turn_back(s);
-    }
 }
 
 pub fn tick(app: &mut App) -> Flow {
@@ -268,36 +302,47 @@ pub fn tick(app: &mut App) -> Flow {
     s.field
         .tick_animals(&mut s.ui_rng, &player, (s.g.x, s.g.y), night, content);
     let frames = s.step_frames();
-    let Some(w) = s.walk.as_mut() else {
-        return Flow::Stay;
-    };
-    w.frame += w.rush.max(1);
-    if w.frame < frames {
-        return Flow::Stay;
-    }
-    let then = w.then.take();
-    let back = w.back;
-    let from = w.from;
-    s.walk = None;
-    // Back on the tile it never left: nothing happens there again.
-    if !back {
+    if let Some(w) = s.walk.as_mut() {
+        w.frame += 1;
+        if w.frame < frames {
+            return Flow::Stay;
+        }
+        let (then, from) = (w.then.take(), w.from);
+        s.walk = None;
         after_step(app, then, from);
+        if opened(app) {
+            return Flow::Stay;
+        }
+        // What was pressed during the step comes before another one.
+        let s = app.session.as_mut().unwrap();
+        if let Some(act) = s.command.take() {
+            if let Some(d) = s.queued
+                && matches!(s.field.step(&s.g, d, &app.ctx.content), Step::Blocked)
+            {
+                s.g.facing = d;
+            }
+            command(app, Some(act));
+            if opened(app) {
+                return Flow::Stay;
+            }
+        }
     }
-    // Keep walking while a direction is held: a key pressed during the step, or the key
-    // still down.
-    let s = app.session.as_mut().unwrap();
-    let next = s
-        .queued
-        .take()
-        .map(|d| (d, true))
-        .or_else(|| app.held_dir().map(|d| (d, false)));
-    if let Some((d, fresh)) = next
-        && app.queue.is_empty()
-        && !app.closing()
-    {
-        try_move(app, d, fresh);
+    // A chapter waits for the hero to stand still to open.
+    if !app.chapter_due() {
+        choose(app);
     }
     Flow::Stay
+}
+
+/// Whether something has just opened over the map, or the map is going dark: what was
+/// pressed during the step is then forgotten.
+fn opened(app: &mut App) -> bool {
+    let opened = !app.queue.is_empty() || app.closing();
+    if opened && let Some(s) = app.session.as_mut() {
+        s.queued = None;
+        s.command = None;
+    }
+    opened
 }
 
 /// The step from `from` ended.
@@ -341,7 +386,7 @@ fn after_step(app: &mut App, then: Option<(String, i32, i32)>, from: (i32, i32))
         if !t.repeat {
             s.g.flags.insert(trigger_flag(&map, &t.id));
         }
-        s.queued = None;
+        spend(app);
         app.open_talk(|app| {
             Some(match before {
                 Some(was) => Talk::scene_from(app, &t.scene, was),
@@ -352,8 +397,11 @@ fn after_step(app: &mut App, then: Option<(String, i32, i32)>, from: (i32, i32))
     }
     let s = app.session.as_mut().unwrap();
     if let Some(enemies) = s.field.roll_encounter(&mut s.g, content) {
-        s.queued = None;
         app.fight(enemies, None, None);
+        // The scene before the very first battle; a battle by itself leaves the keys alone.
+        if matches!(app.queue.last(), Some(Mode::Talk(_))) {
+            spend(app);
+        }
         return;
     }
     app.autosave(false);

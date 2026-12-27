@@ -2,6 +2,11 @@
 
 What changed in each version, as a player sees it.
 
+## 0.1.3.2 (2026-12-27)
+
+- **Walking.** The hero answers at once. A quick tap always turns, a key kept down keeps you walking through doors and after menus and battles, and with two directions held the open one is taken. Crossing the Vale is twice as fast.
+- **Your saves.** Games from 0.1.3.1 go on where you left them.
+
 ## 0.1.3.1 (2026-12-26)
 
 New drawings for the places you know: the lighthouse, Saltmere, Thornwick and Reedholm. The story is the one of 0.1.3.

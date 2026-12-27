@@ -251,10 +251,8 @@ pub fn map_canvas(app: &App, s: &Session, area: Rect) -> Canvas {
     if let Some(w) = walking {
         let left = frames.saturating_sub(w.frame);
         let (ox, oy) = step_offset(g.facing, left, frames);
-        // Going back, the hero faces the same way and comes back toward its tile.
-        let k = if w.back { -1 } else { 1 };
-        px += k * ox;
-        py += k * oy;
+        px += ox;
+        py += oy;
     }
     let map_w = f.width * TILE;
     let map_h = f.height * TILE;

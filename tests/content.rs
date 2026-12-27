@@ -3146,7 +3146,7 @@ const DUNGEON_WALLS: [Dungeon; 2] = [
 /// Seconds a dungeon step takes (`PLACE_STEP_FRAMES`) and an overworld one
 /// (`OVERWORLD_STEP_FRAMES`), at 30 frames a second.
 const DUNGEON_STEP_S: f64 = 4.0 / 30.0;
-const VALE_STEP_S: f64 = 16.0 / 30.0;
+const VALE_STEP_S: f64 = 8.0 / 30.0;
 /// A guess at the time a player spends on a battle: picking the commands and watching a
 /// round, plus the way in and the spoils.
 const ROUND_S: f64 = 6.0;
