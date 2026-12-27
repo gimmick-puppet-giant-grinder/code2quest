@@ -543,56 +543,91 @@ const ON_TO_A_THIRD: [&str; 3] = [
     "lighthouse_attic (8, 4) Right: lighthouse_attic > lighthouse_gran > lighthouse_parents",
 ];
 
-/// Every way out of every map, with the key that takes it kept down: how many times the map
-/// changes in a while, for the ones where it is not once.
-fn bounces(effects: bool) -> (usize, Vec<String>) {
+/// Passages whose cell is ground only after a point of the story, besides their conditions:
+/// the grotto's mouth at the ebb, and Grandpa's door once it is broken.
+const BARE: [(&str, (i32, i32), &str); 2] = [
+    ("coast", (7, 9), "night_passed"),
+    ("lighthouse_gran", (7, 2), "massacre"),
+];
+
+/// Every way out of every map, each passage with its conditions holding, with the key that
+/// takes it kept down, or let go and pressed again while the screen is dark (`again`): how
+/// many were tried, and those where the map does not change just once in a while.
+fn bounces(effects: bool, again: bool) -> (usize, Vec<String>) {
     let mut app = village();
     app.ctx.settings.effects = effects;
     let real = app.session.as_ref().unwrap().g.clone();
     let c = app.ctx.content.clone();
-    let (mut tried, mut out) = (0, Vec::new());
+    let (mut tried, mut out, mut untried) = (0, Vec::new(), Vec::new());
     for (map, m) in &c.maps {
-        app.stack.truncate(1);
-        app.queue.clear();
-        app.session = Some(code2quest::app::Session::new(real.clone(), &c));
-        put(&mut app, map, (0, 0));
-        // Every cell and side a way out is taken from. Off the edge, one for each side.
-        let mut ways = Vec::new();
-        let conds: Vec<&Vec<String>> = m.def.warps.iter().map(|w| &w.when).collect();
-        for when in conds {
-            satisfy(game(&mut app), when, &c);
-        }
-        let s = app.session.as_mut().unwrap();
-        s.field.refresh(&s.g, &c);
-        let (w, h) = (s.field.width, s.field.height);
-        let mut edges = Vec::new();
-        for (x, y) in (0..h).flat_map(|y| (0..w).map(move |x| (x, y))) {
-            if !s.field.walkable(x, y, &c, &s.g) {
-                continue;
+        // The state of the game each way out is open in, and every cell and side it is taken
+        // from. Off the edge, one for each side.
+        let mut states: Vec<Vec<String>> = vec![Vec::new()];
+        for w in &m.def.warps {
+            let bare = BARE.iter().find(|(m, at, _)| m == map && *at == w.at);
+            let mut when = w.when.clone();
+            when.extend(bare.map(|(.., flag)| format!("flag:{flag}")));
+            if !states.contains(&when) {
+                states.push(when);
             }
-            for d in DIRS {
-                let mut g = s.g.clone();
-                (g.x, g.y) = (x, y);
-                match s.field.step(&g, d, &c) {
-                    Step::Warp(to, ..) => ways.push(((x, y), d, to)),
-                    Step::Exit(to, ..) if !edges.contains(&d) => {
-                        edges.push(d);
-                        ways.push(((x, y), d, to));
+        }
+        let mut ways: Vec<((i32, i32), Dir, String)> = Vec::new();
+        let (mut open, mut edges) = (Vec::new(), Vec::new());
+        for when in states {
+            app.stack.truncate(1);
+            app.queue.clear();
+            app.session = Some(code2quest::app::Session::new(real.clone(), &c));
+            put(&mut app, map, (0, 0));
+            assert!(satisfy(game(&mut app), &when, &c), "{map}: {when:?}");
+            let s = app.session.as_mut().unwrap();
+            s.field.refresh(&s.g, &c);
+            let (w, h) = (s.field.width, s.field.height);
+            for (x, y) in (0..h).flat_map(|y| (0..w).map(move |x| (x, y))) {
+                if !s.field.walkable(x, y, &c, &s.g) {
+                    continue;
+                }
+                for d in DIRS {
+                    let mut g = s.g.clone();
+                    (g.x, g.y) = (x, y);
+                    let to = match s.field.step(&g, d, &c) {
+                        Step::Warp(to, ..) => to,
+                        Step::Exit(to, ..) if !edges.contains(&d) => {
+                            edges.push(d);
+                            to
+                        }
+                        _ => continue,
+                    };
+                    let way = ((x, y), d, to);
+                    if !ways.contains(&way) {
+                        ways.push(way.clone());
+                        open.push((s.g.clone(), way));
                     }
-                    _ => {}
                 }
             }
         }
-        let ready = s.g.clone();
-        for (from, d, to) in ways {
+        for w in &m.def.warps {
+            let onto = |((x, y), d, to): &((i32, i32), Dir, String)| {
+                (x + d.delta().0, y + d.delta().1) == w.at && *to == w.to
+            };
+            if !ways.iter().any(onto) {
+                untried.push(format!("{map} {:?} to {}", w.at, w.to));
+            }
+        }
+        for (ready, (from, d, to)) in open {
             app.stack.truncate(1);
             app.queue.clear();
-            app.session = Some(code2quest::app::Session::new(ready.clone(), &c));
+            app.session = Some(code2quest::app::Session::new(ready, &c));
             put(&mut app, map, from);
             down(&mut app, d);
             let mut went = vec![map.clone()];
+            let mut pressed = false;
             for _ in 0..300 {
                 app.tick();
+                if again && !pressed && app.closing() {
+                    up(&mut app, d);
+                    down(&mut app, d);
+                    pressed = true;
+                }
                 if top(&app) != "explore" {
                     break;
                 }
@@ -603,25 +638,34 @@ fn bounces(effects: bool) -> (usize, Vec<String>) {
                 }
             }
             tried += 1;
+            assert_eq!(pressed, again, "{map} {from:?} {d:?}: pressed in the dark");
             if went.len() != 2 || went[1] != to {
                 went.truncate(6);
                 out.push(format!("{map} {from:?} {d:?}: {}", went.join(" > ")));
             }
         }
     }
+    assert!(untried.is_empty(), "never tried: {untried:#?}");
     (tried, out)
 }
 
 #[test]
+fn a_key_pressed_again_in_the_dark_does_not_lead_back() {
+    let (tried, wrong) = bounces(true, true);
+    assert!(tried > 80, "{tried}");
+    assert_eq!(wrong, ON_TO_A_THIRD, "{tried} tried");
+}
+
+#[test]
 fn a_key_kept_down_changes_map_once_with_effects_on() {
-    let (tried, wrong) = bounces(true);
+    let (tried, wrong) = bounces(true, false);
     assert!(tried > 80, "{tried}");
     assert_eq!(wrong, ON_TO_A_THIRD, "{tried} tried");
 }
 
 #[test]
 fn a_key_kept_down_changes_map_once_with_effects_off() {
-    let (tried, wrong) = bounces(false);
+    let (tried, wrong) = bounces(false, false);
     assert!(tried > 80, "{tried}");
     assert_eq!(wrong, ON_TO_A_THIRD, "{tried} tried");
 }

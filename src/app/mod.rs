@@ -269,7 +269,7 @@ pub struct Session {
     /// Directions down when walking opened a scene or a message: they count no more until
     /// they are let go. Not saved.
     pub spent: Vec<Dir>,
-    /// Directions down since the party left the map `left`: until they are let go they do
+    /// Directions down as the party came from the map `left`: until they are let go they do
     /// not lead back there. Not saved.
     pub carried: Vec<Dir>,
     pub left: String,
@@ -1512,7 +1512,7 @@ impl App {
             return;
         };
         match cut {
-            Cut::Warp(m, x, y) => self.arrive(&m, x, y),
+            Cut::Warp(m, x, y) => self.warp(&m, x, y),
             Cut::Battle(b) => {
                 self.stack.push(Mode::Battle(b));
                 self.fade_in(BATTLE_FADE_IN_FRAMES);
@@ -1627,32 +1627,14 @@ impl App {
     pub fn walk_to(&mut self, map: &str, x: i32, y: i32) {
         let other = self.session.as_ref().is_some_and(|s| s.g.map != map);
         if other && self.ctx.settings.effects {
-            self.carry_keys();
             self.fade_out(FADE_OUT_FRAMES, Cut::Warp(map.to_string(), x, y));
         } else {
             self.warp(map, x, y);
         }
     }
 
-    /// The party leaves the map it is on: the directions down now must not lead it back.
-    fn carry_keys(&mut self) {
-        if let Some(s) = self.session.as_mut() {
-            let held = self.held.iter();
-            s.carried = held.filter_map(|a| explore::dir_of(Some(*a))).collect();
-            s.left = s.g.map.clone();
-        }
-    }
-
     /// Move the party to another map (or another spot on this one).
     pub fn warp(&mut self, map: &str, x: i32, y: i32) {
-        if self.session.as_ref().is_some_and(|s| s.g.map != map) {
-            self.carry_keys();
-        }
-        self.arrive(map, x, y);
-    }
-
-    /// The change of map itself, once the keys down before it are noted.
-    fn arrive(&mut self, map: &str, x: i32, y: i32) {
         let content = &self.ctx.content;
         let Some(s) = self.session.as_mut() else {
             return;
@@ -1666,6 +1648,11 @@ impl App {
                 Some(p) if from.as_ref() != Some(&p) => Some(banner::Banner::new(&p)),
                 _ => None,
             };
+            // The directions down as the map changes, those pressed in the dark too, must
+            // not lead straight back.
+            let held = self.held.iter();
+            s.carried = held.filter_map(|a| explore::dir_of(Some(*a))).collect();
+            s.left = s.g.map.clone();
         }
         // Into a travelling merchant's camp: whose tent it was, and when it was pitched.
         let camp = content.nomads.as_ref().is_some_and(|n| n.camp_map(map));
