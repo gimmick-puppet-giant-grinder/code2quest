@@ -1,4 +1,5 @@
-# The lighthouse, first floor: your room, one open space, the bed in the middle of the back wall.
+# The lighthouse, first floor: your room, the desk by the bed, your sea chest at its foot, and what
+# the sea brought in in a corner of its own.
 
 id = "lighthouse_upstairs"
 name = "The Lighthouse, your room"
@@ -14,9 +15,9 @@ grid = '''
 ##dlb...q)(##
 #...=...p><R#
 #n..........#
-#....12....x#
-##NB.34....##
-###.....F.###
+#....12.....#
+##B..34....##
+###x......###
 ######Z######
 '''
 
@@ -42,10 +43,8 @@ grid = '''
 "d" = "lh_desk"
 "l" = "chair_side_l"
 "B" = "barrel"
-"N" = "fish_basket"
 "R" = "bookshelf"
 "x" = "crate"
-"F" = "pot_old"
 "1" = "keep_rug_teal_nw"
 "2" = "keep_rug_teal_ne"
 "3" = "keep_rug_teal_sw"

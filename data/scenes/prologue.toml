@@ -371,8 +371,14 @@ say = [["The bed is still unmade."]]
 say = [["An empty bed."]]
 
 [scene.nodes.a]
-frame = "st8_night"
+frame = "st8_sleep"
 say = [["{hero} falls asleep to the slow turn of the lamp."]]
+go = "light"
+
+# The frame alone for two seconds, the green light at the window and on the bed, then the words.
+[scene.nodes.light]
+frame = "st8_night"
+hold_ms = 2000
 go = "b"
 
 [scene.nodes.b]

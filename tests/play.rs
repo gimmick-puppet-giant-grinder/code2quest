@@ -135,7 +135,7 @@ fn the_night_and_the_morning_after(app: &mut App) {
     settle(app);
     assert!(flag(app, "take_boat"));
     let s = app.session.as_ref().unwrap();
-    assert_eq!((s.g.map.as_str(), s.g.x, s.g.y), ("lighthouse_gran", 7, 3));
+    assert_eq!((s.g.map.as_str(), s.g.x, s.g.y), ("lighthouse_gran", 6, 2));
     assert!(!plain(app), "Grandpa's clothes");
 }
 
@@ -1445,7 +1445,7 @@ fn a_save_from_the_old_saltmere_wakes_by_the_lighthouse_and_reaches_the_boat() {
         let s = app.session.as_ref().unwrap();
         assert_eq!((s.g.map.as_str(), s.g.x, s.g.y), ("saltmere", 62, 18));
         assert_eq!(s.g.last_inn, ("saltmere".to_string(), 62, 18));
-        assert_eq!(s.g.layout, 8);
+        assert_eq!(s.g.layout, 9);
         assert!(
             !s.g.world.npcs.contains_key("gran"),
             "the family is not met yet"

@@ -2055,15 +2055,18 @@ def bedroom():
                     if d < 1 and bayer(x, y) < (1 - d) * 0.32 * k * weight:
                         g[y][x] = 'T' if c in '345lUWBv' and d < 0.4 else 't'
         wash.append((f'f{i}', g))
+    # It rises within half a second, flickers for a second and a half and sinks: seen while the
+    # frame holds without words. Then the night is dark for a while.
+    order = [f'f{i}' for i in (0, 1, 2, 3, 4, 3, 2, 3, 4, 3, 4, 3, 5, 6)] + ['f0'] * 16
     layers = [dict(sprite='story_night_wall'),
               dict(sprite='story_night_view'),
               dict(sprite='story_night_stars', x=wx0, y=wy0, frame_ms=700),
               dict(sprite='story_night_sea', x=wx0, y=hz, frame_ms=420),
-              dict(sprite='story_night_flash', x=wx0, y=wy0, frame_ms=150, pause_ms=5600),
+              dict(sprite='story_night_flash', x=wx0, y=wy0, frames=order, frame_ms=150),
               dict(sprite='story_night_frame'),
               dict(sprite='story_night_bed', frame_ms=1700),
               dict(sprite='story_night_beam', frame_ms=520),
-              dict(sprite='story_night_wash', frame_ms=150, pause_ms=5600)]
+              dict(sprite='story_night_wash', frames=order, frame_ms=150)]
     sprites = [('story_night_wall', SW, SH, [('base', wall)]),
                ('story_night_view', SW, SH, [('base', view)]),
                ('story_night_stars', wx1 - wx0, hz - wy0 - 3, stars),
@@ -2074,6 +2077,38 @@ def bedroom():
                ('story_night_beam', SW, SH, beam),
                ('story_night_wash', SW, SH, wash)]
     return layers, sprites
+
+
+def sleeping():
+    """ST8 before the light: the same room and the same sleeper on a night like any other. The
+    lamp turns above the window, and its beam comes round over the sea."""
+    layers, sprites = bedroom()
+    book = {name: (w, h) for name, w, h, _ in sprites}
+    view = next(l for l in layers if l['sprite'] == 'story_night_sea')
+    wx0, hz = view['x'], view['y']
+    w, wy0 = book['story_night_flash'][0], next(l for l in layers if l['sprite'] == 'story_night_flash')['y']
+    h, by = book['story_night_flash'][1], hz - wy0
+    turn = [('f0', grid(w, h))]                                       # away, over the land behind
+    for i in range(12):
+        g = grid(w, h)
+        px = -30 + i * (w + 60) / 11                                  # where it meets the horizon
+        for y in range(h):
+            up = by - y
+            for x in range(w):
+                far = (y + 14) / (by + 14)                            # from the lamp overhead out to sea
+                d = abs(x + 0.5 - (w / 2 + (px - w / 2) * min(1, far)))
+                if up >= 0:                                           # it spreads and thins on the way
+                    half = 3 + 9 * far
+                    if d < half and bayer(x, y) < 0.3 + 0.6 * (1 - d / half) - 0.15 * far:
+                        g[y][x] = ('4' if far < 0.5 else '3') if d < half * 0.4 else 'l'
+                elif d < 12 + up * 0.2 and y % 3 == 0 and speck(x // 3, y, 97) > 0.35 - up * 0.01:
+                    g[y][x] = '4' if d < 3 and up > -8 else '3' if up > -16 else 'l'     # and on the water
+        turn.append((f'f{i + 1}', g))
+    green = ('story_night_flash', 'story_night_wash')
+    at = next(i for i, l in enumerate(layers) if l['sprite'] == 'story_night_flash')
+    layers[at] = dict(sprite='story_night_lamp', x=wx0, y=wy0, frame_ms=130, pause_ms=1300)
+    return [l for l in layers if l['sprite'] not in green], \
+        [s for s in sprites if s[0] not in green] + [('story_night_lamp', w, h, turn)]
 
 
 def morning():
@@ -2907,6 +2942,7 @@ FRAMES = [
     ('st1_warning', warning),
     ('st4_date', date),
     ('st8_night', bedroom),
+    ('st8_sleep', sleeping),
     ('st9_morning', morning),
     ('st11_launch', launch),
     ('st11_depart', depart),

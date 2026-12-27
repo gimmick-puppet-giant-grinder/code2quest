@@ -144,13 +144,15 @@ fn houses_have_two_wall_rows_and_a_shut_door_is_only_a_door() {
     assert!(huts.is_empty(), "one wall row under the eave at {huts:#?}");
     assert_eq!(eaves, 4, "the hamlet's house has four eave tiles");
 
-    // Grandpa's door in the lighthouse stays shut: it is a door to look at, not a way in.
+    // Grandpa's door at the top of the stairs stays shut: something to look at, not a way in.
     let m = c.map("lighthouse_gran");
-    assert_eq!(c.tile(m.tile_at(7, 2).unwrap()).id, "door_gramps");
-    assert!(
-        !c.walk_at(|x, y| m.tile_at(x, y), 7, 2),
-        "a shut door is not a way in"
-    );
+    for (x, tile) in [(7, "stair_gramps_w"), (8, "stair_gramps_e")] {
+        assert_eq!(c.tile(m.tile_at(x, 2).unwrap()).id, tile);
+        assert!(
+            !c.walk_at(|x, y| m.tile_at(x, y), x, 2),
+            "{tile}: a shut door is not a way in"
+        );
+    }
 }
 
 #[test]
