@@ -5,7 +5,7 @@
 use super::kit::big_text;
 use super::{App, Flow};
 use crate::content::{Choice, Node, Prelude, script};
-use crate::game::GameState;
+use crate::game::{GameState, Note, Received};
 use crate::input::Act;
 use crate::render::{Art, Canvas, Rgb, story};
 use crate::ui;
@@ -49,6 +49,8 @@ impl Stage {
 #[derive(Clone, Debug)]
 enum Beat {
     Line(Option<Speaker>, String),
+    /// The window of something received.
+    Got(Received),
     /// The node whose lines follow is shown this way.
     Stage(Stage),
     /// A node's actions, or a choice's; quiet ones show no messages of their own.
@@ -65,6 +67,15 @@ enum Beat {
     Light,
     /// Another scene takes this one's place, from the frame on screen.
     Swap(String),
+}
+
+impl From<Note> for Beat {
+    fn from(n: Note) -> Beat {
+        match n {
+            Note::Line(l) => Beat::Line(None, l),
+            Note::Got(what) => Beat::Got(what),
+        }
+    }
 }
 
 /// What the talk waits on before it goes on; the keys do nothing meanwhile.
@@ -201,6 +212,8 @@ pub struct Talk {
     /// The line on screen, whole, and where in it (a byte offset) the step on screen
     /// starts: a box that changes width makes its steps again from there.
     line: Option<(Option<Speaker>, String)>,
+    /// Something received, in its window until Confirm.
+    got: Option<Received>,
     from: usize,
     /// Characters on a line of the box, as it was last drawn: the line's steps are made to
     /// fill it.
@@ -236,6 +249,7 @@ impl Talk {
             src,
             beats: VecDeque::new(),
             line: None,
+            got: None,
             from: 0,
             cols: Cell::new(PAGE_CHARS),
             shown: 0,
@@ -256,8 +270,13 @@ impl Talk {
 
     /// Narrator lines (messages, signs).
     pub fn lines(lines: Vec<String>) -> Talk {
+        Talk::notes(lines.into_iter().map(Note::Line).collect())
+    }
+
+    /// Narrator lines and the windows of things received.
+    pub fn notes(notes: Vec<Note>) -> Talk {
         let mut t = Talk::empty(Src::Plain);
-        t.beats = lines.into_iter().map(|l| Beat::Line(None, l)).collect();
+        t.beats = notes.into_iter().map(Beat::from).collect();
         t.next_line();
         t
     }
@@ -648,6 +667,12 @@ impl Talk {
             self.show(s, &l);
             return true;
         }
+        if let Some(Beat::Got(_)) = self.beats.front()
+            && let Some(Beat::Got(what)) = self.beats.pop_front()
+        {
+            self.got = Some(what);
+            return true;
+        }
         false
     }
 
@@ -705,10 +730,15 @@ impl Talk {
     /// Run beats until a line or choice needs the player, or the talk ends.
     fn advance(&mut self, app: &mut App) {
         self.line = None;
+        self.got = None;
         while let Some(beat) = self.beats.pop_front() {
             match beat {
                 Beat::Line(s, l) => {
                     self.show(s, &l);
+                    return;
+                }
+                Beat::Got(what) => {
+                    self.got = Some(what);
                     return;
                 }
                 Beat::Stage(stage) => {
@@ -745,12 +775,17 @@ impl Talk {
                     let reqs = s.g.apply_all(&actions, content);
                     s.g.update_quests(content);
                     s.field.refresh(&s.g, content);
-                    // Kept in the log either way.
-                    let msgs = s.take_messages();
+                    // Quiet ones are only kept in the log.
+                    let notes = if quiet {
+                        s.take_messages();
+                        Vec::new()
+                    } else {
+                        s.take_notes()
+                    };
                     // In the dark they wait for the picture to come back.
                     let at = usize::from(matches!(self.beats.front(), Some(Beat::Light)));
-                    for m in msgs.into_iter().rev().filter(|_| !quiet) {
-                        self.beats.insert(at, Beat::Line(None, m));
+                    for n in notes.into_iter().rev() {
+                        self.beats.insert(at, Beat::from(n));
                     }
                     if let Some(id) = next {
                         self.beats.push_back(Beat::Swap(id));
@@ -894,8 +929,16 @@ impl Talk {
         self.stage.frame.as_deref()
     }
 
-    /// The step on screen, its lines joined with spaces.
+    /// What is in its window now, if something was received.
+    pub fn got(&self) -> Option<&Received> {
+        self.got.as_ref()
+    }
+
+    /// The step on screen, its lines joined with spaces, or the name of what was received.
     pub fn page(&self) -> String {
+        if let Some(what) = &self.got {
+            return what.title.clone();
+        }
         self.step_text(self.cols.get()).replace('\n', " ")
     }
 
@@ -912,6 +955,7 @@ impl Talk {
     fn finished(&self) -> bool {
         self.pause.is_none()
             && self.line.is_none()
+            && self.got.is_none()
             && self.choices.is_empty()
             && self.beats.is_empty()
             && !self.resume
@@ -981,6 +1025,12 @@ impl Talk {
         // counts for the next line.
         if self.pause.is_some() {
             return Flow::Stay;
+        }
+        if self.got.is_some() {
+            if act == Some(Act::Confirm) {
+                self.advance(app);
+            }
+            return self.close_if_done(app);
         }
         if !self.choices.is_empty() && self.shown >= self.line_len() {
             match act {
@@ -1114,10 +1164,17 @@ impl Talk {
             && let Some(def) = app.ctx.art.story.as_ref().and_then(|s| s.frame(frame))
         {
             self.draw_stage(app, buf, area, def);
+            if let Some(what) = &self.got {
+                super::received::draw(app, buf, what);
+            }
             return;
         }
         // The box is closed while the screen goes dark and comes back.
         if self.darkness(app).is_some() {
+            return;
+        }
+        if let Some(what) = &self.got {
+            super::received::draw(app, buf, what);
             return;
         }
         let t = &app.ctx.theme;
@@ -1382,11 +1439,13 @@ impl Talk {
         let art = &app.ctx.art;
         // In a fade the frame is alone: the band, the words and the caption are not there.
         let fading = self.darkness(app).is_some();
-        let band = if fading { 0.0 } else { BOX_DARK };
+        // Nor under something received, which has a window of its own.
+        let bare = fading || self.got.is_some();
+        let band = if bare { 0.0 } else { BOX_DARK };
         let (zoom, c, fit) = self.stage_canvas(app, area, frame, 0, |_| BOX_Y, band);
         let speaking = self.line.as_ref().and_then(|(s, _)| s.as_ref());
         app.surface.paint_at(buf, area, zoom, &c);
-        if fading {
+        if bare {
             return;
         }
 
