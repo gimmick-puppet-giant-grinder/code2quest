@@ -1,6 +1,7 @@
-# The empty house, the narrow one north of the square: a long room, mostly bare floor. By the cold
-# hearth at the far end, across from a dusty mirror, a table is laid for one, with a single chair; half-way down, against a
-# short wall, stands a double bed slept in on one side only.
+# The empty house, the narrow one north of the square: one long room cut in two by a wall with a
+# gap in the middle, in line with the door. At the far end the kitchen, with a cold hearth, a dusty
+# mirror and a table laid for one, with a single chair; nearer the door the bedroom, with a double
+# bed slept in on one side only.
 
 id = "wynne_house"
 name = "The Empty House"
@@ -13,20 +14,29 @@ exit = { at = [0, 0], to = "thornwick", pos = [25, 14] }
 grid = '''
 #######
 ##&#o##
-#....m#
+#W.D.m#
 #.....#
-#..tk.#
+#...tk#
+##..###
+##..###
+#.13Hh#
+#.79bB#
 #.....#
-#...###
-#...Hh#
-#...bB#
-#.....#
-#.....#
-#.....#
+#....s#
+#v...c#
 ###_###
 '''
 
 [legend]
+"W" = "woodpile"
+"D" = "dresser_low"
+"v" = "barrel"
+"s" = "sacks"
+"c" = "crate"
+"1" = "carpet_nw"
+"3" = "carpet_ne"
+"7" = "carpet_sw"
+"9" = "carpet_se"
 "#" = "wall_wood"
 "." = "floor_wood"
 "_" = "rug"
@@ -41,7 +51,7 @@ grid = '''
 "B" = "bed_double_se"
 
 [[signs]]
-at = [3, 4]
+at = [4, 4]
 scene = "empty_house_table"
 
 [[signs]]
