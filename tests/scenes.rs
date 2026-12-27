@@ -616,7 +616,7 @@ const SINGER: &str = r#"
 [[npc]]
 id = "zz_singer"
 name = "Singer"
-sprite = "pell"
+sprite = "saffa"
 species = "Human"
 age = 40
 occupation = "Singer"
