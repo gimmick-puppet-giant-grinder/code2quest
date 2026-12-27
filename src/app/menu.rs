@@ -835,7 +835,11 @@ impl Menu {
                 .paint_fine(buf, Rect::new(card.x + 1, y, 2, 1), &icon.canvas(CARD));
             let vw = value.chars().count() as u16;
             let room = card.width.saturating_sub(vw + 6);
-            buf.set_stringn(card.x + 4, y, label, usize::from(room), on(DIM, CARD));
+            // A long name takes the line under it too, which is free.
+            let lines = super::kit::wrap(label, usize::from(room));
+            for (y, l) in (y..).zip(lines.iter().take(2)) {
+                buf.set_string(card.x + 4, y, l, on(DIM, CARD));
+            }
             buf.set_string(card.right() - 1 - vw, y, &value, on(col, CARD));
         }
     }

@@ -397,6 +397,42 @@ fn enter_on_gear_leaves_its_description_on_the_card_alone() {
     );
 }
 
+/// On a narrow screen a long name goes on in the line under it, whole.
+#[test]
+fn the_journeys_names_are_whole_at_every_size() {
+    for (lang, names) in [
+        ("en", ["Gold", "Played", "Runes", "Tidewright's Pages"]),
+        (
+            "it",
+            ["Oro", "Tempo di gioco", "Rune", "Pagine del Leggimaree"],
+        ),
+    ] {
+        let mut ctx = Ctx::boot(None).expect("content loads");
+        let mut settings = ctx.settings.clone();
+        settings.language = lang.into();
+        ctx.set_settings(settings);
+        let mut app = demo::village(ctx);
+        app.stack
+            .push(Mode::Menu(Box::new(Menu::open(&app, Page::Settings))));
+        for (w, h) in [(1280, 720), (1366, 640), (1920, 950), (800, 600)] {
+            let (cols, rows, _) = code2quest::web::proto::grid_for(w, h, 100, 0);
+            let text = demo::text(&demo::render(&app, cols, rows));
+            // From the box's title down, each word of the names in turn.
+            let title = if lang == "it" { "Viaggio" } else { "Journey" };
+            let mut rest = text
+                .split_once(title)
+                .unwrap_or_else(|| panic!("{lang} {w}x{h}: no {title}\n{text}"))
+                .1;
+            for word in names.iter().flat_map(|n| n.split(' ')) {
+                rest = rest
+                    .split_once(word)
+                    .unwrap_or_else(|| panic!("{lang} {w}x{h}: {word}\n{text}"))
+                    .1;
+            }
+        }
+    }
+}
+
 #[test]
 fn the_journey_counts_the_tidewrights_pages_and_no_other_find() {
     let pages = |app: &mut App| {

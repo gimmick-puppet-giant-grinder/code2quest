@@ -2,8 +2,8 @@
 //! the class, the origin, the points to spend, and a last look at who came out of it.
 //!
 //! The story asks for them in its opening frames (`create:`), a few at a time; Back goes to
-//! the choice before even when an earlier frame asked for it, and going on again comes back
-//! to where the player was, with everything still chosen.
+//! the choice before even when an earlier frame asked for it, and confirming a choice of an
+//! earlier frame comes straight back to where the player was, with everything still chosen.
 
 use super::kit::{self, on};
 use super::title::Title;
@@ -37,6 +37,17 @@ const STEPS: [Step; 6] = [
     Step::Confirm,
 ];
 
+impl Step {
+    /// Which of the story's `create:`s asks for this step.
+    fn asked_by(self) -> usize {
+        match self {
+            Step::Name => 0,
+            Step::Look => 1,
+            _ => 2,
+        }
+    }
+}
+
 /// Points to spend on the attributes.
 pub const POINTS: i32 = 4;
 const NAME_MAX: usize = 12;
@@ -52,6 +63,8 @@ pub struct Create {
     step: Step,
     /// The last step to ask for now: the story asks for a few at a time.
     last: Step,
+    /// Where the player was when they started going back.
+    from: Option<Step>,
     /// Asked by the story (`create:`): the choices go into the game being played.
     story: bool,
     name: String,
@@ -79,6 +92,7 @@ impl Create {
         Create {
             step: Step::Name,
             last: Step::Confirm,
+            from: None,
             story: false,
             name: SUGGESTED.into(),
             typed: false,
@@ -117,6 +131,7 @@ impl Create {
             _ => (Step::Class, Step::Confirm),
         };
         c.story = true;
+        c.from = None;
         c.cursor = 0;
         c.age = 0;
         c
@@ -162,6 +177,18 @@ impl Create {
         hero.name = self.name.clone();
         hero.recolor = recolor;
         s.creator = Some(Box::new(self.clone()));
+    }
+
+    /// The clothes the hero is shown in: in the story, plain ones until it hands over the
+    /// class's.
+    pub fn sprite<'a>(&self, app: &'a App) -> &'a str {
+        let content = &app.ctx.content;
+        let s = app.session.as_ref().filter(|_| self.story);
+        if s.is_some_and(|s| !s.g.outfits_on(content)) {
+            crate::content::HERO_SPRITE
+        } else {
+            content.classes[self.class].hero_sprite()
+        }
     }
 
     fn options<'a>(app: &'a App, part: &str) -> Vec<&'a crate::content::Appearance> {
@@ -215,9 +242,18 @@ impl Create {
             }
             self.name = self.name.trim().to_string();
         }
-        match self.beside(1).filter(|_| self.step != self.last) {
+        // A choice of an earlier frame goes straight back to where the player came from.
+        let earlier = |f: &Step| self.story && f.asked_by() != self.step.asked_by();
+        let on = self
+            .from
+            .filter(earlier)
+            .or_else(|| self.beside(1).filter(|_| self.step != self.last));
+        match on {
             Some(step) => {
                 self.go(step);
+                if self.from == Some(step) {
+                    self.from = None;
+                }
                 Flow::Stay
             }
             None => {
@@ -233,7 +269,10 @@ impl Create {
 
     fn back(&mut self) {
         match self.beside(-1) {
-            Some(step) => self.go(step),
+            Some(step) => {
+                self.from.get_or_insert(self.step);
+                self.go(step);
+            }
             None => self.leaving = Some(false),
         }
     }
@@ -657,15 +696,7 @@ impl Create {
     /// width in cells.
     fn figure(&self, app: &App, p: &mut Page, mid: i32, top: i32, room: i32, most: i32) -> i32 {
         const KEY: Rgb = Rgb(255, 0, 255);
-        let content = &app.ctx.content;
-        // The clothes the hero will wear: in the story, plain ones until it hands over the
-        // class's.
-        let s = app.session.as_ref().filter(|_| self.story);
-        let sprite = if s.is_some_and(|s| !s.g.outfits_on(content)) {
-            crate::content::HERO_SPRITE
-        } else {
-            content.classes[self.class].hero_sprite()
-        };
+        let sprite = self.sprite(app);
         let dirs = [Dir::Down, Dir::Left, Dir::Up, Dir::Right];
         let dir = dirs[((self.age / 45) % 4) as usize];
         let beat = (self.age / 12) as u32;

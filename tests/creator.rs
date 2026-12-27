@@ -304,13 +304,12 @@ fn back_goes_to_the_choice_before_even_when_an_earlier_frame_asked_for_it() {
         esc(&mut app);
         assert_eq!(asks(&app), q(i));
     }
-    // A change on the way, and on again without the story in between.
+    // A change there, and straight back to where the first Esc was pressed, without the
+    // story in between.
     app.key(KeyEvent::from(KeyCode::Char('s')));
-    for i in 1..6 {
-        enter(&mut app);
-        assert!(creating(&app), "the story is not told again");
-        assert_eq!(asks(&app), q(i));
-    }
+    enter(&mut app);
+    assert!(creating(&app), "the story is not told again");
+    assert_eq!(asks(&app), q(5));
     let mut again = page(&app).words;
     let name = again
         .iter_mut()
@@ -319,6 +318,27 @@ fn back_goes_to_the_choice_before_even_when_an_earlier_frame_asked_for_it() {
     name.1 = "Ilka".into();
     let words = |v: &[(Rect, String)]| v.iter().map(|(_, w)| w.clone()).collect::<Vec<_>>();
     assert_eq!(words(&again), words(&last), "everything still chosen");
+
+    // Between the choices of one frame it is one screen at a time.
+    for i in (2..5).rev() {
+        esc(&mut app);
+        assert_eq!(asks(&app), q(i));
+    }
+    for i in 3..6 {
+        enter(&mut app);
+        assert_eq!(asks(&app), q(i));
+    }
+    // From the points to the look and back: the points, not the last screen.
+    app.press(Act::Down);
+    enter(&mut app);
+    for i in (1..4).rev() {
+        esc(&mut app);
+        assert_eq!(asks(&app), q(i));
+    }
+    enter(&mut app);
+    assert_eq!(asks(&app), q(4), "back where the first Esc was pressed");
+    enter(&mut app);
+    assert_eq!(asks(&app), q(5));
 
     // "I want to change something." goes to the points, and Back from there.
     app.press(Act::Down);
@@ -398,4 +418,86 @@ fn the_mouse_does_it_all() {
     assert!(!creating(&app));
     let g = &app.session.as_ref().unwrap().g;
     assert_eq!(g.hero().class, app.ctx.content.classes[3].id);
+}
+
+/// The hero as drawn on the page: its pixels, without the background, the words and the
+/// attributes, which stand to its right.
+fn figure(p: &Page) -> Vec<Option<code2quest::render::Rgb>> {
+    use code2quest::render::png::{CH, CW};
+    let c = &p.canvas;
+    let table = p.words.iter().find(|(_, w)| w == Attr::ALL[0].long());
+    let right = table.map_or(c.width, |(r, _)| usize::from(r.x) * CW);
+    let mut out = Vec::new();
+    for y in 0..c.height {
+        for x in 0..right {
+            let (cx, cy) = ((x / CW) as u16, (y / CH) as u16);
+            let word = p
+                .words
+                .iter()
+                .any(|(r, _)| r.contains(ratatui::layout::Position { x: cx, y: cy }));
+            let px = c.get(x, y);
+            out.push((!word && px != code2quest::ui::INK).then_some(px));
+        }
+    }
+    out
+}
+
+/// In a new game the hero has plain clothes, on the look and at the end, and each of the six
+/// tunics shows well on them.
+#[test]
+fn the_story_shows_plain_clothes_and_every_tunic_on_them() {
+    let mut app = story();
+    assert!(app.ctx.content.opening_creates_hero());
+    enter(&mut app);
+    read_on(&mut app);
+    assert_eq!(asks(&app), QUESTIONS[1][0]);
+    let tunics = app.ctx.content.appearances.iter();
+    let tunics = tunics.filter(|a| a.part == "tunic").count();
+    assert_eq!(tunics, 6);
+    let all_differ = |looks: &[Vec<Option<code2quest::render::Rgb>>], at: &str| {
+        for (i, a) in looks.iter().enumerate() {
+            let drawn = a.iter().flatten().count();
+            for (j, b) in looks[..i].iter().enumerate() {
+                let changed = a.iter().zip(b).filter(|(x, y)| x != y).count();
+                assert!(
+                    changed * 10 >= drawn,
+                    "{at}: tunics {j} and {i} differ in {changed} pixels of {drawn}"
+                );
+            }
+        }
+    };
+    let plain = code2quest::content::HERO_SPRITE;
+    assert_eq!(create(&app).sprite(&app), plain);
+    app.press(Act::Down);
+    let mut looks = Vec::new();
+    for _ in 0..tunics {
+        looks.push(figure(&page(&app)));
+        app.press(Act::Right);
+    }
+    all_differ(&looks, "look");
+    assert!(figure(&page(&app)) == looks[0], "and round again");
+
+    // The mage, whose own clothes are nothing like these.
+    enter(&mut app);
+    read_on(&mut app);
+    app.press(Act::Down);
+    assert_ne!(app.ctx.content.classes[1].hero_sprite(), plain);
+    for _ in 0..3 {
+        enter(&mut app);
+    }
+    let mut looks = Vec::new();
+    for _ in 0..tunics {
+        assert_eq!(asks(&app), QUESTIONS[5][0]);
+        assert_eq!(create(&app).sprite(&app), plain);
+        looks.push(figure(&page(&app)));
+        // Back to the look, the next tunic, and straight here again, in the same moment.
+        for _ in 0..4 {
+            app.key(KeyEvent::from(KeyCode::Esc));
+        }
+        assert_eq!(asks(&app), QUESTIONS[1][0]);
+        app.press(Act::Down);
+        app.press(Act::Right);
+        app.key(KeyEvent::from(KeyCode::Enter));
+    }
+    all_differ(&looks, "summary");
 }
