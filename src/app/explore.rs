@@ -431,6 +431,7 @@ pub fn arrived(app: &mut App, loaded: bool) {
     if !t.repeat {
         s.g.flags.insert(trigger_flag(&map, &t.id));
     }
+    spend(app);
     app.open_talk(|app| {
         let mut talk = match before {
             Some(was) => Talk::scene_from(app, &t.scene, was),
