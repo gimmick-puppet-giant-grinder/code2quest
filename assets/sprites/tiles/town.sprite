@@ -3571,177 +3571,6 @@ frame base
 ................
 ................
 
-sprite compass_wall
-size 16 20
-frame f0
-.mmmmmmmmmmmmm..
-mnnnnnnnnnnnnnm.
-mnUUUUUYUUUUUUum
-mnUUUYLLYyUUUUum
-mnUUYCW3CCyUUUum
-mnUYCCCCCCCyUUum
-mnLCCCCCCCCDyUum
-mnL3WWW2RRR3yUum
-mnYCCCCCCCDDyUum
-mnUYCCCCCDDyUUum
-mnUUYCD3DDyUUUum
-mnUUUyyyyyUUUUum
-mnUUUUUUUUUUUUum
-mnUUUYYYYYUUUUum
-mnUUUyyyyyUUUUum
-mnUUUUUUUUUUUUum
-muuuuuuuuuuuuuum
-.mmUUmmmmmmuumm.
-..mUUm....muum..
-...mm......mm...
-frame f1
-.mmmmmmmmmmmmm..
-mnnnnnnnnnnnnnm.
-mnUUUUUYUUUUUUum
-mnUUUYLLYyUUUUum
-mnUUYCW3CCyUUUum
-mnUYCWCCCCCyUUum
-mnLCCCWCCCCDyUum
-mnL3CCC2CCC3yUum
-mnYCCCCCRCDDyUum
-mnUYCCCCCRDyUUum
-mnUUYCD3DDyUUUum
-mnUUUyyyyyUUUUum
-mnUUUUUUUUUUUUum
-mnUUUYYYYYUUUUum
-mnUUUyyyyyUUUUum
-mnUUUUUUUUUUUUum
-muuuuuuuuuuuuuum
-.mmUUmmmmmmuumm.
-..mUUm....muum..
-...mm......mm...
-frame f2
-.mmmmmmmmmmmmm..
-mnnnnnnnnnnnnnm.
-mnUUUUUYUUUUUUum
-mnUUUYLLYyUUUUum
-mnUUYCWWCCyUUUum
-mnUYCCCWCCCyUUum
-mnLCCCCWCCCDyUum
-mnL3CCC2CCC3yUum
-mnYCCCCRCCDDyUum
-mnUYCCCRCDDyUUum
-mnUUYCDRDDyUUUum
-mnUUUyyyyyUUUUum
-mnUUUUUUUUUUUUum
-mnUUUYYYYYUUUUum
-mnUUUyyyyyUUUUum
-mnUUUUUUUUUUUUum
-muuuuuuuuuuuuuum
-.mmUUmmmmmmuumm.
-..mUUm....muum..
-...mm......mm...
-frame f3
-.mmmmmmmmmmmmm..
-mnnnnnnnnnnnnnm.
-mnUUUUUYUUUUUUum
-mnUUUYLLYyUUUUum
-mnUUYCW3CCyUUUum
-mnUYCCCCCWCyUUum
-mnLCCCCCWCCDyUum
-mnL3CCC2CCC3yUum
-mnYCCCRCCCDDyUum
-mnUYCRCCCDDyUUum
-mnUUYCD3DDyUUUum
-mnUUUyyyyyUUUUum
-mnUUUUUUUUUUUUum
-mnUUUYYYYYUUUUum
-mnUUUyyyyyUUUUum
-mnUUUUUUUUUUUUum
-muuuuuuuuuuuuuum
-.mmUUmmmmmmuumm.
-..mUUm....muum..
-...mm......mm...
-frame f4
-.mmmmmmmmmmmmm..
-mnnnnnnnnnnnnnm.
-mnUUUUUYUUUUUUum
-mnUUUYLLYyUUUUum
-mnUUYCW3CCyUUUum
-mnUYCCCCCCCyUUum
-mnLCCCCCCCCDyUum
-mnL3RRR2WWW3yUum
-mnYCCCCCCCDDyUum
-mnUYCCCCCDDyUUum
-mnUUYCD3DDyUUUum
-mnUUUyyyyyUUUUum
-mnUUUUUUUUUUUUum
-mnUUUYYYYYUUUUum
-mnUUUyyyyyUUUUum
-mnUUUUUUUUUUUUum
-muuuuuuuuuuuuuum
-.mmUUmmmmmmuumm.
-..mUUm....muum..
-...mm......mm...
-frame f5
-.mmmmmmmmmmmmm..
-mnnnnnnnnnnnnnm.
-mnUUUUUYUUUUUUum
-mnUUUYLLYyUUUUum
-mnUUYCW3CCyUUUum
-mnUYCRCCCCCyUUum
-mnLCCCRCCCCDyUum
-mnL3CCC2CCC3yUum
-mnYCCCCCWCDDyUum
-mnUYCCCCCWDyUUum
-mnUUYCD3DDyUUUum
-mnUUUyyyyyUUUUum
-mnUUUUUUUUUUUUum
-mnUUUYYYYYUUUUum
-mnUUUyyyyyUUUUum
-mnUUUUUUUUUUUUum
-muuuuuuuuuuuuuum
-.mmUUmmmmmmuumm.
-..mUUm....muum..
-...mm......mm...
-frame f6
-.mmmmmmmmmmmmm..
-mnnnnnnnnnnnnnm.
-mnUUUUUYUUUUUUum
-mnUUUYLLYyUUUUum
-mnUUYCWRCCyUUUum
-mnUYCCCRCCCyUUum
-mnLCCCCRCCCDyUum
-mnL3CCC2CCC3yUum
-mnYCCCCWCCDDyUum
-mnUYCCCWCDDyUUum
-mnUUYCDWDDyUUUum
-mnUUUyyyyyUUUUum
-mnUUUUUUUUUUUUum
-mnUUUYYYYYUUUUum
-mnUUUyyyyyUUUUum
-mnUUUUUUUUUUUUum
-muuuuuuuuuuuuuum
-.mmUUmmmmmmuumm.
-..mUUm....muum..
-...mm......mm...
-frame f7
-.mmmmmmmmmmmmm..
-mnnnnnnnnnnnnnm.
-mnUUUUUYUUUUUUum
-mnUUUYLLYyUUUUum
-mnUUYCW3CCyUUUum
-mnUYCCCCCRCyUUum
-mnLCCCCCRCCDyUum
-mnL3CCC2CCC3yUum
-mnYCCCWCCCDDyUum
-mnUYCWCCCDDyUUum
-mnUUYCD3DDyUUUum
-mnUUUyyyyyUUUUum
-mnUUUUUUUUUUUUum
-mnUUUYYYYYUUUUum
-mnUUUyyyyyUUUUum
-mnUUUUUUUUUUUUum
-muuuuuuuuuuuuuum
-.mmUUmmmmmmuumm.
-..mUUm....muum..
-...mm......mm...
-
 sprite stair_gramps_w
 size 16 48
 frame base
@@ -3950,20 +3779,20 @@ uuuuuuuuuuuuuuuu
 mmmmmmmmmmmmmmmm
 ................
 
-sprite compass_wall_still
+sprite compass_wall
 size 16 20
 frame base
 .mmmmmmmmmmmmm..
 mnnnnnnnnnnnnnm.
 mnUUUUUYUUUUUUum
 mnUUUYLLYyUUUUum
-mnUUYCW3CCyUUUum
-mnUYCCCCCCCyUUum
+mnUUYCWWCCyUUUum
+mnUYCCC2CCCyUUum
 mnLCCCCCCCCDyUum
-mnL3WWW2RRR3yUum
+mnLCWWW2RRRRyUum
 mnYCCCCCCCDDyUum
-mnUYCCCCCDDyUUum
-mnUUYCD3DDyUUUum
+mnUYCCC2CDDyUUum
+mnUUYCDDDDyUUUum
 mnUUUyyyyyUUUUum
 mnUUUUUUUUUUUUum
 mnUUUYYYYYUUUUum

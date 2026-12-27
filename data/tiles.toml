@@ -3262,6 +3262,16 @@ layer = "floor"
 ground = "grass"
 
 [[tile]]
+id = "scarp_shade_w"
+sprite = "scarp_shade_w"
+walk = true
+encounter = 0
+glyph = "."
+color = "foliage-1"
+layer = "floor"
+ground = "grass"
+
+[[tile]]
 id = "scarp_shade_e"
 sprite = "scarp_shade_e"
 walk = true
@@ -3274,6 +3284,16 @@ ground = "grass"
 [[tile]]
 id = "scarp_shade_sand"
 sprite = "scarp_shade_sand"
+walk = true
+encounter = 0
+glyph = "."
+color = "foliage-1"
+layer = "floor"
+ground = "sand"
+
+[[tile]]
+id = "scarp_shade_w_sand"
+sprite = "scarp_shade_w_sand"
 walk = true
 encounter = 0
 glyph = "."
@@ -3974,6 +3994,15 @@ layer = "ground"
 [[tile]]
 id = "scarp_rock_stairs_l"
 sprite = "scarp_rock_stairs_l"
+walk = true
+encounter = 0
+glyph = "="
+color = "stone-2"
+layer = "ground"
+
+[[tile]]
+id = "scarp_rock_stairs_m"
+sprite = "scarp_rock_stairs_m"
 walk = true
 encounter = 0
 glyph = "="
@@ -7844,23 +7873,10 @@ glyph = "%"
 color = "tan"
 layer = "object"
 
-# Grandpa's compass: its needle never settles, until the morning it does.
+# Grandpa's compass, under the sea chart.
 [[tile]]
 id = "compass_wall"
 sprite = "compass_wall"
-walk = false
-encounter = 0.0
-glyph = "%"
-color = "gold"
-layer = "object"
-
-[anim.compass_wall]
-frames = ["f0", "f1", "f2", "f3", "f4", "f5", "f6", "f7", "f0", "f1", "f2", "f1", "f0", "f7", "f6", "f5", "f4", "f5", "f6", "f7"]
-ticks = 6
-
-[[tile]]
-id = "compass_wall_still"
-sprite = "compass_wall_still"
 walk = false
 encounter = 0.0
 glyph = "%"

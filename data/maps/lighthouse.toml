@@ -106,12 +106,7 @@ at = [4, 2]
 tile = "lh_hearth_out"
 when = ["flag:massacre"]
 
-# Grandpa's compass turned and turned until that night. The hero takes it along.
-[[patches]]
-at = [11, 6]
-tile = "compass_wall_still"
-when = ["flag:massacre"]
-
+# The hero takes Grandpa's compass along.
 [[patches]]
 at = [11, 6]
 tile = "floor_wood"
