@@ -1,0 +1,239 @@
+//! The rooms of Thornwick are as they look: a cell that blocks the way and is met from open
+//! floor is at least half covered by what is drawn on it, every sign and chest can be used, and
+//! a chair does not keep the party from its table.
+
+use code2quest::app::mapdraw::{Painter, TILE, paint_items};
+use code2quest::app::view::chest_sprite;
+use code2quest::app::{App, Ctx, Mode, demo};
+use code2quest::content::{Autotile, Content, MapKind};
+use code2quest::field::Field;
+use code2quest::game::GameState;
+use code2quest::game::state::Dir;
+use code2quest::input::Act;
+use code2quest::render::{Art, Canvas, Rgb};
+use std::collections::{BTreeSet, VecDeque};
+
+type Cell = (i32, i32);
+const SIDES: [Cell; 4] = [(1, 0), (-1, 0), (0, 1), (0, -1)];
+const DIRS: [Dir; 4] = [Dir::Up, Dir::Down, Dir::Left, Dir::Right];
+
+fn ctx() -> Ctx {
+    Ctx::boot(None).expect("content loads")
+}
+
+/// The rooms one can walk into from Thornwick.
+fn rooms(c: &Content) -> BTreeSet<String> {
+    let mut seen = BTreeSet::from(["thornwick".to_string()]);
+    let mut open = VecDeque::from(["thornwick".to_string()]);
+    while let Some(m) = open.pop_front() {
+        for w in &c.map(&m).def.warps {
+            if c.map(&w.to).def.kind == MapKind::Interior && seen.insert(w.to.clone()) {
+                open.push_back(w.to.clone());
+            }
+        }
+    }
+    seen.remove("thornwick");
+    seen
+}
+
+/// The states of the game a room looks different in: as a new game finds it, and with what each
+/// of its patches waits for.
+fn states(c: &Content, g: &GameState, id: &str) -> Vec<GameState> {
+    let def = &c.map(id).def;
+    let whens = def.patches.iter().map(|p| &p.when);
+    let whens = whens.chain(def.patch_sets.iter().map(|p| &p.when));
+    let whens: BTreeSet<&Vec<String>> = whens.collect();
+    let mut out = vec![g.clone()];
+    for when in whens {
+        let mut g = g.clone();
+        for w in when {
+            if let Some(f) = w.strip_prefix("flag:") {
+                g.flags.insert(f.into());
+            } else if let Some(f) = w.strip_prefix("!flag:") {
+                g.flags.remove(f);
+            }
+        }
+        out.push(g);
+    }
+    out
+}
+
+/// Whether the furniture and the walls leave a cell to walk on; people do not count.
+fn open(c: &Content, f: &Field, (x, y): Cell) -> bool {
+    c.walk_at(|x, y| f.tile(x, y), x, y) && f.chest_at(x, y).is_none()
+}
+
+/// The cells of a room reached on foot from every way in.
+fn floor(c: &Content, f: &Field) -> BTreeSet<Cell> {
+    let ways = c.maps.values().flat_map(|m| &m.def.warps);
+    let ins = ways.filter(|w| w.to == f.map_id).map(|w| w.pos);
+    let mut seen: BTreeSet<Cell> = ins.collect();
+    let mut queue: VecDeque<Cell> = seen.iter().copied().collect();
+    while let Some((x, y)) = queue.pop_front() {
+        for (dx, dy) in SIDES {
+            let n = (x + dx, y + dy);
+            if open(c, f, n) && f.joined(c, (x, y), n) && seen.insert(n) {
+                queue.push_back(n);
+            }
+        }
+    }
+    seen
+}
+
+/// How many pixels of each cell something is drawn on: fences, furniture and chests, not the
+/// floor nor the shadows. Painted over two colours, what is drawn is the same on both.
+fn covered(art: &Art, c: &Content, f: &Field) -> impl Fn(Cell) -> usize {
+    let (w, h) = (f.width, f.height);
+    let painter = Painter::new(art, c, f, 0);
+    let all = (0, 0, w - 1, h - 1);
+    let over = |ground: Rgb| {
+        let mut canvas = Canvas::new((w * TILE) as usize, (h * TILE) as usize, ground);
+        painter.paint_structures(&mut canvas, 0, 0, all);
+        let mut items = painter.objects(all);
+        items.iter_mut().for_each(|i| i.shadow = None);
+        let pal = painter.palette();
+        paint_items(&mut canvas, art, painter.palettes(pal), &mut items, 0, 0);
+        for chest in &f.chests {
+            let Some(sp) = chest_sprite(c, chest, false).and_then(|n| art.sprite(n)) else {
+                continue;
+            };
+            let frame = sp.frame("base").unwrap_or(&sp.frames[0]).name.clone();
+            let x = chest.at.0 * TILE + TILE / 2 - sp.width as i32 / 2;
+            let y = (chest.at.1 + 1) * TILE - sp.height as i32;
+            canvas.draw(pal, sp, &frame, x, y, Default::default());
+        }
+        canvas
+    };
+    let (a, b) = (over(Rgb(255, 0, 255)), over(Rgb(0, 255, 0)));
+    move |(x, y)| {
+        let cell = (0..TILE).flat_map(|dy| (0..TILE).map(move |dx| (dx, dy)));
+        cell.filter(|(dx, dy)| {
+            let at = ((x * TILE + dx) as usize, (y * TILE + dy) as usize);
+            a.get(at.0, at.1) == b.get(at.0, at.1)
+        })
+        .count()
+    }
+}
+
+/// The cells of the rooms of Thornwick that block the way beside open floor with less than
+/// half of them drawn on. Walls, and what hangs on them, block by themselves.
+fn bare(art: &Art, c: &Content, g: &GameState) -> Vec<String> {
+    let half = (TILE * TILE) as usize;
+    let mut out = BTreeSet::new();
+    for id in rooms(c) {
+        for g in states(c, g, &id) {
+            let f = Field::enter(&id, &g, c);
+            let reached = floor(c, &f);
+            let drawn = covered(art, c, &f);
+            for (x, y) in (0..f.height).flat_map(|y| (0..f.width).map(move |x| (x, y))) {
+                let tile = c.tile(f.tile(x, y).expect("in the room"));
+                let wall = matches!(
+                    tile.autotile,
+                    Some(Autotile::Wall | Autotile::Overlay | Autotile::Roof)
+                );
+                let met = SIDES.iter().any(|d| reached.contains(&(x + d.0, y + d.1)));
+                if wall || !met || open(c, &f, (x, y)) {
+                    continue;
+                }
+                let n = drawn((x, y));
+                if 2 * n < half {
+                    let share = 100.0 * n as f64 / half as f64;
+                    out.insert(format!("{id} ({x}, {y}) {}: {share:.1}%", tile.id));
+                }
+            }
+        }
+    }
+    out.into_iter().collect()
+}
+
+#[test]
+fn what_blocks_the_way_in_the_rooms_of_thornwick_is_seen() {
+    let ctx = ctx();
+    let g = demo::demo_game(&ctx);
+    let bare = bare(&ctx.art, &ctx.content, &g);
+    assert!(bare.is_empty(), "{}", bare.join("\n"));
+}
+
+/// Whether a thing at `at` is used from the floor `reached`: from beside it, or over a chair
+/// if it is a table.
+fn used(c: &Content, f: &Field, reached: &BTreeSet<Cell>, at: Cell) -> bool {
+    let tile = |x: i32, y: i32| f.tile(x, y).map(|t| c.tile(t));
+    let table = tile(at.0, at.1).is_some_and(|t| t.is_table());
+    SIDES.iter().any(|&(dx, dy)| {
+        let n = (at.0 + dx, at.1 + dy);
+        let seat = tile(n.0, n.1).is_some_and(|t| t.is_seat());
+        reached.contains(&n) || (table && seat && reached.contains(&(n.0 + dx, n.1 + dy)))
+    })
+}
+
+#[test]
+fn every_sign_and_chest_in_the_rooms_of_thornwick_is_reached() {
+    let ctx = ctx();
+    let c = &ctx.content;
+    let g = demo::demo_game(&ctx);
+    let (mut things, mut lost) = (0, BTreeSet::new());
+    for id in rooms(c) {
+        for g in states(c, &g, &id) {
+            let f = Field::enter(&id, &g, c);
+            let reached = floor(c, &f);
+            let signs = c.map(&id).def.signs.iter().map(|s| ("sign", s.at));
+            for (what, at) in signs.chain(f.chests.iter().map(|h| ("chest", h.at))) {
+                things += 1;
+                if !used(c, &f, &reached, at) {
+                    lost.insert(format!("{id} {at:?}: {what}"));
+                }
+            }
+        }
+    }
+    assert!(things > 50, "{things}");
+    assert!(lost.is_empty(), "{lost:#?}");
+}
+
+/// What Confirm opens, from `at` facing `d`: the scene or the words, if any.
+fn read(app: &mut App, map: &str, at: Cell, d: Dir) -> Option<String> {
+    app.warp(map, at.0, at.1);
+    let s = app.session.as_mut().unwrap();
+    s.banner = None;
+    s.field.npcs.clear();
+    (s.g.x, s.g.y, s.g.facing) = (at.0, at.1, d);
+    app.press(Act::Confirm);
+    let said = matches!(app.stack.last(), Some(Mode::Talk(_))).then(|| demo::said(app));
+    app.stack.truncate(1);
+    app.queue.clear();
+    said
+}
+
+#[test]
+fn over_a_chair_confirm_reads_the_table() {
+    let mut app = demo::village(ctx());
+    app.ctx.settings.effects = false;
+    let c = app.ctx.content.clone();
+    let g = app.session.as_ref().unwrap().g.clone();
+    let mut read_over = 0;
+    for id in rooms(&c) {
+        let f = Field::enter(&id, &g, &c);
+        let reached = floor(&c, &f);
+        let signs = &c.map(&id).def.signs;
+        let written = |at: Cell| signs.iter().any(|s| s.at == at);
+        for &at in &reached {
+            for d in DIRS {
+                let (dx, dy) = d.delta();
+                let (seat, behind) = ((at.0 + dx, at.1 + dy), (at.0 + 2 * dx, at.1 + 2 * dy));
+                let tile = |p: Cell| f.tile(p.0, p.1).map(|t| c.tile(t));
+                if !tile(seat).is_some_and(|t| t.is_seat()) || written(seat) {
+                    continue;
+                }
+                let said = read(&mut app, &id, at, d);
+                let table = tile(behind).is_some_and(|t| t.is_table());
+                // Only a table is read over a chair, and only if it has something to say.
+                assert_eq!(
+                    said.is_some(),
+                    table && written(behind),
+                    "{id} {at:?} {d:?}: {said:?}"
+                );
+                read_over += usize::from(said.is_some());
+            }
+        }
+    }
+    assert!(read_over > 3, "{read_over}");
+}
