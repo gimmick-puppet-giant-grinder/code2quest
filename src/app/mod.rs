@@ -1335,6 +1335,7 @@ impl App {
             tracing::warn!("loaded game moved: {note}");
         }
         g.catch_up_chapters(&self.ctx.content);
+        g.catch_up_keepsakes(&self.ctx.content);
         g.wear_class_sprite(&self.ctx.content);
         self.ai.summaries.clear();
         self.ai.tales.clear();

@@ -415,6 +415,22 @@ impl GameState {
         }
     }
 
+    /// The cap and the compass the hero leaves home with, for a game saved after the farewell
+    /// and before the story handed them over: once each, and without a word.
+    pub fn catch_up_keepsakes(&mut self, content: &Content) {
+        if !self.flags.contains("farewell") {
+            return;
+        }
+        for (item, taken) in [
+            ("lighthouse_cap", "cap_taken"),
+            ("grandpa_compass", "compass_taken"),
+        ] {
+            if content.items.contains_key(item) && self.flags.insert(taken.to_string()) {
+                self.add_item(item, 1);
+            }
+        }
+    }
+
     /// Dress a hero saved in the generic sprite in its class's own, once the class has one.
     /// Appearance choices are recolours, so they carry over.
     /// The start's `clock` condition: whether the clock runs on the map.
