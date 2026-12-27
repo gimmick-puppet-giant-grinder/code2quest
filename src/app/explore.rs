@@ -325,7 +325,8 @@ fn after_step(app: &mut App, then: Option<(String, i32, i32)>, from: (i32, i32))
         .triggers
         .iter()
         .find(|t| {
-            t.at.contains(&here)
+            !t.on_arrive
+                && t.at.contains(&here)
                 && (t.repeat || !s.g.flags.contains(&trigger_flag(&map, &t.id)))
                 && s.g.check_all(&t.when, content)
         })
@@ -357,6 +358,43 @@ fn after_step(app: &mut App, then: Option<(String, i32, i32)>, from: (i32, i32))
         return;
     }
     app.autosave(false);
+}
+
+/// The party has come onto its cell through a passage, or its game has just been opened here
+/// (`loaded`): a scene that waits for it starts before anything of the map is seen.
+pub fn arrived(app: &mut App, loaded: bool) {
+    let content = &app.ctx.content;
+    let Some(s) = app.session.as_mut() else {
+        return;
+    };
+    let map = s.field.map_id.clone();
+    let here = (s.g.x, s.g.y);
+    let trig = content.map(&map).def.triggers.iter().find(|t| {
+        t.on_arrive
+            && (loaded || t.at.contains(&here))
+            && (t.repeat || !s.g.flags.contains(&trigger_flag(&map, &t.id)))
+            && s.g.check_all(&t.when, content)
+    });
+    let Some(t) = trig.cloned() else {
+        return;
+    };
+    // Left in the middle, the game opens with the scene again.
+    let before = (t.save_before || content.scene_walks(&t.scene)).then(|| s.g.clone());
+    if !t.repeat {
+        s.g.flags.insert(trigger_flag(&map, &t.id));
+    }
+    app.open_talk(|app| {
+        let mut talk = match before {
+            Some(was) => Talk::scene_from(app, &t.scene, was),
+            None => Talk::scene(app, &t.scene),
+        };
+        if loaded {
+            talk.open_at_once(app);
+        } else {
+            talk.open_in_the_dark(app);
+        }
+        Some(talk)
+    });
 }
 
 /// Read a sign: something to examine plays its scene while its condition holds, and is

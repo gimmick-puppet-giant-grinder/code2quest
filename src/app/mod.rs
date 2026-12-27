@@ -1364,6 +1364,8 @@ impl App {
                 t.open_at_once(app);
                 Some(t)
             });
+        } else {
+            explore::arrived(self, true);
         }
     }
 
@@ -1532,7 +1534,12 @@ impl App {
             return;
         };
         match cut {
-            Cut::Warp(m, x, y) => self.warp(&m, x, y),
+            Cut::Warp(m, x, y) => {
+                self.warp(&m, x, y);
+                explore::arrived(self, false);
+                let opened = std::mem::take(&mut self.queue);
+                self.stack.extend(opened);
+            }
             Cut::Battle(b) => {
                 self.stack.push(Mode::Battle(b));
                 self.fade_in(BATTLE_FADE_IN_FRAMES);
@@ -1650,6 +1657,7 @@ impl App {
             self.fade_out(FADE_OUT_FRAMES, Cut::Warp(map.to_string(), x, y));
         } else {
             self.warp(map, x, y);
+            explore::arrived(self, false);
         }
     }
 

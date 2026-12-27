@@ -79,25 +79,24 @@ when = ["!flag:bedtime"]
 
 # The morning after: the table broken in the middle, a chair knocked over, the crockery on the
 # floor. The hero comes down onto 6,2, which stays clear. The three lie on the floor, never
-# standing, and only once the hero has seen them (scene "discovery"): Mum by the hearth, Dad at
-# the foot of the stairs, Gran by the table. Once they are covered (scene "farewell") a
-# blanket takes the place of each.
+# standing, from the moment the hero wakes: Mum by the hearth, Dad at the foot of the stairs,
+# Gran by the table. Once they are covered (scene "farewell") a blanket takes the place of each.
 [[npcs]]
 npc = "mother"
 at = [3, 3]
-when = ["flag:saw_family", "!flag:farewell"]
+when = ["flag:massacre", "!flag:farewell"]
 pose = "fallen"
 
 [[npcs]]
 npc = "father"
 at = [7, 3]
-when = ["flag:saw_family", "!flag:farewell"]
+when = ["flag:massacre", "!flag:farewell"]
 pose = "fallen"
 
 [[npcs]]
 npc = "gran"
 at = [4, 6]
-when = ["flag:saw_family", "!flag:farewell"]
+when = ["flag:massacre", "!flag:farewell"]
 pose = "fallen"
 
 # Nobody kept the fire in.
@@ -216,17 +215,17 @@ at = [2, 3]
 item = "herb"
 hidden = true
 
-# Coming down the stairs the morning after: from 6,2 the only ways on are 5,2 and 6,3. The
-# scene brings the hero back to 6,2, since Dad lies on 7,3 once it is over. It repeats until
-# it has ended, and the game saves the step before it, so closing the game during it loses
-# nothing.
+# Coming down the stairs the morning after: the scene starts in the black between the two
+# floors, before the kitchen is seen, and leaves the hero on 6,2. It repeats until it has
+# ended, and the game saves the moment before it, so closing the game during it loses nothing.
 [[triggers]]
 id = "discovery"
-at = [[5, 2], [6, 3], [7, 3]]
+at = [[6, 2]]
 when = ["flag:massacre", "!flag:saw_family"]
 scene = "discovery"
 repeat = true
 save_before = true
+on_arrive = true
 
 # The way out, the morning after, until the hero has a reason to go.
 [[triggers]]

@@ -416,13 +416,13 @@ fn the_morning_after_keeps_its_scene() {
     for cell in [(6, 2), (3, 3), (7, 3)] {
         assert!(walk(&c, "lighthouse", &flags, cell), "{cell:?} is floor");
     }
-    // The three are on the map only once the hero has seen them (scene "discovery").
+    // The three are on the map from the night on.
     let morning = |npc: &str| {
         c.map("lighthouse")
             .def
             .npcs
             .iter()
-            .find(|n| n.npc == npc && n.when.iter().any(|w| w == "flag:saw_family"))
+            .find(|n| n.npc == npc && n.when.iter().any(|w| w == "flag:massacre"))
             .map(|n| n.at)
     };
     // The hearth is out from the night on, as its words say, and burns before.

@@ -497,6 +497,14 @@ impl Talk {
         }
     }
 
+    /// The screen is black already, between two maps: a first frame comes out of that black.
+    pub fn open_in_the_dark(&mut self, app: &mut App) {
+        while matches!(self.pause, Some(Pause::Dark(_))) {
+            self.go_on(app);
+            app.drop_fade_in();
+        }
+    }
+
     /// Play the scene's prelude first, if it has one: a new game opening with it.
     pub fn open_with_prelude(&mut self, app: &App) {
         if let Src::Scene(id) = &self.src {

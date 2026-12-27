@@ -110,10 +110,6 @@ fn the_night_and_the_morning_after(app: &mut App) {
     // Down to the kitchen first: the frame of the morning, and the hero is back where the
     // stairs come down.
     enter(app, "lighthouse");
-    assert!(!flag(app, "saw_family"), "nothing seen from the stairs");
-    app.press(Act::Down);
-    ticks(app, 8);
-    settle(app);
     assert!(flag(app, "saw_family"), "the kitchen");
     let s = app.session.as_ref().unwrap();
     assert_eq!((s.g.map.as_str(), s.g.x, s.g.y), ("lighthouse", 6, 2));
@@ -355,8 +351,6 @@ fn the_morning_after_keeps_its_order() {
     enter(&mut app, "lighthouse_parents");
     enter(&mut app, "lighthouse_upstairs");
     enter(&mut app, "lighthouse");
-    assert!(walk_to(&mut app, &[(6, 3)]));
-    settle(&mut app);
     assert!(flag(&app, "saw_family"));
     assert!(walk_to(&mut app, &[(6, 8)]));
     app.press(Act::Down);
@@ -429,8 +423,6 @@ fn finish_the_island(app: &mut App) {
     }
     if !flag(app, "saw_family") && !flag(app, "take_boat") {
         go(app, "lighthouse");
-        assert!(walk_to(app, &[(6, 3)]));
-        settle(app);
     }
     if !flag(app, "grandpa_clothes") {
         go(app, "lighthouse_attic");
@@ -667,22 +659,29 @@ fn a_scene_closed_in_the_middle_plays_again_and_the_story_goes_on() {
         "bedtime",
         "massacre",
     ];
-    // The scene's map, the cell before its trigger, the step onto it, what the story has done
+    // The scene's map, the cell before its trigger, the step onto it (none for the one that
+    // starts on arrival: a game opened there opens with it), what the story has done
     // by then, and the flag the scene leaves.
     let scenes = [
-        ("lighthouse", (6, 2), Act::Down, vec![], "saw_family"),
-        ("lighthouse_gran", (8, 4), Act::Left, vec![], "door_seen"),
+        ("lighthouse", (6, 2), None, vec![], "saw_family"),
+        (
+            "lighthouse_gran",
+            (8, 4),
+            Some(Act::Left),
+            vec![],
+            "door_seen",
+        ),
         (
             "lighthouse_attic",
             (7, 4),
-            Act::Right,
+            Some(Act::Right),
             vec!["saw_family", "door_seen", "grandpa_clothes"],
             "take_boat",
         ),
         (
             "lighthouse",
             (7, 8),
-            Act::Left,
+            Some(Act::Left),
             vec!["saw_family", "door_seen", "grandpa_clothes", "take_boat"],
             "farewell",
         ),
@@ -696,10 +695,13 @@ fn a_scene_closed_in_the_middle_plays_again_and_the_story_goes_on() {
         g.flags = NIGHT.iter().chain(&done).map(|f| f.to_string()).collect();
         let store = app.ctx.store.as_mut().unwrap();
         store.save(1, &g, "Saltmere").unwrap();
-        let mut app = reopen(app, &dir, 1);
+        let mut app = load(app, &dir, 1);
         assert_eq!(pos(&app), at, "{leaves}: beside the trigger");
 
-        app.press(step);
+        if let Some(step) = step {
+            settle(&mut app);
+            app.press(step);
+        }
         for _ in 0..30 {
             if top(&app) == "talk" {
                 break;
@@ -728,11 +730,14 @@ fn a_scene_closed_in_the_middle_plays_again_and_the_story_goes_on() {
         }
         assert_ne!(top(&app), "talk", "{leaves}: the scene ends");
 
-        let mut app = reopen(app, &dir, 0);
+        let mut app = load(app, &dir, 0);
         assert_eq!(pos(&app), at, "{leaves}: back before the scene");
         assert!(!flag(&app, leaves), "{leaves}: not seen yet");
-        app.press(step);
-        ticks(&mut app, 8);
+        if let Some(step) = step {
+            settle(&mut app);
+            app.press(step);
+            ticks(&mut app, 8);
+        }
         settle(&mut app);
         assert!(flag(&app, leaves), "{leaves}: the scene plays again");
         finish_the_island(&mut app);
