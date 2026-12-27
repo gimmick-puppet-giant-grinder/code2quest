@@ -3670,3 +3670,27 @@ frame base
 ................
 ................
 ................
+
+sprite compass_wall
+size 16 20
+frame base
+.mmmmmmmmmmmmm..
+mnnnnnnnnnnnnnm.
+mnUUUUUYUUUUUUum
+mnUUUYLLYyUUUUum
+mnUUYCWWCCyUUUum
+mnUYCCC2CCCyUUum
+mnLCCCCCCCCDyUum
+mnLCWWW2RRRRyUum
+mnYCCCCCCCDDyUum
+mnUYCCC2CDDyUUum
+mnUUYCDDDDyUUUum
+mnUUUyyyyyUUUUum
+mnUUUUUUUUUUUUum
+mnUUUYYYYYUUUUum
+mnUUUyyyyyUUUUum
+mnUUUUUUUUUUUUum
+muuuuuuuuuuuuuum
+.mmUUmmmmmmuumm.
+..mUUm....muum..
+...mm......mm...

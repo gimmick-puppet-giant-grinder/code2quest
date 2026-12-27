@@ -326,6 +326,28 @@ def sea_chart():
     return ink(g)
 
 
+def compass_wall():
+    """Grandpa's compass on its oak board, 16x20, leaning on the curved wall under the sea chart: a
+    big brass case, a pale glass, the marks of the four winds and a red and white needle."""
+    g = grid(16, 20)
+    rect(g, 1, 1, 13, 16, 'U'); rect(g, 1, 1, 13, 1, 'n'); rect(g, 1, 1, 1, 16, 'n')
+    rect(g, 14, 2, 14, 16, 'u'); rect(g, 1, 16, 13, 16, 'u')        # the board's edge, in shade
+    rows_at(g, 2, 3, ['...YLLYy...',
+                      '..YCWWCCy..',
+                      '.YCCC2CCCy.',
+                      'LCCCCCCCCDy',
+                      'LCWWW2RRRRy',
+                      'YCCCCCCCDDy',
+                      '.YCCC2CDDy.',
+                      '..YCDDDDy..',
+                      '...yyyyy...'])
+    put(g, 7, 2, 'Y')                                               # the ring it hangs by
+    rect(g, 5, 13, 9, 14, 'Y'); rect(g, 5, 14, 9, 14, 'y')          # a brass plate
+    for y in range(17, 19):                                         # the feet
+        rect(g, 3, y, 4, y, 'U'); rect(g, 11, y, 12, y, 'u')
+    return ink(g)
+
+
 def pieces():
     """[(name, w, h, rows)] for every piece."""
     out = []
@@ -349,6 +371,7 @@ def pieces():
         out.append((name, 16, len(rows), rows))
     out += [(name, 16, 16, rows) for name, rows in stair_rugs()]
     out.append(('sea_chart', 16, 24, sea_chart()))
+    out.append(('compass_wall', 16, 20, compass_wall()))
     out.append(('sideboard_tall', 16, 40, sideboard_tall()))
     out.append(('dresser_tall', 16, 32, dresser_tall()))
     out.append(('dresser_low', 16, 32, dresser_tall(candle=False)))
