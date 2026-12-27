@@ -11,9 +11,10 @@
 //! `#` one it never can, and `,` and `!` are `.` and `?` where no way in leads.
 //!
 //! The same is kept of 0.1.2.1, whose games go on where they were on the family's island and
-//! begin the chapter again anywhere else. And of both, in `who_*.txt`, who and what stood on the
-//! ground and when (`who`), so that a cell somebody has taken since is told too: nobody wakes on
-//! top of a person or a chest, whatever the story and the hour have changed on the map.
+//! begin the chapter again anywhere else, and of 0.1.3.1. And of all three, in `who_*.txt`, who
+//! and what stood on the ground and when (`who`), so that a cell somebody has taken since is told
+//! too: nobody wakes on top of a person or a chest, whatever the story and the hour have changed
+//! on the map.
 
 use code2quest::assets::Assets;
 use code2quest::content::{Content, MapKind};
@@ -39,6 +40,11 @@ const V0_1_3: Version = Version {
     layout: SINCE,
     maps: THEN,
     who: include_str!("fixtures/who_0.1.3.txt"),
+};
+const V0_1_3_1: Version = Version {
+    layout: 8,
+    maps: include_str!("fixtures/maps_0.1.3.1.txt"),
+    who: include_str!("fixtures/who_0.1.3.1.txt"),
 };
 const V0_1_2_1: Version = Version {
     layout: 6,
@@ -836,6 +842,17 @@ fn nobody_of_0_1_3_wakes_on_somebody_or_something() {
     let (c, _) = load(|_, t| t.to_string());
     let (cells, wrong) = in_somebodys_place(&c, &V0_1_3, &[]);
     println!("0.1.3: {cells} cells");
+    assert!(cells > 30_000, "{cells}");
+    assert!(wrong.is_empty(), "{}", wrong.join("\n"));
+}
+
+#[test]
+fn nobody_of_0_1_3_1_wakes_on_somebody_or_something() {
+    let real = load(|_, t| t.to_string());
+    let lost = lost_since(&real, &V0_1_3_1);
+    assert!(lost.is_empty(), "{}", lost.join("\n"));
+    let (cells, wrong) = in_somebodys_place(&real.0, &V0_1_3_1, &[]);
+    println!("0.1.3.1: {cells} cells");
     assert!(cells > 30_000, "{cells}");
     assert!(wrong.is_empty(), "{}", wrong.join("\n"));
 }
