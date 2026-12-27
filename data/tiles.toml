@@ -890,6 +890,7 @@ walk = false
 encounter = 0.0
 glyph = "&"
 color = "stone-3"
+tall = true
 layer = "structure"
 autotile = "overlay"
 
@@ -4935,6 +4936,7 @@ encounter = 0.0
 glyph = "h"
 color = "tan"
 layer = "object"
+ground = "floor_wood"
 wall_shadow = true
 
 [[tile]]
@@ -10125,6 +10127,7 @@ encounter = 0.0
 glyph = "b"
 color = "cream"
 layer = "object"
+ground = "floor_wood"
 
 [[tile]]
 id = "bed_double_se"
@@ -10134,6 +10137,7 @@ encounter = 0.0
 glyph = "b"
 color = "cream"
 layer = "object"
+ground = "floor_wood"
 
 [[tile]]
 id = "bed_double_worn_sw"
@@ -11566,6 +11570,443 @@ wall_shadow = true
 [[tile]]
 id = "table_great_c"
 sprite = "table_great_c"
+walk = false
+encounter = 0.0
+glyph = "="
+color = "tan"
+layer = "object"
+shadow = false
+
+[[tile]]
+id = "carpet_blue_nw"
+sprite = "carpet_blue_nw"
+walk = true
+encounter = 0.0
+glyph = "_"
+color = "red"
+layer = "ground"
+
+[[tile]]
+id = "carpet_blue_n"
+sprite = "carpet_blue_n"
+walk = true
+encounter = 0.0
+glyph = "_"
+color = "red"
+layer = "ground"
+
+[[tile]]
+id = "carpet_blue_ne"
+sprite = "carpet_blue_ne"
+walk = true
+encounter = 0.0
+glyph = "_"
+color = "red"
+layer = "ground"
+
+[[tile]]
+id = "carpet_blue_w"
+sprite = "carpet_blue_w"
+walk = true
+encounter = 0.0
+glyph = "_"
+color = "red"
+layer = "ground"
+
+[[tile]]
+id = "carpet_blue_c"
+sprite = "carpet_blue_c"
+walk = true
+encounter = 0.0
+glyph = "_"
+color = "red"
+layer = "ground"
+
+[[tile]]
+id = "carpet_blue_e"
+sprite = "carpet_blue_e"
+walk = true
+encounter = 0.0
+glyph = "_"
+color = "red"
+layer = "ground"
+
+[[tile]]
+id = "carpet_blue_sw"
+sprite = "carpet_blue_sw"
+walk = true
+encounter = 0.0
+glyph = "_"
+color = "red"
+layer = "ground"
+
+[[tile]]
+id = "carpet_blue_s"
+sprite = "carpet_blue_s"
+walk = true
+encounter = 0.0
+glyph = "_"
+color = "red"
+layer = "ground"
+
+[[tile]]
+id = "carpet_blue_se"
+sprite = "carpet_blue_se"
+walk = true
+encounter = 0.0
+glyph = "_"
+color = "red"
+layer = "ground"
+
+[[tile]]
+id = "carpet_green_nw"
+sprite = "carpet_green_nw"
+walk = true
+encounter = 0.0
+glyph = "_"
+color = "red"
+layer = "ground"
+
+[[tile]]
+id = "carpet_green_n"
+sprite = "carpet_green_n"
+walk = true
+encounter = 0.0
+glyph = "_"
+color = "red"
+layer = "ground"
+
+[[tile]]
+id = "carpet_green_ne"
+sprite = "carpet_green_ne"
+walk = true
+encounter = 0.0
+glyph = "_"
+color = "red"
+layer = "ground"
+
+[[tile]]
+id = "carpet_green_w"
+sprite = "carpet_green_w"
+walk = true
+encounter = 0.0
+glyph = "_"
+color = "red"
+layer = "ground"
+
+[[tile]]
+id = "carpet_green_c"
+sprite = "carpet_green_c"
+walk = true
+encounter = 0.0
+glyph = "_"
+color = "red"
+layer = "ground"
+
+[[tile]]
+id = "carpet_green_e"
+sprite = "carpet_green_e"
+walk = true
+encounter = 0.0
+glyph = "_"
+color = "red"
+layer = "ground"
+
+[[tile]]
+id = "carpet_green_sw"
+sprite = "carpet_green_sw"
+walk = true
+encounter = 0.0
+glyph = "_"
+color = "red"
+layer = "ground"
+
+[[tile]]
+id = "carpet_green_s"
+sprite = "carpet_green_s"
+walk = true
+encounter = 0.0
+glyph = "_"
+color = "red"
+layer = "ground"
+
+[[tile]]
+id = "carpet_green_se"
+sprite = "carpet_green_se"
+walk = true
+encounter = 0.0
+glyph = "_"
+color = "red"
+layer = "ground"
+
+[[tile]]
+id = "carpet_teal_nw"
+sprite = "carpet_teal_nw"
+walk = true
+encounter = 0.0
+glyph = "_"
+color = "red"
+layer = "ground"
+
+[[tile]]
+id = "carpet_teal_n"
+sprite = "carpet_teal_n"
+walk = true
+encounter = 0.0
+glyph = "_"
+color = "red"
+layer = "ground"
+
+[[tile]]
+id = "carpet_teal_ne"
+sprite = "carpet_teal_ne"
+walk = true
+encounter = 0.0
+glyph = "_"
+color = "red"
+layer = "ground"
+
+[[tile]]
+id = "carpet_teal_w"
+sprite = "carpet_teal_w"
+walk = true
+encounter = 0.0
+glyph = "_"
+color = "red"
+layer = "ground"
+
+[[tile]]
+id = "carpet_teal_c"
+sprite = "carpet_teal_c"
+walk = true
+encounter = 0.0
+glyph = "_"
+color = "red"
+layer = "ground"
+
+[[tile]]
+id = "carpet_teal_e"
+sprite = "carpet_teal_e"
+walk = true
+encounter = 0.0
+glyph = "_"
+color = "red"
+layer = "ground"
+
+[[tile]]
+id = "carpet_teal_sw"
+sprite = "carpet_teal_sw"
+walk = true
+encounter = 0.0
+glyph = "_"
+color = "red"
+layer = "ground"
+
+[[tile]]
+id = "carpet_teal_s"
+sprite = "carpet_teal_s"
+walk = true
+encounter = 0.0
+glyph = "_"
+color = "red"
+layer = "ground"
+
+[[tile]]
+id = "carpet_teal_se"
+sprite = "carpet_teal_se"
+walk = true
+encounter = 0.0
+glyph = "_"
+color = "red"
+layer = "ground"
+
+[[tile]]
+id = "bed_green_head"
+sprite = "bed_green_head"
+walk = false
+encounter = 0.0
+glyph = "b"
+color = "cream"
+layer = "object"
+shadow = false
+
+[[tile]]
+id = "bed_green"
+sprite = "bed_green"
+walk = false
+encounter = 0.0
+glyph = "b"
+color = "cream"
+layer = "object"
+
+[[tile]]
+id = "bed_ochre_head"
+sprite = "bed_ochre_head"
+walk = false
+encounter = 0.0
+glyph = "b"
+color = "cream"
+layer = "object"
+shadow = false
+
+[[tile]]
+id = "bed_ochre"
+sprite = "bed_ochre"
+walk = false
+encounter = 0.0
+glyph = "b"
+color = "cream"
+layer = "object"
+
+[[tile]]
+id = "bed_teal_head"
+sprite = "bed_teal_head"
+walk = false
+encounter = 0.0
+glyph = "b"
+color = "cream"
+layer = "object"
+shadow = false
+
+[[tile]]
+id = "bed_teal"
+sprite = "bed_teal"
+walk = false
+encounter = 0.0
+glyph = "b"
+color = "cream"
+layer = "object"
+
+[[tile]]
+id = "bed_double_blue_nw"
+sprite = "bed_double_blue_nw"
+walk = false
+encounter = 0.0
+glyph = "b"
+color = "cream"
+layer = "object"
+shadow = false
+
+[[tile]]
+id = "bed_double_blue_ne"
+sprite = "bed_double_blue_ne"
+walk = false
+encounter = 0.0
+glyph = "b"
+color = "cream"
+layer = "object"
+shadow = false
+
+[[tile]]
+id = "bed_double_blue_sw"
+sprite = "bed_double_blue_sw"
+walk = false
+encounter = 0.0
+glyph = "b"
+color = "cream"
+layer = "object"
+ground = "floor_wood"
+
+[[tile]]
+id = "bed_double_blue_se"
+sprite = "bed_double_blue_se"
+walk = false
+encounter = 0.0
+glyph = "b"
+color = "cream"
+layer = "object"
+ground = "floor_wood"
+
+[[tile]]
+id = "bed_double_teal_nw"
+sprite = "bed_double_teal_nw"
+walk = false
+encounter = 0.0
+glyph = "b"
+color = "cream"
+layer = "object"
+shadow = false
+
+[[tile]]
+id = "bed_double_teal_ne"
+sprite = "bed_double_teal_ne"
+walk = false
+encounter = 0.0
+glyph = "b"
+color = "cream"
+layer = "object"
+shadow = false
+
+[[tile]]
+id = "bed_double_teal_sw"
+sprite = "bed_double_teal_sw"
+walk = false
+encounter = 0.0
+glyph = "b"
+color = "cream"
+layer = "object"
+ground = "floor_wood"
+
+[[tile]]
+id = "bed_double_teal_se"
+sprite = "bed_double_teal_se"
+walk = false
+encounter = 0.0
+glyph = "b"
+color = "cream"
+layer = "object"
+ground = "floor_wood"
+
+[[tile]]
+id = "sideboard_rich"
+sprite = "sideboard_rich"
+walk = false
+encounter = 0.0
+glyph = "["
+color = "tan"
+tall = true
+layer = "object"
+shadow = false
+wall_shadow = true
+
+[[tile]]
+id = "dresser_rich"
+sprite = "dresser_rich"
+walk = false
+encounter = 0.0
+glyph = "["
+color = "tan"
+tall = true
+layer = "object"
+shadow = false
+wall_shadow = true
+
+[[tile]]
+id = "wardrobe_rich"
+sprite = "wardrobe_rich"
+walk = false
+encounter = 0.0
+glyph = "="
+color = "tan"
+tall = true
+layer = "object"
+shadow = false
+wall_shadow = true
+
+[[tile]]
+id = "nightstand_rich"
+sprite = "nightstand_rich"
+walk = false
+encounter = 0.0
+glyph = "="
+color = "tan"
+layer = "object"
+shadow = false
+wall_shadow = true
+
+[[tile]]
+id = "stall_rail"
+sprite = "stall_rail"
 walk = false
 encounter = 0.0
 glyph = "="

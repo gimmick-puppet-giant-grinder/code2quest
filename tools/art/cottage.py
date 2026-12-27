@@ -87,6 +87,10 @@ def window_stars():
         rows[2][x] = 'n'                                            # their rod
     for x, y in ((2, 4), (4, 6), (2, 8), (12, 4), (11, 7), (13, 8)):
         put(rows, x, y, 'L')
+    for y in range(11, 16):                                         # a sill where the front has its flower box
+        rows[y] = ['.'] * 16
+    rect(rows, 1, 11, 14, 11, 'S'); rect(rows, 1, 12, 14, 12, 'U'); rect(rows, 1, 13, 14, 13, 'm')
+    rows[11][0] = rows[12][0] = rows[11][15] = rows[12][15] = 'm'
     return rows
 
 

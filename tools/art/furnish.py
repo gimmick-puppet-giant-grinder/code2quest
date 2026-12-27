@@ -242,11 +242,11 @@ def sideboard_tall():
     return on_wall(g)
 
 
-def on_wall(g):
-    """The shadow a piece standing against the back wall throws on it, one column on its right,
-    down to the floor. Its last 8 rows stay empty: the feet stand by the skirting, not out in
-    the room."""
-    g = ink(g)
+def on_wall(g, drop=3):
+    """A piece standing against the back wall, lowered by `drop` rows, and the shadow it throws on
+    the wall, one column on its right, down to the floor. Draw it with its last 8 rows empty: its
+    feet stand by the skirting and it fills more than half of the cell that it blocks."""
+    g = grid(len(g[0]), drop) + ink(g)[:len(g) - drop]
     floor = len(g) - 16
     for y in range(2, floor):
         if g[y][15] == '.' and g[y - 1][14] != '.':

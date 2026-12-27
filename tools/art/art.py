@@ -24,6 +24,7 @@ import canals
 import coast
 import ebb
 import bosses
+import colours
 import common
 import emotes
 import feet
@@ -68,7 +69,7 @@ GROUPS = {'terrain': terrain, 'objects': objects, 'people': people, 'monsters': 
           'rooms': rooms, 'emotes': emotes, 'hiding': hiding, 'rare': rare,
           'beasts': beasts, 'foes': foes, 'nomads': nomads, 'reedholm': reedholm, 'keep': keep, 'bushes': bushes, 'canals': canals,
           'homes': homes, 'grotto': grotto, 'lair': lair, 'ebb': ebb,
-          'trades': trades, 'parlour': parlour, 'village': village, 'yard': yard, 'school': school, 'barn': barn, 'tavern': tavern}
+          'trades': trades, 'parlour': parlour, 'village': village, 'yard': yard, 'school': school, 'barn': barn, 'tavern': tavern, 'colours': colours}
 
 
 def generated(groups):

@@ -28,6 +28,7 @@ from interior import COUNTER
 import topdown
 import walls
 
+TOWN = 'assets/sprites/tiles/town.sprite'
 OUT = 'assets/sprites/tiles/rooms.sprite'
 E = '.'
 
@@ -198,16 +199,16 @@ def keg_rack():
 
 def stool():
     g = grid(16, 16)
-    for y in range(5, 9):                                             # the round seat
-        for x in range(3, 13):
-            dx, dy = (x - 7.5) / 5, (y - 6.5) / 2
+    for y in range(4, 9):                                             # the round seat
+        for x in range(2, 14):
+            dx, dy = (x - 7.5) / 6, (y - 6) / 2.6
             if dx * dx + dy * dy <= 1:
                 put(g, x, y, 'n' if y < 7 else 'U')
-    for x in range(4, 12):
-        put(g, x, 9, 'u')
-    for x, d in ((4, -1), (7, 0), (11, 1)):                           # three legs, splayed
-        for k in range(6):
-            put(g, x + (d if k > 3 else 0), 10 + k, 'U' if d <= 0 else 'u')
+    rect(g, 3, 9, 12, 9, 'u')
+    rect(g, 4, 10, 11, 10, 'U')
+    for x, c in ((3, 'n'), (7, 'U'), (11, 'U')):                      # three legs, two pixels thick
+        rect(g, x, 10, x, 14, c); rect(g, x + 1, 10, x + 1, 14, 'u')
+    rect(g, 4, 12, 11, 12, 'u')                                       # the rail between them
     return ink(g)
 
 
@@ -864,16 +865,12 @@ def shelf_goods(kind):
         rect(g, 1, y, 14, y, 'n'); rect(g, 1, y + 1, 14, y + 1, 'U')
     rect(g, 1, 30, 14, 31, 'U')
     if kind == 'pantry':
-        for i, (x, c) in enumerate(((3, 'G'), (5, 'r'), (8, 'G'), (11, 'B'))):
-            rows_at(g, x, 6 + (i % 2), ['n', c, c + c, c + c, c + c][: 6 - (i % 2)])
-            put(g, x, 8 + (i % 2), 'W')                               # a glint on the glass
-        rows_at(g, 2, 15, ['.xx.', 'NNNN', 'NqNN', 'MMMM'])           # a crock
-        rows_at(g, 7, 16, ['LLLY', 'YYYy', 'yyyy'])                   # a cheese
-        rows_at(g, 11, 15, ['.xx', 'NqN', 'MMM'])
-        rows_at(g, 2, 23, ['.ZZ.', 'ZXXZ', 'XXXz', 'zzzz'])           # sacks of meal
-        rows_at(g, 7, 23, ['.ZZ.', 'ZZXX', 'XXXz', 'zzzz'])
-        rows_at(g, 11, 25, ['RR', 'Rr'])                              # apples
-        put(g, 12, 24, 'R')
+        for x, c in ((3, 'G'), (6, 'G'), (11, 'R')):                  # three bottles, two and one
+            rows_at(g, x, 6, ['.n', c + c, c + c, c + c, c + c, c + c])
+        rows_at(g, 2, 14, ['.qqq.', 'NqNNM', 'NqNNM', 'NNNNM', 'NNNMM', '.MMM.'])   # a crock
+        rows_at(g, 8, 16, ['.LLL.', 'LLLLY', 'YYYYY', 'YYYYY'])       # a cheese
+        rows_at(g, 3, 22, ['..zz..', '.ZXX..', 'ZXXXz.', 'ZXXXz.', 'XXXXz.', 'zzzzz.'])   # a sack of meal, a smaller one
+        rows_at(g, 9, 24, ['.zz.', 'ZXXz', 'XXXz', 'zzzz'])
     else:
         for cx in (4, 8, 11):
             plate(g, cx, 8)
@@ -962,6 +959,19 @@ def hearth_inn(f):
     return ink(g)
 
 
+def hearth_cold():
+    """hearth_inn with its logs laid and never lit: no soot, no glow. 16x32."""
+    g = hearth_inn(0)
+    for y in range(14, 17):
+        rect(g, 11, y, 12, y, '3' if y < 16 else '2')                 # no jug on the mantel
+    rect(g, 3, 21, 12, 31, '1')
+    rect(g, 3, 20, 12, 20, '4'); rect(g, 3, 30, 12, 31, '2')
+    for x, y in ((6, 22), (4, 25), (8, 25)):                          # split logs, their cut ends to us
+        rows_at(g, x, y, ['.nn.', 'nSSU', 'nSSU', '.uu.'])
+    rect(g, 3, 29, 12, 29, 'u')                                       # the iron they lie on
+    return g
+
+
 def side_shelf(side, goods):
     """A low cabinet along a side wall, seen from above, 16x24: its deep top running along the
     wall with things on it, its short end turned to us. Drawn for the left wall; the right one is
@@ -1036,10 +1046,10 @@ def basket():
     """A wicker basket of apples with a loaf on top."""
     g = grid(16, 16)
     for y in range(8, 15):
-        for x in range(2, 14):
-            if abs(x - 7.5) <= 5.5 - (y - 8) * 0.3:
+        for x in range(1, 15):
+            if abs(x - 7.5) <= 6.5 - (y - 8) * 0.3:
                 put(g, x, y, 'Y' if (x + y) % 3 == 0 else 'y' if y > 11 else 'n')
-    rect(g, 2, 8, 13, 8, 'Y')
+    rect(g, 1, 8, 14, 8, 'Y')
     for x, y in ((4, 6), (7, 6), (10, 7), (5, 7), (9, 6)):
         rows_at(g, x, y, ['RR', 'Rr'])
         put(g, x, y, 'o')
@@ -1231,6 +1241,7 @@ def sprites():
         (OUT, sprite_text('window_inn', 16, 24, one(window_inn()))),
         (OUT, sprite_text('wall_painting', 16, 24, one(wall_painting()))),
         (OUT, sprite_text('wall_pans', 16, 24, one(wall_pans()))),
+        (TOWN, sprite_text('hearth_cold', 16, 32, one(hearth_cold()), 'The tall hearth, logs laid and never lit.')),
         (OUT, sprite_text('hearth_inn', 16, 32, [(f'f{f}', hearth_inn(f)) for f in range(2)])),
         (OUT, sprite_text('side_shelf_l', 16, 24, one(side_shelf('l', 'a')))),
         (OUT, sprite_text('side_shelf_l_b', 16, 24, one(side_shelf('l', 'b')))),
