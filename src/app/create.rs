@@ -591,7 +591,7 @@ impl Create {
         } else {
             (left, p.cols - 2 * left)
         };
-        let table = Table::new(app, tx, tw, None);
+        let table = Table::new(tx, tw, self.step == Step::Background, None);
         let list_room = if wide { room } else { room - table.rows() - 1 };
         for (i, l) in wrapped(&words[at]).iter().enumerate() {
             let role = self.step == Step::Class && i == 0;
@@ -614,7 +614,18 @@ impl Create {
         let line = trf("Points left: {n}", &[("n", &left.to_string())]);
         p.centred(top, &line, if left > 0 { LEMON } else { DIM }, 1);
         let m = p.margin();
-        let mut table = Table::new(app, m + 2, p.cols - 2 * m - 2, Some(left > 0));
+        let mut table = Table::new(m + 2, p.cols - 2 * m - 2, true, Some(left > 0));
+        // In the middle, like the question over it.
+        let words = table
+            .about
+            .iter()
+            .flatten()
+            .map(|l| len(l))
+            .max()
+            .unwrap_or(0);
+        let off = ((p.cols - (table.about_x - table.x) - words) / 2 - table.x).max(0);
+        table.x += off;
+        table.about_x += off;
         // Set apart where there is room for it.
         table.spread = table.rows() + Attr::ALL.len() as i32 <= room - 2;
         let y = top + 2 + (room - 2 - table.rows()).max(0) / 3;
@@ -662,11 +673,11 @@ impl Create {
                 );
             }
             let x = left + w + 4;
-            let table = Table::new(app, x, p.cols - left - x, None);
+            let table = Table::new(x, p.cols - left - x, false, None);
             let y = top + (room - table.rows()).max(0) / 2;
             table.draw(p, y, &self.base(app), &Stats::default(), None);
         } else {
-            let table = Table::new(app, left, p.cols - 2 * left, None);
+            let table = Table::new(left, p.cols - 2 * left, false, None);
             let tall = (room - table.rows() - 1).max(4);
             let w = self.figure(app, p, left + 6, top, tall, 7);
             for (i, (l, color)) in who.iter().enumerate() {
@@ -888,48 +899,27 @@ impl Page {
     }
 }
 
-/// The six attributes one to a row: the whole name, a bar, the number and what it does. The
-/// same on every screen, the bars on one scale.
+/// The six attributes one to a row: the whole name, the number and what it does, the same
+/// on every screen. No bar: it would look as if there were a most they can reach.
 struct Table {
     x: i32,
     /// Where what an attribute does starts, and its lines for each of them.
     about_x: i32,
     about: Vec<Vec<String>>,
     name_w: i32,
-    /// The longest a bar can get, in points.
-    most: i32,
     /// Points can be added and taken back here; whether there are any left.
     buttons: Option<bool>,
     /// A blank row after each.
     spread: bool,
 }
 
-/// Pixels of a bar for each point, the gap after it included.
-const PIP: i32 = 4;
-
 impl Table {
-    fn new(app: &App, x: i32, width: i32, buttons: Option<bool>) -> Table {
-        let c = &app.ctx.content;
-        let top = |f: &dyn Fn(Attr) -> i32| Attr::ALL.into_iter().map(f).max().unwrap_or(0);
-        let class = top(&|a| c.classes.iter().map(|k| k.base.get(a)).max().unwrap_or(0));
-        let origin = top(&|a| {
-            c.backgrounds
-                .iter()
-                .map(|b| b.bonus.get(a))
-                .max()
-                .unwrap_or(0)
-        });
-        let most = class + origin + POINTS;
+    /// `plus`: with room beside the number for what was added.
+    fn new(x: i32, width: i32, plus: bool, buttons: Option<bool>) -> Table {
         let name_w = Attr::ALL.iter().map(|a| len(a.long())).max().unwrap_or(0) + 1;
-        // The name, the bar, the number, what was added (or the buttons), and the words.
-        let about_x = x
-            + name_w
-            + (most * PIP + CW - 1) / CW
-            + 1
-            + 3
-            + 3
-            + 2
-            + if buttons.is_some() { BUTTONS } else { 0 };
+        // The name, the number, what was added, the buttons and the words.
+        let about_x =
+            x + name_w + 4 + if plus { 3 } else { 0 } + if buttons.is_some() { BUTTONS } else { 0 };
         let room = (x + width - about_x).max(12) as usize;
         Table {
             x,
@@ -939,7 +929,6 @@ impl Table {
                 .map(|a| kit::wrap(a.brief(), room))
                 .collect(),
             name_w,
-            most,
             buttons,
             spread: false,
         }
@@ -957,8 +946,6 @@ impl Table {
 
     /// `stats` with the part of them that is in `added` in another colour.
     fn draw(&self, p: &mut Page, y: i32, stats: &Stats, added: &Stats, at: Option<usize>) {
-        let bar_x = self.x + self.name_w;
-        let bar_w = (self.most * PIP + CW - 1) / CW;
         let mut y = y;
         for (k, a) in Attr::ALL.into_iter().enumerate() {
             let here = at == Some(k);
@@ -968,18 +955,7 @@ impl Table {
             }
             p.put(self.x, y, a.long(), color);
             let (v, more) = (stats.get(a), added.get(a));
-            for i in 0..self.most {
-                let ink = if i >= v {
-                    EMPTY
-                } else if i >= v - more {
-                    GREEN
-                } else {
-                    ui::GOLD
-                };
-                p.canvas
-                    .fill_rect(bar_x * CW + i * PIP, y * CH + 3, PIP - 1, 6, ink);
-            }
-            let x = bar_x + bar_w + 1;
+            let x = self.x + self.name_w;
             p.put(x, y, &format!("{v:>2}"), color);
             if more > 0 {
                 p.put(x + 3, y, &format!("+{more}"), GREEN);
@@ -1000,9 +976,7 @@ impl Table {
 }
 
 /// Cells the two buttons take.
-const BUTTONS: i32 = 7;
-/// The part of a bar with no points in it.
-const EMPTY: Rgb = Rgb(0x2a, 0x2c, 0x46);
+const BUTTONS: i32 = 8;
 
 /// A part of the look (`hair`) as the player reads it.
 fn part_name(part: &str) -> String {

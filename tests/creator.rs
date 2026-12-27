@@ -4,7 +4,7 @@
 
 use code2quest::app::create::{Create, Page, fit};
 use code2quest::app::{App, Click, Ctx, Mode, Settings, demo};
-use code2quest::content::Attr;
+use code2quest::content::{Attr, Stats};
 use code2quest::input::Act;
 use code2quest::key::{KeyCode, KeyEvent};
 use code2quest::lang::tr;
@@ -110,8 +110,15 @@ fn assert_clean(p: &Page, at: &str) {
     }
 }
 
-/// All six attributes on the screen: the whole name, and all of what each does.
-fn assert_attributes(p: &Page, at: &str) {
+/// All six attributes on the screen, one to a row: the whole name, its value in `stats` right
+/// beside it, `gap` cells at most and then what it does, with nothing drawn in between.
+fn assert_attributes(p: &Page, stats: &Stats, gap: u16, at: &str) {
+    use code2quest::render::png::{CH, CW};
+    let name_w = Attr::ALL
+        .map(|a| a.long().chars().count())
+        .into_iter()
+        .max();
+    let name_w = name_w.unwrap() as u16;
     let all: Vec<&str> = p.words.iter().map(|(_, w)| w.as_str()).collect();
     let text = all.join(" ");
     let mut last = 0;
@@ -123,6 +130,35 @@ fn assert_attributes(p: &Page, at: &str) {
             .unwrap_or_else(|| panic!("{at}: no {}: {text}", a.long()));
         assert!(r.y > last, "{at}: {} under the one before", a.long());
         last = r.y;
+        let mut row: Vec<_> = p
+            .words
+            .iter()
+            .filter(|(q, _)| q.y == r.y && q.x > r.x)
+            .collect();
+        row.sort_by_key(|(q, _)| q.x);
+        let (value, v) = row[0];
+        assert_eq!(v.trim(), stats.get(a).to_string(), "{at}: {}", a.long());
+        assert!(
+            value.x <= r.x + name_w + 1,
+            "{at}: {} and its value",
+            a.long()
+        );
+        let (about, words) = row[row.len() - 1];
+        let first = a.brief().split(' ').next().unwrap();
+        assert!(words.starts_with(first), "{at}: {words:?} of {}", a.long());
+        assert!(
+            about.x <= value.right() + gap,
+            "{at}: {} and what it does",
+            a.long()
+        );
+        for y in usize::from(r.y) * CH..usize::from(r.bottom()) * CH {
+            for x in usize::from(r.x) * CW..usize::from(about.x) * CW {
+                let cell = ratatui::layout::Position::new((x / CW) as u16, r.y);
+                let word = p.words.iter().any(|(q, _)| q.contains(cell));
+                let empty = p.canvas.get(x, y) == code2quest::ui::INK;
+                assert!(word || empty, "{at}: something beside {}", a.long());
+            }
+        }
         // Its words, over as many rows as they take.
         for word in a.brief().split(' ') {
             assert!(text.contains(word), "{at}: {word} of {}", a.long());
@@ -157,11 +193,20 @@ fn every_choice_has_a_screen_with_nothing_cut_at_every_size() {
                     assert_clean(&p, &at);
                     let back = format!("Esc: {}", tr("back"));
                     assert!(says(&p, &back), "{at}: the way back");
-                    if step >= 2 {
-                        assert_attributes(&p, &at);
+                    let c = &app.ctx.content;
+                    // Every list has come round to its first when its screen is left.
+                    let (class, first) = (c.classes[0].base, c.backgrounds[0].bonus);
+                    let shown = match step {
+                        2 => Some((c.classes[k].base, 2)),
+                        3 => Some((class + c.backgrounds[k].bonus, 5)),
+                        4 => Some((class + first, 13)),
+                        5 => Some((class + first, 2)),
+                        _ => None,
+                    };
+                    if let Some((stats, gap)) = shown {
+                        assert_attributes(&p, &stats, gap, &at);
                     }
                     // The words of the one chosen, all of them.
-                    let c = &app.ctx.content;
                     let told = match step {
                         2 => format!("{} {}", c.classes[k].role, c.classes[k].description),
                         3 => c.backgrounds[k].description.clone(),
