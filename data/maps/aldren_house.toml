@@ -13,7 +13,7 @@ exit = { at = [0, 0], to = "thornwick", pos = [54, 16] }
 
 grid = '''
 #######################
-#qo#&####p#######o##o##
+#qO#&####p#######O##O##
 #..V.V#yztrABC#dH.HT.H#
 #.....#tttIDEF#.b.befb#
 #..N..#ttttttt#.c.cijc#
@@ -22,8 +22,8 @@ grid = '''
 #..G..#tt456tt#########
 #..M..#tt456tt#wdmnJKn#
 #..M..#tt456tt#....LQ.#
-#..S..#tt789tt....123.#
-#......ttttttt#...789.#
+#..S..#tt789tt....1223#
+#......ttttttt#...7889#
 #uv...#PtttttP#.......#
 ##########_############
 '''
@@ -72,7 +72,7 @@ grid = '''
 "j" = "keep_rug_teal_se"
 "m" = "mirror_tall"
 "n" = "nightstand_rich"
-"o" = "window_ashlar"
+"O" = "window_inn"
 "p" = "wall_portrait"
 "q" = "wall_painting"
 "t" = "floor_tile"

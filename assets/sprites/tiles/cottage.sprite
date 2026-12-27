@@ -723,22 +723,30 @@ frame base
 
 # The window, its curtains sewn with little stars.
 sprite window_stars
-size 16 16
+size 16 24
 frame base
+................
 ................
 ....mmmmmmmm....
 mnnnnnnnnnnnnnnm
 mBBBBbLYLLbBBBBm
-mBLBBbLYLYbBLBBm
+mBLBBbLYLLbBLBBm
+mBBBBbLYLYbBBBBm
+mBBBBbYYYYbBBBBm
+mBBBLbYUYYbBBBBm
+mBBBBbUUUUbLBBBm
 mBBBBbYUYYbBBBBm
-mBBBLbUUUUbBBBBm
-mBBBBbYUYYbLBBBm
+mBBBBbYUYYbBBBBm
 mBLBBbYUYObBBLBm
 mBBBBbUUUUbBBBBm
+mBBBBbnnnnbBBBBm
 mmmmnnnnnnnnmmmm
 mSSSSSSSSSSSSSSm
 mUUUUUUUUUUUUUUm
 .mmmmmmmmmmmmmm.
+................
+................
+................
 ................
 ................
 

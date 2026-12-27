@@ -18,6 +18,9 @@ text = ["Tirata a secco sulla sabbia, remi dentro, il nome ridipinto due volte."
 [tiles.bookshelf]
 text = ["Almanacchi, un erbario con un fiore pressato dentro e un registro di raccolti che nessuno ricorda più."]
 
+[tiles.bookshelf_full]
+text = ["Almanacchi, un erbario con un fiore pressato dentro e un registro di raccolti che nessuno ricorda più."]
+
 [tiles.bridge_v]
 text = ["Le assi sono state cambiate così spesso che non ne resta una delle prime."]
 

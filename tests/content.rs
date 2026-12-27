@@ -3491,8 +3491,8 @@ fn dungeon_walls() {
     }
 }
 
-/// The window with shutters and a flower box is a front seen from the street: no room that can be
-/// entered has it on a wall, whatever its patches do.
+/// `window` belongs to the fronts, and its words are for whoever passes in the street: no room that
+/// can be entered has it on a wall, whatever its patches do.
 #[test]
 fn rooms_have_no_windows_seen_from_the_street() {
     let c = content();

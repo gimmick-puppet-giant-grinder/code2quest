@@ -733,6 +733,15 @@ glyph = "["
 color = "violet"
 layer = "object"
 
+[[tile]]
+id = "bookshelf_full"
+sprite = "bookshelf_full"
+walk = false
+encounter = 0.0
+glyph = "["
+color = "violet"
+layer = "object"
+
 # The bed is two cells long, head to the north: bed_head (headboard, pillow, the sheet turned
 # down) on the north cell, where a sleeper lies, and bed (the quilt, the footboard) south of it.
 [[tile]]
@@ -4852,6 +4861,17 @@ layer = "structure"
 autotile = "overlay"
 
 [[tile]]
+id = "shelf_pantry_full"
+sprite = "shelf_pantry_full"
+walk = false
+encounter = 0.0
+glyph = "["
+color = "tan"
+tall = true
+layer = "structure"
+autotile = "overlay"
+
+[[tile]]
 id = "shelf_crockery"
 sprite = "shelf_crockery"
 walk = false
@@ -7666,6 +7686,16 @@ wall_shadow = true
 [[tile]]
 id = "shelf_pantry_floor"
 sprite = "shelf_pantry"
+walk = false
+encounter = 0.0
+glyph = "["
+color = "tan"
+tall = true
+layer = "object"
+
+[[tile]]
+id = "shelf_pantry_full_floor"
+sprite = "shelf_pantry_full"
 walk = false
 encounter = 0.0
 glyph = "["

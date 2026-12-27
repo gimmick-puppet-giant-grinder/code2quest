@@ -982,43 +982,6 @@ mUUUUUUUUUUUUUm.
 ................
 ................
 
-# Four dining chairs, one on the other.
-sprite chairs_stacked
-size 16 32
-frame base
-................
-................
-..mmmmm.........
-.mUnnnSm........
-.muUUUnm........
-.muUUUnm........
-..muUUnmmmmmmmm.
-..muUUnSSSSSSSSm
-.mmuUUnnnnnnnnnm
-.mmuUUnnnnnnnnnm
-.mmuUUnnnnnnnnnm
-..muUUnnnnnnnnnm
-..muUUUUUUUUUUUm
-.mmuuuuuuuuuuuum
-.mmuUUmmnnnnmUum
-.mmuUmnnnnnnmUum
-..mmmUnnnnnnnmmm
-..muUUUUUUUUUUUm
-.mmuuuuuuuuuuuum
-.mmuUUmmnnnnmUum
-.mmuUmnnnnnnmUum
-..mmmUnnnnnnnmmm
-..muUUUUUUUUUUUm
-..muuuuuuuuuuuum
-..muUUmmnnnnmUum
-..muUmnnnnnnmUum
-..mmmUnnnnnnnmmm
-..muUUUUUUUUUUUm
-..muuuuuuuuuuuum
-..muUUmm....mUum
-..muUm......mUum
-...mm........mm.
-
 # A low boarded partition for a stall, repeated in a row.
 sprite stall_rail
 size 16 20

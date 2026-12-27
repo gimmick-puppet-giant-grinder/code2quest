@@ -864,7 +864,18 @@ def shelf_goods(kind):
     for y in (12, 20, 28):                                            # three shelves
         rect(g, 1, y, 14, y, 'n'); rect(g, 1, y + 1, 14, y + 1, 'U')
     rect(g, 1, 30, 14, 31, 'U')
-    if kind == 'pantry':
+    if kind == 'pantry_full':
+        for i, (x, c) in enumerate(((3, 'G'), (5, 'r'), (8, 'G'), (11, 'B'))):
+            rows_at(g, x, 6 + (i % 2), ['n', c, c + c, c + c, c + c][: 6 - (i % 2)])
+            put(g, x, 8 + (i % 2), 'W')                               # a glint on the glass
+        rows_at(g, 2, 15, ['.xx.', 'NNNN', 'NqNN', 'MMMM'])           # a crock
+        rows_at(g, 7, 16, ['LLLY', 'YYYy', 'yyyy'])                   # a cheese
+        rows_at(g, 11, 15, ['.xx', 'NqN', 'MMM'])
+        rows_at(g, 2, 23, ['.ZZ.', 'ZXXZ', 'XXXz', 'zzzz'])           # sacks of meal
+        rows_at(g, 7, 23, ['.ZZ.', 'ZZXX', 'XXXz', 'zzzz'])
+        rows_at(g, 11, 25, ['RR', 'Rr'])                              # apples
+        put(g, 12, 24, 'R')
+    elif kind == 'pantry':
         for x, c in ((3, 'G'), (6, 'G'), (11, 'R')):                  # three bottles, two and one
             rows_at(g, x, 6, ['.n', c + c, c + c, c + c, c + c, c + c])
         rows_at(g, 2, 14, ['.qqq.', 'NqNNM', 'NqNNM', 'NNNNM', 'NNNMM', '.MMM.'])   # a crock
@@ -882,19 +893,34 @@ def shelf_goods(kind):
 
 
 def window_inn():
-    """A casement high in the tavern's back wall, 16x24, its middle on the line between the two
-    wall rows: oak frame, four lit panes, a sill. An overlay on the low row."""
-    g = grid(16, 24)
-    rect(g, 2, 3, 13, 18, 'n')
-    rect(g, 12, 4, 13, 18, 'U')
-    for x0, y0 in ((3, 4), (8, 4), (3, 11), (8, 11)):
-        for y in range(y0, y0 + 6):
-            for x in range(x0, x0 + 4):
-                d = (x - x0) + (y - y0)
-                put(g, x, y, 'L' if d < 2 else 'Y' if d < 6 else 'O')
-    rect(g, 7, 4, 7, 16, 'U'); rect(g, 3, 10, 11, 10, 'U')
-    rect(g, 1, 17, 14, 17, 'S'); rect(g, 1, 18, 14, 18, 'U')
-    return ink(g)
+    """The window of Thornwick's rooms, 16x24, its middle on the line between the two wall rows: the
+    fronts' own window taller, shutters open and a box of flowers. An overlay on the low row."""
+    return [list(r) for r in [
+        "................",
+        "................",
+        "....mmmmmmmm....",
+        "mmmmUnnnnnnUmmmm",
+        "mdVmnLLYLLYnmVQm",
+        "mVVmnLLYLLYnmVQm",
+        "mdVmnLLYLYYnmVQm",
+        "mVVmnLYYYYYnmVQm",
+        "mdVmnYYUYYOnmVQm",
+        "mVVmnUUUUUUnmVQm",
+        "mdVmnLYUYYOnmVQm",
+        "mVVmnLYUYYOnmVQm",
+        "mdVmnYYUYOOnmVQm",
+        "mVVmnUUUUUUnmVQm",
+        "mmmmnnnnnnnnmmmm",
+        "..mqNjqIqNjqNm..",
+        ".mjIqNIjNqjINIm.",
+        ".mNIjqNqIjNqIjm.",
+        ".mUnnnnnnnnnnUm.",
+        "..mmmmmmmmmmmm..",
+        "................",
+        "................",
+        "................",
+        "................",
+    ]]
 
 
 def wall_painting():
@@ -1046,10 +1072,10 @@ def basket():
     """A wicker basket of apples with a loaf on top."""
     g = grid(16, 16)
     for y in range(8, 15):
-        for x in range(1, 15):
-            if abs(x - 7.5) <= 6.5 - (y - 8) * 0.3:
+        for x in range(2, 14):
+            if abs(x - 7.5) <= 5.5 - (y - 8) * 0.25:
                 put(g, x, y, 'Y' if (x + y) % 3 == 0 else 'y' if y > 11 else 'n')
-    rect(g, 1, 8, 14, 8, 'Y')
+    rect(g, 2, 8, 13, 8, 'Y')
     for x, y in ((4, 6), (7, 6), (10, 7), (5, 7), (9, 6)):
         rows_at(g, x, y, ['RR', 'Rr'])
         put(g, x, y, 'o')
@@ -1237,6 +1263,7 @@ def sprites():
         (OUT, sprite_text('inn_table_l', 16, 16, one(inn_table('l')))),
         (OUT, sprite_text('inn_table_r', 16, 16, one(inn_table('r')))),
         (OUT, sprite_text('shelf_pantry', 16, 32, one(shelf_goods('pantry')))),
+        (OUT, sprite_text('shelf_pantry_full', 16, 32, one(shelf_goods('pantry_full')))),
         (OUT, sprite_text('shelf_crockery', 16, 32, one(shelf_goods('crockery')))),
         (OUT, sprite_text('window_inn', 16, 24, one(window_inn()))),
         (OUT, sprite_text('wall_painting', 16, 24, one(wall_painting()))),

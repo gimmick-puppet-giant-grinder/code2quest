@@ -20,6 +20,9 @@ text = ["Pulled up on the sand, oars inside, name painted over twice."]
 [tiles.bookshelf]
 text = ["Almanacs, a herbal with a pressed flower in it, and a ledger of harvests nobody alive remembers."]
 
+[tiles.bookshelf_full]
+text = ["Almanacs, a herbal with a pressed flower in it, and a ledger of harvests nobody alive remembers."]
+
 [tiles.bridge_v]
 text = ["The planks have been replaced so often that none of them is original."]
 

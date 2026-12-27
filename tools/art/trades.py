@@ -54,8 +54,8 @@ def stove():
 
 def mannequin():
     g = grid(16, 27)
-    rect(g, 6, 17, 9, 22, 'n'); rect(g, 8, 17, 9, 22, 'U')                                 # the pole and its foot
-    rect(g, 2, 22, 13, 25, 'U'); rect(g, 2, 22, 13, 22, 'S'); rect(g, 2, 23, 13, 23, 'n')
+    rect(g, 7, 17, 8, 22, 'n'); rect(g, 8, 17, 8, 22, 'U')                                 # the pole and its foot
+    rect(g, 3, 23, 12, 25, 'U'); rect(g, 3, 23, 12, 23, 'n')
     rect(g, 6, 1, 9, 3, 'n'); put(g, 6, 1, 'S'); put(g, 7, 1, 'S'); rect(g, 7, 4, 8, 4, 'U')     # a wooden knob for a head
     rows_at(g, 2, 5, ['.4555.54443.',
                       '44.5W5444.43',
@@ -73,8 +73,8 @@ def mannequin():
 
 def mannequin_small():
     g = grid(16, 20)
-    rect(g, 6, 13, 9, 15, 'n'); rect(g, 8, 13, 9, 15, 'U')
-    rect(g, 3, 15, 12, 18, 'U'); rect(g, 3, 15, 12, 15, 'S'); rect(g, 3, 16, 12, 16, 'n')
+    rect(g, 7, 13, 8, 15, 'n'); rect(g, 8, 13, 8, 15, 'U')
+    rect(g, 3, 16, 12, 18, 'U'); rect(g, 3, 16, 12, 16, 'n')
     rect(g, 6, 2, 9, 4, 'n'); put(g, 6, 2, 'S'); put(g, 7, 2, 'S')
     rows_at(g, 4, 5, ['.cCCcccB', 'cCcCcccB', 'c.CcCc.B', '..cCcB..', '..UYUu..', '..cccB..', '..cc.B..'])
     return ink(g)

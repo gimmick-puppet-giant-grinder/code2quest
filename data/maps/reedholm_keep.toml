@@ -18,7 +18,7 @@ exit = { at = [0, 0], to = "reedholm", pos = [52, 12] }
 
 grid = '''
 Λ£»{£#|£+{£j#[@]£j#|-#{»#|»#Π
-Θcc.┘├...............ω.cc...Ξ
+ΘCC.┘├...............ω.CC...Ξ
 }.....k.....xw^wy...........~
 Θ.┤┬.......u.%!$.u....PNNNO.Ξ
 Θ.54.........*89......Ts;nM.Ξ
@@ -45,7 +45,7 @@ grid = '''
 ΘξλλλλλξΩt>oξ*89ξt>oΩξξξξξξξΞ
 Θξξξξξξ°Ωt<oξ*89ξt<oΩdaξξξξξΞ
 Λ£##z»»£Ψt=oξ*89ξt?oΦ#£»#IJKΠ
-ΘσσξξξσσΩt>oξ*89ξt>oΩψξccξξξΞ
+ΘLLξξξLLΩt>oξ*89ξt>oΩψξCCξξξΞ
 ΘξπππππξΩr:mξ*89ξr:mβv...../Ξ
 }ξπππππaΩξξξξ*89ξξξξBξ...e.ξ~
 ΘξπππππdΩξξξξ*89ξξξξγξ..23.ξΞ
@@ -59,7 +59,7 @@ grid = '''
 "#" = "wall_keep"
 "a" = "barrel"
 "b" = "blanket_chest"
-"c" = "bookshelf"
+"C" = "bookshelf_full"
 "d" = "crate"
 "e" = "desk"
 "f" = "keep_antlers"
@@ -166,7 +166,7 @@ grid = '''
 "λ" = "floor_tile"
 "ξ" = "floor_stone"
 "π" = "floor_earth"
-"σ" = "shelf_pantry_floor"
+"L" = "shelf_pantry_full_floor"
 "φ" = "woodpile"
 "ω" = "shelf_crockery_floor"
 "μ" = "tavern_table_l"

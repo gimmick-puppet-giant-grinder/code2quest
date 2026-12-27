@@ -18,10 +18,10 @@
                               spilt from it on the way to the door, the last two over the carpet.
   wall_saw_big_{l,r}          a saw for two, two cells long, a tall wooden handle at each end.
 
-The shelves, notches and saw are 16x24 overlays on the wall's low row, the window 16x16. Standard library only."""
+The shelves, notches and saw are 16x24 overlays on the wall's low row, the window too. Standard library only."""
 import random
 
-import objects
+import rooms
 import topdown
 from common import grid, sprite_text
 from furnish import table_long
@@ -78,19 +78,20 @@ def notches(rows, pale=False):
 
 # ---------- the window ----------
 def window_stars():
-    rows = [list(r) for r in objects.window()[0][1]]
-    for y in range(3, 10):
+    """As tall as rooms.window_inn, with curtains for shutters and a sill for the flower box."""
+    rows = rooms.window_inn()
+    for y in range(4, 15):
         for x in range(1, 15):
             if x <= 5 or x >= 10:
                 rows[y][x] = 'B' if x not in (5, 10) else 'b'       # the curtains, drawn back
     for x in range(1, 15):
-        rows[2][x] = 'n'                                            # their rod
-    for x, y in ((2, 4), (4, 6), (2, 8), (12, 4), (11, 7), (13, 8)):
+        rows[3][x] = 'n'                                            # their rod
+    for x, y in ((2, 5), (4, 8), (2, 12), (12, 5), (11, 9), (13, 12)):
         put(rows, x, y, 'L')
-    for y in range(11, 16):                                         # a sill where the front has its flower box
+    rows[15] = list('mmmmnnnnnnnnmmmm')
+    for y in range(16, 24):
         rows[y] = ['.'] * 16
-    rect(rows, 1, 11, 14, 11, 'S'); rect(rows, 1, 12, 14, 12, 'U'); rect(rows, 1, 13, 14, 13, 'm')
-    rows[11][0] = rows[12][0] = rows[11][15] = rows[12][15] = 'm'
+    rows[16] = list('mSSSSSSSSSSSSSSm'); rows[17] = list('mUUUUUUUUUUUUUUm'); rows[18] = list('.mmmmmmmmmmmmmm.')
     return rows
 
 

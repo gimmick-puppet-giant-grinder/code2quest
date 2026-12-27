@@ -1857,41 +1857,41 @@ sprite chair_side_l
 size 16 16
 frame base
 ................
-.........mmmmm..
-........mSnnnUm.
-........mnUUUum.
-........mnUUUum.
-.mmmmmmmmnUUum..
-mSSSSSSSSnUUum..
-mnnnnnnnnnUUum..
-mnnnnnnnnnUUum..
-mnnnnnnnnnUUum..
-mnnnnnnnnnUUum..
-mUUUUUUUUUUUum..
-muuuuuuuuuuuum..
-mUum....mmUUum..
-mUum......mUum..
-.mm........mm...
+................
+.........mmmm...
+........mSnnUm..
+........mnUUum..
+........mnUum...
+.mmmmmmmmnUum...
+mSSSSSSSSnUum...
+mnnnnnnnnnUum...
+mnnnnnnnnnUum...
+mnnnnnnnnnUum...
+mUUUUUUUUUUum...
+muuuuuuuuuuum...
+mUUm.....mUum...
+mUUm.....mUm....
+.m........m.....
 
 sprite chair_side_r
 size 16 16
 frame base
 ................
-..mmmmm.........
-.mUnnnSm........
-.muUUUnm........
-.muUUUnm........
-..muUUnmmmmmmmm.
-..muUUnSSSSSSSSm
-..muUUnnnnnnnnnm
-..muUUnnnnnnnnnm
-..muUUnnnnnnnnnm
-..muUUnnnnnnnnnm
-..muUUUUUUUUUUUm
-..muuuuuuuuuuuum
-..muUUmm....mUum
-..muUm......mUum
-...mm........mm.
+................
+...mmmm.........
+..mUnnSm........
+..muUUnm........
+...muUnm........
+...muUnmmmmmmmm.
+...muUnSSSSSSSSm
+...muUnnnnnnnnnm
+...muUnnnnnnnnnm
+...muUnnnnnnnnnm
+...muUUUUUUUUUUm
+...muuuuuuuuuuum
+...muUm.....mUUm
+....mUm.....mUUm
+.....m........m.
 
 sprite bar_stool
 size 16 24
@@ -2058,24 +2058,24 @@ size 16 24
 frame base
 ................
 ................
+....mmmmmmmm....
+mmmmUnnnnnnUmmmm
+mdVmnLLYLLYnmVQm
+mVVmnLLYLLYnmVQm
+mdVmnLLYLYYnmVQm
+mVVmnLYYYYYnmVQm
+mdVmnYYUYYOnmVQm
+mVVmnUUUUUUnmVQm
+mdVmnLYUYYOnmVQm
+mVVmnLYUYYOnmVQm
+mdVmnYYUYOOnmVQm
+mVVmnUUUUUUnmVQm
+mmmmnnnnnnnnmmmm
+..mqNjqIqNjqNm..
+.mjIqNIjNqjINIm.
+.mNIjqNqIjNqIjm.
+.mUnnnnnnnnnnUm.
 ..mmmmmmmmmmmm..
-.mnnnnnnnnnnnnm.
-.mnLLYYULLYYUUm.
-.mnLYYYULYYYUUm.
-.mnYYYYUYYYYUUm.
-.mnYYYOUYYYOUUm.
-.mnYYOOUYYOOUUm.
-.mnYOOOUYOOOUUm.
-.mnUUUUUUUUUUUm.
-.mnLLYYULLYYUUm.
-.mnLYYYULYYYUUm.
-.mnYYYYUYYYYUUm.
-.mnYYYOUYYYOUUm.
-.mnYYOOUYYOOUUm.
-.mnYOOOUYOOOUUm.
-mSSSSSSSSSSSSSSm
-mUUUUUUUUUUUUUUm
-.mmmmmmmmmmmmmm.
 ................
 ................
 ................
@@ -2428,15 +2428,15 @@ frame base
 .......mZZZm....
 ....mmmZXXXZm...
 ...moRmzzzzzm...
-.mmmRoRRrRrRmmm.
-mYYYYRrYYYRrYYYm
-.mnYnnYnnYnnYnm.
-.mYnnYnnYnnYnnm.
-.mnnYnnYnnYnnYm.
+..mmRoRRrRrRmm..
+.mYYYRrYYYRrYYm.
+..mYnnYnnYnnYm..
+..mnnYnnYnnYnm..
+..mnYnnYnnYnnm..
 ..mYyyYyyYyyYm..
-..myyYyyYyyYym..
-..myYyyYyyYyym..
-...mmmmmmmmmm...
+...myYyyYyyYm...
+...mYyyYyyYym...
+....mmmmmmmm....
 
 sprite wall_forge_top
 size 16 16
@@ -3107,3 +3107,39 @@ frame base
 ........Y.......
 ................
 ................
+
+sprite shelf_pantry_full
+size 16 32
+frame base
+................
+................
+mmmmmmmmmmmmmmmm
+nnnnnnnnnnnnnnnn
+UUUUUUUUUUUUUUUU
+mnuuuuuuuuuuuuUm
+mnunuuuunuuuuuUm
+mnuGunuuGuunuuUm
+mnuWGruuWGuBuuUm
+mnuGGWruGGuWBuUm
+mnuGGrruGGuBBuUm
+mnuuurruuuuBBuUm
+mnnnnnnnnnnnnnnm
+mUUUUUUUUUUUUUUm
+mnuuuuuuuuuuuuUm
+mnuxxuuuuuuuxxUm
+mnNNNNuLLLYNqNUm
+mnNqNNuYYYyMMMUm
+mnMMMMuyyyyuuuUm
+mnuuuuuuuuuuuuUm
+mnnnnnnnnnnnnnnm
+mUUUUUUUUUUUUUUm
+mnuuuuuuuuuuuuUm
+mnuZZuuuZZuuuuUm
+mnZXXZuZZXXuRuUm
+mnXXXzuXXXzRRuUm
+mnzzzzuzzzzRruUm
+mnuuuuuuuuuuuuUm
+mnnnnnnnnnnnnnnm
+mUUUUUUUUUUUUUUm
+mUUUUUUUUUUUUUUm
+mUUUUUUUUUUUUUUm
