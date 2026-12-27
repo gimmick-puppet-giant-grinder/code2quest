@@ -25,7 +25,7 @@ grid = '''
 [legend]
 "~" = "room_dark"
 "#" = "wall_wood"
-"&" = "hearth"
+"&" = "hearth_inn"
 "," = "floor_stone"
 "." = "floor_wood"
 "B" = "sideboard_tall"
@@ -41,7 +41,7 @@ grid = '''
 "g" = "basket"
 "l" = "chair_side_l"
 "n" = "net_rack"
-"o" = "window"
+"o" = "window_inn"
 "s" = "sea_chest"
 "u" = "table_cups_l"
 "v" = "table_cups_r"

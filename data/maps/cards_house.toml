@@ -16,9 +16,9 @@ XXXX##o#o##XXXX
 XXXX#S...L#XXXX
 #####.....#####
 ##ab#.....##Q##
-#....jTUk....W#
-#.........123.#
-#B........789.#
+#....jTUk.123W#
+#.........789.#
+#B............#
 ##_############
 '''
 
@@ -26,7 +26,7 @@ XXXX#S...L#XXXX
 "#" = "wall_wood"
 "." = "floor_wood"
 "_" = "rug"
-"o" = "window"
+"o" = "window_inn"
 "X" = "room_dark"
 "Q" = "hearth_cold"
 "S" = "sideboard_tall"

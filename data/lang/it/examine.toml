@@ -153,6 +153,9 @@ text = ["Un mazzetto d'erbe fresche, appeso a un gancio."]
 [tiles.sign_weapons]
 text = ["Una spada e un martello incrociati. La spada è di legno, il martello no."]
 
+[tiles.stall_rail]
+text = ["Uno steccato per tenere dentro le pecore. Le pecore hanno altri programmi."]
+
 [tiles.statue_l]
 text = ["Uno scriba di pietra antica, con dell'orzo legato ai piedi. Nessuno ricorda chi abbia cominciato."]
 

@@ -155,6 +155,9 @@ text = ["A herb bundle on a hook, freshly hung."]
 [tiles.sign_weapons]
 text = ["A sword and a hammer, crossed. The sword is wood, the hammer is not."]
 
+[tiles.stall_rail]
+text = ["A fence to keep sheep in. The sheep have other plans."]
+
 [tiles.statue_l]
 text = ["A scribe in old stone, with barley tied at the feet. Nobody remembers starting that."]
 

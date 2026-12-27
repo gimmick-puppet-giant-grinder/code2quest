@@ -4,7 +4,7 @@
 use code2quest::assets::Assets;
 use code2quest::combat::{Aim, Battle, Command, Outcome, Side, Unit};
 use code2quest::content::script::{Action, Cond, parse_action, parse_cond};
-use code2quest::content::{Content, SkillKind, Slot, Target};
+use code2quest::content::{Content, MapKind, SkillKind, Slot, Target};
 use code2quest::field::{Field, Step};
 use code2quest::game::{Character, Dir, GameState, GameTime};
 use code2quest::render::Art;
@@ -3489,4 +3489,30 @@ fn dungeon_walls() {
             }
         }
     }
+}
+
+/// The window with shutters and a flower box is a front seen from the street: no room that can be
+/// entered has it on a wall, whatever its patches do.
+#[test]
+fn rooms_have_no_windows_seen_from_the_street() {
+    let c = content();
+    let entered: BTreeSet<&str> = c
+        .maps
+        .values()
+        .flat_map(|m| m.def.warps.iter().map(|w| w.to.as_str()))
+        .collect();
+    let mut wrong = Vec::new();
+    for (id, m) in &c.maps {
+        if m.def.kind != MapKind::Interior || !entered.contains(id.as_str()) {
+            continue;
+        }
+        let grid = m.tiles.iter().copied();
+        let sets = m.sets.iter().flatten().map(|&(_, t)| t);
+        let patches = m.def.patches.iter().map(|p| p.tile.as_str());
+        let named = grid.chain(sets).map(|t| c.tile(t).id.as_str());
+        if named.chain(patches).any(|t| t == "window") {
+            wrong.push(id);
+        }
+    }
+    assert!(wrong.is_empty(), "a window of the fronts in {wrong:?}");
 }
