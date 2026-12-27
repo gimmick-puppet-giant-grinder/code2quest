@@ -41,11 +41,12 @@ pub enum Page {
     Save,
     Settings,
     Keys,
+    Guide,
     Quit,
 }
 
 /// The pages in the order of the list, and where each group starts.
-const PAGES: [Page; 15] = [
+const PAGES: [Page; 16] = [
     Page::Items,
     Page::Equip,
     Page::Skills,
@@ -60,6 +61,7 @@ const PAGES: [Page; 15] = [
     Page::Save,
     Page::Settings,
     Page::Keys,
+    Page::Guide,
     Page::Quit,
 ];
 const GROUP_STARTS: [usize; 3] = [0, 5, 11];
@@ -89,6 +91,7 @@ impl Page {
             Page::Save => tr("Save"),
             Page::Settings => tr("Settings"),
             Page::Keys => tr("Keys"),
+            Page::Guide => tr("How to play"),
             Page::Quit => tr("Quit to title"),
         }
     }
@@ -114,6 +117,7 @@ impl Page {
                 tr("Changes are saved at once, and they stay the same in every save.")
             }
             Page::Keys => tr("What each key does."),
+            Page::Guide => tr("The keys to walk, talk and open the menu."),
             Page::Quit => tr("Back to the title screen."),
         }
     }
@@ -134,6 +138,7 @@ impl Page {
             Page::Save => Icon::Quill,
             Page::Settings => Icon::Gear,
             Page::Keys => Icon::Keycap,
+            Page::Guide => Icon::Help,
             Page::Quit => Icon::Door,
         }
     }
@@ -156,7 +161,7 @@ impl Page {
 
     /// Whether the page has something to choose, so Enter on the list moves into it.
     fn interactive(self) -> bool {
-        !matches!(self, Page::Map | Page::Quit)
+        !matches!(self, Page::Map | Page::Guide | Page::Quit)
     }
 
     /// Whether the page is the settings, which open over the menu: a screen of their own.
@@ -651,6 +656,7 @@ impl Menu {
             Page::Settings | Page::Keys => {
                 SettingsUi::at(app, self.page.section(), false).draw_page(app, buf, body, false)
             }
+            Page::Guide => super::guide::draw_page(app, buf, body),
             Page::Quit => {
                 buf.set_stringn(
                     body.x,

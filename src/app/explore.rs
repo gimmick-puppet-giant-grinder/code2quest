@@ -115,11 +115,13 @@ fn command(app: &mut App, act: Option<Act>) {
     }
 }
 
+/// The keys that walk, in the order a set of them is named.
+pub(super) const DIRS: [Act; 4] = [Act::Up, Act::Left, Act::Down, Act::Right];
+
 /// The keys that walk, as the player reads them: "Arrows or WASD" with the default keys.
 /// Each set of four keys in the same place of up, left, down and right is one name; with no
 /// such set, the first key of each direction.
 pub fn walk_keys(k: &Keymap) -> String {
-    const DIRS: [Act; 4] = [Act::Up, Act::Left, Act::Down, Act::Right];
     let mut sets = Vec::new();
     for i in 0..crate::input::MAX_KEYS {
         let Some(set) = DIRS
@@ -144,28 +146,6 @@ pub fn walk_keys(k: &Keymap) -> String {
         return DIRS.map(|a| k.label(a)).join(" ");
     }
     sets.join(&format!(" {} ", tr("or")))
-}
-
-/// The card shown once, when a new game reaches the map: the keys to walk, talk, go back
-/// and open the menu, and where to change them.
-pub fn guide_card(app: &App) -> Card {
-    let k = &app.ctx.keys;
-    let key = |a: Act| cap(&k.label(a));
-    let mut lines = key_rows(vec![
-        (walk_keys(k), tr("walk")),
-        (key(Act::Confirm), tr("talk, open, confirm")),
-        (key(Act::Cancel), tr("back")),
-        (key(Act::Menu), tr("menu")),
-        (key(Act::Help), tr("all the keys")),
-        (key(Act::Panel), tr("show or hide the panel")),
-    ]);
-    lines.extend([
-        String::new(),
-        tr("The keys can be changed in Settings, under Controls.").into(),
-        String::new(),
-        trf("Press {key} to begin.", &[("key", &key(Act::Confirm))]),
-    ]);
-    Card::new(CardKind::Guide, tr("First steps"), lines)
 }
 
 pub fn help_card(app: &App) -> Card {

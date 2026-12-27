@@ -3,11 +3,12 @@
 //! restart (natively in `settings.toml`, online in the cassette).
 
 use code2quest::app::controls::{Ask, Controls};
+use code2quest::app::guide::{self, GUIDE_DUE, HOLD};
 use code2quest::app::menu::{Menu, Page};
 use code2quest::app::options::{Section, SettingsUi};
-use code2quest::app::{App, CardKind, Click, Ctx, Mode, Settings, demo, explore, title};
+use code2quest::app::{App, Card, CardKind, Click, Ctx, Mode, Settings, demo, explore, title};
 use code2quest::input::{Act, Keymap, MAX_KEYS};
-use code2quest::key::{KeyCode, KeyEvent, KeyModifiers};
+use code2quest::key::{KeyCode, KeyEvent, KeyEventKind, KeyModifiers};
 use code2quest::persistence::cassette::Shelf;
 use std::collections::BTreeMap;
 use std::path::PathBuf;
@@ -78,90 +79,268 @@ fn char_act(app: &App, c: char) -> Option<Act> {
         .action(&KeyEvent::new(KeyCode::Char(c), KeyModifiers::NONE))
 }
 
-/// A new game from the title, played through its opening, Enter on every screen. Returns how
-/// many times the first steps card came up.
-fn new_game_counting_guides(app: &mut App) -> usize {
-    let c = title::Create::new(app);
-    app.stack = vec![Mode::Create(Box::new(c))];
-    let mut guides = 0;
-    let mut was_guide = false;
-    for _ in 0..3000 {
-        let q = std::mem::take(&mut app.queue);
-        app.stack.extend(q);
-        let guide = matches!(app.stack.last(), Some(Mode::Card(c)) if c.kind == CardKind::Guide);
-        if guide && !was_guide {
-            guides += 1;
+fn guide_up(app: &App) -> bool {
+    matches!(app.stack.last(), Some(Mode::Card(c)) if c.kind == CardKind::Guide)
+}
+
+/// Enter on every screen until `done`.
+fn play_until(app: &mut App, done: impl Fn(&App) -> bool) {
+    for _ in 0..4000 {
+        if done(app) {
+            return;
         }
-        was_guide = guide;
-        let walking = app.session.as_ref().is_some_and(|s| s.walk.is_some());
-        match app.stack.last() {
-            Some(Mode::Explore) if !walking && !app.closing() && app.queue.is_empty() => {
-                return guides;
-            }
-            Some(Mode::Explore) => {}
-            _ => app.key(KeyEvent::from(KeyCode::Enter)),
+        if !matches!(app.stack.last(), Some(Mode::Explore)) {
+            app.key(KeyEvent::from(KeyCode::Enter));
         }
         for _ in 0..4 {
             app.tick();
         }
     }
-    panic!("the game never handed control back");
+    panic!("the game never got there");
+}
+
+/// Whether the hero is on the map with nothing over it.
+fn free(app: &App) -> bool {
+    let walking = app.session.as_ref().is_some_and(|s| s.walk.is_some());
+    matches!(app.stack.last(), Some(Mode::Explore))
+        && !walking
+        && !app.closing()
+        && app.queue.is_empty()
+}
+
+/// A new game from the title, through its whole opening, to the card.
+fn new_game_to_guide(app: &mut App) {
+    app.stack = vec![Mode::Title(title::Title::new(&app.ctx))];
+    app.queue.clear();
+    app.session = None;
+    // With a save the cursor starts on Continue, under New Game.
+    if app
+        .ctx
+        .store
+        .as_ref()
+        .is_some_and(|s| s.latest().ok().flatten().is_some())
+    {
+        app.press(Act::Up);
+    }
+    play_until(app, |app| guide_up(app) || free(app));
+    assert!(guide_up(app), "no card before the hero can move");
+    let below = &app.stack[app.stack.len() - 2];
+    assert!(matches!(below, Mode::Explore), "over the map");
+}
+
+fn tick(app: &mut App, n: u64) {
+    for _ in 0..n {
+        app.tick();
+    }
 }
 
 #[test]
-fn the_first_steps_card_comes_once_and_is_remembered() {
+fn how_to_play_comes_up_in_every_new_game() {
     let dir = TempDir::new("guide");
     let mut app = boot(&dir);
-    assert!(!app.ctx.settings.guide_seen);
-    assert_eq!(
-        new_game_counting_guides(&mut app),
-        1,
-        "the card on a new game"
-    );
-    assert!(
-        app.ctx.settings.guide_seen,
-        "closing the card marks it read"
-    );
-    let saved = std::fs::read_to_string(dir.0.join("settings.toml")).unwrap();
-    assert!(saved.contains("guide_seen = true"), "{saved}");
-
-    // Another new game, after a restart: no card.
+    for game in ["the first game", "the one right after"] {
+        new_game_to_guide(&mut app);
+        assert!(guide_up(&app), "{game}");
+        tick(&mut app, HOLD);
+        press(&mut app, KeyCode::Enter);
+        assert!(free(&app), "{game}: closed, and the hero can go");
+        tick(&mut app, 90);
+        assert!(free(&app), "{game}: once is enough");
+    }
+    // After a restart too: the browser remembers nothing about it.
     let mut app = boot(&dir);
-    assert!(app.ctx.settings.guide_seen);
-    assert_eq!(
-        new_game_counting_guides(&mut app),
-        0,
-        "no card the second time"
-    );
+    new_game_to_guide(&mut app);
 }
 
 #[test]
-fn the_first_steps_card_names_the_players_keys() {
+fn a_key_already_down_does_not_close_how_to_play() {
+    let dir = TempDir::new("guide-held");
+    let mut app = boot(&dir);
+    new_game_to_guide(&mut app);
+    let enter = |app: &mut App, kind: KeyEventKind| {
+        app.key(KeyEvent::new_with_kind(
+            KeyCode::Enter,
+            KeyModifiers::NONE,
+            kind,
+        ));
+    };
+    // Held from the last line of the opening, for much longer than the first half second.
+    for _ in 0..40 {
+        enter(&mut app, KeyEventKind::Repeat);
+        tick(&mut app, 3);
+    }
+    assert!(guide_up(&app), "held");
+    enter(&mut app, KeyEventKind::Release);
+    assert!(guide_up(&app), "let go");
+    enter(&mut app, KeyEventKind::Press);
+    assert!(free(&app), "pressed anew");
+}
+
+#[test]
+fn how_to_play_ignores_every_key_for_half_a_second() {
+    let dir = TempDir::new("guide-hold");
+    let mut app = boot(&dir);
+    new_game_to_guide(&mut app);
+    assert_eq!(HOLD, 15);
+    let age = |app: &App| match app.stack.last() {
+        Some(Mode::Card(c)) => c.age,
+        _ => panic!("the card is gone"),
+    };
+    while age(&app) < HOLD {
+        app.key(KeyEvent::from(KeyCode::Enter));
+        app.key(KeyEvent::from(KeyCode::Esc));
+        assert!(guide_up(&app), "at {}", age(&app));
+        app.tick();
+    }
+    app.key(KeyEvent::from(KeyCode::Enter));
+    assert!(free(&app));
+}
+
+/// Back to the title and on with the game saved last, as Continue does.
+fn carry_on(app: &mut App) {
+    app.stack = vec![Mode::Title(title::Title::new(&app.ctx))];
+    app.queue.clear();
+    app.session = None;
+    app.press(Act::Confirm);
+    assert!(app.session.is_some(), "a game to go on with");
+}
+
+/// Whether the card has been read is in the save: left before closing it, it is there again;
+/// closed, or in a game saved before there was one, it is not.
+#[test]
+fn the_save_remembers_how_to_play() {
+    let dir = TempDir::new("guide-save");
+    let mut app = boot(&dir);
+    new_game_to_guide(&mut app);
+    app.autosave(true);
+    carry_on(&mut app);
+    tick(&mut app, 5);
+    assert!(guide_up(&app), "not read yet");
+    tick(&mut app, HOLD);
+    press(&mut app, KeyCode::Enter);
+    let g = &app.session.as_ref().unwrap().g;
+    assert!(!g.flags.contains(GUIDE_DUE), "nothing of it stays behind");
+    app.autosave(true);
+    // From here on the save is what an older version wrote: without the entry.
+    carry_on(&mut app);
+    tick(&mut app, 60);
+    assert!(free(&app), "read, or saved before there was a card");
+}
+
+/// The card's texts, checked to stand clear of each other.
+fn card_words(app: &App, card: bool) -> Vec<String> {
+    app.ctx.enter_lang();
+    let p = guide::page(app, card);
+    for (i, (r, w)) in p.words.iter().enumerate() {
+        assert!(usize::from(r.right()) * 6 <= p.canvas.width, "{w}");
+        assert!(usize::from(r.bottom()) * 12 <= p.canvas.height, "{w}");
+        for (q, v) in &p.words[..i] {
+            assert!(!r.intersects(*q), "{w:?} over {v:?}");
+        }
+    }
+    p.words.into_iter().map(|(_, w)| w).collect()
+}
+
+#[test]
+fn how_to_play_shows_the_players_keys() {
     let dir = TempDir::new("guide-keys");
     let mut app = boot(&dir);
+    let has = |words: &[String], want: &[&str]| {
+        for w in want {
+            assert!(words.iter().any(|x| x == w), "{w} in {words:?}");
+        }
+    };
+    let words = card_words(&app, true);
+    has(
+        &words,
+        &["How to play", "Arrows or WASD", "Walk", "Enter", "Esc"],
+    );
+    has(
+        &words,
+        &["▴", "◂", "▾", "▸", "W", "A", "S", "D", "Enter: begin"],
+    );
     let mut s = app.ctx.settings.clone();
     s.keys.insert("up".into(), vec!["up".into(), "q".into()]);
-    s.keys.insert("menu".into(), vec!["n".into()]);
+    s.keys.insert("confirm".into(), vec!["n".into()]);
     app.set_settings(s);
-    let card = explore::guide_card(&app);
-    let rows: Vec<&str> = card.lines[..5].iter().map(|l| l.trim_end()).collect();
-    assert_eq!(
-        rows,
-        [
-            "Arrows or QASD  walk",
-            "Enter           talk, open, confirm",
-            "Esc             back",
-            "N               menu",
-            "H               all the keys",
-        ]
-    );
-    // A card centres each line: the rows are as wide, so the columns stay lined up.
-    let width = card.lines[0].chars().count();
-    assert!(card.lines[..5].iter().all(|l| l.chars().count() == width));
+    let words = card_words(&app, true);
+    has(&words, &["Arrows or QASD", "Q", "N", "N: begin"]);
+    assert!(!words.iter().any(|w| w == "W" || w == "Enter"));
     let help = explore::help_card(&app);
     assert_eq!(help.lines[0].trim_end(), "Arrows or QASD  walk");
+    // A card centres each line: the rows are as wide, so the columns stay lined up.
     let width = help.lines[0].chars().count();
     assert!(help.lines.iter().all(|l| l.chars().count() == width));
+}
+
+#[test]
+fn how_to_play_is_large_and_whole_at_every_size() {
+    for (lang, want) in [
+        (
+            "en",
+            [
+                "How to play",
+                "Arrows or WASD",
+                "Walk",
+                "Talk, look, confirm",
+                "Menu, go back",
+                "You can change the keys in Settings, Controls.",
+                "Enter: begin",
+            ],
+        ),
+        (
+            "it",
+            [
+                "Come si gioca",
+                "Frecce o WASD",
+                "Cammina",
+                "Parla, guarda, conferma",
+                "Menu, torna indietro",
+                "Puoi cambiare i tasti in Impostazioni, Comandi.",
+                "Invio: comincia",
+            ],
+        ),
+    ] {
+        let mut ctx = Ctx::boot(None).expect("content loads");
+        ctx.set_settings(Settings {
+            language: lang.into(),
+            ..Settings::default()
+        });
+        let mut app = App::new(ctx);
+        let foot = if lang == "it" {
+            ["Su e Giù: scegli", "Invio: conferma"]
+        } else {
+            ["Up and Down: choose", "Enter: confirm"]
+        };
+        let sizes = [(1280, 720), (1366, 640), (1920, 950), (800, 600)];
+        for (w, h) in sizes {
+            let (cols, rows, _) = code2quest::web::proto::grid_for(w, h, 100, 0);
+            let text = demo::text(&demo::render(&app, cols, rows));
+            let lines: Vec<&str> = text.lines().take(rows.into()).collect();
+            let low = lines[lines.len() - 3..].join("\n");
+            for f in foot {
+                assert!(low.contains(f), "title {w}x{h}: {f} in {low:?}");
+            }
+        }
+        let words = card_words(&app, true);
+        for w in want {
+            assert!(words.iter().any(|x| x == w), "{lang}: {w} in {words:?}");
+        }
+        app = demo::village(app.ctx);
+        let card = Card::new(CardKind::Guide, "", Vec::new());
+        app.stack.push(Mode::Card(card));
+        for (w, h) in sizes {
+            let (cols, rows, _) = code2quest::web::proto::grid_for(w, h, 100, 0);
+            app.surface.take_layers();
+            demo::render(&app, cols, rows);
+            let r = app.surface.take_layers().last().expect("the card").area;
+            let at = format!("{lang} {w}x{h}: {r:?} on {cols}x{rows}");
+            assert!(r.right() <= cols && r.bottom() <= rows, "{at}");
+            assert!(r.width * 2 >= cols && r.height * 2 >= rows, "large, {at}");
+            assert!(r.x.abs_diff(cols - r.right()) <= 1, "in the middle, {at}");
+            assert!(r.y.abs_diff(rows - r.bottom()) <= 1, "in the middle, {at}");
+        }
+    }
 }
 
 #[test]
@@ -203,7 +382,6 @@ fn keys_changed_and_applied_are_saved_and_come_back() {
 fn the_players_keys_travel_in_the_cassette() {
     let ctx = Ctx::boot(None).expect("content loads");
     let settings = Settings {
-        guide_seen: true,
         keys: BTreeMap::from([
             ("inventory".to_string(), vec!["n".to_string()]),
             ("up".to_string(), vec!["up".to_string(), "q".to_string()]),
@@ -224,7 +402,7 @@ fn a_settings_file_with_a_removed_entry_still_loads() {
     let dir = TempDir::new("old-settings");
     std::fs::write(
         dir.0.join("settings.toml"),
-        "text_speed = \"fast\"\ndays_away = 7\nbattle_speed = \"slow\"\n",
+        "text_speed = \"fast\"\ndays_away = 7\nguide_seen = true\nbattle_speed = \"slow\"\n",
     )
     .unwrap();
     let app = boot(&dir);

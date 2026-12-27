@@ -14,8 +14,6 @@ pub struct Settings {
     pub effects: bool,
     /// `auto` (the system's or browser's language), or a language code (`en`, `it`).
     pub language: String,
-    /// The first-steps card (which keys walk, talk and open the menu) was read and closed.
-    pub guide_seen: bool,
     /// The panel beside the map is shown; hidden, the map takes the whole screen.
     pub panel: bool,
     /// The player's own keys for some actions, by action name (see `input::Keymap::with`);
@@ -32,7 +30,6 @@ impl Default for Settings {
             battle_speed: "normal".into(),
             effects: true,
             language: "auto".into(),
-            guide_seen: false,
             panel: true,
             keys: BTreeMap::new(),
         }

@@ -14,6 +14,7 @@ pub mod create;
 pub mod demo;
 pub mod explore;
 pub mod follow;
+pub mod guide;
 mod kit;
 pub mod mapdraw;
 pub mod menu;
@@ -467,7 +468,7 @@ impl Mode {
             Mode::Shop(s) => s.key(app, act),
             Mode::Prompt(p) => p.key(app, act),
             Mode::Battle(b) => b.key(app, act),
-            Mode::Card(c) => c.key(app, act),
+            Mode::Card(c) => c.key(app, act, key),
             Mode::Settings(s) => s.key(app, act, key),
             Mode::AiSettings(s) => s.key(app, act, key),
         }
@@ -525,7 +526,7 @@ pub enum CardKind {
     /// Small window over the current screen.
     Notice,
     Help,
-    /// The keys to play, once, when a new game first reaches the map.
+    /// How to play, when the hero of a new game can move for the first time (see `guide`).
     Guide,
     Defeat,
     ChapterEnd,
@@ -560,8 +561,14 @@ impl Card {
         }
     }
 
-    fn key(&mut self, app: &mut App, act: Option<Act>) -> Flow {
+    fn key(&mut self, app: &mut App, act: Option<Act>, key: &KeyEvent) -> Flow {
         if !matches!(act, Some(Act::Confirm | Act::Cancel)) || self.age < 10 {
+            return Flow::Stay;
+        }
+        // A key still down from before the card came up only repeats: it takes a new press.
+        if self.kind == CardKind::Guide
+            && (self.age < guide::HOLD || key.kind == crate::key::KeyEventKind::Repeat)
+        {
             return Flow::Stay;
         }
         match self.kind {
@@ -612,11 +619,11 @@ impl Card {
                 }
                 Flow::Close
             }
-            // Read once: it does not come back, in this game or the next.
+            // Read: it does not come back in this game.
             CardKind::Guide => {
-                let mut s = app.ctx.settings.clone();
-                s.guide_seen = true;
-                app.set_settings(s);
+                if let Some(s) = app.session.as_mut() {
+                    s.g.flags.remove(guide::GUIDE_DUE);
+                }
                 Flow::Close
             }
             _ => Flow::Close,
@@ -624,6 +631,9 @@ impl Card {
     }
 
     fn draw(&self, app: &App, buf: &mut Buffer, area: Rect) {
+        if self.kind == CardKind::Guide {
+            return guide::draw_card(app, buf);
+        }
         let t = &app.ctx.theme;
         let (w, h) = if self.kind.full_screen() {
             (
@@ -1055,6 +1065,7 @@ impl App {
         if self.stack.is_empty() {
             self.quit = true;
         }
+        self.open_guide();
     }
 
     pub fn draw(&self, f: &mut Frame) {

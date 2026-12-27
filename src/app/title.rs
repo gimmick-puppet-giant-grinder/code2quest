@@ -151,7 +151,7 @@ impl Title {
         let h = (rows + 2).min(area.height);
         let menu = Rect::new(
             area.x + (area.width - w) / 2,
-            area.bottom().saturating_sub(h + 1).max(area.y),
+            area.bottom().saturating_sub(h + 4).max(area.y),
             w,
             h,
         );
@@ -173,6 +173,24 @@ impl Title {
                 t.gold(),
             );
         }
+        // The keys, along the bottom.
+        let confirm = super::kit::cap(&app.ctx.keys.label(Act::Confirm));
+        let keys = format!(
+            "{}: {}   {confirm}: {}",
+            tr("Up and Down"),
+            tr("choose"),
+            tr("confirm")
+        );
+        let foot = ui::centered(area, keys.chars().count() as u16 + 4, 1);
+        let foot = Rect::new(foot.x, area.bottom().saturating_sub(2), foot.width, 1);
+        veiled(app, buf, foot);
+        buf.set_stringn(
+            foot.x + 2,
+            foot.y,
+            &keys,
+            usize::from(foot.width.saturating_sub(4)),
+            t.text(),
+        );
         let v = format!(" v{} ", crate::GAME_VERSION);
         let tag = Rect::new(
             area.right().saturating_sub(v.len() as u16),

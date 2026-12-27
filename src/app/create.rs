@@ -416,14 +416,9 @@ impl Create {
         {
             g.add_item(&item, 1);
         }
+        g.flags.insert(super::guide::GUIDE_DUE.to_string());
         let scene = (!content.start.scene.is_empty()).then(|| content.start.scene.clone());
         app.begin(g, scene);
-        // The first time, the keys to play: on the map, once the opening scene is over.
-        if !app.ctx.settings.guide_seen {
-            let guide = Mode::Card(super::explore::guide_card(app));
-            let at = app.queue.len().min(1);
-            app.queue.insert(at, guide);
-        }
         app.autosave(true);
     }
 
@@ -778,7 +773,7 @@ pub struct Page {
 }
 
 impl Page {
-    fn new(cols: u16, rows: u16) -> Page {
+    pub(super) fn new(cols: u16, rows: u16) -> Page {
         let (cols, rows) = (i32::from(cols), i32::from(rows));
         Page {
             canvas: Canvas::new((cols * CW) as usize, (rows * CH) as usize, INK),
@@ -800,7 +795,7 @@ impl Page {
         ((self.cols - 96) / 2).max(2)
     }
 
-    fn put(&mut self, x: i32, y: i32, text: &str, color: Rgb) {
+    pub(super) fn put(&mut self, x: i32, y: i32, text: &str, color: Rgb) {
         self.text(x, y, text, color, 1);
     }
 
@@ -815,7 +810,7 @@ impl Page {
         self.words.push((rect, text.to_string()));
     }
 
-    fn centred(&mut self, y: i32, text: &str, color: Rgb, size: i32) {
+    pub(super) fn centred(&mut self, y: i32, text: &str, color: Rgb, size: i32) {
         self.text((self.cols - len(text) * size) / 2, y, text, color, size);
     }
 
@@ -823,7 +818,7 @@ impl Page {
         self.canvas.fill_rect(x * CW, y * CH, w * CW, 1, color);
     }
 
-    fn pick(&mut self, (x, y, w, h): (i32, i32, i32, i32), what: usize) {
+    pub(super) fn pick(&mut self, (x, y, w, h): (i32, i32, i32, i32), what: usize) {
         let r = Rect::new(x.max(0) as u16, y.max(0) as u16, w as u16, h as u16);
         self.picks.push((r, what));
     }

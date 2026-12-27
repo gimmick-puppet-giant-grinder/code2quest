@@ -45,6 +45,32 @@ fn tab_opens_the_list_and_esc_steps_back_out() {
     assert_eq!(at(&app), (Page::Quit, true));
 }
 
+/// How to play can be read again, one up from the last entry.
+#[test]
+fn how_to_play_is_in_the_menu() {
+    let mut app = village();
+    app.press(Act::Menu);
+    app.press(Act::Up);
+    app.press(Act::Up);
+    assert_eq!(at(&app), (Page::Guide, true));
+    for (w, h) in [(1280, 720), (1366, 640), (1920, 950), (800, 600)] {
+        let (cols, rows, _) = code2quest::web::proto::grid_for(w, h, 100, 0);
+        app.surface.take_layers();
+        let text = demo::text(&demo::render(&app, cols, rows));
+        assert!(text.contains("How to play"), "{w}x{h}\n{text}");
+        let p = code2quest::app::guide::page(&app, false);
+        let whole = app.surface.take_layers().iter().any(|l| {
+            let k = usize::from(l.area.width) * 6 / p.canvas.width;
+            k > 0
+                && l.canvas.width == p.canvas.width * k
+                && l.canvas.height == p.canvas.height * k
+                && l.area.right() <= cols
+                && l.area.bottom() < rows
+        });
+        assert!(whole, "{w}x{h}: the keys, whole");
+    }
+}
+
 #[test]
 fn a_pages_key_opens_it_alone_and_jumps_to_it_on_the_list() {
     let mut app = village();
