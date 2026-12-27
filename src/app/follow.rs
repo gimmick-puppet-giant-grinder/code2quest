@@ -88,14 +88,6 @@ pub fn advance(s: &mut Session, left: (i32, i32)) {
     }
 }
 
-/// The hero turned back to the tile they left: everyone goes back to theirs too, still
-/// facing the way they were.
-pub fn turn_back(s: &mut Session) {
-    for f in &mut s.line {
-        std::mem::swap(&mut f.at, &mut f.from);
-    }
-}
-
 /// The line as it stands now. Mid-step, and back on their tiles, it hangs from the hero's
 /// tile; if something moved the hero without a step (a scene, a load), the members gather
 /// on the hero's tile until the next step.
