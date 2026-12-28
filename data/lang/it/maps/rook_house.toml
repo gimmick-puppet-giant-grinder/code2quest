@@ -14,3 +14,7 @@ text = ["Una coperta rattoppata con filo da pesca."]
 
 [[signs]]
 text = ["Una coperta rattoppata con filo da pesca."]
+
+[[chests]]
+id = "rook_sea_chest"
+text = ["Reti, sugheri e due berretti da pescatore. Uno è più piccolo."]

@@ -298,8 +298,7 @@ fn what_a_hidden_chest_was_in_stays_as_it_was_and_says_nothing_of_a_chest() {
             "coast_pool",
             "coast_rocks",
             "hal_bookshelf",
-            "lighthouse_cupboard",
-            "lighthouse_sea_chest"
+            "lighthouse_cupboard"
         ]
     );
 }

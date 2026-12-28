@@ -11,12 +11,12 @@ music = "town"
 grid = '''
 #################
 #w#o#####MN##o###
-#lm..GLBt.aXVW.P#
+#....GLBt.aXVW.P#
 #T........Adef..#
 #.1hi...C...C..s#
 #SHxy.pDEg..Kk..#
 #Sjvz..rR......Q#
-#q...P....c..p..#
+#q...P.......p..#
 #################
 '''
 
@@ -27,8 +27,6 @@ grid = '''
 "w" = "wall_painting"
 "M" = "keep_lakemap_l"
 "N" = "keep_lakemap_r"
-"l" = "long_chest_l"
-"m" = "long_chest_r"
 "G" = "shelf_ledgers"
 "L" = "bookshelf_wall"
 "B" = "bookshelf_full_wall"
@@ -60,7 +58,6 @@ grid = '''
 "K" = "keep_worktable_l"
 "k" = "keep_worktable_r"
 "P" = "plant"
-"c" = "blanket_chest"
 "p" = "books_pile_a"
 "q" = "books_pile_b"
 "Q" = "chairs_stacked"
@@ -97,6 +94,16 @@ text = ["From up here you can see all of Thornwick. Low down on the glass there 
 at = [15, 6]
 text = ["Four chairs, one on top of the other. They are the same as the one that stands alone at the big table."]
 
-[[signs]]
+[[chests]]
+id = "aldren_study_long_chest"
+at = [1, 2]
+look = "long_chest_l"
+look_open = "long_chest_l_open"
+wide = true
+text = ["Folded blankets, and nothing else."]
+
+[[chests]]
+id = "aldren_study_chest"
 at = [10, 7]
-text = ["It is locked. On the lid, in very crooked letters: \"No grown-ups\"."]
+look = "blanket_chest"
+blocked = ["It is locked. On the lid, in very crooked letters: \"No grown-ups\"."]

@@ -26,7 +26,7 @@ grid = '''
 }............*89......Tt?oM.~
 Θ............*89......Tt>oM.Ξ
 Θ............*89......Tr:mM.Ξ
-Θb........V..)&(..W...SQQQR.Ξ
+Θ.........V..)&(..W...SQQQR.Ξ
 Λ»#£»#£»Σ£j,£FEG»-j»Σ£»#£»#£Π
 Θθ.θζθ.θΩω...%!$...YΩψ.ψ┴ψ.ψΞ
 Θl.l.l.lΩ....*89....Ωv.v.v.vΞ
@@ -34,7 +34,7 @@ grid = '''
 }..54...B....*89....B...÷÷..~
 Θ..76...γ....*89....γ...μ±..Ξ
 Θ.......Ω....*89....Ω.......Ξ
-Θb....._Ω....)&(....Ω.b...b.Ξ
+Θ......_Ω....)&(....Ω.......Ξ
 Λ£U#Z»#£Σ#Hfjhgij+H£Σ#┌#┌£»#Π
 ΘξξξξξωξΩξξξξ%!$ξξξξΩψξψξψ┐└Ξ
 Θφλλλλλξβξ01ξ*89ξ01ξβvξvξvξξΞ
@@ -58,7 +58,6 @@ grid = '''
 "." = "floor_wood"
 "#" = "wall_keep"
 "a" = "barrel"
-"b" = "blanket_chest"
 "C" = "bookshelf_full"
 "d" = "crate"
 "e" = "desk"
@@ -272,3 +271,29 @@ wander = 1
 npc = "osla"
 at = [6, 7]
 wander = 2
+
+[[chests]]
+id = "keep_chest_heron_a"
+at = [1, 9]
+look = "blanket_chest"
+blocked = ["It is locked. On top is the heron of the guard."]
+
+[[chests]]
+id = "keep_chest_cloaks"
+at = [1, 17]
+look = "blanket_chest"
+look_open = "blanket_chest_open"
+text = ["Rain cloaks. They are still damp."]
+
+[[chests]]
+id = "keep_chest_tonic"
+at = [22, 17]
+look = "blanket_chest"
+look_open = "blanket_chest_open"
+item = "lake_tonic"
+
+[[chests]]
+id = "keep_chest_heron_b"
+at = [26, 17]
+look = "blanket_chest"
+blocked = ["It is locked. On top is the heron of the guard."]
