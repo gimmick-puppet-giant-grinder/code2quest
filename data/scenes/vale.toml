@@ -59,9 +59,13 @@ say = [["The water's still warm."]]
 go = "rest"
 
 [scene.nodes.rest]
-when = ["!flag:warm_pool_rested"]
+when = ["!flag:warm_pool_rested", "party:mira"]
 speaker = "mira"
 say = [["If it boils, I'm getting out."]]
+go = "rested"
+
+# The rest counts with Mira there or not.
+[scene.nodes.rested]
 do = ["set:warm_pool_rested"]
 
 [[scene]]

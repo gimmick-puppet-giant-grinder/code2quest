@@ -143,3 +143,28 @@ fn the_warm_pool_heals_raises_and_is_where_the_party_wakes() {
         assert_eq!((map_id(&app), pos(&app)), ("grotto", from));
     }
 }
+
+/// Without Mira nobody speaks, and the rest counts all the same.
+#[test]
+fn the_warm_pool_says_nothing_of_miras_when_she_is_not_there() {
+    let dir = TempDir::new("grotto-pool-alone");
+    let mut app = inside(&dir);
+    let g = game(&mut app);
+    g.party.retain(|m| m.id != "mira");
+    g.active.retain(|m| m != "mira");
+    assert!(!with_mira(&app));
+    let from = beside(POOL)[0];
+    for again in [false, true] {
+        put(&mut app, from);
+        game(&mut app).member_mut("hero").unwrap().hp = 1;
+        face_and_use(&mut app, POOL);
+        let said = settle_reading(&mut app, true);
+        assert!(said.contains("A warm pool among the shells."), "{said}");
+        assert!(!said.contains(MIRA), "{said}");
+        assert_eq!(said.contains(AGAIN), again, "{said}");
+        assert!(flag(&app, "warm_pool_rested"), "it counts");
+        let c = app.ctx.content.clone();
+        let hero = game(&mut app).member_mut("hero").unwrap();
+        assert_eq!(hero.hp, hero.derive(&c).max_hp);
+    }
+}
