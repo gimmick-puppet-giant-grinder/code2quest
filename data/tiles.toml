@@ -7174,6 +7174,17 @@ color = "oak"
 layer = "object"
 
 [[tile]]
+id = "royal_boots"
+sprite = "royal_boots"
+walk = false
+encounter = 0
+glyph = "u"
+color = "stone-2"
+layer = "object"
+ground = "keep_dais_c"
+shadow = false
+
+[[tile]]
 id = "keep_bed_head"
 sprite = "keep_bed_head"
 walk = false
