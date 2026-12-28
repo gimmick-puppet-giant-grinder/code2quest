@@ -2465,13 +2465,12 @@ impl Menu {
         let right_w = 26;
         let room = usize::from(r.width.saturating_sub(10 + 3 + right_w + 2));
         buf.set_stringn(x + 3, top + 1, &i.location, room, on(TEXT, bg));
+        let number = trf("Chapter {n}", &[("n", &i.chapter.to_string())]);
+        // The chapter after the last one written has a number and no name yet.
         let chapter = match app.ctx.content.chapter(i.chapter) {
-            Some(c) if i.chapter > 0 => format!(
-                "{} · {}",
-                trf("Chapter {n}", &[("n", &i.chapter.to_string())]),
-                c.name
-            ),
-            _ => tr("Prologue").to_string(),
+            _ if i.chapter == 0 => tr("Prologue").to_string(),
+            Some(c) => format!("{number} · {}", c.name),
+            None => number,
         };
         buf.set_stringn(x, top + 2, &chapter, room + 3, on(DIM, bg));
         let rx = r.right().saturating_sub(right_w);

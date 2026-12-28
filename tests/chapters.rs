@@ -9,6 +9,7 @@ use code2quest::game::GameState;
 use code2quest::game::state::Dir;
 use code2quest::input::{Act, Keymap};
 use code2quest::lang::Lang;
+use code2quest::persistence::Store;
 use code2quest::persistence::cassette::Shelf;
 use code2quest::render::Art;
 
@@ -422,4 +423,40 @@ fn check_refuses_chapters_that_cannot_work() {
         "{errors:?}"
     );
     content(true);
+}
+
+/// The list of saves says the number of a chapter that is not written yet, and its name too once
+/// there is one. Only a game before chapter 1 is in the prologue.
+#[test]
+fn the_list_of_saves_numbers_a_chapter_with_no_name_yet() {
+    for (lang, number, prologue) in [
+        (Lang::En, "Chapter 3", "Prologue"),
+        (Lang::It, "Capitolo 3", "Prologo"),
+    ] {
+        let assets = Assets::embedded();
+        let art = Art::load(&assets).unwrap();
+        let mut a = app(Content::load_lang(&assets, &art, lang).unwrap());
+        let mut settings = a.ctx.settings.clone();
+        settings.language = if lang == Lang::It { "it" } else { "en" }.into();
+        a.ctx.set_settings(settings);
+        assert!(a.ctx.content.chapter(3).is_none(), "not written yet");
+        let mut g = new_game(&a);
+        let mut store = Store::memory().unwrap();
+        for (slot, n) in [(1, 0), (2, 2), (3, 3)] {
+            g.chapter = n;
+            store.save(slot, &g, "Yard").unwrap();
+        }
+        a.ctx.store = Some(store);
+        g.chapter = 2;
+        play(&mut a, g);
+        cards_until_the_map(&mut a);
+        a.press(Act::Save);
+        let shown = demo::text(&demo::render(&a, 160, 60));
+        let two = a.ctx.content.chapter(2).unwrap().name.clone();
+        assert_eq!(shown.matches(prologue).count(), 1, "{shown}");
+        assert!(shown.contains(&two), "{shown}");
+        let row = shown.lines().find(|l| l.contains(number));
+        let row = row.unwrap_or_else(|| panic!("no {number}\n{shown}"));
+        assert!(!row.contains('·'), "a number alone: {row}");
+    }
 }
