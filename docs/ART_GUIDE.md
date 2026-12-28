@@ -410,10 +410,13 @@ The open world's monsters, in `openworld.sprite`, are drawn by `tools/art/monste
 - `barkstag`: a stag of bark and root whose antlers are living branches.
 - `stone_scribe`: the scribe statue (the tile `scribe_statue`) come alive: the same hood and book, the hood empty and dark with teal eyes, rune light in the cracks; in `act` it slams the book open.
 
-The common foes of the shell grotto, in `foes.sprite`, are drawn by `tools/art/foes.py`, 32x32 with `idle_0 idle_1 act`:
+The common foes of the shell grotto, of the shore and of Thornwick's fields, in `foes.sprite`, are drawn by `tools/art/foes.py`, 32x32 with `idle_0 idle_1 act`:
 
 - `nessalt`: a little heap of salt in the shape of a person, with no face.
 - `shellvoid`: a shell that walks on the points of its own lip, empty inside.
+- `crabboot`: a crab that lives in an old boot, its eyes on stalks and its claws out of the shaft; in `act` it lifts the near claw.
+- `snorehay`: a haystack tied with a rope, half asleep. It has one more frame, `sleep` (eyes shut, a bubble at the nose), for the skill that puts it to sleep: `pose = "sleep"` in `data/skills.toml`.
+- `toadbrella`: a worried toad under a toadstool that it carries as an umbrella.
 
 ### Effects, UI, logo (`assets/sprites/fx/`, `assets/sprites/ui/`)
 
