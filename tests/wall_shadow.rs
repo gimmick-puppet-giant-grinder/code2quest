@@ -329,14 +329,17 @@ fn a_building_casts_no_shadow_on_water() {
         wall_shadow(0, x, y) || (house_shadow(0, x, y) && !wet(0, x, y))
     });
     assert!(n > 1500, "{n} pixels in shadow");
-    // Water the house's shadow would have reached: on the right and under it.
+    // Water the house's shadow would have reached: the two cells right of it, `BUILDING_SHADOW`
+    // wide, but for the three rows the wall above them shades. None under it, where nothing
+    // falls now.
     let wet_in_shadow = (0..H * TILE)
         .flat_map(|y| (0..HALF * TILE).map(move |x| (x, y)))
         .filter(|&(x, y)| house_shadow(0, x, y) && wet(0, x, y) && !wall_shadow(0, x, y))
         .count();
-    assert!(
-        wet_in_shadow > 300,
-        "{wet_in_shadow} pixels of water kept lit"
+    assert_eq!(
+        wet_in_shadow as i32,
+        BUILDING_SHADOW * (2 * TILE - 3),
+        "pixels of water kept lit"
     );
 }
 
