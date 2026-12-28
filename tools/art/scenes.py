@@ -2107,6 +2107,29 @@ def night_of(day_fn, moon, soft=False):
     return make
 
 
+# The ground of a meadow by night: the grass, the bushes and the earth from the hills down. There
+# the game shows the day drawing in the map's own night colours. MEADOW_TOP is the first row its
+# green begins on, by scene; the sky, the mountains and the branch across the Vale's sky stay above.
+MEADOW_TOP = {'vale': 42, 'hills': 34, 'pasture': 36, 'marsh': 44, 'ruins_open': 34}
+MEADOW_GREEN = 'JjIiGgHh0987VQ'
+MEADOW_EARTH = 'XZzeE'          # of the fields and paths far off, from row 62
+MEADOW_NEAR = 74                # from here down everything lies on the ground
+NOT_GROUND = 'aAdDtTWLYOo5'     # water, lights and flowers keep the night's drawing
+
+
+def night_ground(name, night, day):
+    """Which pixels of the night drawing are its ground: ink there, cream on all the rest."""
+    g = grid(W, H, 'W')
+    for y in range(MEADOW_TOP[name], H):
+        for x in range(W):
+            k = day[y][x]
+            branch = name == 'vale' and y < 44 and x < 75
+            ground = y >= MEADOW_NEAR or y >= 62 and k in MEADOW_EARTH or k in MEADOW_GREEN and not branch
+            if ground and k not in NOT_GROUND and night[y][x] not in 'LYHO':
+                g[y][x] = 'K'
+    return g
+
+
 def with_sky(fn, soft=False):
     """Call a scene builder that leaves the sky as SKY, then paint a day sky (or not): the
     soft one with cumulus (bf.sky_soft) for the Vale's fields, the older one elsewhere."""
@@ -2196,5 +2219,14 @@ def build(name):
     return g
 
 
+def frames(name):
+    """The scene, and for a meadow by night the frame `ground` too."""
+    out = [('base', build(name))]
+    day = {'night': 'vale'}.get(name, name.removesuffix('_night'))
+    if day != name and day in MEADOW_TOP:
+        out.append(('ground', night_ground(day, out[0][1], build(day))))
+    return out
+
+
 def sprites():
-    return [(OUT, sprite_text(f'bs_{name}', W, H, [('base', build(name))])) for name in SCENES]
+    return [(OUT, sprite_text(f'bs_{name}', W, H, frames(name))) for name in SCENES]
