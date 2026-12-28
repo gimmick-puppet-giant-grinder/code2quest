@@ -618,6 +618,14 @@ say = [[
   "'The mouth drinks, the keep drinks, the north pool keeps its own, and the quay wakes up alone!'",
   "That's the whole song. Ree says it's about ducks.",
 ]]
+go = "song_mira"
+
+# Once, if she is there to hear it.
+[npc.nodes.song_mira]
+when = ["party:mira", "!down:mira", "!flag:nib_mira_song"]
+speaker = "mira"
+say = [["My brother knows worse ones."]]
+do = ["set:nib_mira_song"]
 
 [[npc]]
 id = "ree"

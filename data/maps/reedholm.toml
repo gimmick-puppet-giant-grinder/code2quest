@@ -441,6 +441,14 @@ at = [46, 14]
 tile = "lake_sluice_open"
 when = ["flag:sluice_c"]
 
+# Mira sees the lake as the party comes in, once, before the princess is met.
+[[triggers]]
+id = "lake_first"
+at = [[1, 44]]
+when = ["party:mira", "!down:mira", "!flag:met_ysmay"]
+scene = "lake_first"
+on_arrive = true
+
 # A few steps in from the shore path the princess comes to meet the party: every way on from
 # where the party arrives crosses this line, seven steps out along the street and two steps up
 # onto the grass to the north.

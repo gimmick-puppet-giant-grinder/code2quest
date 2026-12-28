@@ -437,6 +437,9 @@ say = [
   ],
 ]
 
+[npc.nodes.song_mira]
+say = [["Mio fratello ne sa di peggiori."]]
+
 [npc.nodes.flooded]
 say = [["La piazza è diventata un lago! Ree ci è caduta dentro. Apposta."]]
 

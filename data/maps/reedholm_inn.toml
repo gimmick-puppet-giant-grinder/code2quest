@@ -70,3 +70,11 @@ text = ["It is laid for supper. There is a card: 'Tobb'."]
 [[signs]]
 at = [11, 6]
 text = ["It is laid for supper. There is a card: 'Tobb'."]
+
+# Mira's nose, the first time she comes in.
+[[triggers]]
+id = "inn_garlic"
+at = [[7, 8]]
+when = ["party:mira", "!down:mira"]
+scene = "inn_garlic"
+on_arrive = true
