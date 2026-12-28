@@ -1454,6 +1454,18 @@ say = [["\"2 + 2 = fish.\" The handwriting is a child's."]]
 speaker = ""
 say = [["\"2 + 2 =\". Nobody has written the answer."]]
 
+# The poster of the days, the same on every day.
+[[scene]]
+id = "school_days"
+start = "a"
+
+[scene.nodes.a]
+speaker = ""
+say = [[
+  "A poster coloured by hand: \"Seven sisters carry the sun, a day each. Agnese, Berta, Clelia, Dina, Elma, Fosca and Gilda.\"",
+  "Fosca is drawn with her feet in the water. Underneath it says: \"It rains on Fosca, because she drops it in the sea.\"",
+]]
+
 [[scene]]
 id = "school_register"
 talk = [
