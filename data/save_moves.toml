@@ -164,6 +164,18 @@ map = "wynne_house"
 from = [5, 11, 5, 11]
 to = [4, 10]
 
+# Layout 9: on the Coast the tide pool is a cell wider and one more rock lies on the spit, each
+# with something hidden in it.
+[[move]]
+map = "coast"
+from = [21, 36, 21, 36]
+to = [21, 37]
+
+[[move]]
+map = "coast"
+from = [12, 10, 12, 10]
+to = [12, 11]
+
 # Layout 9: the lighthouse, where the furniture has changed place, and the mother stands by the
 # hearth.
 [[move]]
