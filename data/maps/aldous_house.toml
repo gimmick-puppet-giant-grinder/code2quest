@@ -38,7 +38,7 @@ grid = '''
 "h" = "chair_side_r"
 "o" = "window_lake"
 "q" = "shelf_pantry"
-"w" = "wall_painting"
+"w" = "drawing_duck"
 
 # The windows at night.
 [[patches]]

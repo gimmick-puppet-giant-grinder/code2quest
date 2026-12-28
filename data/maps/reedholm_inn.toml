@@ -9,6 +9,7 @@ region = "Thornwick Vale"
 place = "reedholm"
 music = "town"
 inn_return = [9, 7]
+inn_wakes_there = true
 exit = { at = [0, 0], to = "reedholm", pos = [29, 17] }
 
 grid = '''
@@ -51,7 +52,7 @@ grid = '''
 "h" = "chair_side_r"
 "o" = "window_lake"
 "p" = "shelf_pantry_full"
-"w" = "wall_painting"
+"w" = "painting_heron"
 "~" = "counter"
 
 # The windows at night.

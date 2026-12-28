@@ -4,7 +4,8 @@
 
 mod player;
 
-use code2quest::app::{App, demo};
+use code2quest::app::town::Prompt;
+use code2quest::app::{App, Mode, demo};
 use code2quest::content::MapKind;
 use code2quest::game::GameTime;
 use code2quest::game::state::Dir;
@@ -180,7 +181,60 @@ fn hollis_keeps_the_bar_at_any_hour_and_the_party_wakes_by_the_door() {
         let g = &app.session.as_ref().unwrap().g;
         assert_eq!(g.gold, 85, "{hour}h: a bed is fifteen gold");
         assert_eq!(g.last_inn, ("reedholm_inn".to_string(), 9, 7));
+        assert_eq!((map_id(&app), pos(&app)), ("reedholm_inn", (9, 7)));
     }
+}
+
+/// In the Heron's Rest with Mira, across the bar from Hollis, and the price of a bed asked.
+fn at_the_bar(dir: &TempDir, gold: u32) -> App {
+    let mut app = before(dir, (29, 16), 20);
+    let content = app.ctx.content.clone();
+    let g = &mut app.session.as_mut().unwrap().g;
+    g.apply_all(&["recruit:mira".to_string()], &content);
+    g.gold = gold;
+    app.messages();
+    enter(&mut app, "reedholm_inn");
+    settle(&mut app);
+    assert!(walk_to(&mut app, &[(3, 4)]));
+    let prompt = Prompt::inn(&app, 15);
+    app.stack.push(Mode::Prompt(prompt));
+    app
+}
+
+#[test]
+fn a_paid_night_wakes_everyone_by_the_door_out_of_black() {
+    // With Mira on her feet, and with Mira in her coffin when the night begins.
+    for fallen in [false, true] {
+        let dir = TempDir::new(&format!("house-wake-{fallen}"));
+        let mut app = at_the_bar(&dir, 100);
+        if fallen {
+            let g = &mut app.session.as_mut().unwrap().g;
+            g.member_mut("mira").unwrap().hp = 0;
+            assert!(g.down("mira"));
+        }
+        app.press(Act::Confirm);
+        assert_eq!(pos(&app), (9, 7));
+        assert!(app.darkness().is_some(), "out of black");
+        let s = app.session.as_ref().unwrap();
+        assert_eq!((s.g.gold, s.g.time.hour()), (85, 6));
+        let line: Vec<Cell> = s.line.iter().map(|f| f.at).collect();
+        assert_eq!(line, [(9, 7)], "Mira is there too");
+        settle(&mut app);
+        assert!(walk_to(&mut app, &[(7, 7)]), "and on they go");
+    }
+}
+
+#[test]
+fn a_party_short_of_gold_stays_where_it_is() {
+    let dir = TempDir::new("house-short");
+    let mut app = at_the_bar(&dir, 14);
+    let was = app.session.as_ref().unwrap().g.last_inn.clone();
+    app.press(Act::Confirm);
+    assert_eq!(pos(&app), (3, 4));
+    assert!(app.darkness().is_none());
+    let g = &app.session.as_ref().unwrap().g;
+    assert_eq!((g.gold, g.time.hour()), (14, 20));
+    assert_eq!(g.last_inn, was);
 }
 
 #[test]
