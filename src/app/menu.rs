@@ -1799,7 +1799,7 @@ impl Menu {
                     if active {
                         format!("#{}", s.g.active.iter().position(|a| a == id).unwrap() + 1)
                     } else {
-                        "reserve".into()
+                        tr("reserve").into()
                     },
                     true,
                 )
