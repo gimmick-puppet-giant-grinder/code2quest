@@ -2013,12 +2013,14 @@ impl<'a> Painter<'a> {
     pub fn animals(&self, win: (i32, i32, i32, i32)) -> Vec<Item> {
         let (x0, y0, x1, y1) = win;
         let mut out = Vec::new();
-        for a in &self.field.animals {
+        for a in self.field.animals.iter().filter(|a| !a.away) {
             // A bird in the air is kept or left out by where it is drawn, not where it lands.
             let (fx, fy, lift) = a.flight.map_or((0, 0, 0), |f| f.offset((a.x, a.y)));
             let (mut px, mut py) = (a.x * TILE + fx, a.y * TILE + fy);
             let (cx, cy) = (px.div_euclid(TILE), (py - lift).div_euclid(TILE));
-            if cx < x0 - 2 || cx > x1 + 2 || cy < y0 - 1 || cy > y1 + 3 {
+            // Its shadow may still be in view under it.
+            let below = py.div_euclid(TILE);
+            if cx < x0 - 2 || cx > x1 + 2 || below < y0 - 1 || cy > y1 + 3 {
                 continue;
             }
             let d = self.kind(a.tile).def;
@@ -2028,8 +2030,19 @@ impl<'a> Painter<'a> {
             };
             let idle = || self.pick(sp, a.start.0, a.start.1).name.clone();
             let has = |f: &str| sp.frame(f).is_some();
-            let frame = if a.flight.is_some() {
-                format!("fly_{}", (self.frame / 4) % 2)
+            let frame = if let Some(f) = a.flight {
+                let way = a.facing.name();
+                // Some beats, then a glide; only beats while it climbs and as it lands.
+                let beat = f.age() / 4;
+                let names = if f.labours() || beat % 11 < 6 {
+                    [
+                        format!("fly_{way}_{}", beat % 4),
+                        format!("fly_{}", beat % 2),
+                    ]
+                } else {
+                    [format!("glide_{way}"), "fly_0".to_string()]
+                };
+                names.into_iter().find(|f| has(f)).unwrap_or_default()
             } else if a.step_anim > 0 {
                 let (dx, dy) = a.facing.delta();
                 let k = a.step_anim as i32 * TILE / a.step_frames.max(1) as i32;
@@ -2056,7 +2069,12 @@ impl<'a> Painter<'a> {
                 sprite: name.to_string(),
                 frame,
                 recolor: Vec::new(),
-                shadow: Some((mid, feet - 2, (w * 2 / 5).clamp(4, 12))),
+                // Smaller the higher it is, down to less than half.
+                shadow: Some((
+                    mid,
+                    feet - 2,
+                    ((w * 2 / 5).clamp(4, 12) * (64 - lift) / 64).max(2),
+                )),
                 scenery: true,
                 lit: false,
             });

@@ -472,7 +472,9 @@ pub struct Moves {
     /// The ground it keeps to, by tile id or terrain; any ground it can walk on if empty.
     #[serde(default)]
     pub on: Vec<String>,
-    /// It takes off when the party comes close (`fly_0`, `fly_1`), and lands in its range.
+    /// It takes off when the party comes close and lands far from them, where its range then is.
+    /// It beats `fly_left_0` to `_3` (and `fly_right_*`) and glides on `glide_left` and
+    /// `glide_right`; until those are drawn, on `fly_0` and `fly_1`.
     #[serde(default)]
     pub flies: bool,
 }
