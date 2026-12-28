@@ -18,7 +18,10 @@ const SIZES: [(u32, u32); 4] = [(1280, 720), (1366, 640), (1920, 950), (800, 600
 const QUESTIONS: [[&str; 2]; 6] = [
     ["What is the little one's name?", "Come si chiama?"],
     ["What do you look like?", "Che aspetto hai?"],
-    ["What did you play at being?", "A che cosa giocavi?"],
+    [
+        "Who did you want to be when you grew up?",
+        "Da grande, chi volevi diventare?",
+    ],
     [
         "Where did you grow up on Saltmere?",
         "Dove hai passato l'infanzia, a Saltmere?",

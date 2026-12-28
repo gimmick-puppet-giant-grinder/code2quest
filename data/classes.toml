@@ -9,7 +9,7 @@ id = "warrior"
 name = "Warrior"
 sprite = "hero_warrior"
 role = "Front line"
-description = "Stubborn courage. Hits hardest and lasts longest, in heavy armour with any blade or haft. He knows the runes of home too, but puts more trust in his arms and a few hard-won tricks."
+description = "He has courage and a hard head. He hits hard, holds out for a long time, and can use heavy armour, blades and polearms. He knows the runes of home too, but he puts more trust in his arms and in a few hard-won tricks."
 base = { str = 9, dex = 5, con = 9, int = 2, wis = 3, luk = 4 }
 growth = { str = 1.5, dex = 0.6, con = 1.3, int = 0.1, wis = 0.3, luk = 0.4 }
 hp = { base = 18, per_level = 5 }
@@ -30,7 +30,7 @@ id = "mage"
 name = "Mage"
 sprite = "hero_mage"
 role = "Rune weaver"
-description = "A curious mind. Learns more runes than anyone and turns them into fire, water, wind and worse. The strongest spells, and the thinnest skin."
+description = "He has a curious mind. He learns more runes than anyone else, turns them into fire, water and wind, and casts the most powerful spells, but he takes blows badly."
 base = { str = 3, dex = 6, con = 4, int = 10, wis = 6, luk = 5 }
 growth = { str = 0.3, dex = 0.6, con = 0.5, int = 1.5, wis = 0.9, luk = 0.5 }
 hp = { base = 12, per_level = 3 }
@@ -46,7 +46,7 @@ id = "priest"
 name = "Healer"
 sprite = "hero_priest"
 role = "Mender"
-description = "A caring heart. With the highest Wisdom, heals and shields the party with the runes of life and light, and swings a mace when it has to."
+description = "He has the highest Wisdom of all. He heals and protects the party with the runes of life and light and, when he has to, he fights with a mace."
 base = { str = 5, dex = 4, con = 6, int = 5, wis = 10, luk = 5 }
 growth = { str = 0.6, dex = 0.4, con = 0.8, int = 0.6, wis = 1.5, luk = 0.5 }
 hp = { base = 15, per_level = 4 }
@@ -62,7 +62,7 @@ id = "thief"
 name = "Thief"
 sprite = "hero_thief"
 role = "Quick hands"
-description = "Quick hands and a light step. Nobody is faster: often acts first, steals from enemies, strikes twice and puts foes to sleep with a needle."
+description = "He has quick hands and a light step. He often acts before everyone else, steals from enemies, strikes twice, and can put them to sleep with a needle."
 base = { str = 6, dex = 10, con = 5, int = 4, wis = 4, luk = 9 }
 growth = { str = 0.8, dex = 1.5, con = 0.7, int = 0.4, wis = 0.4, luk = 1.2 }
 hp = { base = 15, per_level = 4 }
@@ -82,7 +82,7 @@ id = "merchant"
 name = "Peddler"
 sprite = "hero_merchant"
 role = "Fortune's friend"
-description = "An eye for a bargain. The luckiest of all and fair at everything: more critical hits, trade tokens thrown hard enough to ignore armour, and a party hurried along."
+description = "He is luckier than anyone and gets by at everything. He lands more critical hits, throws tokens that ignore armour, and makes the whole party faster."
 base = { str = 6, dex = 6, con = 6, int = 6, wis = 5, luk = 10 }
 growth = { str = 0.8, dex = 0.7, con = 0.8, int = 0.6, wis = 0.6, luk = 1.4 }
 hp = { base = 16, per_level = 4 }
@@ -102,7 +102,7 @@ id = "martial_artist"
 name = "Brawler"
 sprite = "hero_martial_artist"
 role = "Bare-handed striker"
-description = "Restless energy. Fights bare-handed with two or three blows a turn, gathers strength in one breath and can leave a foe reeling. Light armour only."
+description = "He has an energy that never runs out. He fights bare-handed, can land two or three blows in one turn, gathers his strength with a breath, and can stun an enemy. He wears only light armour."
 base = { str = 8, dex = 9, con = 7, int = 3, wis = 5, luk = 6 }
 growth = { str = 1.2, dex = 1.3, con = 0.9, int = 0.2, wis = 0.5, luk = 0.6 }
 hp = { base = 17, per_level = 4.5 }
@@ -122,7 +122,7 @@ id = "ranger"
 name = "Ranger"
 sprite = "hero_ranger"
 role = "Archer and scout"
-description = "At ease in the wild. Rarely misses with a bow, poisons with venom arrows, rains shafts on every enemy and knows a little wind, earth and life magic."
+description = "He knows the wild well and rarely misses with a bow. He can poison enemies with his arrows, hit them all at once with a rain of shafts, and use a little wind, earth and life magic."
 base = { str = 7, dex = 9, con = 6, int = 5, wis = 6, luk = 6 }
 growth = { str = 0.9, dex = 1.3, con = 0.8, int = 0.5, wis = 0.7, luk = 0.6 }
 hp = { base = 16, per_level = 4 }
@@ -142,7 +142,7 @@ id = "paladin"
 name = "Paladin"
 sprite = "hero_paladin"
 role = "Shield of the faithful"
-description = "A sworn protector. Takes the blows meant for friends, stuns with the shield, wears heavy steel and heals with the runes of light and life."
+description = "He has sworn to defend his companions. He takes blows in their place, can stun enemies with his shield, wears heavy armour, and heals with the runes of light and life."
 base = { str = 8, dex = 4, con = 9, int = 3, wis = 7, luk = 4 }
 growth = { str = 1.1, dex = 0.5, con = 1.2, int = 0.2, wis = 0.9, luk = 0.4 }
 hp = { base = 18, per_level = 4.5 }

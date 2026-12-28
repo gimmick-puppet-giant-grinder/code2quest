@@ -549,7 +549,7 @@ impl Create {
             if self.step == Step::Class {
                 let c = &content.classes;
                 (
-                    tr("What did you play at being?"),
+                    tr("Who did you want to be when you grew up?"),
                     c.iter().map(|c| c.name.as_str()).collect(),
                     c.iter()
                         .map(|c| vec![c.role.as_str(), c.description.as_str()])
