@@ -10,7 +10,7 @@ use crate::game::state::counted;
 use crate::game::{Note, Received};
 use crate::input::Act;
 use crate::lang::{tr, trf};
-use crate::render::{Art, Canvas, DrawOpts, Hour, Look, Rgb, Sky, story};
+use crate::render::{Art, Canvas, DrawOpts, Hour, Look, Rgb, Sky, Sprite, story};
 use crate::rng::Rng;
 use crate::ui::{self, INK};
 use ratatui::buffer::Buffer;
@@ -202,6 +202,7 @@ impl BattleUi {
         // Every scene takes the colours of the map's sky, but at night one that is also drawn
         // by night is shown as it is drawn.
         let mut look = art.look(None, sky);
+        let picture = paint_scene(art, &day, &look, sky);
         let drawn = Some(night_scene(&day)).filter(|id| art.sprite(id).is_some());
         let scene = match drawn {
             Some(night) if (sky.from, sky.to) == (Hour::Night, Hour::Night) => {
@@ -210,7 +211,6 @@ impl BattleUi {
             }
             _ => day,
         };
-        let picture = paint_scene(art, &scene, &look, sky);
         let names: Vec<String> = b
             .side(Side::Enemy)
             .iter()
@@ -2028,49 +2028,56 @@ fn night_scene(day: &str) -> String {
     }
 }
 
-/// `scene` in the colours of `look`. While night falls or lifts, a scene that is also drawn by
-/// night goes from one drawing to the other, as far as `sky` has gone: the night's colours are
-/// the map's, and would turn the sky of the day's drawing brighter than at dusk.
-fn paint_scene(art: &Art, scene: &str, look: &Look, sky: Sky) -> Canvas {
+/// The ground of a scene drawn by night, between dusk (0) and night (1): short of the map's full
+/// night, whose violet would drown the green of the grass.
+const NIGHT_GROUND: f32 = 0.75;
+
+/// Whether the pixel of a scene drawn by night is of its ground.
+fn is_ground(art: &Art, night: &Sprite, x: usize, y: usize) -> bool {
+    let k = night.frame("ground").and_then(|f| night.pixel(f, x, y));
+    k.is_some_and(|k| art.palette.colors[k as usize] == INK)
+}
+
+/// The scene `day` at the moment `sky`. By night one that is also drawn by night is that drawing,
+/// and while night falls or lifts it goes from one drawing to the other: the night's colours are
+/// the map's, and would turn the sky of the day's drawing brighter than at dusk. The ground, in ink
+/// on the night drawing's frame `ground`, is the day's in the colours of `NIGHT_GROUND`.
+/// Any other scene takes the colours of `look`.
+fn paint_scene(art: &Art, day: &str, look: &Look, sky: Sky) -> Canvas {
     let mut c = Canvas::new(STAGE_W as usize, STAGE_H as usize, INK);
+    let Some(sp) = art.sprite(day) else {
+        return c;
+    };
     // The hour on the other side of the night, and how far into the night it is.
     let turn = match (sky.from, sky.to) {
-        (Hour::Night, Hour::Night) => None,
+        (Hour::Night, Hour::Night) => Some((Hour::Dusk, 1.0)),
         (hour, Hour::Night) => Some((hour, sky.t)),
         (Hour::Night, hour) => Some((hour, 1.0 - sky.t)),
         _ => None,
     };
-    let night = turn.and_then(|(hour, t)| Some((art.sprite(&night_scene(scene))?, hour, t)));
-    let held;
-    let colours = match night {
-        Some((_, hour, _)) => {
-            held = art.look(
-                None,
-                Sky {
-                    from: hour,
-                    to: hour,
-                    t: 0.0,
-                },
-            );
-            &held.scene.colors
-        }
-        None => &look.scene.colors,
-    };
-    let Some(sp) = art.sprite(scene) else {
-        return c;
-    };
+    let at = |from, to, t| art.look(None, Sky { from, to, t }).scene.colors;
+    let night = turn.and_then(|(hour, t)| {
+        let drawn = art.sprite(&night_scene(day))?;
+        let ground = at(Hour::Dusk, Hour::Night, NIGHT_GROUND);
+        Some((drawn, at(hour, hour, 0.0), ground, t))
+    });
     let frame = sp.frame_or_first("base");
     for y in 0..sp.height {
         for x in 0..sp.width {
             let Some(k) = sp.pixel(frame, x, y) else {
                 continue;
             };
-            let mut colour = colours[k as usize];
-            if let Some((night, _, t)) = night
-                && let Some(k) = night.pixel(night.frame_or_first("base"), x, y)
-            {
-                colour = colour.lerp(art.palette.colors[k as usize], t);
-            }
+            let k = k as usize;
+            let colour = match &night {
+                Some((drawn, held, ground, t)) => {
+                    let dark = match drawn.pixel(drawn.frame_or_first("base"), x, y) {
+                        Some(n) if !is_ground(art, drawn, x, y) => art.palette.colors[n as usize],
+                        _ => ground[k],
+                    };
+                    held[k].lerp(dark, *t)
+                }
+                None => look.scene.colors[k],
+            };
             c.set(x as i32, y as i32, colour);
         }
     }
@@ -2925,6 +2932,72 @@ mod tests {
                     look.colors[k as usize],
                     "the wood at {h}:{m:02}, ({x}, {y})"
                 );
+            }
+        }
+    }
+
+    #[test]
+    fn a_meadow_by_night_keeps_the_ground_of_the_map_and_no_scene_has_a_hole() {
+        let art = Ctx::boot(None).unwrap().art;
+        let days: Vec<&str> = (art.sprites.sprites.keys().map(String::as_str))
+            .filter(|id| id.starts_with("bs_") && art.sprite(&night_scene(id)).is_some())
+            .collect();
+        for meadow in [
+            "bs_vale",
+            "bs_hills",
+            "bs_pasture",
+            "bs_marsh",
+            "bs_ruins_open",
+        ] {
+            assert!(days.contains(&meadow), "{meadow} is not drawn by night");
+        }
+        assert!(days.contains(&"bs_coast"));
+        let ground = Sky {
+            from: Hour::Dusk,
+            to: Hour::Night,
+            t: NIGHT_GROUND,
+        };
+        let ground = art.look(None, ground).scene.colors;
+        let ink = |k: u8| art.palette.colors[k as usize] == INK;
+        for id in days {
+            let day = art.sprite(id).unwrap();
+            let night = art.sprite(&night_scene(id)).unwrap();
+            assert_eq!((day.width, day.height), (night.width, night.height), "{id}");
+            let (by_day, by_night) = (day.frame_or_first("base"), night.frame_or_first("base"));
+            let cells = (0..day.height).flat_map(|y| (0..day.width).map(move |x| (x, y)));
+            let cells: Vec<_> = cells
+                .map(|(x, y)| {
+                    let k = day.pixel(by_day, x, y);
+                    let k = k.unwrap_or_else(|| panic!("{id}: a hole at ({x}, {y})"));
+                    let n = night.pixel(by_night, x, y);
+                    let n = n.unwrap_or_else(|| panic!("{id}: a hole by night at ({x}, {y})"));
+                    (x, y, k, n, is_ground(&art, night, x, y))
+                })
+                .collect();
+
+            // By night the ground is the map's: more than half of a meadow, none of the beach.
+            let full = paint_scene(&art, id, &art.look(None, Sky::at(0)), Sky::at(0));
+            let open = cells.iter().filter(|c| c.4);
+            for &(x, y, k, ..) in open.clone() {
+                assert_eq!(full.get(x, y), ground[k as usize], "{id} ({x}, {y})");
+            }
+            let open = open.count();
+            match id {
+                "bs_coast" => assert_eq!(open, 0, "{id}"),
+                _ => assert!(open * 2 > cells.len(), "{id}: {open} of ground"),
+            }
+
+            // The canvas starts in ink: a pixel nobody paints would stay so.
+            let hours = (19 * 60..=20 * 60).chain(4 * 60 + 30..=5 * 60).step_by(5);
+            for minute in hours.chain([0]) {
+                let sky = Sky::at(minute);
+                let c = paint_scene(&art, id, &art.look(None, sky), sky);
+                for &(x, y, k, n, _) in &cells {
+                    assert!(
+                        c.get(x, y) != INK || ink(k) || ink(n),
+                        "{id}: nothing at ({x}, {y}), minute {minute}"
+                    );
+                }
             }
         }
     }
