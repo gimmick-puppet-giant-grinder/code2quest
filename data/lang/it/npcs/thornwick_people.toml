@@ -139,58 +139,6 @@ say = [["Erano grandi?! No, non dirmelo! Domani! Hai promesso!"]]
 [npc.nodes.sera_2]
 say = [["Allora a domani!"]]
 
-[npc.nodes.nilo_after]
-say = [["Nilo!"]]
-
-[npc.nodes.after_hug]
-say = [["Lo abbraccia. Lui resta fermo, con le braccia lungo i fianchi."]]
-
-[npc.nodes.after_who]
-say = [["E lei chi è?"]]
-
-[npc.nodes.after_hero]
-say = [["Nilo, lei è..."]]
-
-[npc.nodes.after_nobody]
-say = [["Nessuno. Scusa. Ti ho scambiato per un altro."]]
-
-[npc.nodes.after_sad]
-say = [["Fa niente. Sei triste?"]]
-
-[npc.nodes.after_sleepy]
-say = [["Ho sonno."]]
-
-[npc.nodes.after_eat]
-say = [["Io quando sono triste mangio. Ma in casa non cucina bene nessuno."]]
-
-[npc.nodes.after_garlic]
-say = [["Si impara. Il segreto è non bruciare l'aglio."]]
-
-[npc.nodes.after_whistle]
-say = [["Tieni. Ne stavo facendo un altro, non è finito. Se ti perdi, soffia e vengo a prenderti."]]
-
-[npc.nodes.after_friends]
-say = [["Adesso siamo amici. È una regola."]]
-
-[npc.nodes.after_wolves]
-say = [["E i lupi?! Quanti erano?"]]
-choices = [
-  { text = "Dodici." },
-  { text = "Tre." },
-]
-
-[npc.nodes.after_twelve]
-say = [["LO SAPEVO!"]]
-
-[npc.nodes.after_three]
-say = [["...Diciamo dodici."]]
-
-[npc.nodes.after_road]
-say = [["Quello stronzo di pietra si è portato via qualcosa di mio. Tu segui una bussola rotta, io seguo lui. Per un pezzo la strada è la stessa."]]
-
-[npc.nodes.after_east]
-say = [["Il mare è tornato al suo posto. Andiamo a vedere la strada a est."]]
-
 [npc.nodes.dopo_2]
 say = [["Dodici lupi! Lo dico a tutti!"]]
 

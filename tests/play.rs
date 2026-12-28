@@ -1170,10 +1170,10 @@ fn the_first_chapter_plays_from_the_landing_to_the_drownway() {
     assert!(!has(&app, "shell_nilo"), "Nilo's voice is his again");
     assert!(with_mira(&app), "Mira stays with the hero");
 
-    // Day 3. Nilo is back, and does not know her.
+    // Day 3. Nilo is back and comes running, and does not know her.
     go_out(&mut app, Dir::Up, "vale");
     enter(&mut app, "thornwick");
-    talk_to(&mut app, "nilo");
+    set_off(&mut app, "nilo_runs");
     assert!(flag(&app, "nilo_met_after") && has(&app, "whistle_raw"));
     go_out(&mut app, Dir::Down, "vale");
 
