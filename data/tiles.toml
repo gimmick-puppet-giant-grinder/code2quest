@@ -2288,6 +2288,16 @@ layer = "object"
 shadow = false
 
 [[tile]]
+id = "lh_living_top_grey"
+sprite = "lh_living_top_grey"
+walk = false
+encounter = 0
+glyph = "#"
+color = "stone-3"
+layer = "object"
+shadow = false
+
+[[tile]]
 id = "lh_living_low"
 sprite = "lh_living_low"
 walk = true
@@ -2300,6 +2310,16 @@ shadow = false
 [[tile]]
 id = "lh_sleep_top"
 sprite = "lh_sleep_top"
+walk = false
+encounter = 0
+glyph = "#"
+color = "stone-3"
+layer = "object"
+shadow = false
+
+[[tile]]
+id = "lh_sleep_top_grey"
+sprite = "lh_sleep_top_grey"
 walk = false
 encounter = 0
 glyph = "#"
@@ -2331,6 +2351,16 @@ layer = "object"
 shadow = false
 
 [[tile]]
+id = "lh_stairs_top_grey"
+sprite = "lh_stairs_top_grey"
+walk = false
+encounter = 0
+glyph = "#"
+color = "stone-3"
+layer = "object"
+shadow = false
+
+[[tile]]
 id = "lh_stairs_low"
 sprite = "lh_stairs_low"
 walk = false
@@ -2343,6 +2373,16 @@ shadow = false
 [[tile]]
 id = "lh_attic_top"
 sprite = "lh_attic_top"
+walk = false
+encounter = 0
+glyph = "#"
+color = "stone-3"
+layer = "object"
+shadow = false
+
+[[tile]]
+id = "lh_attic_top_grey"
+sprite = "lh_attic_top_grey"
 walk = false
 encounter = 0
 glyph = "#"
@@ -2481,6 +2521,16 @@ layer = "object"
 shadow = false
 
 [[tile]]
+id = "lh_parents_top_grey"
+sprite = "lh_parents_top_grey"
+walk = false
+encounter = 0
+glyph = "#"
+color = "stone-3"
+layer = "object"
+shadow = false
+
+[[tile]]
 id = "lh_parents_low"
 sprite = "lh_parents_low"
 walk = false
@@ -2501,6 +2551,16 @@ layer = "object"
 shadow = false
 
 [[tile]]
+id = "lh_living_top_e_grey"
+sprite = "lh_living_top_e_grey"
+walk = false
+encounter = 0
+glyph = "#"
+color = "stone-3"
+layer = "object"
+shadow = false
+
+[[tile]]
 id = "lh_sleep_top_e"
 sprite = "lh_sleep_top_e"
 walk = false
@@ -2511,8 +2571,28 @@ layer = "object"
 shadow = false
 
 [[tile]]
+id = "lh_sleep_top_e_grey"
+sprite = "lh_sleep_top_e_grey"
+walk = false
+encounter = 0
+glyph = "#"
+color = "stone-3"
+layer = "object"
+shadow = false
+
+[[tile]]
 id = "lh_stairs_top_e"
 sprite = "lh_stairs_top_e"
+walk = false
+encounter = 0
+glyph = "#"
+color = "stone-3"
+layer = "object"
+shadow = false
+
+[[tile]]
+id = "lh_stairs_top_e_grey"
+sprite = "lh_stairs_top_e_grey"
 walk = false
 encounter = 0
 glyph = "#"
@@ -6046,6 +6126,32 @@ night_ticks = [40, 20]
 [anim.glowstones]
 night = ["n0", "n1"]
 night_ticks = [30, 30]
+
+# The lighthouse's windows follow the hour like the lamps: the sea by day, dark from dusk to
+# dawn. On the morning after the green light the maps' patches put the `_grey` pieces in.
+[anim.lh_living_top]
+night = ["n0"]
+
+[anim.lh_living_top_e]
+night = ["n0"]
+
+[anim.lh_sleep_top]
+night = ["n0"]
+
+[anim.lh_sleep_top_e]
+night = ["n0"]
+
+[anim.lh_stairs_top]
+night = ["n0"]
+
+[anim.lh_stairs_top_e]
+night = ["n0"]
+
+[anim.lh_parents_top]
+night = ["n0"]
+
+[anim.lh_attic_top]
+night = ["n0"]
 
 # Animals keep their own pace: long rests between small moves, and each one starts at its own
 # point. Hens, cats and gulls sleep from dusk to dawn, breathing slowly; crabs dig into the sand

@@ -92,3 +92,14 @@ at = [4, 4]
 look = "sea_chest"
 look_open = "sea_chest_open"
 item = "herb"
+
+# The morning after the green light, grey and still at every window until the hero sails.
+[[patches]]
+at = [3, 2]
+tile = "lh_stairs_top_grey"
+when = ["flag:massacre", "!flag:left_saltmere"]
+
+[[patches]]
+at = [9, 2]
+tile = "lh_stairs_top_e_grey"
+when = ["flag:massacre", "!flag:left_saltmere"]

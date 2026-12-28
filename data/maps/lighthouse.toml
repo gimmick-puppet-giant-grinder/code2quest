@@ -99,6 +99,17 @@ at = [4, 6]
 when = ["flag:massacre", "!flag:farewell"]
 pose = "fallen"
 
+# The morning after the green light, grey and still at every window until the hero sails.
+[[patches]]
+at = [3, 2]
+tile = "lh_living_top_grey"
+when = ["flag:massacre", "!flag:left_saltmere"]
+
+[[patches]]
+at = [9, 2]
+tile = "lh_living_top_e_grey"
+when = ["flag:massacre", "!flag:left_saltmere"]
+
 # Nobody kept the fire in.
 [[patches]]
 at = [4, 2]
