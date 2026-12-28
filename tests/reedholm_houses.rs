@@ -97,12 +97,16 @@ fn each_house_is_entered_on_its_rug_and_left_back_to_its_door() {
     }
 }
 
+/// With Mira along too: at the inn she speaks as the party comes in, with the key still down.
 #[test]
 fn a_key_kept_down_goes_in_or_out_once() {
     for (house, door, rug) in HOUSES {
-        for hour in [12, 23] {
-            let dir = TempDir::new(&format!("house-held-{house}-{hour}"));
+        for (hour, mira) in [(12, false), (23, false), (12, true), (23, true)] {
+            let dir = TempDir::new(&format!("house-held-{house}-{hour}-{mira}"));
             let mut app = before(&dir, door, hour);
+            if mira {
+                join(&mut app);
+            }
             // From further down, so that the door is walked into with the key already down.
             let from = (door.0, door.1 + 2);
             assert!(walk_to(&mut app, &[from]), "{house}: no way to {from:?}");
@@ -121,12 +125,75 @@ fn a_key_kept_down_goes_in_or_out_once() {
                         went.push(now);
                     }
                 }
+                let speaks = mira && to == "reedholm_inn";
+                assert_eq!(top(&app) == "talk", speaks, "{house} {hour}h");
+                if speaks {
+                    stays_until_the_key_is_let_go(&mut app, "burnt the garlic");
+                    assert_eq!(pos(&app), rug);
+                }
                 key(&mut app, c, KeyEventKind::Release);
                 settle(&mut app);
                 assert_eq!(went.len(), 2, "{house} {hour}h: {went:?}");
                 assert_eq!(went[1], to);
             }
         }
+    }
+}
+
+/// Into the town from the Vale with the key down, and Mira about to speak of the lake.
+#[test]
+fn a_key_kept_down_into_the_town_waits_for_what_mira_says() {
+    let dir = TempDir::new("town-held");
+    let mut app = landed(&dir);
+    join(&mut app);
+    let warps = &app.ctx.content.map("vale").def.warps;
+    let way = warps.iter().find(|w| w.to == "reedholm").expect("the road");
+    let (x, y) = way.at;
+    app.warp("vale", x, y + 1);
+    settle(&mut app);
+    app.session.as_mut().unwrap().g.repel_steps = 1000;
+    assert!(!flag(&app, "trigger:reedholm:lake_first"));
+    key(&mut app, 'w', KeyEventKind::Press);
+    let mut went = vec![map_id(&app).to_string()];
+    for _ in 0..200 {
+        app.tick();
+        let now = map_id(&app).to_string();
+        if went.last() != Some(&now) {
+            went.push(now);
+        }
+    }
+    assert_eq!(went, ["vale", "reedholm"]);
+    assert!(flag(&app, "trigger:reedholm:lake_first"));
+    stays_until_the_key_is_let_go(&mut app, "a sea that has learned to keep still");
+    assert_eq!(pos(&app), (1, 44));
+    // Let go and pressed again, it walks.
+    key(&mut app, 'w', KeyEventKind::Release);
+    key(&mut app, 'd', KeyEventKind::Press);
+    ticks(&mut app, 12);
+    key(&mut app, 'd', KeyEventKind::Release);
+    assert_ne!(pos(&app), (1, 44));
+}
+
+/// Mira joins the party, with nothing left to tell of it.
+fn join(app: &mut App) {
+    let content = app.ctx.content.clone();
+    let g = &mut app.session.as_mut().unwrap().g;
+    g.apply_all(&["recruit:mira".to_string()], &content);
+    toughen(app);
+    app.messages();
+}
+
+/// Someone speaks with a direction still held down: it is read whole, and the party stands where
+/// it stood after it, on the same map, saying nothing more.
+fn stays_until_the_key_is_let_go(app: &mut App, words: &str) {
+    assert_eq!(top(app), "talk", "{words}");
+    let was = (map_id(app).to_string(), pos(app));
+    let said = plain(&settle_reading(app, true));
+    assert!(said.contains(words), "{said}");
+    for _ in 0..60 {
+        app.tick();
+        assert_eq!((map_id(app).to_string(), pos(app)), was, "{words}");
+        assert_eq!(top(app), "explore", "{words}");
     }
 }
 
