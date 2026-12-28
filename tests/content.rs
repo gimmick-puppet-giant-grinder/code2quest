@@ -99,6 +99,11 @@ fn all_conditions(c: &Content) -> Vec<String> {
     if let Some(n) = &c.nomads {
         out.extend(n.when.iter().cloned());
     }
+    for q in c.quests.values() {
+        out.extend(q.starts_when.iter().cloned());
+        let texts = q.objectives.iter().flat_map(|o| &o.text_when);
+        out.extend(texts.flat_map(|t| t.when.iter().cloned()));
+    }
     c.items
         .values()
         .flat_map(|i| &i.description_when)
@@ -1177,7 +1182,8 @@ fn quests_and_flags_refer_to_things_that_can_happen() {
     for q in c.quests.values() {
         let started = actions
             .iter()
-            .any(|a| matches!(a, Action::QuestStart(x) if x == &q.id));
+            .any(|a| matches!(a, Action::QuestStart(x) if x == &q.id))
+            || !q.starts_when.is_empty();
         let finished = actions
             .iter()
             .any(|a| matches!(a, Action::QuestDone(x) if x == &q.id));
@@ -1192,6 +1198,7 @@ fn quests_and_flags_refer_to_things_that_can_happen() {
             let (kind, id) = o.done.split_once(':').unwrap();
             let ok = match kind {
                 "flag" => settable.contains(id) || parked(id),
+                "flags" => id.split('|').all(|f| settable.contains(f)),
                 "defeat" => fightable.contains(id),
                 "item" => obtainable.contains(id),
                 "recruit" => recruitable.contains(id),
