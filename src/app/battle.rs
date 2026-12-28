@@ -113,7 +113,7 @@ pub struct BattleUi {
     /// When a line was said while the party chooses (no skills yet, not enough MP): it
     /// shows in the banner for a while before the prompt.
     said_choosing: Option<u64>,
-    /// What was said as the round began (a boss taking a command), shown one line after the
+    /// What was said as the round began (a command forgotten), shown one line after the
     /// other from `said_choosing` on.
     opening: Vec<String>,
 }
@@ -285,10 +285,10 @@ impl BattleUi {
             .collect();
         self.cur = 0;
         self.cmds.clear();
-        self.menu = Menu::Top(0);
         self.acting = None;
         self.phase = Phase::Command;
         let opening = self.b.steal_commands();
+        self.menu = self.first_open();
         for line in &opening {
             self.say(line.clone());
         }
@@ -299,12 +299,18 @@ impl BattleUi {
     }
 
     /// Whether the command in row `row` of the menu can be chosen by `actor`: Run while
-    /// running away is allowed, the others while no boss has taken them.
+    /// running away is allowed, the others while they are not forgotten.
     fn open(&self, actor: usize, row: usize) -> bool {
         match Cmd::ALL.get(row) {
             Some(&cmd) => self.b.allowed(actor, cmd),
             None => self.b.can_escape,
         }
+    }
+
+    /// The menu as a turn begins: on the first command whoever chooses still has.
+    fn first_open(&self) -> Menu {
+        let first = |a| (0..Cmd::ALL.len()).find(|&row| self.open(a, row));
+        Menu::Top(self.actor().and_then(first).unwrap_or(0))
     }
 
     fn actor(&self) -> Option<usize> {
@@ -345,7 +351,7 @@ impl BattleUi {
         let escape = cmd == Command::Escape;
         self.cmds.push((a, cmd));
         self.cur += 1;
-        self.menu = Menu::Top(0);
+        self.menu = self.first_open();
         if escape || self.cur >= self.actors.len() {
             self.resolve_pending = true;
         }
@@ -516,8 +522,10 @@ impl BattleUi {
                         self.cmds.retain(|(i, _)| *i != prev);
                     }
                 }
-                // A command a boss took stays in the menu, dimmed, and does nothing.
-                Some(Act::Confirm) if c < Cmd::ALL.len() && !self.open(actor, c) => {}
+                // A forgotten command stays in the menu, dimmed.
+                Some(Act::Confirm) if c < Cmd::ALL.len() && !self.open(actor, c) => {
+                    self.say(tr("It's gone."));
+                }
                 Some(Act::Confirm) => match c {
                     0 => self.choose(app, Pending::Attack, Menu::Top(0)),
                     1 => {
@@ -2431,7 +2439,7 @@ mod tests {
         b.b.units[gnawer].steals_commands = true;
         b.begin_round(&app.ctx.content);
         let said = b.banner_text(&app).unwrap();
-        assert!(said.contains("steals the"), "{said}");
+        assert!(said.contains(" can't remember "), "{said}");
         let actor = b.actor().unwrap();
         // Take the hero's Fight whatever was taken, and try it.
         b.b.taken.entry(actor).or_default().insert(Cmd::Fight);
@@ -2440,6 +2448,7 @@ mod tests {
         b.command_key(&mut app, Some(Act::Confirm));
         assert_eq!(b.menu, Menu::Top(0), "nothing opens");
         assert!(b.cmds.is_empty(), "nothing chosen");
+        assert_eq!(b.banner_text(&app).unwrap(), "It's gone.");
     }
 
     #[test]
@@ -2448,7 +2457,9 @@ mod tests {
         let gnawer = b.b.side(Side::Enemy)[0];
         b.b.units[gnawer].steals_commands = true;
         let leader = b.b.side(Side::Party)[0];
-        b.b.taken.entry(leader).or_default().insert(Cmd::Items);
+        // Two at once: said once.
+        let lost = b.b.taken.entry(leader).or_default();
+        lost.extend([Cmd::Items, Cmd::Skills]);
         b.begin_round(&app.ctx.content);
         let hold = app.ctx.settings.battle_delay() * 3;
         let mut seen = Vec::new();
@@ -2460,8 +2471,8 @@ mod tests {
             b.tick(&mut app);
         }
         assert_eq!(seen.len(), 3, "{seen:?}");
-        assert!(seen[0].contains("remembers the Items command"), "{seen:?}");
-        assert!(seen[1].contains("steals the"), "{seen:?}");
+        assert_eq!(seen[0], format!("{} remembers.", b.name(leader)));
+        assert!(seen[1].contains(" can't remember "), "{seen:?}");
         assert!(seen[2].contains("choose a command"), "{seen:?}");
     }
 
@@ -2802,6 +2813,77 @@ mod tests {
                 b.tick(&mut app);
             }
             assert_eq!(b.sky().from, hour, "as it began");
+        }
+    }
+
+    /// The same battle with the game in `lang`.
+    fn battle_in(lang: &str, foes: &[&str]) -> (App, BattleUi) {
+        let mut ctx = Ctx::boot(None).unwrap();
+        let mut settings = ctx.settings.clone();
+        settings.language = lang.into();
+        ctx.set_settings(settings);
+        let mut app = App::new(ctx);
+        let g = demo::demo_game(&app.ctx);
+        app.session = Some(Session::new(g, &app.ctx.content));
+        let foes: Vec<String> = foes.iter().map(|f| f.to_string()).collect();
+        let b = BattleUi::new(&mut app, &foes, None, None).unwrap();
+        (app, b)
+    }
+
+    #[test]
+    fn a_forgotten_command_is_told_in_the_words_of_whoever_forgot_it() {
+        for (lang, words, gone, back) in [
+            (
+                "en",
+                [
+                    "{unit} can't remember how to attack.",
+                    "{unit} can't remember a single skill.",
+                    "{unit} can't remember where the bag went.",
+                    "{unit} can't remember how to defend.",
+                ],
+                "It's gone.",
+                "{unit} remembers.",
+            ),
+            (
+                "it",
+                [
+                    "{unit} non si ricorda più come si attacca.",
+                    "{unit} non si ricorda più nessuna abilità.",
+                    "{unit} non si ricorda più dove ha messo la borsa.",
+                    "{unit} non si ricorda più come ci si difende.",
+                ],
+                "Non se lo ricorda.",
+                "{unit} se lo ricorda.",
+            ),
+        ] {
+            let (mut app, mut b) = battle_in(lang, &["gnawer"]);
+            let foe = b.b.side(Side::Enemy)[0];
+            b.b.units[foe].steals_commands = true;
+            let mut seen = std::collections::BTreeSet::new();
+            for _ in 0..300 {
+                b.b.taken.clear();
+                b.begin_round(&app.ctx.content);
+                let (&unit, lost) = b.b.taken.iter().next().unwrap();
+                let row = Cmd::ALL.iter().position(|c| lost.contains(c)).unwrap();
+                let said = words[row].replace("{unit}", &b.name(unit));
+                assert_eq!(b.opening, [said], "{lang}");
+                // The turn of whoever forgot it.
+                while b.actor() != Some(unit) {
+                    b.push_command(Command::Defend);
+                }
+                let first = usize::from(row == 0);
+                assert_eq!(b.menu, Menu::Top(first), "{lang}: the first there is");
+                b.menu = Menu::Top(row);
+                b.command_key(&mut app, Some(Act::Confirm));
+                assert_eq!(b.menu, Menu::Top(row), "{lang}: nothing opens");
+                assert_eq!(b.banner_text(&app).as_deref(), Some(gone));
+                seen.insert(row);
+            }
+            assert_eq!(seen.len(), 4, "{lang}: every command was forgotten");
+            let leader = b.b.side(Side::Party)[0];
+            b.b.taken = [(leader, [Cmd::Fight].into())].into();
+            b.begin_round(&app.ctx.content);
+            assert_eq!(b.opening[0], back.replace("{unit}", &b.name(leader)));
         }
     }
 

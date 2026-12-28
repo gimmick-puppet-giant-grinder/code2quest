@@ -752,13 +752,10 @@ fn a_thief_takes_a_command_each_round_the_leader_gets_theirs_back_the_others_nev
     for round in 0..40 {
         let said = b.steal_commands();
         let (last, before) = said.split_last().expect("a command is taken every round");
-        assert!(last.contains("steals the"), "round {round}: {said:?}");
-        // What the hero lost the round before comes back first, said once per command.
+        assert!(last.contains(" can't remember "), "round {round}: {said:?}");
+        // What the hero lost the round before comes back first.
         match hero_had {
-            Some(cmd) => assert_eq!(
-                before,
-                [format!("{hero} remembers the {} command!", Cmd::name(cmd))]
-            ),
+            Some(_) => assert_eq!(before, [format!("{hero} remembers.")]),
             None => assert!(before.is_empty(), "{said:?}"),
         }
         let hero_taken = b.taken.get(&0).cloned().unwrap_or_default();
