@@ -52,6 +52,12 @@ impl Dir {
             Dir::Right => "right",
         }
     }
+    /// The way called `name`, as `name` gives it.
+    pub fn named(name: &str) -> Option<Dir> {
+        [Dir::Down, Dir::Up, Dir::Left, Dir::Right]
+            .into_iter()
+            .find(|d| d.name() == name)
+    }
     pub fn opposite(self) -> Dir {
         match self {
             Dir::Down => Dir::Up,
@@ -147,6 +153,65 @@ pub struct GameState {
     /// Lines for the message log, newest last; not saved.
     #[serde(skip)]
     pub messages: Vec<String>,
+    /// What the party received since the messages were last taken, each with the place in
+    /// `messages` of the line that says so; not saved.
+    #[serde(skip)]
+    pub received: Vec<(usize, Received)>,
+}
+
+/// Something the party just received, for the window that shows it.
+#[derive(Clone, Debug, PartialEq)]
+pub struct Received {
+    /// The item; None for gold.
+    pub item: Option<String>,
+    /// Its name, with how many when there is more than one.
+    pub title: String,
+}
+
+impl Received {
+    pub fn item(id: &str, n: u32, content: &Content) -> Received {
+        let name = &content.item(id).name;
+        Received {
+            item: Some(id.to_string()),
+            title: if n > 1 {
+                format!("{name} x{n}")
+            } else {
+                name.clone()
+            },
+        }
+    }
+
+    pub fn gold(n: u32) -> Received {
+        Received {
+            item: None,
+            title: trf("{gold} gold", &[("gold", &n.to_string())]),
+        }
+    }
+}
+
+/// Something to tell the player: a line, or the window of a thing received.
+#[derive(Clone, Debug, PartialEq)]
+pub enum Note {
+    Line(String),
+    Got(Received),
+}
+
+impl From<String> for Note {
+    fn from(line: String) -> Note {
+        Note::Line(line)
+    }
+}
+
+/// Each item of `items` once, in order, with how many times it is there.
+pub fn counted(items: &[String]) -> Vec<(&str, u32)> {
+    let mut out: Vec<(&str, u32)> = Vec::new();
+    for i in items {
+        match out.iter_mut().find(|(id, _)| id == i) {
+            Some((_, n)) => *n += 1,
+            None => out.push((i, 1)),
+        }
+    }
+    out
 }
 
 fn first_layout() -> u32 {
@@ -174,6 +239,8 @@ pub enum Request {
     Appear(String, (i32, i32)),
     /// In a scene: someone walks to this spot.
     Walk(String, Spot),
+    /// Someone on the map turns this way.
+    Turn(String, Dir),
 }
 
 impl GameState {
@@ -212,6 +279,7 @@ impl GameState {
             followed: None,
             pending: Vec::new(),
             messages: Vec::new(),
+            received: Vec::new(),
         };
         for i in &s.items {
             g.add_item(i, 1);
@@ -232,6 +300,11 @@ impl GameState {
         self.messages.push(text.into());
         if self.messages.len() > 200 {
             self.messages.drain(..50);
+            self.received.retain_mut(|(at, _)| {
+                let kept = *at >= 50;
+                *at = at.saturating_sub(50);
+                kept
+            });
         }
     }
 
@@ -285,6 +358,33 @@ impl GameState {
         fit
     }
 
+    /// Add items and tell the player what came of it.
+    fn receive_item(&mut self, item: &str, n: u32, content: &Content) {
+        let fit = self.add_item(item, n);
+        let name = &content.item(item).name;
+        let line = match fit {
+            0 => {
+                self.say(trf("You can't carry any more {item}.", &[("item", name)]));
+                return;
+            }
+            1 => trf("Received {item}.", &[("item", name)]),
+            _ => trf(
+                "Received {item} x{n}.",
+                &[("item", name), ("n", &fit.to_string())],
+            ),
+        };
+        self.received
+            .push((self.messages.len(), Received::item(item, fit, content)));
+        self.say(line);
+    }
+
+    /// Add gold and tell the player.
+    fn receive_gold(&mut self, n: u32) {
+        self.gold = self.gold.saturating_add(n);
+        self.received.push((self.messages.len(), Received::gold(n)));
+        self.say(trf("Received {gold} gold.", &[("gold", &n.to_string())]));
+    }
+
     pub fn take_item(&mut self, item: &str, n: u32) -> bool {
         let have = self.count(item);
         if have < n {
@@ -320,6 +420,22 @@ impl GameState {
             && self.check_all(&ch.done_when, content)
         {
             self.chapter += 1;
+        }
+    }
+
+    /// The cap and the compass the hero leaves home with, for a game saved after the farewell
+    /// and before the story handed them over: once each, and without a word.
+    pub fn catch_up_keepsakes(&mut self, content: &Content) {
+        if !self.flags.contains("farewell") {
+            return;
+        }
+        for (item, taken) in [
+            ("lighthouse_cap", "cap_taken"),
+            ("grandpa_compass", "compass_taken"),
+        ] {
+            if content.items.contains_key(item) && self.flags.insert(taken.to_string()) {
+                self.add_item(item, 1);
+            }
         }
     }
 
@@ -587,18 +703,7 @@ impl GameState {
                 self.flag_expiry.remove(f);
             }
             Action::Give(i, n) => {
-                let fit = self.add_item(i, *n);
-                let name = &content.item(i).name;
-                if fit == 0 {
-                    self.say(trf("You can't carry any more {item}.", &[("item", name)]));
-                } else if fit == 1 {
-                    self.say(trf("Received {item}.", &[("item", name)]));
-                } else {
-                    self.say(trf(
-                        "Received {item} x{n}.",
-                        &[("item", name), ("n", &fit.to_string())],
-                    ));
-                }
+                self.receive_item(i, *n, content);
                 self.emit(EventKind::ItemGained(i.clone()));
             }
             Action::Take(i, n) => {
@@ -611,8 +716,7 @@ impl GameState {
             }
             Action::Gold(n) => {
                 if *n >= 0 {
-                    self.gold = self.gold.saturating_add(*n as u32);
-                    self.say(trf("Received {gold} gold.", &[("gold", &n.to_string())]));
+                    self.receive_gold(*n as u32);
                 } else {
                     self.gold = self.gold.saturating_sub(n.unsigned_abs() as u32);
                 }
@@ -721,6 +825,7 @@ impl GameState {
             Action::Create(what) => return Some(Request::Create(what.clone())),
             Action::Appear(npc, x, y) => return Some(Request::Appear(npc.clone(), (*x, *y))),
             Action::Walk(npc, to) => return Some(Request::Walk(npc.clone(), *to)),
+            Action::Turn(npc, dir) => return Some(Request::Turn(npc.clone(), *dir)),
         }
         None
     }
@@ -790,15 +895,10 @@ impl GameState {
         self.quests.entry(q.to_string()).or_default().phase = Some(QuestPhase::Done);
         self.say(trf("Quest complete: {quest}", &[("quest", &def.title)]));
         if def.reward.gold > 0 {
-            self.gold = self.gold.saturating_add(def.reward.gold);
-            self.say(trf(
-                "Received {gold} gold.",
-                &[("gold", &def.reward.gold.to_string())],
-            ));
+            self.receive_gold(def.reward.gold);
         }
-        for i in &def.reward.items {
-            self.add_item(i, 1);
-            self.say(trf("Received {item}.", &[("item", &content.item(i).name)]));
+        for (i, n) in counted(&def.reward.items) {
+            self.receive_item(i, n, content);
         }
         if def.reward.xp > 0 {
             self.say(trf(

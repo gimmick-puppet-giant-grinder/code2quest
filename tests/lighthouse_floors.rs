@@ -1,7 +1,7 @@
 //! The lighthouse reads as a tower: the kitchen at the bottom, three bedrooms one above
 //! another (yours, Mum and Dad's, Gran's), and Grandpa's room under the lamp. Every bedroom has
 //! one way down and one way up, in the same places on every floor: the hatch down on 1,3 and
-//! the stairs up against the back wall on 5,2, where Gran's floor has Grandpa's door instead.
+//! the stairs up against the back wall on 7,2; on Gran's floor Grandpa's door is at the top.
 //! Each way lands the party beside the way back, and every floor is reached from the ground.
 
 use code2quest::assets::Assets;
@@ -114,11 +114,21 @@ fn the_ways_are_in_the_same_places_on_every_floor() {
         assert_eq!(tile(&c, here, (7, 2)), "stair_round_w", "{here}");
         assert_eq!(tile(&c, here, (8, 2)), "stair_round_e", "{here}");
     }
-    assert_eq!(
-        tile(&c, "lighthouse_gran", (7, 2)),
-        "door_gramps",
-        "Gran's floor: Grandpa's door is the way up"
-    );
+    // Gran's floor has the same stairs in the same place, with Grandpa's door at the top.
+    for (at, piece) in [((7, 2), "w"), ((8, 2), "e")] {
+        assert_eq!(
+            tile(&c, "lighthouse_gran", at),
+            format!("stair_gramps_{piece}")
+        );
+        let broken = format!("stair_gramps_broken_{piece}");
+        let gran = &c.map("lighthouse_gran").def;
+        assert!(
+            gran.patches
+                .iter()
+                .any(|p| p.at == at && p.tile == broken && p.when == ["flag:massacre"]),
+            "{broken} the morning after"
+        );
+    }
 }
 
 #[test]
@@ -244,8 +254,8 @@ fn the_story_keeps_its_places() {
         gran.def
             .triggers
             .iter()
-            .any(|t| t.id == "grandpa_room" && t.at == vec![(7, 3), (8, 3)]),
-        "Grandpa's room opens from both cells the door is entered from"
+            .any(|t| t.id == "grandpa_room" && t.at == vec![(6, 2)]),
+        "Grandpa's room opens from the rug at the foot of the stairs"
     );
 }
 
@@ -406,13 +416,13 @@ fn the_morning_after_keeps_its_scene() {
     for cell in [(6, 2), (3, 3), (7, 3)] {
         assert!(walk(&c, "lighthouse", &flags, cell), "{cell:?} is floor");
     }
-    // The three are on the map only once the hero has seen them (scene "discovery").
+    // The three are on the map from the night on.
     let morning = |npc: &str| {
         c.map("lighthouse")
             .def
             .npcs
             .iter()
-            .find(|n| n.npc == npc && n.when.iter().any(|w| w == "flag:saw_family"))
+            .find(|n| n.npc == npc && n.when.iter().any(|w| w == "flag:massacre"))
             .map(|n| n.at)
     };
     // The hearth is out from the night on, as its words say, and burns before.

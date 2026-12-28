@@ -34,19 +34,19 @@ go = "ysmay"
 speaker = "ysmay"
 say = [[
   "Enough, Rennick. Look at them. They came along the shore path, not by boat. Nobody uses that path any more.",
-  "I am Ysmay. On the night of the green light, it came down on the keep, and in the morning my father was dead. There was not a mark on him.",
-  "You have the look of someone who has seen that light before.",
+  "I am Ysmay. One night a green light came down on the keep. In the morning my father was dead, and there was not a mark on him.",
+  "You did not look away. People usually do. Have you lost someone?",
 ]]
 choices = [
-  { text = "I have. It took my whole family.", go = "shared" },
-  { text = "Only from far away.", go = "guarded" },
+  { text = "My whole family. In a single night.", go = "shared" },
+  { text = "I don't want to talk about it.", go = "guarded" },
   { text = "We're only passing through.", go = "stranger" },
 ]
 
 [scene.nodes.shared]
 speaker = "ysmay"
 say = [[
-  "Then we have both lost to it.",
+  "In a single night. Then there is nothing I need to explain to you.",
   "Rennick, these are my guests. Come up to the keep when you can. I would like to hear everything, when you are ready to tell it.",
 ]]
 do = ["set:met_ysmay", "set:ysmay_trust", "remember:ysmay:shared_loss", "codex:reedholm"]
@@ -54,7 +54,7 @@ do = ["set:met_ysmay", "set:ysmay_trust", "remember:ysmay:shared_loss", "codex:r
 [scene.nodes.guarded]
 speaker = "ysmay"
 say = [[
-  "Far away is closer than most of us got.",
+  "Then I will not ask. Everyone asks me, and it does not help.",
   "Stay a while, then. If you can be of use to Reedholm, I will know you better for it.",
 ]]
 do = ["set:met_ysmay", "set:ysmay_guarded", "remember:ysmay:guarded", "codex:reedholm"]

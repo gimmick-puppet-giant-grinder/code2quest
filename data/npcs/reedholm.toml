@@ -55,7 +55,7 @@ do = ["set:met_ysmay", "codex:reedholm"]
 say = [
   ["The keep feels too big without him. He filled every room just by talking in it."],
   ["In his last weeks he went down to the lake every evening. Always at dusk, never by day. I never asked him why. I wish I had."],
-  ["You lost your family to that light, and I lost my father. Whatever it wanted, it has not finished wanting it."],
+  ["You lost your family, and I lost my father. If it was the same light, it was looking for something. And I do not think it found it."],
 ]
 
 [npc.nodes.guarded]

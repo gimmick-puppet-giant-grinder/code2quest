@@ -20,6 +20,7 @@ pub mod mapdraw;
 pub mod menu;
 pub mod night;
 pub mod options;
+pub mod received;
 pub mod settings;
 mod sidebar;
 pub mod talk;
@@ -30,7 +31,7 @@ pub mod view;
 use crate::content::Content;
 use crate::content::script::Spot;
 use crate::field::Field;
-use crate::game::{Dir, GameState, Request};
+use crate::game::{Dir, GameState, Note, Request};
 use crate::input::{Act, Keymap, is_force_quit};
 use crate::key::KeyEvent;
 use crate::lang::{self, Lang, tr, trf};
@@ -374,14 +375,36 @@ impl Session {
 
     /// Move the new game messages into the history and return them.
     pub fn take_messages(&mut self) -> Vec<String> {
+        self.g.received.clear();
         let msgs = std::mem::take(&mut self.g.messages);
         for m in &msgs {
-            self.log.push_back(m.clone());
-            if self.log.len() > 60 {
-                self.log.pop_front();
-            }
+            self.keep(m);
         }
         msgs
+    }
+
+    /// The new game messages to show, with a window in place of each line that says
+    /// something was received. The other lines go into the history.
+    pub fn take_notes(&mut self) -> Vec<Note> {
+        let mut received = std::mem::take(&mut self.g.received).into_iter().peekable();
+        let msgs = std::mem::take(&mut self.g.messages);
+        msgs.into_iter()
+            .enumerate()
+            .map(|(i, m)| match received.next_if(|(at, _)| *at == i) {
+                Some((_, what)) => Note::Got(what),
+                None => {
+                    self.keep(&m);
+                    Note::Line(m)
+                }
+            })
+            .collect()
+    }
+
+    fn keep(&mut self, line: &str) {
+        self.log.push_back(line.to_string());
+        if self.log.len() > 60 {
+            self.log.pop_front();
+        }
     }
 
     pub fn location(&self) -> String {
@@ -1353,6 +1376,7 @@ impl App {
             tracing::warn!("loaded game moved: {note}");
         }
         g.catch_up_chapters(&self.ctx.content);
+        g.catch_up_keepsakes(&self.ctx.content);
         g.wear_class_sprite(&self.ctx.content);
         self.ai.summaries.clear();
         self.ai.tales.clear();
@@ -1381,6 +1405,8 @@ impl App {
                 t.open_at_once(app);
                 Some(t)
             });
+        } else {
+            explore::arrived(self, true);
         }
     }
 
@@ -1470,6 +1496,13 @@ impl App {
                         }
                     }
                 }
+                Request::Turn(npc, dir) => {
+                    if let Some(s) = self.session.as_mut()
+                        && !s.field.turn(&npc, dir)
+                    {
+                        tracing::warn!("turn:{npc}: they are not on {}", s.field.map_id);
+                    }
+                }
                 Request::EndChapter(n) => {
                     // `--check` makes sure the chapter exists.
                     if let Some(ch) = self.ctx.content.chapter(n) {
@@ -1542,7 +1575,12 @@ impl App {
             return;
         };
         match cut {
-            Cut::Warp(m, x, y) => self.warp(&m, x, y),
+            Cut::Warp(m, x, y) => {
+                self.warp(&m, x, y);
+                explore::arrived(self, false);
+                let opened = std::mem::take(&mut self.queue);
+                self.stack.extend(opened);
+            }
             Cut::Battle(b) => {
                 self.stack.push(Mode::Battle(b));
                 self.fade_in(BATTLE_FADE_IN_FRAMES);
@@ -1660,6 +1698,7 @@ impl App {
             self.fade_out(FADE_OUT_FRAMES, Cut::Warp(map.to_string(), x, y));
         } else {
             self.warp(map, x, y);
+            explore::arrived(self, false);
         }
     }
 
@@ -1781,9 +1820,14 @@ impl App {
 
     /// Text effects of an action list run from the map (chests, signs).
     pub fn show_lines(&mut self, lines: Vec<String>) {
-        if !lines.is_empty() {
+        self.show_notes(lines.into_iter().map(Note::Line).collect());
+    }
+
+    /// Lines to read and windows of things received, one after the other.
+    pub fn show_notes(&mut self, notes: Vec<Note>) {
+        if !notes.is_empty() {
             self.queue
-                .push(Mode::Talk(Box::new(talk::Talk::lines(lines))));
+                .push(Mode::Talk(Box::new(talk::Talk::notes(notes))));
         }
     }
 }

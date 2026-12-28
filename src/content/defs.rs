@@ -1303,6 +1303,11 @@ pub struct Trigger {
     /// again: until it ends, saving writes the game as it was a step before.
     #[serde(default)]
     pub save_before: bool,
+    /// Plays when the party arrives on the cell through a passage, before the map comes out
+    /// of black, and not by walking onto it. A game opened on this map with the scene still
+    /// to come opens with it, wherever the party stands.
+    #[serde(default)]
+    pub on_arrive: bool,
 }
 
 /// A tile changed by a flag: secret passages, opened doors.

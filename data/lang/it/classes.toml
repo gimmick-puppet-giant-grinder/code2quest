@@ -3,7 +3,7 @@
 id = "warrior"
 name = "Guerriero"
 role = "Prima linea"
-description = "Coraggio ostinato. Colpisce più forte e resiste più a lungo, con armature pesanti e qualsiasi lama o asta. Niente rune: solo forza e qualche trucco imparato a caro prezzo."
+description = "Coraggio ostinato. Colpisce più forte e resiste più a lungo, con armature pesanti e qualsiasi lama o asta. Le rune di casa le sa anche lui, ma si fida di più delle braccia e di qualche trucco imparato a caro prezzo."
 
 [[class]]
 id = "mage"

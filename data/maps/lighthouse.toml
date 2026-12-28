@@ -1,5 +1,5 @@
-# The lighthouse, ground floor: the kitchen on flagstones to the west, the reading corner and the
-# sea chart on boards to the east. Every floor is the same round room, 13x10, its wall drawn by
+# The lighthouse, ground floor: the kitchen to the west, the wood by the hearth, the water and the
+# fish by the door; to the east the corner of the books, the sea chart and Grandpa's compass. Every floor is the same round room, 13x10, its wall drawn by
 # three big pieces: `lh_living_top` and `lh_living_top_e` stand on 3,2 and 9,2, `lh_living_low` on
 # 6,9; the `lh_void` tiles under the wall and outside it are what blocks. The stairs are in the same
 # places on every floor, entered from the first step, on the west, with a rug beside it: up from
@@ -17,13 +17,13 @@ exit = { at = [0, 0], to = "saltmere", pos = [62, 18] }
 grid = '''
 kkkkkj#######
 kkkkkj#######
-kkkA&;_SEY###
+kkkA&w_SEY###
 kkC,,;....R##
-kc,,,;......#
-kqnl,;..[].M#
-kqsl,;...N.B#
-kk,,,;....F##
-kkkPw;m.x.###
+kc,,,;...[]N#
+kqnl,;.....M#
+kqsl,;.....T#
+kk,,,;....P##
+kkkBF;m...###
 kkkkkjZ######
 '''
 
@@ -52,10 +52,10 @@ kkkkkjZ######
 "l" = "chair_side_l"
 "R" = "bookshelf"
 "M" = "sea_chart"
+"T" = "compass_wall"
 "B" = "barrel"
 "N" = "armchair"
 "F" = "fish_basket"
-"x" = "crate"
 "[" = "keep_rug_hearth_l"
 "]" = "keep_rug_hearth_r"
 
@@ -67,8 +67,8 @@ pos = [8, 4]
 
 [[npcs]]
 npc = "mother"
-at = [11, 4]
-facing = "left"
+at = [3, 3]
+facing = "down"
 when = ["!flag:bedtime"]
 
 [[npcs]]
@@ -79,25 +79,24 @@ when = ["!flag:bedtime"]
 
 # The morning after: the table broken in the middle, a chair knocked over, the crockery on the
 # floor. The hero comes down onto 6,2, which stays clear. The three lie on the floor, never
-# standing, and only once the hero has seen them (scene "discovery"): Mum by the hearth, Dad at
-# the foot of the stairs, Gran by the table. Once they are covered (scene "farewell") a
-# blanket takes the place of each.
+# standing, from the moment the hero wakes: Mum by the hearth, Dad at the foot of the stairs,
+# Gran by the table. Once they are covered (scene "farewell") a blanket takes the place of each.
 [[npcs]]
 npc = "mother"
 at = [3, 3]
-when = ["flag:saw_family", "!flag:farewell"]
+when = ["flag:massacre", "!flag:farewell"]
 pose = "fallen"
 
 [[npcs]]
 npc = "father"
 at = [7, 3]
-when = ["flag:saw_family", "!flag:farewell"]
+when = ["flag:massacre", "!flag:farewell"]
 pose = "fallen"
 
 [[npcs]]
 npc = "gran"
 at = [4, 6]
-when = ["flag:saw_family", "!flag:farewell"]
+when = ["flag:massacre", "!flag:farewell"]
 pose = "fallen"
 
 # Nobody kept the fire in.
@@ -105,6 +104,18 @@ pose = "fallen"
 at = [4, 2]
 tile = "lh_hearth_out"
 when = ["flag:massacre"]
+
+# Grandpa's compass turned and turned until that night. The hero takes it along: that patch comes
+# last, so it wins.
+[[patches]]
+at = [11, 6]
+tile = "compass_wall_still"
+when = ["flag:massacre"]
+
+[[patches]]
+at = [11, 6]
+tile = "floor_wood"
+when = ["flag:compass_taken"]
 
 [[patches]]
 at = [2, 5]
@@ -159,12 +170,12 @@ at = [4, 2]
 scene = "hearth"
 
 [[signs]]
-at = [3, 8]
+at = [10, 7]
 scene = "plant"
 
 [[signs]]
 at = [11, 5]
-text = ["A chart of the sea around the island. Past the rocks it's all blank."]
+text = ["A chart of the sea around the island. Past the rocks there's nothing drawn on it."]
 
 # The three, once covered. Last of the signs: their texts are translated by place in the list.
 [[signs]]
@@ -196,35 +207,12 @@ scene = "table"
 at = [3, 6]
 scene = "table"
 
-[[signs]]
-at = [1, 4]
-text = ["Plates, bowls and jugs, each in its place."]
-scene = "plates"
-when = ["flag:massacre"]
-
-[[signs]]
-at = [4, 8]
-text = ["Driftwood for the fire, stacked to dry."]
-
-[[signs]]
-at = [9, 6]
-text = ["The armchair by the books. First come, first served."]
-scene = "reading_chair"
-when = ["flag:massacre"]
-
+# Grandpa's compass, on the wall until the hero takes it. A new sign goes at the end of the
+# list: their texts are translated by place.
 [[signs]]
 at = [11, 6]
-text = ["Water from the well."]
-
-[[signs]]
-at = [10, 7]
-text = ["A basket of fish. You can smell it from the stairs."]
-scene = "fish_basket"
-when = ["flag:massacre"]
-
-[[signs]]
-at = [8, 8]
-text = ["Oil for the lighthouse lamp."]
+scene = "compass_wall"
+when = ["!flag:compass_taken"]
 
 # Gran's cupboard: a few of her herbs at the back. Nothing the morning after touches it.
 [[chests]]
@@ -233,17 +221,17 @@ at = [2, 3]
 item = "herb"
 hidden = true
 
-# Coming down the stairs the morning after: from 6,2 the only ways on are 5,2 and 6,3. The
-# scene brings the hero back to 6,2, since Dad lies on 7,3 once it is over. It repeats until
-# it has ended, and the game saves the step before it, so closing the game during it loses
-# nothing.
+# Coming down the stairs the morning after: the scene starts in the black between the two
+# floors, before the kitchen is seen, and leaves the hero on 6,2. It repeats until it has
+# ended, and the game saves the moment before it, so closing the game during it loses nothing.
 [[triggers]]
 id = "discovery"
-at = [[5, 2], [6, 3], [7, 3]]
+at = [[6, 2]]
 when = ["flag:massacre", "!flag:saw_family"]
 scene = "discovery"
 repeat = true
 save_before = true
+on_arrive = true
 
 # The way out, the morning after, until the hero has a reason to go.
 [[triggers]]

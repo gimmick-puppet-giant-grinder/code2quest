@@ -355,12 +355,18 @@ pub fn flag(app: &App, f: &str) -> bool {
 
 /// Quit and start again: the game kept in `slot`, on the map and past its first words.
 pub fn reopen(app: App, dir: &TempDir, slot: i64) -> App {
+    let mut app = load(app, dir, slot);
+    settle(&mut app);
+    app
+}
+
+/// The same, with whatever the game opens with still running.
+pub fn load(app: App, dir: &TempDir, slot: i64) -> App {
     drop(app);
     let mut app = boot(dir);
     title::load(&mut app, slot).expect("the save loads");
     let q = std::mem::take(&mut app.queue);
     app.stack.extend(q);
-    settle(&mut app);
     app
 }
 

@@ -28,7 +28,7 @@ id = "crockery"
 start = "a"
 
 [scene.nodes.a]
-say = [["The cups are all broken."]]
+say = [["The cups are broken. All five of them."]]
 
 # The three on the kitchen floor, once the hero has covered them.
 [[scene]]
@@ -51,10 +51,10 @@ talk = [
 say = [["The fire is out. That has never happened before."]]
 
 [scene.nodes.for_whom]
-say = [["The fire is out. I could light it again, but for whom?"]]
+say = [["The fire has gone out. Nobody drew IGNIS again this morning."]]
 
 [scene.nodes.fire]
-say = [["The fire never goes out. It's the first thing they ever taught me."]]
+say = [["The mark of IGNIS is in the ash. Gran draws it again every morning, and the fire never goes out."]]
 
 # Mum's plant, in the low west corner.
 [[scene]]
@@ -68,7 +68,7 @@ talk = [
 say = [["Someone ought to water it."]]
 
 [scene.nodes.day]
-say = [["Mum's plant. She talks to it. She says it answers more than Dad does."]]
+say = [["Mum's plant. She talks to it. She says it listens better than Dad does."]]
 
 # Gran's bed, both cells.
 [[scene]]
@@ -90,7 +90,7 @@ say = [["The covers are on the floor. She got up in a hurry."]]
 say = [["Gran is asleep already. Or pretending, to set a good example."]]
 
 [scene.nodes.day]
-say = [["Gran's bed. Made so neatly it's a little frightening."]]
+say = [["Gran's bed. Not a crease in it. Don't you dare sit down."]]
 
 # Gran's chest.
 [[scene]]
@@ -126,7 +126,7 @@ say = [["Mum's pillow has ended up on the floor."]]
 say = [["Dad is snoring. Mum has put her pillow over her head."]]
 
 [scene.nodes.day]
-say = [["Mum and Dad's beds. Dad's creaks even when it's empty."]]
+say = [["Mum and Dad's beds. Dad's creaks if you so much as look at it."]]
 
 # Mum and Dad's chest.
 [[scene]]
@@ -140,7 +140,7 @@ talk = [
 say = [["Dad's right boot."]]
 
 [scene.nodes.day]
-say = [["A right boot, all on its own."]]
+say = [["A right boot. No sign of the left one."]]
 
 # The well on the terrace.
 [[scene]]
@@ -152,10 +152,10 @@ talk = [
 ]
 
 [scene.nodes.morning]
-say = [["When I was little I used to shout my name down it. I don't feel like it now."]]
+say = [["When I was little I used to shout my name down it. I don't feel like hearing the echo now."]]
 
 [scene.nodes.again]
-say = [["It always answered late."]]
+say = [["The echo always took its time to answer."]]
 
 [scene.nodes.first]
 say = [["Cold air comes up from the bottom. When I was little I used to shout my name down it."]]
@@ -170,7 +170,7 @@ talk = [
 ]
 
 [scene.nodes.morning]
-say = [["The shirts are still on the line. Four of them, in a row."]]
+say = [["Nobody brought the washing in. Four shirts, one for each of us."]]
 
 [scene.nodes.day]
 say = [["Shirts drying in the salt wind. They'll never be quite dry."]]
@@ -184,10 +184,10 @@ talk = [
 ]
 
 [scene.nodes.morning]
-say = [["I was meant to give Gran a hand here today."]]
+say = [["I was supposed to help Gran here today."]]
 
 [scene.nodes.day]
-say = [["Gran's garden. Turnips, onions and a row of something even she doesn't remember planting."]]
+say = [["Gran's garden. Turnips, onions and a row of I don't know what. She doesn't know either."]]
 
 # The bench on the cliff.
 [[scene]]
@@ -201,7 +201,7 @@ talk = [
 say = [["The sea is the same as yesterday."]]
 
 [scene.nodes.day]
-say = [["From here you can see the sea on every side. It's the same on every side."]]
+say = [["From here you can see the sea all around. Nobody ever comes by."]]
 
 # The gap in the old jetty.
 [[scene]]
@@ -215,7 +215,7 @@ talk = [
 say = [["Dad used to say he'd fix it one day."]]
 
 [scene.nodes.day]
-say = [["A piece of the jetty is missing here. On the other side there's only another piece of jetty."]]
+say = [["There are boards missing here. Dad says he'll put them back next week. He says so every week."]]
 
 # The crab that lives in Dad's left boot.
 [[scene]]
@@ -244,7 +244,7 @@ talk = [
 say = [["A crab."]]
 
 [scene.nodes.day]
-say = [["A crab. It looks at me sideways. It does everything sideways."]]
+say = [["A crab. It goes off sideways, as if it hadn't seen me."]]
 
 # The crab on the south beach.
 [[scene]]
@@ -275,51 +275,22 @@ start = "a"
 
 [scene.nodes.a]
 say = [[
-  "The dust has only been disturbed here. Someone has been through Grandpa's papers.",
+  "There's dust everywhere, except here. Someone has been through Grandpa's papers.",
   "There's a map of the sea, drawn by hand. Far to the east, at the very edge, there's a coast.",
 ]]
 do = ["set:map_seen"]
 
-# The lighthouse's furniture the morning after. By day and in the evening the signs of the maps
-# say their own text; these play in its place once the flag is set.
+# Grandpa's compass, on the kitchen wall under the sea chart, until the hero takes it (scene
+# "farewell"). It has never worked; the morning after, the needle is still.
 [[scene]]
-id = "plates"
-start = "a"
+id = "compass_wall"
+talk = [
+  { when = ["flag:massacre"], node = "morning" },
+  { node = "day" },
+]
 
-[scene.nodes.a]
-say = [["The plates are still in their place."]]
+[scene.nodes.morning]
+say = [["The needle isn't spinning any more."]]
 
-[[scene]]
-id = "reading_chair"
-start = "a"
-
-[scene.nodes.a]
-say = [["The armchair by the books. Nobody's in it."]]
-
-[[scene]]
-id = "fish_basket"
-start = "a"
-
-[scene.nodes.a]
-say = [["Yesterday's fish."]]
-
-[[scene]]
-id = "my_fish"
-start = "a"
-
-[scene.nodes.a]
-say = [["The fish I caught. I never took it down to the kitchen."]]
-
-[[scene]]
-id = "mending_chair"
-start = "a"
-
-[scene.nodes.a]
-say = [["Mum's armchair. The needle is still in the cloth."]]
-
-[[scene]]
-id = "socks"
-start = "a"
-
-[scene.nodes.a]
-say = [["The socks are still waiting to be darned."]]
+[scene.nodes.day]
+say = [["Grandpa's broken compass. The needle spins and spins, and never makes up its mind."]]

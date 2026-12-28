@@ -838,6 +838,18 @@ color = "pine"
 tall = true
 layer = "object"
 
+# The same hedge where a path runs along it: it stands on the grass, not on the path.
+[[tile]]
+id = "hedge_grass"
+sprite = "hedge"
+walk = false
+encounter = 0.0
+glyph = "*"
+color = "pine"
+tall = true
+layer = "object"
+ground = "grass"
+
 [[tile]]
 id = "flowerbed"
 sprite = "flowerbed"
@@ -2419,26 +2431,6 @@ color = "stone-1"
 layer = "ground"
 
 [[tile]]
-id = "lh_wall_sleep"
-sprite = "lh_wall_sleep"
-walk = false
-encounter = 0
-glyph = "#"
-color = "stone-3"
-layer = "object"
-shadow = false
-
-[[tile]]
-id = "lh_wall_sleep_e"
-sprite = "lh_wall_sleep_e"
-walk = false
-encounter = 0
-glyph = "#"
-color = "stone-3"
-layer = "object"
-shadow = false
-
-[[tile]]
 id = "lh_desk"
 sprite = "lh_desk"
 walk = false
@@ -2527,28 +2519,6 @@ layer = "object"
 shadow = false
 
 [[tile]]
-id = "lh_part_v"
-sprite = "lh_part_v"
-walk = false
-encounter = 0
-glyph = "|"
-color = "oak"
-layer = "object"
-shadow = false
-ground = "lh_floor_oak"
-
-[[tile]]
-id = "lh_part_v_s"
-sprite = "lh_part_v_s"
-walk = false
-encounter = 0
-glyph = "|"
-color = "oak"
-layer = "object"
-shadow = false
-ground = "lh_floor_oak"
-
-[[tile]]
 id = "lh_hearth"
 sprite = "lh_hearth"
 walk = false
@@ -2586,26 +2556,6 @@ encounter = 0
 glyph = "W"
 color = "oak"
 layer = "object"
-
-[[tile]]
-id = "door_gramps"
-sprite = "door_gramps"
-walk = false
-encounter = 0
-glyph = "+"
-color = "oak"
-layer = "structure"
-autotile = "overlay"
-
-[[tile]]
-id = "door_gramps_broken"
-sprite = "door_gramps_broken"
-walk = true
-encounter = 0
-glyph = "'"
-color = "oak"
-layer = "structure"
-autotile = "overlay"
 
 [[tile]]
 id = "table_broken"
@@ -3324,6 +3274,16 @@ layer = "floor"
 ground = "grass"
 
 [[tile]]
+id = "scarp_shade_w"
+sprite = "scarp_shade_w"
+walk = true
+encounter = 0
+glyph = "."
+color = "foliage-1"
+layer = "floor"
+ground = "grass"
+
+[[tile]]
 id = "scarp_shade_e"
 sprite = "scarp_shade_e"
 walk = true
@@ -3336,6 +3296,16 @@ ground = "grass"
 [[tile]]
 id = "scarp_shade_sand"
 sprite = "scarp_shade_sand"
+walk = true
+encounter = 0
+glyph = "."
+color = "foliage-1"
+layer = "floor"
+ground = "sand"
+
+[[tile]]
+id = "scarp_shade_w_sand"
+sprite = "scarp_shade_w_sand"
 walk = true
 encounter = 0
 glyph = "."
@@ -4036,6 +4006,15 @@ layer = "ground"
 [[tile]]
 id = "scarp_rock_stairs_l"
 sprite = "scarp_rock_stairs_l"
+walk = true
+encounter = 0
+glyph = "="
+color = "stone-2"
+layer = "ground"
+
+[[tile]]
+id = "scarp_rock_stairs_m"
+sprite = "scarp_rock_stairs_m"
 walk = true
 encounter = 0
 glyph = "="
@@ -7789,15 +7768,6 @@ layer = "object"
 shadow = false
 
 [[tile]]
-id = "stair_rug"
-sprite = "stair_rug"
-walk = true
-encounter = 0
-glyph = "_"
-color = "red"
-layer = "floor"
-
-[[tile]]
 id = "stair_rug_up_n"
 sprite = "stair_rug_up_n"
 walk = true
@@ -7863,6 +7833,48 @@ color = "tan"
 layer = "object"
 shadow = false
 
+# Gran's floor: two steps and a landing, with Grandpa's door on it, shut and then broken in.
+[[tile]]
+id = "stair_gramps_w"
+sprite = "stair_gramps_w"
+walk = false
+encounter = 0.0
+glyph = "<"
+color = "tan"
+layer = "object"
+shadow = false
+
+[[tile]]
+id = "stair_gramps_e"
+sprite = "stair_gramps_e"
+walk = false
+encounter = 0.0
+glyph = "<"
+color = "tan"
+layer = "object"
+shadow = false
+
+[[tile]]
+id = "stair_gramps_broken_w"
+sprite = "stair_gramps_broken_w"
+walk = true
+enter_from = "left"
+encounter = 0.0
+glyph = "<"
+color = "tan"
+layer = "object"
+shadow = false
+
+[[tile]]
+id = "stair_gramps_broken_e"
+sprite = "stair_gramps_broken_e"
+walk = false
+encounter = 0.0
+glyph = "<"
+color = "tan"
+layer = "object"
+shadow = false
+
 # A sea chart on a board, leaning on the curved wall.
 [[tile]]
 id = "sea_chart"
@@ -7871,6 +7883,29 @@ walk = false
 encounter = 0.0
 glyph = "%"
 color = "tan"
+layer = "object"
+
+# Grandpa's compass, under the sea chart: its needle never settles, until the morning it does.
+[[tile]]
+id = "compass_wall"
+sprite = "compass_wall"
+walk = false
+encounter = 0.0
+glyph = "%"
+color = "gold"
+layer = "object"
+
+[anim.compass_wall]
+frames = ["f0", "f1", "f2", "f3", "f4", "f5", "f6", "f7", "f0", "f1", "f2", "f1", "f0", "f7", "f6", "f5", "f4", "f5", "f6", "f7"]
+ticks = 6
+
+[[tile]]
+id = "compass_wall_still"
+sprite = "compass_wall_still"
+walk = false
+encounter = 0.0
+glyph = "%"
+color = "gold"
 layer = "object"
 
 # The table_long after it gave way: the same two cells, split and fallen in.

@@ -2572,7 +2572,7 @@ impl Content {
             A::EndEvent(e) if !self.world_events.iter().any(|w| w.id == e) => {
                 Err(format!("unknown event {e}"))
             }
-            A::Appear(n, ..) | A::Walk(n, _) if !self.npcs.contains_key(&n) => {
+            A::Appear(n, ..) | A::Walk(n, _) | A::Turn(n, _) if !self.npcs.contains_key(&n) => {
                 Err(format!("unknown npc {n}"))
             }
             A::Trust(n, _) | A::Remember(n, _)

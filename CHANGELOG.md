@@ -5,6 +5,12 @@ What changed in each version, as a player sees it.
 ## 0.1.3.2 (2026-12-27)
 
 - **Walking.** The hero answers at once. A quick tap always turns, a key kept down keeps you walking through doors and after menus and battles, and with two directions held the open one is taken. Crossing the Vale is twice as fast.
+- **What you receive.** An item or a handful of gold opens a window of its own, with a large picture, its name, how many you got and what it is.
+- **Saltmere.** The opening, the day on the island, the morning after and the leaving are told in new words, in English and Italian. So are some of the talks on the Coast, in Thornwick and in Reedholm.
+- **Two things from home.** The hero leaves with the Lighthouse Cap and with Grandpa's Compass. If your game is already past that day, you find both in the bag.
+- **The lighthouse.** The rooms are arranged again, the stairs meet from one floor to the next, and Grandpa's door is at the top. The night of the green light starts like any other.
+- **The headland.** Longer and cleaner cliffs, and a wide stair up to the lighthouse.
+- **Things that answer.** Trees, rocks, fences and most furniture keep quiet now. What answers has something to tell you, to give you or to do.
 - **Your saves.** Games from 0.1.3.1 go on where you left them.
 
 ## 0.1.3.1 (2026-12-26)
