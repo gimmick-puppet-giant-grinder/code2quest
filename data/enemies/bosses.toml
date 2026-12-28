@@ -33,7 +33,6 @@ description = "Skarrow, King of Scrap: the self-crowned king of the goblins, und
 [[enemy.phase]]
 below = 0.4
 sprite = "mudscrap_king_p2"
-name = "Kingless"
 say = "Skarrow's crown clatters to the floor. He does not stop to pick it up."
 attack = 30
 defense = 8

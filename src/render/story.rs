@@ -8,9 +8,23 @@ use serde::Deserialize;
 
 pub const PATH: &str = "assets/story.toml";
 /// Every frame is drawn on a stage of this size, like the battle scenes: five times smaller
-/// than a 1920x1080 screen, centred and cut evenly on other shapes.
+/// than a 1920x1080 screen, and cut as `stage_top` says on other shapes.
 pub const STAGE_W: i32 = 384;
 pub const STAGE_H: i32 = 216;
+/// The most rows of a stage a low, wide screen cuts at the bottom.
+const CUT_BELOW: i32 = 12;
+
+/// The top row of a stage (a frame of the story, a battle's scene) on a canvas `h` tall. On a
+/// lower canvas what does not fit goes at the top, where the sky is, and only a quarter of it,
+/// `CUT_BELOW` rows at most, at the bottom; on a taller one the stage is in the middle.
+pub fn stage_top(h: i32) -> i32 {
+    let over = STAGE_H - h;
+    if over <= 0 {
+        -over / 2
+    } else {
+        (over / 4).min(CUT_BELOW) - over
+    }
+}
 
 #[derive(Clone, Debug, Default, Deserialize)]
 #[serde(deny_unknown_fields)]
@@ -63,15 +77,19 @@ impl StoryDef {
 }
 
 impl Frame {
-    /// Draw the frame `t` ms after it came on, its stage centred on a canvas of any size.
-    /// `still` (reduced animations) keeps every layer on its first frame, with no drift.
+    /// Draw the frame `t` ms after it came on, on a canvas of any size: its stage in the middle
+    /// across and at `stage_top` down. `still` (reduced animations) keeps every layer on its
+    /// first frame, with no drift.
     pub fn draw(&self, art: &Art, c: &mut Canvas, t: u64, still: bool) {
-        let (sx, sy) = (
-            (c.width as i32 - STAGE_W) / 2,
-            (c.height as i32 - STAGE_H) / 2,
-        );
+        let top = stage_top(c.height as i32);
+        self.draw_at(art, c, top, t, still);
+    }
+
+    /// The same with the top row of the stage at `top` on the canvas.
+    pub fn draw_at(&self, art: &Art, c: &mut Canvas, top: i32, t: u64, still: bool) {
+        let left = (c.width as i32 - STAGE_W) / 2;
         for l in &self.layers {
-            l.draw(art, c, sx, sy, t, still);
+            l.draw(art, c, left, top, t, still);
         }
     }
 }

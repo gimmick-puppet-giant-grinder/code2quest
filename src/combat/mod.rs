@@ -265,6 +265,17 @@ impl Cmd {
             Cmd::Defend => tr("Defend"),
         }
     }
+
+    /// What is said when `unit` forgets it.
+    fn forgotten(self, unit: &str) -> String {
+        let line = match self {
+            Cmd::Fight => "{unit} can't remember how to attack.",
+            Cmd::Skills => "{unit} can't remember a single skill.",
+            Cmd::Items => "{unit} can't remember where the bag went.",
+            Cmd::Defend => "{unit} can't remember how to defend.",
+        };
+        trf(line, &[("unit", unit)])
+    }
 }
 
 #[derive(Clone, Debug, PartialEq)]
@@ -277,6 +288,8 @@ pub enum Ev {
     Act {
         actor: usize,
         text: String,
+        /// The frame to show in place of `act` (`SkillDef::pose`).
+        pose: Option<String>,
     },
     Damage {
         target: usize,
@@ -642,32 +655,30 @@ impl Battle {
     }
 
     /// The start of a round with a boss that steals commands still standing: the party's
-    /// leader remembers what was taken from them, then the boss takes one command from
-    /// someone standing, picked at random. The others get theirs back only when the battle
+    /// leader remembers what they had forgotten, said once however much it was, then someone
+    /// standing, picked at random, forgets one command. The others get theirs back only when the battle
     /// ends. Returns the lines to show.
     pub fn steal_commands(&mut self) -> Vec<String> {
         let mut said = Vec::new();
         if self.outcome.is_some() {
             return said;
         }
-        let Some(thief) = self
+        if !self
             .units
             .iter()
-            .position(|u| u.side == Side::Enemy && u.alive() && u.steals_commands)
-        else {
+            .any(|u| u.side == Side::Enemy && u.alive() && u.steals_commands)
+        {
             return said;
-        };
+        }
         let party = self.side(Side::Party);
         if let Some(&leader) = party.first()
-            && let Some(back) = self.taken.remove(&leader)
+            && self.taken.remove(&leader).is_some_and(|t| !t.is_empty())
             && self.units[leader].alive()
         {
-            for cmd in back {
-                said.push(trf(
-                    "{name} remembers the {cmd} command!",
-                    &[("name", &self.units[leader].name), ("cmd", cmd.name())],
-                ));
-            }
+            said.push(trf(
+                "{unit} remembers.",
+                &[("unit", &self.units[leader].name)],
+            ));
         }
         let open: Vec<(usize, Vec<Cmd>)> = party
             .into_iter()
@@ -684,10 +695,7 @@ impl Battle {
         let (unit, cmds) = &open[self.rng.below(open.len() as u32) as usize];
         let cmd = cmds[self.rng.below(cmds.len() as u32) as usize];
         self.taken.entry(*unit).or_default().insert(cmd);
-        said.push(trf(
-            "The {name} steals the {cmd} command!",
-            &[("name", &self.units[thief].name), ("cmd", cmd.name())],
-        ));
+        said.push(cmd.forgotten(&self.units[*unit].name));
         said
     }
 
@@ -1007,6 +1015,7 @@ impl Battle {
             Command::Defend => {
                 ev.push(Ev::Act {
                     actor,
+                    pose: None,
                     text: trf("{name} braces for attacks.", &[("name", &name)]),
                 });
                 self.adapt.note_defend(actor, self.units[actor].side);
@@ -1027,6 +1036,7 @@ impl Battle {
             Command::Escape => {
                 ev.push(Ev::Act {
                     actor,
+                    pose: None,
                     text: trf("{name} looks for a way out...", &[("name", &name)]),
                 });
                 if !self.can_escape {
@@ -1057,6 +1067,7 @@ impl Battle {
                 };
                 ev.push(Ev::Act {
                     actor,
+                    pose: None,
                     text: trf("{name} attacks!", &[("name", &name)]),
                 });
                 self.adapt
@@ -1074,6 +1085,7 @@ impl Battle {
                 if self.units[actor].mp < skill.mp {
                     ev.push(Ev::Act {
                         actor,
+                        pose: None,
                         text: trf(
                             "{name} tries {skill} but lacks the MP.",
                             &[("name", &name), ("skill", &skill.name)],
@@ -1084,6 +1096,7 @@ impl Battle {
                 if !skill.runes.is_empty() && self.units[actor].has(Status::Silence) {
                     ev.push(Ev::Act {
                         actor,
+                        pose: None,
                         text: trf("{name} can't voice the runes!", &[("name", &name)]),
                     });
                     return;
@@ -1181,6 +1194,7 @@ impl Battle {
         ev.push(Ev::Act {
             actor,
             text: verb.replace("{user}", &name).replace("{target}", &first),
+            pose: skill.pose.clone(),
         });
         if targets.is_empty() {
             ev.push(Ev::Note(tr("But there's no one to target.").into()));
@@ -1398,6 +1412,7 @@ impl Battle {
         if have == 0 {
             ev.push(Ev::Act {
                 actor,
+                pose: None,
                 text: trf(
                     "{name} reaches for a {item}, but there are none left.",
                     &[("name", &name), ("item", &item.name)],
@@ -1415,6 +1430,7 @@ impl Battle {
         }
         ev.push(Ev::Act {
             actor,
+            pose: None,
             text: trf(
                 "{name} uses a {item}.",
                 &[("name", &name), ("item", &item.name)],

@@ -32,7 +32,7 @@ Every image above is the game itself, drawn by its own art tool exactly as the b
 - **A world that remembers.** People remember what you did and talk about it, gossip spreads, companions approve or disapprove, and the chronicle records your deeds.
 - **People with lives of their own.** What the villagers say changes as the story goes on, the people of Reedholm's castle work by day and sleep at night, and almost anything you face has something to say when you look at it.
 - **A world that moves.** After the first chapter, factions gain and lose stores, raids and blights come and go, and prices follow scarcity and your standing. Close the game and the valley carries on for a few days.
-- **Optional AI.** With a local [Ollama](https://ollama.com), or a cloud provider you choose, NPCs get extra lines of small talk, reactions and tales. It is never required, never blocks the game and never changes the rules.
+- **Optional AI.** With a local [Ollama](https://ollama.com), or a cloud provider you choose, NPCs get extra lines of small talk and tales. It is never required, never blocks the game and never changes the rules.
 - **English and Italian.** The game starts in your browser's or system's language and can be switched in Settings at any time. The Italian text lives in `data/lang/it`, laid over the English data, and the tests check that nothing is left out.
 - **Safe saves.** Every slot lives in one SQLite file written in transactions, with automatic backups and versioned migrations.
 

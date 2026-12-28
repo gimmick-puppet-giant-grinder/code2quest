@@ -1028,7 +1028,7 @@ impl App {
         self.with_top(|m, app| m.tick(app));
         self.open_chapter();
         self.world_step();
-        self.ai_step();
+        self.ai.poll(self.ctx.store.as_ref());
         // A note that arrives during a story frame waits for the scene to end.
         if self.in_frame() {
             let until = self.frame + FPS * 3;
@@ -1197,25 +1197,14 @@ impl App {
             let news = s.g.pass_days(content);
             remarks.extend(news);
         }
-        // What the optional model is asked to add: feelings about finished quests, tales of
-        // new chronicle entries, and (each day) summaries of what people remember.
-        let finished: Vec<String> = events
-            .iter()
-            .filter_map(|e| match &e.kind {
-                crate::events::EventKind::QuestCompleted(q) => content.quests.get(q),
-                _ => None,
-            })
-            .filter(|q| !q.untold)
-            .map(|q| q.giver.clone())
-            .filter(|g| content.npcs.contains_key(g))
-            .collect();
+        // What the optional model is asked to add: tales of new chronicle entries, and (each
+        // day) summaries of what people remember.
         let warm = std::mem::take(&mut self.ai_warm);
         let tales_from = if warm {
             s.g.world.chronicle.len().saturating_sub(6)
         } else {
             chronicled
         };
-        self.ai_reactions(&finished);
         self.ai_tales(tales_from);
         if new_day || warm {
             self.ai_summaries();
@@ -1247,67 +1236,6 @@ impl App {
         s.log.extend(remarks.iter().cloned());
         if let Some(r) = remarks.pop() {
             self.toast(r);
-        }
-    }
-
-    /// Answers from the model that are shown right away.
-    fn ai_step(&mut self) {
-        let done = self.ai.poll(self.ctx.store.as_ref());
-        for (purpose, result) in done {
-            if let ai::Purpose::Reaction { npc } = purpose {
-                let line = self.reaction_line(&npc, result.ok());
-                if let Some(s) = self.session.as_mut() {
-                    s.log.push_back(line.clone());
-                }
-                self.toast(line);
-            }
-        }
-    }
-
-    /// "Hal is grateful: ..." from the model's answer, or from their character alone.
-    fn reaction_line(&self, npc: &str, answer: Option<String>) -> String {
-        let Some(d) = self.ctx.content.npcs.get(npc) else {
-            return String::new();
-        };
-        match answer.as_deref().and_then(|a| a.split_once('|')) {
-            Some((word, reason)) => trf(
-                "{name} is {word}: \"{reason}\"",
-                &[("name", &d.name), ("word", word), ("reason", reason)],
-            ),
-            None => trf(
-                "{name} is {word}.",
-                &[
-                    ("name", &d.name),
-                    ("word", crate::ai::tasks::fallback_reaction(&d.personality)),
-                ],
-            ),
-        }
-    }
-
-    fn ai_reactions(&mut self, npcs: &[String]) {
-        for npc in npcs {
-            let prompt = self.session.as_ref().and_then(|s| {
-                let event = "the traveller finished the task they asked for";
-                crate::ai::tasks::reaction(&s.g, &self.ctx.content, npc, event)
-            });
-            let asked = match prompt {
-                Some(p) if self.ai.cfg.tasks.npc_reaction => self.ai.ask(
-                    self.ctx.store.as_ref(),
-                    "reaction",
-                    crate::ai::orchestrator::PRIORITY_EVENT,
-                    p,
-                    crate::ai::tasks::valid_reaction,
-                    ai::Purpose::Reaction { npc: npc.clone() },
-                ),
-                _ => None,
-            };
-            if asked.is_none() {
-                let line = self.reaction_line(npc, None);
-                if let Some(s) = self.session.as_mut() {
-                    s.log.push_back(line.clone());
-                }
-                self.toast(line);
-            }
         }
     }
 

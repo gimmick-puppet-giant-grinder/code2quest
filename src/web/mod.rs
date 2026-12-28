@@ -64,6 +64,7 @@ impl Screen {
                 self.enc.resize(cols, rows, scale);
                 let s = u32::from(scale);
                 app.surface.set_cell_size((CW as u32 * s, CH as u32 * s));
+                app.surface.set_window((w, h));
             }
             Input::Blur => app.keys_lost(),
             Input::Click { x, y } => app.click(x, y),

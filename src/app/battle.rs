@@ -10,7 +10,7 @@ use crate::game::state::counted;
 use crate::game::{Note, Received};
 use crate::input::Act;
 use crate::lang::{tr, trf};
-use crate::render::{Canvas, DrawOpts, Rgb};
+use crate::render::{Canvas, DrawOpts, Hour, Look, Rgb, Sky, story};
 use crate::rng::Rng;
 use crate::ui::{self, INK};
 use ratatui::buffer::Buffer;
@@ -73,6 +73,10 @@ pub struct BattleUi {
     b: Battle,
     /// The scene behind the battle, a `bs_*` picture of the whole stage.
     scene: String,
+    /// The light it is fought in, the map's as it began: it holds to the end.
+    sky: Sky,
+    /// The colours of the scene and of those who fight, in that light.
+    look: Look,
     win_flag: Option<String>,
     phase: Phase,
     log: VecDeque<String>,
@@ -83,6 +87,8 @@ pub struct BattleUi {
     events: VecDeque<Ev>,
     wait: u32,
     acting: Option<usize>,
+    /// The frame whoever acts shows in place of `act`.
+    pose: Option<String>,
     flash: Vec<(usize, u32)>,
     popups: Vec<Popup>,
     fx: Option<(usize, String, u32)>,
@@ -110,7 +116,7 @@ pub struct BattleUi {
     /// When a line was said while the party chooses (no skills yet, not enough MP): it
     /// shows in the banner for a while before the prompt.
     said_choosing: Option<u64>,
-    /// What was said as the round began (a boss taking a command), shown one line after the
+    /// What was said as the round began (a command forgotten), shown one line after the
     /// other from `said_choosing` on.
     opening: Vec<String>,
 }
@@ -119,6 +125,11 @@ impl BattleUi {
     /// The scene behind the battle.
     pub fn backdrop(&self) -> &str {
         &self.scene
+    }
+
+    /// The light it is fought in: the map's as it began.
+    pub fn sky(&self) -> Sky {
+        self.sky
     }
 
     /// The enemies it began with, by id, and the flag a win sets.
@@ -158,33 +169,40 @@ impl BattleUi {
         let seed = g.rng.next_u64();
         let mut b = Battle::new(party, &defs, Rng::new(seed));
         b.purse = g.gold;
-        let night = g.time.phase() == crate::game::DayPhase::Night;
-        let table_bd = s
-            .field
-            .table(content, g.x, g.y)
-            .and_then(|t| t.backdrop.clone());
+        let place = (s.field.table(content, g.x, g.y))
+            .and_then(|t| t.backdrop.clone())
+            .unwrap_or_else(|| {
+                match s.field.kind {
+                    crate::content::MapKind::Dungeon => "bs_ruins",
+                    _ => "bs_vale",
+                }
+                .into()
+            });
         let art = &app.ctx.art;
-        // A boss fights in its own arena, `bs_<its sprite>`, by day and by night, whatever
-        // the place; failing that, so does any enemy of the group that has one. Otherwise the
-        // scene asked for, the place's, or a field or a hall.
+        let ground = underfoot(content, &s.field, (g.x, g.y))
+            .filter(|id| art.sprite(id).is_some())
+            .map(String::from);
+        let sky = super::view::sky(s);
+        // A boss fights in its own arena, `bs_<its sprite>`, whatever the place; failing that,
+        // so does any enemy of the group that has one. Otherwise the scene asked for, that of
+        // the ground underfoot where it has one (a wood, a beach), or the place's.
         let arena = defs
             .iter()
             .filter(|d| d.boss)
             .chain(defs.iter().filter(|d| !d.boss))
             .map(|d| format!("bs_{}", d.sprite))
             .find(|id| art.sprite(id).is_some());
-        let scene = match arena {
-            Some(arena) => arena,
-            None => {
-                let day = backdrop.or(table_bd).unwrap_or_else(|| {
-                    match s.field.kind {
-                        crate::content::MapKind::Dungeon => "bs_ruins",
-                        _ => "bs_vale",
-                    }
-                    .into()
-                });
-                if night { night_scene(day, art) } else { day }
+        let day = arena.or(backdrop).or(ground).unwrap_or(place);
+        // Every scene takes the colours of the map's sky, but at night one that is also drawn
+        // by night is shown as it is drawn.
+        let mut look = art.look(None, sky);
+        let drawn = Some(night_scene(&day)).filter(|id| art.sprite(id).is_some());
+        let scene = match drawn {
+            Some(night) if (sky.from, sky.to) == (Hour::Night, Hour::Night) => {
+                look.scene = art.palette.clone();
+                night
             }
+            _ => day,
         };
         let names: Vec<String> = b
             .side(Side::Enemy)
@@ -206,6 +224,8 @@ impl BattleUi {
             gone: vec![false; n],
             b,
             scene,
+            sky,
+            look,
             win_flag,
             phase: Phase::Intro,
             log: VecDeque::new(),
@@ -216,6 +236,7 @@ impl BattleUi {
             events: VecDeque::new(),
             wait: 24,
             acting: None,
+            pose: None,
             flash: Vec::new(),
             popups: Vec::new(),
             fx: None,
@@ -268,10 +289,10 @@ impl BattleUi {
             .collect();
         self.cur = 0;
         self.cmds.clear();
-        self.menu = Menu::Top(0);
         self.acting = None;
         self.phase = Phase::Command;
         let opening = self.b.steal_commands();
+        self.menu = self.first_open();
         for line in &opening {
             self.say(line.clone());
         }
@@ -282,12 +303,18 @@ impl BattleUi {
     }
 
     /// Whether the command in row `row` of the menu can be chosen by `actor`: Run while
-    /// running away is allowed, the others while no boss has taken them.
+    /// running away is allowed, the others while they are not forgotten.
     fn open(&self, actor: usize, row: usize) -> bool {
         match Cmd::ALL.get(row) {
             Some(&cmd) => self.b.allowed(actor, cmd),
             None => self.b.can_escape,
         }
+    }
+
+    /// The menu as a turn begins: on the first command whoever chooses still has.
+    fn first_open(&self) -> Menu {
+        let first = |a| (0..Cmd::ALL.len()).find(|&row| self.open(a, row));
+        Menu::Top(self.actor().and_then(first).unwrap_or(0))
     }
 
     fn actor(&self) -> Option<usize> {
@@ -328,7 +355,7 @@ impl BattleUi {
         let escape = cmd == Command::Escape;
         self.cmds.push((a, cmd));
         self.cur += 1;
-        self.menu = Menu::Top(0);
+        self.menu = self.first_open();
         if escape || self.cur >= self.actors.len() {
             self.resolve_pending = true;
         }
@@ -499,8 +526,10 @@ impl BattleUi {
                         self.cmds.retain(|(i, _)| *i != prev);
                     }
                 }
-                // A command a boss took stays in the menu, dimmed, and does nothing.
-                Some(Act::Confirm) if c < Cmd::ALL.len() && !self.open(actor, c) => {}
+                // A forgotten command stays in the menu, dimmed.
+                Some(Act::Confirm) if c < Cmd::ALL.len() && !self.open(actor, c) => {
+                    self.say(tr("It's gone."));
+                }
                 Some(Act::Confirm) => match c {
                     0 => self.choose(app, Pending::Attack, Menu::Top(0)),
                     1 => {
@@ -678,8 +707,9 @@ impl BattleUi {
                 self.turn = Some(actor);
                 self.wait = 0;
             }
-            Ev::Act { actor, text } => {
+            Ev::Act { actor, text, pose } => {
                 self.acting = Some(actor);
+                self.pose = pose;
                 self.shown_mp[actor] = self.b.units[actor].mp;
                 self.say(text);
             }
@@ -719,13 +749,7 @@ impl BattleUi {
                     line.push_str(tr("It barely bites."));
                     line.push(' ');
                 }
-                line.push_str(&trf(
-                    "{name} takes {amount} damage.",
-                    &[
-                        ("name", &self.name(target)),
-                        ("amount", &amount.to_string()),
-                    ],
-                ));
+                line.push_str(&hurt(&self.name(target), amount));
                 self.say(line);
             }
             Ev::Heal { target, amount, mp } => {
@@ -852,6 +876,7 @@ impl BattleUi {
                 say,
             } => {
                 self.shown_hp[target] = hp;
+                let told = say.is_some();
                 if let Some(line) = say {
                     self.say(line);
                 }
@@ -862,7 +887,7 @@ impl BattleUi {
                         "{old} becomes {name}!",
                         &[("old", &old), ("name", &name)],
                     ));
-                } else if new_art {
+                } else if new_art && !told {
                     self.say(trf("{name} changes form!", &[("name", &old)]));
                 }
                 self.shown_name[target] = name;
@@ -1007,6 +1032,11 @@ impl BattleUi {
                 .wrap(Wrap { trim: true })
                 .render(rect.inner(ratatui::layout::Margin::new(1, 0)), buf);
         }
+        if !self.faces().is_empty() {
+            let (word, ..) = self.column(&v, &boxes);
+            super::title::veiled(app, buf, word);
+            buf.set_string(word.x + 1, word.y, tr("Turns"), t.dim());
+        }
         if self.phase == Phase::Command {
             self.draw_commands(app, buf, &boxes);
             if let Some((rect, name)) = self.tag(app, &v, &pos, &boxes) {
@@ -1088,23 +1118,12 @@ impl BattleUi {
         let commands = Rect::new(left, party.bottom().saturating_sub(cmd_h), cmd_w, cmd_h);
         let list = match &self.menu {
             Menu::List { entries, .. } if self.phase == Phase::Command => {
-                let content = &app.ctx.content;
-                let skills = matches!(&self.menu, Menu::List { skills: true, .. });
-                let widest = entries
-                    .iter()
-                    .map(|id| {
-                        if skills {
-                            content.skill(id).name.chars().count()
-                        } else {
-                            content.item(id).name.chars().count()
-                        }
-                    })
-                    .max()
-                    .unwrap_or(0) as u16;
-                let w = (widest.max(19) + 10).min(LIST_W).min(area.width - 2);
+                let w = LIST_W.min(area.width.saturating_sub(2));
                 let top = self.banner_rows(v).1 + 1;
                 let room = commands.y.saturating_sub(top);
-                let h = (entries.len() as u16 + 3).min(room);
+                // Room under the names for the longest description, whole.
+                let told = self.told_rows(app, w.saturating_sub(2));
+                let h = (entries.len() as u16 + told + 2).min(room);
                 Rect::new(area.x + 1, commands.y.saturating_sub(h), w, h)
             }
             _ => Rect::default(),
@@ -1114,6 +1133,36 @@ impl BattleUi {
             list,
             party,
         }
+    }
+
+    /// What the skill or item `id` of the open list does, in lines of `width` characters.
+    fn told(&self, app: &App, skills: bool, id: &str, width: u16) -> Vec<String> {
+        let content = &app.ctx.content;
+        let text = if skills {
+            content.skill(id).description.as_str()
+        } else {
+            let d = content.item(id);
+            app.session.as_ref().map_or(d.description.as_str(), |s| {
+                s.g.text_now(&d.description, &d.description_when, content)
+            })
+        };
+        super::kit::wrap(text, width.into())
+    }
+
+    /// The rows the longest description of the open list takes: the same whichever entry the
+    /// cursor is on, so the box holds still.
+    fn told_rows(&self, app: &App, width: u16) -> u16 {
+        let Menu::List {
+            skills, entries, ..
+        } = &self.menu
+        else {
+            return 0;
+        };
+        entries
+            .iter()
+            .map(|id| self.told(app, *skills, id, width).len() as u16)
+            .max()
+            .unwrap_or(0)
     }
 
     /// The rows the banner may use: from the top of the screen down to where the enemies'
@@ -1128,17 +1177,33 @@ impl BattleUi {
     fn banner(&self, app: &App, v: &View, b: &Boxes) -> Option<(Rect, String)> {
         let text = self.banner_text(app)?;
         let area = v.area;
-        let column = v.cells(self.column(v, b).0).x;
-        let mid = area.x + area.width / 2;
-        let half = column
-            .saturating_sub(mid)
-            .saturating_sub(2)
-            .min(mid - area.x);
+        let (top, bottom) = self.banner_rows(v);
+        let column = v.cells(self.column(v, b).1).x;
+        // Heads as high as the banner (a tall boss on a low screen): it goes on their left.
+        let pos = self.places(app, v, b);
+        let heads = self
+            .b
+            .side(Side::Enemy)
+            .into_iter()
+            .map(|i| v.cells(pos[i]))
+            .filter(|r| r.y <= bottom)
+            .map(|r| r.x)
+            .min();
+        let (mid, half) = match heads {
+            Some(x) => {
+                let half = (x - area.x).saturating_sub(2) / 2;
+                (area.x + 1 + half, half)
+            }
+            None => {
+                let mid = area.x + area.width / 2;
+                let half = column.saturating_sub(mid).saturating_sub(2);
+                (mid, half.min(mid - area.x))
+            }
+        };
         let room = (half * 2).max(10);
         let len = text.chars().count() as u16 + 4;
         let (w, h) = if len <= room { (len, 1) } else { (room, 2) };
-        let (top, _) = self.banner_rows(v);
-        Some((Rect::new(mid - w / 2, top, w, h), text))
+        Some((Rect::new(mid.saturating_sub(w / 2), top, w, h), text))
     }
 
     /// What the banner says: the latest line while the battle plays out; while the party
@@ -1186,7 +1251,13 @@ impl BattleUi {
         let (x, y, w, _) = pos[i];
         let w_cells = name.chars().count() as u16 + 2;
         let at = v.cells((x + w / 2, y - MARK_ROOM, 1, 1));
-        let row = at.y.saturating_sub(1).max(self.banner_rows(v).1 + 1);
+        let unit = v.cells(pos[i]);
+        let first = self.banner_rows(v).1 + 1;
+        let row = at.y.saturating_sub(1).max(first);
+        // No room over a head this high: beside it.
+        if row >= unit.y {
+            return Some((Rect::new(unit.right() + 1, row, w_cells, 1), name));
+        }
         let min_x = if self.b.units[i].side == Side::Party {
             b.commands.right()
         } else {
@@ -1201,7 +1272,8 @@ impl BattleUi {
 
     /// Where each unit stands on the stage (top left and size). The enemies stand in a line
     /// across the middle of the clearing, a boss in the middle and nearer, at the size of its
-    /// art like everyone else. The party stands in front, seen from behind, spread between
+    /// art like everyone else; on a low screen they all come down as far as the banner needs, and
+    /// the party with them, and nobody is cut. The party stands in front, seen from behind, spread between
     /// the commands and its own box.
     fn places(&self, app: &App, v: &View, b: &Boxes) -> Vec<(i32, i32, i32, i32)> {
         let art = &app.ctx.art;
@@ -1233,19 +1305,38 @@ impl BattleUi {
             }
             None => STAGE_W / 2 - total / 2,
         };
+        // How much further down than on a whole stage the banner, the name of the one aimed at
+        // and the marker under it end.
+        let seen = v.seen();
+        let (ends, bottom) = {
+            let rows = self.banner_rows(v).1 + 2 - v.area.y;
+            let (_, y, _, h) = v.stage(Rect::new(v.area.x, v.area.y, 1, rows));
+            (y + h + MARK_ROOM, seen.1 + seen.3)
+        };
+        let down = (ends - BOSS_TOP).max(0);
+        let party = self.b.side(Side::Party);
+        let tallest = (party.iter().map(|&i| size(i, (20, 22)).1)).max();
+        let tallest = tallest.unwrap_or(0);
+        // A boss taller than 96 stands nearer still, its head clear of the banner.
+        let feet = |i: usize, h: i32| {
+            if Some(i) == boss {
+                BOSS_FEET.max(BOSS_TOP + down + h)
+            } else {
+                ENEMY_FEET.max(ENEMY_TOP + down + h)
+            }
+        };
+        let nearest = (line.iter().map(|&i| feet(i, size(i, (32, 32)).1))).max();
+        let party_feet = (nearest.unwrap_or(0) + 1 + tallest)
+            .min(bottom - PARTY_BELOW)
+            .max(PARTY_FEET);
         for (&i, &w) in line.iter().zip(&widths) {
             let (_, h) = size(i, (32, 32));
-            // A boss taller than 96 stands nearer still, its head clear of the banner.
-            let feet = if Some(i) == boss {
-                BOSS_FEET.max(BOSS_TOP + h)
-            } else {
-                ENEMY_FEET
-            };
+            // Behind the party as long as the whole of it fits on the screen.
+            let feet = feet(i, h).min(party_feet - tallest - 1).max(seen.1 + 1 + h);
             out[i] = (x, feet - h, w, h);
             x += w + ENEMY_GAP;
         }
         // The party between the commands and its box, evenly, at most PARTY_STEP apart.
-        let party = self.b.side(Side::Party);
         let lo = v.stage(b.commands).0 + v.stage(b.commands).2 + 4;
         let hi = v.stage(b.party).0 - 4;
         let n = party.len().max(1) as i32;
@@ -1254,27 +1345,42 @@ impl BattleUi {
         for (k, &i) in party.iter().enumerate() {
             let (w, h) = size(i, (20, 22));
             let cx = start + step * k as i32 + step / 2;
-            out[i] = (cx - w / 2, PARTY_FEET - h, w, h);
+            out[i] = (cx - w / 2, party_feet - h, w, h);
         }
         out
     }
 
-    /// The turn order down the right edge: where it starts on the stage (one portrait's
-    /// box), and how many portraits fit above the party's box.
-    fn column(&self, v: &View, b: &Boxes) -> ((i32, i32, i32, i32), usize) {
+    /// The turn order down the right edge: the box of its word on the screen, where its first
+    /// portrait is on the stage, and how far apart the portraits are, closer when the living
+    /// are too many for the room above the party's box.
+    fn column(&self, v: &View, b: &Boxes) -> (Rect, (i32, i32, i32, i32), i32) {
         let seen = v.seen();
         let x = seen.0 + seen.2 - FACE - 6;
-        let top = seen.1 + 6;
+        let w = (tr("Turns").chars().count() as u16 + 2).min(v.area.width);
+        let mid = v.cells((x + FACE / 2, 0, 1, 1)).x;
+        let left = (mid.saturating_sub(w / 2)).min(v.area.right().saturating_sub(w + 1));
+        let word = Rect::new(left.max(v.area.x), v.area.y + 1, w, 1);
+        let (_, y, _, h) = v.stage(word);
+        let top = y + h + 2;
         let bottom = v.stage(b.party).1 - 4;
-        let fit = ((bottom - top + 2) / FACE_STEP).max(0) as usize;
-        ((x, top, FACE + 2, FACE + 2), fit)
+        let gaps = self.faces().len().saturating_sub(1).max(1) as i32;
+        let step = ((bottom - top - FACE - 2) / gaps).clamp(1, FACE_STEP);
+        (word, (x, top, FACE + 2, FACE + 2), step)
     }
 
-    /// The portraits in the turn order: this round's, first to last, then after a gap as many
-    /// of the next round's as fit. The one acting or choosing is lit, those who have had
-    /// their turn this round are dimmed, and so is the next round.
-    fn faces(&self, app: &App, fit: usize) -> Vec<(usize, Face)> {
-        let mut out: Vec<(usize, Face)> = Vec::new();
+    /// Whether `i` still stands on the screen: what plays back has not felled it, and it has
+    /// not run.
+    fn standing(&self, i: usize) -> bool {
+        self.shown_hp[i] > 0 && !self.gone[i] && !self.fading.iter().any(|f| f.0 == i)
+    }
+
+    /// The portraits in the turn order: everyone standing, once each, in this round's order.
+    /// The one acting or choosing is lit and those who have had their turn are dimmed, and so
+    /// is whoever got up during the round, who has none in it.
+    fn faces(&self) -> Vec<(usize, Face)> {
+        if matches!(self.phase, Phase::Intro) {
+            return Vec::new();
+        }
         let now = self.current();
         let done_until = match self.phase {
             Phase::Play => self
@@ -1282,44 +1388,46 @@ impl BattleUi {
                 .and_then(|t| self.order.iter().position(|&i| i == t)),
             _ => None,
         };
-        for (k, &i) in self.order.iter().enumerate() {
-            if !self.b.units[i].alive() && self.b.units[i].side == Side::Enemy {
-                continue;
-            }
-            let face = if now == Some(i) {
-                Face::Now
-            } else if done_until.is_some_and(|d| k < d) {
-                Face::Done
-            } else {
-                Face::Waiting
-            };
-            out.push((i, face));
-        }
-        out.truncate(fit);
-        if out.len() + 1 < fit {
-            for i in self.b.forecast(&app.ctx.content) {
-                if out.len() + 1 >= fit {
-                    break;
-                }
-                out.push((i, Face::Next));
-            }
-        }
-        out
+        let late = (0..self.b.units.len()).filter(|i| !self.order.contains(i));
+        self.order
+            .iter()
+            .copied()
+            .chain(late)
+            .enumerate()
+            .filter(|&(_, i)| self.standing(i))
+            .map(|(k, i)| {
+                let face = if now == Some(i) {
+                    Face::Now
+                } else if k >= self.order.len() || done_until.is_some_and(|d| k < d) {
+                    Face::Done
+                } else {
+                    Face::Waiting
+                };
+                (i, face)
+            })
+            .collect()
+    }
+
+    /// The letter that tells an enemy from others of its kind, as in its name ("Gnawer B").
+    fn letter(&self, i: usize) -> Option<char> {
+        let u = &self.b.units[i];
+        let kind = |o: &&Unit| o.side == Side::Enemy && o.id == u.id;
+        (u.side == Side::Enemy && self.b.units.iter().filter(kind).count() > 1)
+            .then(|| self.shown_name[i].chars().last())
+            .flatten()
     }
 
     fn scene_canvas(&self, app: &App, v: &View, pos: &[(i32, i32, i32, i32)], b: &Boxes) -> Canvas {
         let art = &app.ctx.art;
         let mut c = Canvas::new(v.w.max(1) as usize, v.h.max(1) as usize, INK);
-        // The scene, centred; a screen wider or taller than it carries its edges on.
+        // The scene covers the screen, so every pixel is one of its own.
         if let Some(sp) = art.sprite(&self.scene) {
             let frame = sp.frame_or_first("base");
             let (sw, sh) = (sp.width as i32, sp.height as i32);
-            for y in 0..v.h {
-                let sy = (y - v.oy).clamp(0, sh - 1);
-                for x in 0..v.w {
-                    let sx = (x - v.ox).clamp(0, sw - 1);
-                    if let Some(k) = frame.pixels[(sy * sw + sx) as usize] {
-                        c.set(x, y, art.palette.colors[k as usize]);
+            for y in (0..v.h).filter(|y| (0..sh).contains(&(y - v.oy))) {
+                for x in (0..v.w).filter(|x| (0..sw).contains(&(x - v.ox))) {
+                    if let Some(k) = frame.pixels[((y - v.oy) * sw + x - v.ox) as usize] {
+                        c.set(x, y, self.look.scene.colors[k as usize]);
                     }
                 }
             }
@@ -1377,6 +1485,8 @@ impl BattleUi {
                     format!("transform_{}", c.1 / TRANSFORM_TICKS)
                 } else if struck && has("hit") {
                     "hit".into()
+                } else if let Some(pose) = self.pose.as_ref().filter(|p| acting && has(p)) {
+                    pose.clone()
                 } else if acting && has("act_0") && has("act_1") {
                     format!("act_{}", (self.age / 8) % 2)
                 } else if acting {
@@ -1424,7 +1534,7 @@ impl BattleUi {
                     || (u.side == Side::Party && self.shown_hp[i] <= 0),
                 ..Default::default()
             };
-            c.draw(&art.palette, sp, &frame, x, y, opts);
+            c.draw(&self.look.people, sp, &frame, x, y, opts);
             if target == Some(i) {
                 // A ring on the ground round the target, and a marker over its head.
                 ellipse(
@@ -1436,7 +1546,7 @@ impl BattleUi {
                 arrow(
                     &mut c,
                     x + w / 2,
-                    y - MARK_ROOM + 2 + i32::from(pulse),
+                    (y - MARK_ROOM + 2).max(1) + i32::from(pulse),
                     ui::LEMON,
                 );
             } else if current == Some(i) {
@@ -1486,17 +1596,9 @@ impl BattleUi {
             );
         }
         // The turn order, down the right edge.
-        let ((cx, cy, _, _), fit) = self.column(v, b);
-        let mut y = cy + v.oy;
-        let mut last = None;
-        for (i, face) in self.faces(app, fit) {
-            if face == Face::Next && last != Some(Face::Next) {
-                // A gap before the next round.
-                y += 3;
-            }
-            self.portrait(app, &mut c, i, face, cx + v.ox, y);
-            y += FACE_STEP;
-            last = Some(face);
+        let (_, (cx, cy, _, _), step) = self.column(v, b);
+        for (k, (i, face)) in self.faces().into_iter().enumerate() {
+            self.portrait(app, &mut c, i, face, cx + v.ox, cy + v.oy + step * k as i32);
         }
         c
     }
@@ -1512,11 +1614,15 @@ impl BattleUi {
         c.fill_rect(x, y, FACE + 2, FACE + 2, frame);
         let mut f = head(&app.ctx.art, u);
         match face {
-            Face::Done | Face::Next => f.tint(INK, 0.5),
-            _ if u.side == Side::Party && !u.alive() => f.tint(INK, 0.6),
-            _ => {}
+            Face::Done => f.tint(INK, 0.5),
+            Face::Now | Face::Waiting => {}
         }
         c.blit(&f, x + 1, y + 1);
+        if let Some(l) = self.letter(i) {
+            let l = l.to_string();
+            let right = x + FACE - ui::canvas_text_width(&l);
+            ui::canvas_text(c, right, y + 2, &l, Rgb(0xfb, 0xf6, 0xe9), INK);
+        }
     }
 
     /// Commands at the bottom left, under the name of who chooses, and the open list of
@@ -1554,7 +1660,11 @@ impl BattleUi {
             b.list,
             if *skills { tr("Skills") } else { tr("Items") },
         );
-        let rows = inner.height.saturating_sub(1) as usize;
+        // On the lowest screens the names give way first, down to the one chosen.
+        let told = self.told_rows(app, inner.width);
+        let rows = inner.height.saturating_sub(told).max(1);
+        let below = inner.height - rows.min(inner.height);
+        let rows = usize::from(rows);
         let start = ui::scroll(*cursor, rows);
         let u = &self.b.units[actor];
         let w = usize::from(inner.width.saturating_sub(7));
@@ -1583,23 +1693,10 @@ impl BattleUi {
             buf.set_line(inner.x, inner.y + (k - start) as u16, &line, inner.width);
         }
         if let Some(id) = entries.get(*cursor) {
-            let desc = if *skills {
-                content.skill(id).description.clone()
-            } else {
-                let d = content.item(id);
-                app.session
-                    .as_ref()
-                    .map_or(d.description.as_str(), |s| {
-                        s.g.text_now(&d.description, &d.description_when, content)
-                    })
-                    .to_string()
-            };
-            buf.set_string(
-                inner.x,
-                inner.bottom().saturating_sub(1),
-                ui::marquee(&desc, inner.width as usize, app.frame),
-                t.dim(),
-            );
+            let lines = self.told(app, *skills, id, inner.width);
+            for (y, line) in (0..below).zip(&lines) {
+                buf.set_string(inner.x, inner.y + rows as u16 + y, line, t.dim());
+            }
         }
     }
 
@@ -1667,17 +1764,22 @@ impl BattleUi {
 }
 
 /// The battle stage, like the `bs_*` scenes: 384 x 216 art pixels, five device pixels each
-/// on a 1920x1080 screen. Other screens take the smallest whole zoom that fills the height,
-/// cut evenly at the edges, so keep what matters within x 64..319.
-const STAGE_W: i32 = 384;
-const STAGE_H: i32 = 216;
+/// on a 1920x1080 screen. Other screens take the smallest whole zoom that fills both sides,
+/// cut evenly left and right and as `story::stage_top` says up and down, so keep what matters
+/// within x 64..319.
+const STAGE_W: i32 = story::STAGE_W;
+const STAGE_H: i32 = story::STAGE_H;
 /// Where the enemies stand (their feet), a boss a little nearer, and the party in front.
 const ENEMY_FEET: i32 = 120;
 const BOSS_FEET: i32 = 138;
 /// The highest a boss's head may reach: room for the banner and the marker over it. A 96
 /// pixel boss stands at BOSS_FEET; a 128 one comes nearer to keep its head here.
 const BOSS_TOP: i32 = 28;
+/// The same for the others, whose heads are lower on a whole stage already.
+const ENEMY_TOP: i32 = 24;
 const PARTY_FEET: i32 = 192;
+/// Room under the party's feet for the ring round the one aimed at.
+const PARTY_BELOW: i32 = 5;
 /// Space between enemies side by side.
 const ENEMY_GAP: i32 = 14;
 /// The party's spacing: at most this far apart, and never closer than this.
@@ -1705,8 +1807,6 @@ enum Face {
     Waiting,
     /// Has acted this round.
     Done,
-    /// In the next round.
-    Next,
 }
 
 /// The boxes over the scene, in cells.
@@ -1734,14 +1834,14 @@ struct View {
 
 impl View {
     fn new(app: &App, area: Rect) -> View {
-        let (zoom, (w, h)) = app.surface.cover(area, STAGE_H as u32);
+        let (zoom, (w, h)) = app.surface.cover(area, (STAGE_W as u32, STAGE_H as u32));
         let (cw, ch) = app.surface.cell();
         View {
             zoom: zoom as i32,
             w,
             h,
             ox: (w - STAGE_W) / 2,
-            oy: (h - STAGE_H) / 2,
+            oy: story::stage_top(h),
             area,
             cell: (cw as i32, ch as i32),
         }
@@ -1881,6 +1981,16 @@ fn defeat() -> Flow {
     )))
 }
 
+/// "Gullrak takes 5 damage.", in the words the amount asks for.
+fn hurt(name: &str, amount: i32) -> String {
+    let line = match amount {
+        0 => "{name} is unhurt.",
+        1 => "{name} takes 1 damage.",
+        _ => "{name} takes {amount} damage.",
+    };
+    trf(line, &[("name", name), ("amount", &amount.to_string())])
+}
+
 fn join_names(names: &[String]) -> String {
     match names.len() {
         0 => String::new(),
@@ -1895,16 +2005,34 @@ fn join_names(names: &[String]) -> String {
     }
 }
 
-/// The scene of a battle at night: `<name>_night` when the art has one. The Vale's own
-/// night is `bs_night`.
-fn night_scene(day: String, art: &crate::render::Art) -> String {
-    let night = format!("{day}_night");
-    if art.sprite(&night).is_some() {
-        night
-    } else if day == "bs_vale" {
-        "bs_night".into()
+/// The name of the scene `day` as drawn by night: `<name>_night`, and for the Vale `bs_night`.
+fn night_scene(day: &str) -> String {
+    match day {
+        "bs_vale" => "bs_night".into(),
+        _ => format!("{day}_night"),
+    }
+}
+
+/// The scene of the ground at `at` outdoors, whatever the zone: a wood or a beach. None on any
+/// other ground, where the zone's holds, and under a roof.
+fn underfoot(
+    content: &crate::content::Content,
+    field: &crate::field::Field,
+    at: (i32, i32),
+) -> Option<&'static str> {
+    if !field.open_sky() {
+        return None;
+    }
+    let tile = content.tile(field.tile(at.0, at.1)?);
+    // Under a bridge's boards or a flower, the ground it says.
+    let on = tile.ground.as_ref().and_then(|g| content.tile_index.get(g));
+    let ground = on.map_or(tile, |&t| content.tile(t));
+    if ground.forest.is_some() || ground.id == "forest_floor" {
+        Some("bs_forest")
+    } else if ground.id == "sand" || ground.id.starts_with("sand_") || ground.id == "dune_grass" {
+        Some("bs_coast")
     } else {
-        day
+        None
     }
 }
 
@@ -1960,11 +2088,13 @@ mod tests {
         // Every pixel of the stage, and at most part of one more where the cells end.
         let (x, y, w, h) = v.seen();
         assert!(x == 0 && y == 0 && (STAGE_W..=STAGE_W + 1).contains(&w) && h == STAGE_H);
-        // 1366x768: zoom 4, the stage cut evenly at the edges.
+        // 1366x768: zoom 4, the stage cut evenly at the sides, and most of what does not fit
+        // at the top.
         let v = view(&mut app, SCREENS[0]);
         assert_eq!(v.zoom, 4);
         let (x, y, w, h) = v.seen();
-        assert!((x - (STAGE_W - x - w)).abs() <= 1 && (y - (STAGE_H - y - h)).abs() <= 1);
+        assert!((x - (STAGE_W - x - w)).abs() <= 1);
+        assert_eq!((y, STAGE_H - y - h), (18, 6));
         assert!(
             x <= 64 && x + w >= 320,
             "what matters is seen: {:?}",
@@ -2104,7 +2234,9 @@ mod tests {
             if side == 96 {
                 assert_eq!(boss.1 + boss.3, BOSS_FEET, "where it always stood");
             } else {
-                assert_eq!(boss.1, BOSS_TOP, "its head clear of the banner");
+                // Its head clear of the banner, of its name and of the marker.
+                let top = if screen == SCREENS[1] { BOSS_TOP } else { 38 };
+                assert_eq!(boss.1, top, "{screen:?}");
             }
             let party_top =
                 b.b.side(Side::Party)
@@ -2134,9 +2266,10 @@ mod tests {
             ("list", boxes.list),
             ("party box", boxes.party),
             ("turn order", {
-                let ((x, y, w, _), fit) = b.column(v, &boxes);
-                v.cells((x, y, w, FACE_STEP * fit as i32))
+                let (_, (x, y, w, h), step) = b.column(v, &boxes);
+                v.cells((x, y, w, h + step * (b.faces().len() as i32 - 1)))
             }),
+            ("the turn order's word", b.column(v, &boxes).0),
         ];
         if let Some((r, _)) = b.banner(app, v, &boxes) {
             out.push(("banner", r));
@@ -2245,6 +2378,7 @@ mod tests {
                 Ev::Act {
                     actor: hero,
                     text: "Wren looks for a way out...".into(),
+                    pose: None,
                 },
                 Ev::EscapeFailed,
                 Ev::StatusOn {
@@ -2338,7 +2472,7 @@ mod tests {
         b.b.units[gnawer].steals_commands = true;
         b.begin_round(&app.ctx.content);
         let said = b.banner_text(&app).unwrap();
-        assert!(said.contains("steals the"), "{said}");
+        assert!(said.contains(" can't remember "), "{said}");
         let actor = b.actor().unwrap();
         // Take the hero's Fight whatever was taken, and try it.
         b.b.taken.entry(actor).or_default().insert(Cmd::Fight);
@@ -2347,6 +2481,7 @@ mod tests {
         b.command_key(&mut app, Some(Act::Confirm));
         assert_eq!(b.menu, Menu::Top(0), "nothing opens");
         assert!(b.cmds.is_empty(), "nothing chosen");
+        assert_eq!(b.banner_text(&app).unwrap(), "It's gone.");
     }
 
     #[test]
@@ -2355,7 +2490,9 @@ mod tests {
         let gnawer = b.b.side(Side::Enemy)[0];
         b.b.units[gnawer].steals_commands = true;
         let leader = b.b.side(Side::Party)[0];
-        b.b.taken.entry(leader).or_default().insert(Cmd::Items);
+        // Two at once: said once.
+        let lost = b.b.taken.entry(leader).or_default();
+        lost.extend([Cmd::Items, Cmd::Skills]);
         b.begin_round(&app.ctx.content);
         let hold = app.ctx.settings.battle_delay() * 3;
         let mut seen = Vec::new();
@@ -2367,8 +2504,8 @@ mod tests {
             b.tick(&mut app);
         }
         assert_eq!(seen.len(), 3, "{seen:?}");
-        assert!(seen[0].contains("remembers the Items command"), "{seen:?}");
-        assert!(seen[1].contains("steals the"), "{seen:?}");
+        assert_eq!(seen[0], format!("{} remembers.", b.name(leader)));
+        assert!(seen[1].contains(" can't remember "), "{seen:?}");
         assert!(seen[2].contains("choose a command"), "{seen:?}");
     }
 
@@ -2470,25 +2607,489 @@ mod tests {
     }
 
     #[test]
-    fn the_turn_order_lists_this_round_then_the_next() {
+    fn the_turn_order_shows_everyone_standing_once_in_this_rounds_order() {
+        // Four fighters, two of them alike, to the end of the battle.
         let (mut app, mut b) = battle(&["gnawer", "gnawer"], 12);
-        b.begin_round(&app.ctx.content);
-        let v = view(&mut app, SCREENS[1]);
-        let (_, fit) = b.column(&v, &b.boxes(&app, &v));
-        let faces = b.faces(&app, fit);
-        let round: Vec<usize> = faces
-            .iter()
-            .filter(|f| f.1 != Face::Next)
-            .map(|f| f.0)
+        let party = b.b.side(Side::Party);
+        for &i in party.iter().skip(2) {
+            b.b.units[i].hp = 0;
+            b.shown_hp[i] = 0;
+        }
+        for i in b.b.side(Side::Enemy) {
+            b.b.units[i].hp = 60;
+            b.b.units[i].max_hp = 60;
+            b.shown_hp[i] = 60;
+        }
+        let letters: Vec<_> = (b.b.side(Side::Enemy).iter())
+            .map(|&i| b.letter(i))
             .collect();
-        assert_eq!(round, b.order, "this round's order first");
-        assert!(faces.len() <= fit);
-        let now = faces.iter().find(|f| f.1 == Face::Now).map(|f| f.0);
-        assert_eq!(now, b.actor(), "whoever chooses is lit");
-        assert!(
-            faces.iter().any(|f| f.1 == Face::Next),
-            "then the next round"
-        );
+        assert_eq!(letters, [Some('A'), Some('B')]);
+        assert_eq!(b.letter(party[0]), None);
+        let (mut lit, mut dimmed, mut rounds, mut least) = (0, 0, 0, 4);
+        for _ in 0..20_000 {
+            if b.phase == Phase::Command {
+                let faces = b.faces();
+                let who: Vec<usize> = faces.iter().map(|f| f.0).collect();
+                assert_eq!(who, b.order, "a new round, a new order");
+                assert_eq!(
+                    faces.iter().find(|f| f.1 == Face::Now).map(|f| f.0),
+                    b.actor(),
+                    "whoever chooses is lit"
+                );
+                assert!(faces.iter().all(|f| f.1 != Face::Done));
+                rounds += usize::from(b.cur == 0);
+                let foe = b.b.living(Side::Enemy)[0];
+                b.push_command(Command::Attack(foe));
+            }
+            b.tick(&mut app);
+            if matches!(b.phase, Phase::Won | Phase::Lost) {
+                break;
+            }
+            let faces = b.faces();
+            let who: std::collections::BTreeSet<usize> = faces.iter().map(|f| f.0).collect();
+            assert!(faces.len() <= 4, "{faces:?}");
+            assert_eq!(who.len(), faces.len(), "each once: {faces:?}");
+            let standing = (0..b.b.units.len()).filter(|&i| b.standing(i));
+            if b.phase != Phase::Intro {
+                assert!(who.iter().copied().eq(standing), "{faces:?}");
+                least = least.min(faces.len());
+            }
+            assert!(faces.iter().filter(|f| f.1 == Face::Now).count() <= 1);
+            lit += usize::from(b.phase == Phase::Play && faces.iter().any(|f| f.1 == Face::Now));
+            dimmed += usize::from(faces.iter().any(|f| f.1 == Face::Done));
+        }
+        assert_eq!(b.phase, Phase::Won);
+        assert!(rounds > 1 && lit > 0 && dimmed > 0 && least < 4);
+    }
+
+    /// Windows of every shape, as the page makes a grid of them.
+    const WINDOWS: [(u32, u32); 5] = [
+        (1280, 720),
+        (1366, 640),
+        (1920, 950),
+        (2560, 1080),
+        (3440, 1440),
+    ];
+
+    fn window(app: &mut App, (w, h): (u32, u32)) -> View {
+        use crate::render::png::{CH, CW};
+        let (cols, rows, scale) = crate::web::proto::grid_for(w, h, 100, 0);
+        let s = u32::from(scale);
+        app.surface.set_window((w, h));
+        view(app, ((cols, rows), (CW as u32 * s, CH as u32 * s)))
+    }
+
+    #[test]
+    fn the_scene_covers_every_window_and_nobody_is_cut() {
+        let fights: [(&[&str], usize); 5] = [
+            (&["gnawer"], 0),
+            (
+                &["gnawer", "bramblehog", "copperbeak", "gnawer", "thornwolf"],
+                0,
+            ),
+            (&["greymane"], 0),
+            (&["rootmother"], 128),
+            (&["mudscrap_king", "mudscrap", "mudscrap"], 128),
+        ];
+        for (foes, side) in fights {
+            let (mut app, mut b) = battle(foes, 12);
+            if side > 0 {
+                boss_art(&mut app, &mut b, side);
+            }
+            b.begin_round(&app.ctx.content);
+            for size in WINDOWS {
+                let at = format!("{foes:?} at {size:?}");
+                let v = window(&mut app, size);
+                let boxes = b.boxes(&app, &v);
+                let pos = b.places(&app, &v, &boxes);
+                let c = b.scene_canvas(&app, &v, &pos, &boxes);
+                let (w, h) = (c.width, c.height);
+                assert!(w <= STAGE_W as usize && h <= STAGE_H as usize, "{at}");
+                assert!(w as i32 * v.zoom >= size.0 as i32, "{at}: no gap");
+                assert!(h as i32 * v.zoom >= size.1 as i32, "{at}: no gap");
+                let col = |x: usize| (0..h).map(|y| c.get(x, y)).collect::<Vec<Rgb>>();
+                let row = |y: usize| (0..w).map(|x| c.get(x, y)).collect::<Vec<Rgb>>();
+                for x in 0..8 {
+                    assert!(col(x) != col(x + 1), "{at}: column {x} again");
+                    assert!(col(w - 1 - x) != col(w - 2 - x), "{at}: at the right");
+                }
+                assert!(row(h - 1) != row(h - 2), "{at}: the last row again");
+                let (sx, sy, sw, sh) = v.seen();
+                assert!(sy >= STAGE_H - sy - sh, "{at}: more is cut from the sky");
+                assert!(STAGE_H - sy - sh <= 13, "{at}: little from the ground");
+                for (i, &(x, y, w, h)) in pos.iter().enumerate() {
+                    assert!(
+                        x >= sx && y >= sy && x + w <= sx + sw && y + h <= sy + sh,
+                        "{at}: {} is cut",
+                        b.b.units[i].name
+                    );
+                }
+                for (what, r) in overlays(&app, &b, &v) {
+                    assert_eq!(r, r.intersection(v.area), "{at}: {what} is cut");
+                    for &i in &b.b.side(Side::Enemy) {
+                        let unit = v.cells(pos[i]);
+                        assert!(
+                            r.intersection(unit).is_empty(),
+                            "{at}: {what} {r:?} covers {} {unit:?}",
+                            b.b.units[i].name
+                        );
+                    }
+                }
+            }
+        }
+    }
+
+    #[test]
+    fn a_battle_has_the_light_and_the_ground_of_where_it_starts() {
+        let (mut app, _) = battle(&["gnawer"], 12);
+        let zones = app.ctx.content.map("vale").def.zones.clone();
+        // A cell of each zone where a battle can start, and one in each place under a roof.
+        let mut spots: Vec<(&str, (i32, i32), String)> = Vec::new();
+        app.warp("vale", 77, 60);
+        {
+            let s = app.session.as_ref().unwrap();
+            let c = &app.ctx.content;
+            for z in &zones {
+                let table = c.encounters[z.encounters.as_ref().unwrap()]
+                    .backdrop
+                    .clone();
+                let cells =
+                    (0..s.field.height).flat_map(|y| (0..s.field.width).map(move |x| (x, y)));
+                let at = cells
+                    .filter(|&(x, y)| s.field.zone(c, x, y).is_some_and(|k| k.id == z.id))
+                    .find(|&(x, y)| {
+                        let t = c.tile(s.field.tile(x, y).unwrap());
+                        t.walk && t.encounter > 0.0 && underfoot(c, &s.field, (x, y)).is_none()
+                    })
+                    .unwrap_or_else(|| panic!("no open ground in {}", z.id));
+                spots.push(("vale", at, table.unwrap()));
+            }
+            // A wood in whatever zone, and the beach.
+            for scene in ["bs_forest", "bs_coast"] {
+                let cells =
+                    (0..s.field.height).flat_map(|y| (0..s.field.width).map(move |x| (x, y)));
+                let at = cells
+                    .filter(|&(x, y)| c.tile(s.field.tile(x, y).unwrap()).walk)
+                    .find(|&(x, y)| underfoot(c, &s.field, (x, y)) == Some(scene))
+                    .unwrap_or_else(|| panic!("no ground for {scene}"));
+                let z = s.field.table(c, at.0, at.1).unwrap();
+                // Until it is drawn a beach keeps the scene of its zone.
+                let known = app.ctx.art.sprite(scene).is_some();
+                let scene = if known {
+                    scene.into()
+                } else {
+                    z.backdrop.clone().unwrap()
+                };
+                spots.push(("vale", at, scene));
+            }
+        }
+        assert_eq!(spots.len(), zones.len() + 2);
+        for (map, scene) in [
+            ("warren", "bs_ruins"),
+            ("archive_1", "bs_ruins"),
+            ("grotto", "bs_grotto"),
+        ] {
+            spots.push((map, (5, 5), scene.into()));
+        }
+        for (map, at, scene) in spots {
+            for (time, hour) in [
+                (5 * 60 + 30, Hour::Dawn),
+                (12 * 60, Hour::Day),
+                (18 * 60 + 30, Hour::Dusk),
+                (0, Hour::Night),
+            ] {
+                app.warp(map, at.0, at.1);
+                let s = app.session.as_mut().unwrap();
+                s.g.time = GameTime(24 * 60 + time);
+                let open = s.field.open_sky();
+                assert_eq!(open, map == "vale");
+                let the_map = super::super::view::sky(s);
+                let b = BattleUi::new(&mut app, &["gnawer".into()], None, None).unwrap();
+                let told = format!("{map} {at:?} at {hour:?}");
+                assert_eq!(b.sky(), the_map, "{told}");
+                let want = if open { hour } else { Hour::Day };
+                assert_eq!((b.sky().from, b.sky().to), (want, want), "{told}");
+                // By night the scene drawn by night, if there is one; otherwise the same
+                // scene in the colours the map takes.
+                let art = &app.ctx.art;
+                let night = night_scene(&scene);
+                let drawn = want == Hour::Night && art.sprite(&night).is_some();
+                assert_eq!(b.backdrop(), if drawn { &night } else { &scene }, "{told}");
+                let map_look = art.look(None, the_map);
+                assert_eq!(b.look.people.colors, map_look.people.colors, "{told}");
+                let colours = if drawn {
+                    &art.palette.colors
+                } else {
+                    &map_look.scene.colors
+                };
+                assert_eq!(&b.look.scene.colors, colours, "{told}");
+            }
+        }
+    }
+
+    #[test]
+    fn the_light_of_a_battle_holds_and_bosses_have_it_too() {
+        // Howlgrima's mill is under the open sky, Skarrow's hall is not.
+        for (map, foe, hour) in [
+            ("vale", "howlgrima", Hour::Dusk),
+            ("warren_hall", "mudscrap_king", Hour::Day),
+        ] {
+            let (mut app, _) = battle(&["gnawer"], 12);
+            app.warp(map, 5, 5);
+            let s = app.session.as_mut().unwrap();
+            s.g.time = GameTime(18 * 60 + 30);
+            let mut b = BattleUi::new(&mut app, &[foe.into()], None, None).unwrap();
+            assert_eq!(b.backdrop(), format!("bs_{foe}"));
+            assert_eq!(b.sky().from, hour);
+            app.session.as_mut().unwrap().g.time = GameTime(23 * 60);
+            for _ in 0..60 {
+                b.tick(&mut app);
+            }
+            assert_eq!(b.sky().from, hour, "as it began");
+        }
+    }
+
+    /// The same battle with the game in `lang`.
+    fn battle_in(lang: &str, foes: &[&str]) -> (App, BattleUi) {
+        let mut ctx = Ctx::boot(None).unwrap();
+        let mut settings = ctx.settings.clone();
+        settings.language = lang.into();
+        ctx.set_settings(settings);
+        let mut app = App::new(ctx);
+        let g = demo::demo_game(&app.ctx);
+        app.session = Some(Session::new(g, &app.ctx.content));
+        let foes: Vec<String> = foes.iter().map(|f| f.to_string()).collect();
+        let b = BattleUi::new(&mut app, &foes, None, None).unwrap();
+        (app, b)
+    }
+
+    #[test]
+    fn a_forgotten_command_is_told_in_the_words_of_whoever_forgot_it() {
+        for (lang, words, gone, back) in [
+            (
+                "en",
+                [
+                    "{unit} can't remember how to attack.",
+                    "{unit} can't remember a single skill.",
+                    "{unit} can't remember where the bag went.",
+                    "{unit} can't remember how to defend.",
+                ],
+                "It's gone.",
+                "{unit} remembers.",
+            ),
+            (
+                "it",
+                [
+                    "{unit} non si ricorda più come si attacca.",
+                    "{unit} non si ricorda più nessuna abilità.",
+                    "{unit} non si ricorda più dove ha messo la borsa.",
+                    "{unit} non si ricorda più come ci si difende.",
+                ],
+                "Non se lo ricorda.",
+                "{unit} se lo ricorda.",
+            ),
+        ] {
+            let (mut app, mut b) = battle_in(lang, &["gnawer"]);
+            let foe = b.b.side(Side::Enemy)[0];
+            b.b.units[foe].steals_commands = true;
+            let mut seen = std::collections::BTreeSet::new();
+            for _ in 0..300 {
+                b.b.taken.clear();
+                b.begin_round(&app.ctx.content);
+                let (&unit, lost) = b.b.taken.iter().next().unwrap();
+                let row = Cmd::ALL.iter().position(|c| lost.contains(c)).unwrap();
+                let said = words[row].replace("{unit}", &b.name(unit));
+                assert_eq!(b.opening, [said], "{lang}");
+                // The turn of whoever forgot it.
+                while b.actor() != Some(unit) {
+                    b.push_command(Command::Defend);
+                }
+                let first = usize::from(row == 0);
+                assert_eq!(b.menu, Menu::Top(first), "{lang}: the first there is");
+                b.menu = Menu::Top(row);
+                b.command_key(&mut app, Some(Act::Confirm));
+                assert_eq!(b.menu, Menu::Top(row), "{lang}: nothing opens");
+                assert_eq!(b.banner_text(&app).as_deref(), Some(gone));
+                seen.insert(row);
+            }
+            assert_eq!(seen.len(), 4, "{lang}: every command was forgotten");
+            let leader = b.b.side(Side::Party)[0];
+            b.b.taken = [(leader, [Cmd::Fight].into())].into();
+            b.begin_round(&app.ctx.content);
+            assert_eq!(b.opening[0], back.replace("{unit}", &b.name(leader)));
+        }
+    }
+
+    #[test]
+    fn damage_is_told_in_the_right_words() {
+        for (lang, words) in [
+            (
+                "en",
+                [
+                    "{n} is unhurt.",
+                    "{n} takes 1 damage.",
+                    "{n} takes 2 damage.",
+                ],
+            ),
+            (
+                "it",
+                [
+                    "{n} non si fa niente.",
+                    "{n} subisce 1 danno.",
+                    "{n} subisce 2 danni.",
+                ],
+            ),
+        ] {
+            let (mut app, mut b) = battle_in(lang, &["gnawer"]);
+            let foe = b.b.side(Side::Enemy)[0];
+            for (amount, line) in (0..).zip(words) {
+                let hit = Ev::Damage {
+                    target: foe,
+                    amount,
+                    crit: false,
+                    weak: false,
+                    resisted: false,
+                };
+                banners(&mut app, &mut b, vec![hit]);
+                let line = line.replace("{n}", &b.name(foe));
+                assert!(b.log.contains(&line), "{lang}: {line} in {:?}", b.log);
+            }
+        }
+    }
+
+    #[test]
+    fn a_move_shows_its_own_frame_when_the_art_has_it() {
+        let (mut app, mut b) = battle(&["gnawer"], 12);
+        let foe = b.b.side(Side::Enemy)[0];
+        // Art whose frames are each of one colour: idle, act and, in one of the two, sleep.
+        for (name, frames) in [
+            ("zz_sleeper", &["idle_0", "idle_1", "act", "sleep"][..]),
+            ("zz_awake", &["idle_0", "idle_1", "act"][..]),
+        ] {
+            let mut text = format!("sprite {name}\nsize 32 32\n");
+            for f in frames {
+                let key = match *f {
+                    "act" => "R",
+                    "sleep" => "W",
+                    _ => "K",
+                };
+                text += &format!("frame {f}\n{}", format!("{}\n", key.repeat(32)).repeat(32));
+            }
+            let palette = app.ctx.art.palette.clone();
+            (app.ctx.art.sprites)
+                .add_file("test", &text, &palette)
+                .unwrap();
+        }
+        let v = view(&mut app, SCREENS[1]);
+        let mut shown = |sprite: &str, pose: Option<&str>| {
+            b.shown_sprite[foe] = sprite.into();
+            b.events = vec![Ev::Act {
+                actor: foe,
+                text: "...".into(),
+                pose: pose.map(String::from),
+            }]
+            .into();
+            b.phase = Phase::Play;
+            b.wait = 0;
+            b.tick(&mut app);
+            let boxes = b.boxes(&app, &v);
+            let pos = b.places(&app, &v, &boxes);
+            let (x, y, ..) = pos[foe];
+            let c = b.scene_canvas(&app, &v, &pos, &boxes);
+            let p = c.get((x + v.ox + 8) as usize, (y + v.oy + 16) as usize);
+            let key =
+                |k: char| b.look.people.colors[app.ctx.art.palette.index(k).unwrap() as usize];
+            ['K', 'R', 'W'].into_iter().find(|&k| key(k) == p)
+        };
+        assert_eq!(shown("zz_sleeper", Some("sleep")), Some('W'), "asleep");
+        assert_eq!(shown("zz_sleeper", None), Some('R'), "attacking");
+        assert_eq!(shown("zz_awake", Some("sleep")), Some('R'), "no such frame");
+    }
+
+    #[test]
+    fn skarrow_without_his_crown_is_still_skarrow() {
+        for (lang, crown) in [("en", "Skarrow's crown"), ("it", "La corona di Skarrow")] {
+            let (mut app, mut b) = battle_in(lang, &["mudscrap_king"]);
+            let king = b.b.side(Side::Enemy)[0];
+            b.b.units[king].hp = b.b.units[king].max_hp / 4;
+            b.begin_round(&app.ctx.content);
+            while b.phase == Phase::Command {
+                b.push_command(Command::Defend);
+                b.tick(&mut app);
+            }
+            for _ in 0..5000 {
+                if b.phase != Phase::Play {
+                    break;
+                }
+                b.tick(&mut app);
+            }
+            assert_eq!(b.b.units[king].form, 1);
+            assert_eq!(b.name(king), "Skarrow");
+            assert_eq!(b.shown_sprite[king], "mudscrap_king_p2");
+            assert!(b.log.iter().any(|l| l.starts_with(crown)), "{:?}", b.log);
+            for old in [
+                "Senza corona",
+                "Kingless",
+                "becomes",
+                "si trasforma",
+                "changes form",
+                "cambia forma",
+            ] {
+                assert!(!b.log.iter().any(|l| l.contains(old)), "{old}: {:?}", b.log);
+            }
+        }
+    }
+
+    #[test]
+    fn every_description_is_read_whole_and_still() {
+        for lang in ["en", "it"] {
+            let (mut app, mut b) = battle_in(lang, &["gnawer"]);
+            b.begin_round(&app.ctx.content);
+            let c = &app.ctx.content;
+            let skills: Vec<String> = c.skills.keys().cloned().collect();
+            let items: Vec<String> = (c.items.values())
+                .filter(|d| d.kind == ItemKind::Consumable)
+                .filter(|d| d.use_effect.as_ref().is_some_and(|u| !u.only_exploring()))
+                .map(|d| d.id.clone())
+                .collect();
+            let v = window(&mut app, (1280, 720));
+            for (skills, all) in [(true, skills), (false, items)] {
+                assert!(!all.is_empty());
+                for id in all {
+                    b.menu = Menu::List {
+                        skills,
+                        entries: vec![id.clone()],
+                        cursor: 0,
+                    };
+                    let list = b.boxes(&app, &v).list;
+                    let inner = list.inner(ratatui::layout::Margin::new(1, 1));
+                    let told = b.told(&app, skills, &id, inner.width).join(" ");
+                    let mut shots = Vec::new();
+                    for frame in [0, 60, 200] {
+                        app.frame = frame;
+                        let mut buf = Buffer::empty(v.area);
+                        b.draw(&app, &mut buf, v.area);
+                        let rows = inner.y + 1..inner.bottom();
+                        let text: Vec<String> = rows
+                            .map(|y| {
+                                let cells = (inner.x..inner.right()).map(|x| buf[(x, y)].symbol());
+                                cells.collect::<String>().trim().to_string()
+                            })
+                            .collect();
+                        shots.push(text.join(" "));
+                    }
+                    let d = if skills {
+                        &app.ctx.content.skill(&id).description
+                    } else {
+                        &app.ctx.content.item(&id).description
+                    };
+                    assert!(shots.iter().all(|t| *t == told), "{lang} {id}: {shots:?}");
+                    if skills || app.ctx.content.item(&id).description_when.is_empty() {
+                        assert_eq!(&told, d, "{lang} {id}");
+                    }
+                }
+            }
+        }
     }
 
     /// A boss's new art: its own size, with `steps` frames of change.

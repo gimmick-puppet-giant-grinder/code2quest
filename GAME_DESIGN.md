@@ -84,7 +84,7 @@ Magic is written, not learned from a list. There are twelve First Runes (IGNIS, 
 
 ## The optional model
 
-With a local model running (Ollama with `qwen2.5:3b` by default), NPCs get extra lines of small talk, short reactions when a quest touching them ends, a summary of what they think of the player in the People page, tales in the chronicle and banter between companions. The model only adds text. Without it, every one of those places shows written lines, and the game is complete. See `ARCHITECTURE.md` for how this is kept safe and non-blocking.
+With a local model running (Ollama with `qwen2.5:3b` by default), NPCs get extra lines of small talk, a summary of what they think of the player in the People page, tales in the chronicle and banter between companions. The model only adds text. Without it, every one of those places shows written lines, and the game is complete. See `ARCHITECTURE.md` for how this is kept safe and non-blocking.
 
 ## Status against the spec roadmap
 

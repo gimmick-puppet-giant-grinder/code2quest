@@ -1332,7 +1332,7 @@ impl Talk {
             return;
         }
         // Black over the whole screen, past its edges as a frame would be.
-        let (zoom, (w, h)) = app.surface.cover(area, story::STAGE_H as u32);
+        let (zoom, (w, h)) = app.surface.cover(area, STAGE);
         let black = Canvas::new(w.max(1) as usize, h.max(1) as usize, ui::INK);
         app.surface.paint_at(buf, area, zoom, &black);
         let k = o.text(app.ctx.settings.effects);
@@ -1416,7 +1416,7 @@ impl Talk {
     ) -> (u32, Canvas, Fit) {
         let art = &app.ctx.art;
         let still = !app.ctx.settings.effects;
-        let (zoom, (w, h)) = app.surface.cover(area, story::STAGE_H as u32);
+        let (zoom, (w, h)) = app.surface.cover(area, STAGE);
         let (w, h) = (w.max(1), h.max(1));
         let ms = |since: u64| app.frame.saturating_sub(since) * 1000 / super::FPS;
         let draw = |f: &story::Frame, t: u64| {
@@ -1542,6 +1542,8 @@ impl Talk {
     }
 }
 
+/// The stage of a frame, which covers the screen.
+const STAGE: (u32, u32) = (story::STAGE_W as u32, story::STAGE_H as u32);
 /// Ticks a new frame takes to dissolve in from the one before.
 const DISSOLVE: u64 = 15;
 /// The band under the words: from this row of the stage down, darkened this much.
@@ -1575,7 +1577,7 @@ impl Fit {
         Fit {
             zoom,
             sx: (w - story::STAGE_W) / 2,
-            sy: (h - story::STAGE_H) / 2,
+            sy: story::stage_top(h),
             ox: (i32::from(area.width) * cw - w * zoom) / 2,
             oy: (i32::from(area.height) * ch - h * zoom) / 2,
             cell: (cw, ch),

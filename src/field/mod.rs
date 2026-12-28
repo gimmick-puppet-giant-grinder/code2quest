@@ -229,6 +229,20 @@ pub struct FieldChest {
     pub scene: Option<String>,
 }
 
+/// The looks that only mark something lying on the ground: gone once it is taken.
+const GLINTS: [&str; 2] = ["glint", "glint_faint"];
+
+impl FieldChest {
+    /// Whether it is drawn, and so stands in the way. A hidden one without a look never is:
+    /// what it is hidden in stays as it was. A glint is until it is taken, the rest always.
+    pub fn shown(&self, opened: bool) -> bool {
+        match self.look.as_deref() {
+            Some(look) => !(opened && self.look_open.is_none() && GLINTS.contains(&look)),
+            None => !self.hidden,
+        }
+    }
+}
+
 #[derive(Clone, Debug)]
 pub struct Field {
     pub map_id: String,
@@ -1212,7 +1226,7 @@ impl Field {
         self.npc_at(x, y).is_none()
             && self
                 .chest_at(x, y)
-                .is_none_or(|c| c.hidden && c.look.is_none() && !g.chests.contains(&c.id))
+                .is_none_or(|c| !c.shown(g.chests.contains(&c.id)))
     }
 
     pub fn up_stairs(&self) -> Option<(i32, i32)> {

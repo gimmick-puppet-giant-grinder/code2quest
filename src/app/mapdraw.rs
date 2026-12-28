@@ -23,20 +23,25 @@ pub const TILE: i32 = crate::field::TILE;
 /// A quarter of a cell: the ground is painted in squares this wide.
 const HALF: i32 = TILE / 2;
 
-/// How far the shadow of a building with `wall_shadow` falls from its sprite, right and
-/// down, in pixels (the light comes from the top left).
-pub const BUILDING_SHADOW: (i32, i32) = (8, 5);
+/// How far the shadow of a building with `wall_shadow` falls to the right of its sprite, in
+/// pixels (the light comes from the top left). It starts on the line where the wall meets the
+/// ground and never comes down past it, so nothing dark lies before the front.
+pub const BUILDING_SHADOW: i32 = 8;
+
+/// The furthest the shadow of a piece of furniture falls, right and down.
+const FURNITURE_SHADOW: (i32, i32) = (8, 5);
 
 /// How far the shadow of a sprite with `wall_shadow`, as tall as `height`, falls on a map of
-/// `kind`. Outdoors always `BUILDING_SHADOW`. Indoors the furniture is small and close
-/// together: the full shift from four cells up, and less for less, an eighth of the height to
-/// the right and a twelfth down. A chair or a keg one cell tall casts its shadow two pixels
-/// right and one down, close under it, not a block beside it half its width.
+/// `kind`, right and down. Outdoors always `BUILDING_SHADOW` to the right. Indoors the
+/// furniture is small and close together: the full shift from four cells up, and less for
+/// less, an eighth of the height to the right and a twelfth down. A chair or a keg one cell
+/// tall casts its shadow two pixels right and one down, close under it, not a block beside it
+/// half its width.
 pub fn building_shadow(kind: MapKind, height: usize) -> (i32, i32) {
-    let (sx, sy) = BUILDING_SHADOW;
     if kind != MapKind::Interior {
-        return (sx, sy);
+        return (BUILDING_SHADOW, 0);
     }
+    let (sx, sy) = FURNITURE_SHADOW;
     let h = height as i32;
     ((h / 8).min(sx), (h / 12).min(sy))
 }
@@ -1960,6 +1965,8 @@ impl<'a> Painter<'a> {
     /// The shadows of the buildings with `wall_shadow` that can reach the window: each one's
     /// sprite, as it is drawn, moved by `building_shadow`. `shade` takes the canvas pixels in
     /// shadow, the ones the sprite covers included (the sprite is drawn over them later).
+    /// Outdoors none of it lies under the sprite's own foot, column by column, not even where a
+    /// part of the front stands nearer than the rest.
     /// A shadow does not fall on water (tiles with `water`): the sea beside a tall lighthouse
     /// stays its own colour, by day and at night.
     fn building_shadows(
@@ -1991,8 +1998,23 @@ impl<'a> Painter<'a> {
                 let (sx, sy) = building_shadow(self.field.kind, sp.height);
                 let left = mid - sp.width as i32 / 2 - cam_x + sx;
                 let top = feet - sp.height as i32 - cam_y + sy;
+                // The foot of each column of the sprite: outdoors the ground below it stays lit.
+                let foot: Vec<Option<usize>> = (0..sp.width)
+                    .map(|x| {
+                        (0..sp.height)
+                            .rev()
+                            .find(|&y| sp.pixel(frame, x, y).is_some())
+                    })
+                    .collect();
+                let before = |x: usize, y: usize| {
+                    let under = foot.get(x + sx as usize).copied().flatten();
+                    sy == 0 && under.is_some_and(|f| y > f)
+                };
                 for y in 0..sp.height {
                     for x in 0..sp.width {
+                        if before(x, y) {
+                            continue;
+                        }
                         let (px, py) = (left + x as i32, top + y as i32);
                         let cell = ((px + cam_x).div_euclid(TILE), (py + cam_y).div_euclid(TILE));
                         if sp.pixel(frame, x, y).is_some() && !self.water(cell.0, cell.1) {

@@ -292,7 +292,6 @@ at = [3, 10]
 item = "wooden_ring"
 hidden = true
 look = "glint"
-look_open = "forest_floor"
 
 [[chests]]
 id = "thornwick_woodpile"

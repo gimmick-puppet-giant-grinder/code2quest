@@ -398,6 +398,9 @@ pub struct SkillDef {
     pub verb: Option<String>,
     #[serde(default)]
     pub fx: Option<String>,
+    /// An enemy's: the frame of its art to show while it does this, in place of `act`.
+    #[serde(default)]
+    pub pose: Option<String>,
 }
 
 fn one() -> f64 {
@@ -972,8 +975,7 @@ pub struct TileDef {
     #[serde(default)]
     pub shadow: Option<bool>,
     /// Objects (whole buildings): the sprite casts a shadow on the ground, its own shape
-    /// moved right and down (see `mapdraw::BUILDING_SHADOW`), in the colour of the shadows of
-    /// walls.
+    /// moved right (see `mapdraw::building_shadow`), in the colour of the shadows of walls.
     #[serde(default)]
     pub wall_shadow: bool,
     /// Objects: an animal that walks about near its cell instead of standing still.
@@ -1173,14 +1175,16 @@ pub struct Chest {
     pub item: Option<String>,
     #[serde(default)]
     pub gold: u32,
-    /// Hidden chests use the tile underneath and only show once found.
+    /// Hidden in what is there already (a cupboard, a heap of rocks): never drawn, before or
+    /// after it is found, unless it has a `look`.
     #[serde(default)]
     pub hidden: bool,
     /// A tile drawn in place of the closed chest (an old pot, a hollow tree): it shows even
     /// while a hidden chest is not found yet.
     #[serde(default)]
     pub look: Option<String>,
-    /// The tile drawn once it is opened; the closed look if there is none.
+    /// The tile drawn once it is opened; the closed look if there is none, and nothing for a
+    /// glint.
     #[serde(default)]
     pub look_open: Option<String>,
     /// A crate or a barrel to break open: once broken it is gone for good and the cell is

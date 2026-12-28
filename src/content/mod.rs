@@ -1100,6 +1100,24 @@ impl Content {
             self.check_rare(e, art, &mut err);
             self.check_phases(e, art, &mut err);
         }
+        // A pose is for the enemies whose art has it: with none, its name is wrong.
+        for s in self.skills.values() {
+            let Some(pose) = &s.pose else { continue };
+            let does = |a: &[EnemyAction]| a.iter().any(|a| a.skill == s.id);
+            let shown = self.enemies.values().any(|e| {
+                (does(&e.actions) || e.phases.iter().any(|p| does(&p.actions)))
+                    && std::iter::once(&e.sprite)
+                        .chain(e.phases.iter().map(|p| &p.sprite))
+                        .filter_map(|n| art.sprite(n))
+                        .any(|sp| sp.frame(pose).is_some())
+            });
+            if !shown {
+                err(format!(
+                    "skill {}: no enemy that uses it has a frame {pose}",
+                    s.id
+                ));
+            }
+        }
         for t in self.encounters.values() {
             for g in &t.groups {
                 for e in &g.enemies {
@@ -1712,6 +1730,11 @@ impl Content {
                         None => err(format!("map {id}: chest {}: unknown look {look}", ch.id)),
                         Some(&t) if art.sprite(&self.tiles[t].sprite).is_none() => err(format!(
                             "map {id}: chest {}: look {look} has no sprite",
+                            ch.id
+                        )),
+                        // Drawn over the cell, a piece of ground is a bare square.
+                        Some(&t) if self.tiles[t].layer == Layer::Ground => err(format!(
+                            "map {id}: chest {}: look {look} is a tile of ground",
                             ch.id
                         )),
                         Some(_) => {}

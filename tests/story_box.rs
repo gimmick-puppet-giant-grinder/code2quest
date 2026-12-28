@@ -75,7 +75,7 @@ fn band_top(app: &App, ls: &[Layer]) -> i32 {
     let top = (0..c.height)
         .take_while(|&y| (0..c.width).all(|x| c.get(x, y) == plain.get(x, y)))
         .count();
-    top as i32 - (c.height as i32 - story::STAGE_H) / 2
+    top as i32 - story::stage_top(c.height as i32)
 }
 
 #[test]

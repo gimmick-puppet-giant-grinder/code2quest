@@ -254,7 +254,7 @@ Volume: every building is seen from above at three quarters, and these rules mak
 
 1. The roof is the biggest thing. Its front slope shows above the wall, from the ridge (capped, lit along its top) down to the eave, and takes half the building's height or more.
 2. Thickness shows. The eave is an edge three or four pixels deep, lit on its top row and inked under it. A hipped roof's ends are sloping faces, the west one in the light and the east one in shade. Without a hip, the ends show a lit board at the west and a shaded edge at the east. A gable that faces us (a dormer, a porch) has its two roof bands running back from its edges. A chimney is a block with its east side in shade and a dark flue in its cap.
-3. Shadows. The eave throws a shadow on the wall right under it, a sharp dark edge and then four rows that fade out. The building's shadow on the ground, to its east and along its foot, is cast by the engine: the tile has `wall_shadow = true`. Do not paint it in the sprite.
+3. Shadows. The eave throws a shadow on the wall right under it, a sharp dark edge and then four rows that fade out. The building's shadow on the ground, to its east and never past the line where the wall meets the ground, is cast by the engine: the tile has `wall_shadow = true`. Do not paint it in the sprite.
 4. Outline. Roof, walls and anything that juts out are outlined in ink (`K`).
 
 The same rules apply to Saltmere's `boathouse`. Buildings made of tiles (roof and wall pieces) stay as they are. Thornwick's houses are being redrawn whole, and the wall pieces also make the walls of rooms, where an eave's shadow at the top of every tile would draw stripes.
