@@ -25,7 +25,7 @@ fn a_game_that_starts_in_bloom_does_not_live_through_the_days_before() {
     let g = demo::demo_game(&app.ctx);
     assert_eq!(
         (g.time.day(), g.time.season(), g.time.weekday()),
-        (29, "Bloom", "Firstday")
+        (29, "Bloom", "Agnese")
     );
     assert_eq!(g.world.day, 28, "the world is ready for the first day");
     app.begin(g, None);

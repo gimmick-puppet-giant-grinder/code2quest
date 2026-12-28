@@ -34,7 +34,7 @@ Bozza del 2026-12-19. Ogni nome si traduce una volta sola, qui, e poi si usa sem
 | Bounty | taglia | "Taglia: ..." |
 | Day, Dawn, Dusk, Night | giorno, alba, tramonto, notte | |
 | Thaw, Bloom, Harvest, Frost | Disgelo, Fioritura, Raccolto, Gelo | le quattro stagioni del calendario |
-| Firstday, Tideday, Hearthday, Marketday, Windday, Lanternday, Restday | Primodì, Maredì, Focolaredì, Mercatodì, Ventodì, Lanternadì, Riposodì | nei dialoghi senza articolo: "Lanternadì pioverà" |
+| Agnese, Berta, Clelia, Dina, Elma, Fosca, Gilda | Agnese, Berta, Clelia, Dina, Elma, Fosca, Gilda | i giorni: sette sorelle, dalla A alla G, uguali nelle due lingue; nei dialoghi senza articolo: "Di Fosca piove" |
 
 ## Elementi e stati
 | Inglese | Italiano |
