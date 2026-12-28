@@ -12885,3 +12885,44 @@ priority = 3
 blend = true
 edge = "z"
 decals = [["pebbles_a", 0.25], ["pebbles_b", 0.15], ["leaf", 0.06], ["puddle", 0.04]]
+
+# Two flights of old steps where the path climbs, on the path itself: battles come as on it.
+[[tile]]
+id = "hill_steps_ruins_n"
+sprite = "hill_steps_ruins_n"
+walk = true
+encounter = 0.6
+glyph = "="
+color = "stone-4"
+layer = "floor"
+ground = "path_hill_c1"
+
+[[tile]]
+id = "hill_steps_ruins_s"
+sprite = "hill_steps_ruins_s"
+walk = true
+encounter = 0.6
+glyph = "="
+color = "stone-4"
+layer = "floor"
+ground = "path_hill_c1"
+
+[[tile]]
+id = "hill_steps_foot_n"
+sprite = "hill_steps_foot_n"
+walk = true
+encounter = 0.6
+glyph = "="
+color = "stone-4"
+layer = "floor"
+ground = "path_hill_c2"
+
+[[tile]]
+id = "hill_steps_foot_s"
+sprite = "hill_steps_foot_s"
+walk = true
+encounter = 0.6
+glyph = "="
+color = "stone-4"
+layer = "floor"
+ground = "path_hill_c2"

@@ -3056,3 +3056,87 @@ ZZzzZZZZZZZZZZZZZZZZZZZZZZZZXXXZZZfzzZXZXZZZZZzzZZZZZZZZZZZZZZZZZZzzZZZZZZZZZZZZ
 zZZZZZZZZZZZZZZZZZZZZZZZZZZZZXZZZZzXZXZZZZZZZZZZZZZZZZZZZZZZZZZZzZZZZZZZZZZZZZZZZZZZZZZZZZZZZXZZZZzXZXZZZZZZZZZZZZZZZZZZZZZZZZZZ
 ZZZZZZZZZZZZZZZZZZZfZZZZZZXZZZXZXZXXXZXZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZfZZZZZZXZZZXZXZXXXZXZZZZZZZZZZZZZZZZZZZZZZZZZ
 ZZZZZZZZZZZZZZZZZZZzzzZZZZZZZZZXXXXXZZZZZZZZZZZZZZfZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZzzzZZZZZZZZZXXXXXZZZZZZZZZZZZZZfZZZZZZZZZZZZZ
+
+# Old stone steps on the path up to the ruins (tools/art/hills.py)
+sprite hill_steps_ruins_n
+size 16 16
+frame base
+................
+....5555j443....
+..I55555G4443j..
+..I44344G4443I..
+..i22222G2222...
+...zmmmmmmmmz...
+...IIII.........
+j5444j5555555.I.
+I4444G55545543I.
+i2343G43444443i.
+.z2G21222G2G2...
+..mmmmmmmmmmmz..
+.........I.II...
+.I.W555555j4333j
+.I55555455G4443I
+.i34444344G4442i
+
+# Old stone steps on the path up to the ruins (tools/art/hills.py)
+sprite hill_steps_ruins_s
+size 16 16
+frame base
+..222222221222z.
+..zmmmmmmmmmmm..
+.....I.I........
+I54444jW5555553j
+I34444G55445453I
+.24344G3444334..
+.z22221222222Gz.
+..mmmmmmmmmmmm..
+.....I..........
+................
+...5W5555j334.I.
+..5545445G4443I.
+..4343444G3443i.
+..22222GG12222..
+..zmmmmmmmmmmz..
+...........I.I..
+
+# Old stone steps on the path up to the ruins (tools/art/hills.py)
+sprite hill_steps_foot_n
+size 16 16
+frame base
+...5............
+.I5455WW5.......
+.I4455544Wj434..
+.i22344445G4443j
+..zmG2GG23G4443I
+..I.mmmmm212222.
+..44.....mmmmmz.
+.5444j555III....
+.4444G445555W...
+.2G24G43455453I.
+.zmm2G22244443I.
+....mmmmm2222...
+.......I.mmmmz..
+..I555WWj..I....
+..I35444G443....
+..i24434G4443...
+
+# Old stone steps on the path up to the ruins (tools/art/hills.py)
+sprite hill_steps_foot_s
+size 16 16
+frame base
+...z222G14343...
+....mmmmm2G22...
+.444.....mmmz...
+54444j555.......
+33444G44555555..
+.2224G443545553.
+zmmmG1222434333.
+...Immmmm222222.
+.....I...mmmmmz.
+...5............
+.j555555W.......
+.I4345455j444...
+.i2234333G4443j.
+..zm22222G4443I.
+...Immmmm12222i.
+........Immmmz..
