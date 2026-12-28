@@ -142,7 +142,7 @@ frame_ms = 450
 sprite = "title_sea_near"
 y = 154
 repeat_x = true
-parallax = 0.9
+parallax = 0.8
 frame_ms = 450
 
 [[layer]]
