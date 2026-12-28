@@ -290,6 +290,7 @@
 "Defend" = "Difendi"
 "The {name} steals the {cmd} command!" = "Il {name} ruba il comando {cmd}!"
 "{name} remembers the {cmd} command!" = "{name} ricorda il comando {cmd}!"
+"Turns" = "Turni"
 "{name} snatches {n} gold!" = "{name} arraffa {n} monete!"
 "{name} finds no gold to take." = "{name} non trova monete da prendere."
 "{name} got away with {n} gold." = "{name} è scappato con {n} monete."

@@ -1024,6 +1024,11 @@ impl BattleUi {
                 .wrap(Wrap { trim: true })
                 .render(rect.inner(ratatui::layout::Margin::new(1, 0)), buf);
         }
+        if !self.faces().is_empty() {
+            let (word, ..) = self.column(&v, &boxes);
+            super::title::veiled(app, buf, word);
+            buf.set_string(word.x + 1, word.y, tr("Turns"), t.dim());
+        }
         if self.phase == Phase::Command {
             self.draw_commands(app, buf, &boxes);
             if let Some((rect, name)) = self.tag(app, &v, &pos, &boxes) {
@@ -1146,7 +1151,7 @@ impl BattleUi {
         let text = self.banner_text(app)?;
         let area = v.area;
         let (top, bottom) = self.banner_rows(v);
-        let column = v.cells(self.column(v, b).0).x;
+        let column = v.cells(self.column(v, b).1).x;
         // Heads as high as the banner (a tall boss on a low screen): it goes on their left.
         let pos = self.places(app, v, b);
         let heads = self
@@ -1318,22 +1323,37 @@ impl BattleUi {
         out
     }
 
-    /// The turn order down the right edge: where it starts on the stage (one portrait's
-    /// box), and how many portraits fit above the party's box.
-    fn column(&self, v: &View, b: &Boxes) -> ((i32, i32, i32, i32), usize) {
+    /// The turn order down the right edge: the box of its word on the screen, where its first
+    /// portrait is on the stage, and how far apart the portraits are, closer when the living
+    /// are too many for the room above the party's box.
+    fn column(&self, v: &View, b: &Boxes) -> (Rect, (i32, i32, i32, i32), i32) {
         let seen = v.seen();
         let x = seen.0 + seen.2 - FACE - 6;
-        let top = seen.1 + 6;
+        let w = (tr("Turns").chars().count() as u16 + 2).min(v.area.width);
+        let mid = v.cells((x + FACE / 2, 0, 1, 1)).x;
+        let left = (mid.saturating_sub(w / 2)).min(v.area.right().saturating_sub(w + 1));
+        let word = Rect::new(left.max(v.area.x), v.area.y + 1, w, 1);
+        let (_, y, _, h) = v.stage(word);
+        let top = y + h + 2;
         let bottom = v.stage(b.party).1 - 4;
-        let fit = ((bottom - top + 2) / FACE_STEP).max(0) as usize;
-        ((x, top, FACE + 2, FACE + 2), fit)
+        let gaps = self.faces().len().saturating_sub(1).max(1) as i32;
+        let step = ((bottom - top - FACE - 2) / gaps).clamp(1, FACE_STEP);
+        (word, (x, top, FACE + 2, FACE + 2), step)
     }
 
-    /// The portraits in the turn order: this round's, first to last, then after a gap as many
-    /// of the next round's as fit. The one acting or choosing is lit, those who have had
-    /// their turn this round are dimmed, and so is the next round.
-    fn faces(&self, app: &App, fit: usize) -> Vec<(usize, Face)> {
-        let mut out: Vec<(usize, Face)> = Vec::new();
+    /// Whether `i` still stands on the screen: what plays back has not felled it, and it has
+    /// not run.
+    fn standing(&self, i: usize) -> bool {
+        self.shown_hp[i] > 0 && !self.gone[i] && !self.fading.iter().any(|f| f.0 == i)
+    }
+
+    /// The portraits in the turn order: everyone standing, once each, in this round's order.
+    /// The one acting or choosing is lit and those who have had their turn are dimmed, and so
+    /// is whoever got up during the round, who has none in it.
+    fn faces(&self) -> Vec<(usize, Face)> {
+        if matches!(self.phase, Phase::Intro) {
+            return Vec::new();
+        }
         let now = self.current();
         let done_until = match self.phase {
             Phase::Play => self
@@ -1341,29 +1361,33 @@ impl BattleUi {
                 .and_then(|t| self.order.iter().position(|&i| i == t)),
             _ => None,
         };
-        for (k, &i) in self.order.iter().enumerate() {
-            if !self.b.units[i].alive() && self.b.units[i].side == Side::Enemy {
-                continue;
-            }
-            let face = if now == Some(i) {
-                Face::Now
-            } else if done_until.is_some_and(|d| k < d) {
-                Face::Done
-            } else {
-                Face::Waiting
-            };
-            out.push((i, face));
-        }
-        out.truncate(fit);
-        if out.len() + 1 < fit {
-            for i in self.b.forecast(&app.ctx.content) {
-                if out.len() + 1 >= fit {
-                    break;
-                }
-                out.push((i, Face::Next));
-            }
-        }
-        out
+        let late = (0..self.b.units.len()).filter(|i| !self.order.contains(i));
+        self.order
+            .iter()
+            .copied()
+            .chain(late)
+            .enumerate()
+            .filter(|&(_, i)| self.standing(i))
+            .map(|(k, i)| {
+                let face = if now == Some(i) {
+                    Face::Now
+                } else if k >= self.order.len() || done_until.is_some_and(|d| k < d) {
+                    Face::Done
+                } else {
+                    Face::Waiting
+                };
+                (i, face)
+            })
+            .collect()
+    }
+
+    /// The letter that tells an enemy from others of its kind, as in its name ("Gnawer B").
+    fn letter(&self, i: usize) -> Option<char> {
+        let u = &self.b.units[i];
+        let kind = |o: &&Unit| o.side == Side::Enemy && o.id == u.id;
+        (u.side == Side::Enemy && self.b.units.iter().filter(kind).count() > 1)
+            .then(|| self.shown_name[i].chars().last())
+            .flatten()
     }
 
     fn scene_canvas(&self, app: &App, v: &View, pos: &[(i32, i32, i32, i32)], b: &Boxes) -> Canvas {
@@ -1543,17 +1567,9 @@ impl BattleUi {
             );
         }
         // The turn order, down the right edge.
-        let ((cx, cy, _, _), fit) = self.column(v, b);
-        let mut y = cy + v.oy;
-        let mut last = None;
-        for (i, face) in self.faces(app, fit) {
-            if face == Face::Next && last != Some(Face::Next) {
-                // A gap before the next round.
-                y += 3;
-            }
-            self.portrait(app, &mut c, i, face, cx + v.ox, y);
-            y += FACE_STEP;
-            last = Some(face);
+        let (_, (cx, cy, _, _), step) = self.column(v, b);
+        for (k, (i, face)) in self.faces().into_iter().enumerate() {
+            self.portrait(app, &mut c, i, face, cx + v.ox, cy + v.oy + step * k as i32);
         }
         c
     }
@@ -1569,11 +1585,15 @@ impl BattleUi {
         c.fill_rect(x, y, FACE + 2, FACE + 2, frame);
         let mut f = head(&app.ctx.art, u);
         match face {
-            Face::Done | Face::Next => f.tint(INK, 0.5),
-            _ if u.side == Side::Party && !u.alive() => f.tint(INK, 0.6),
-            _ => {}
+            Face::Done => f.tint(INK, 0.5),
+            Face::Now | Face::Waiting => {}
         }
         c.blit(&f, x + 1, y + 1);
+        if let Some(l) = self.letter(i) {
+            let l = l.to_string();
+            let right = x + FACE - ui::canvas_text_width(&l);
+            ui::canvas_text(c, right, y + 2, &l, Rgb(0xfb, 0xf6, 0xe9), INK);
+        }
     }
 
     /// Commands at the bottom left, under the name of who chooses, and the open list of
@@ -1757,8 +1777,6 @@ enum Face {
     Waiting,
     /// Has acted this round.
     Done,
-    /// In the next round.
-    Next,
 }
 
 /// The boxes over the scene, in cells.
@@ -2208,9 +2226,10 @@ mod tests {
             ("list", boxes.list),
             ("party box", boxes.party),
             ("turn order", {
-                let ((x, y, w, _), fit) = b.column(v, &boxes);
-                v.cells((x, y, w, FACE_STEP * fit as i32))
+                let (_, (x, y, w, h), step) = b.column(v, &boxes);
+                v.cells((x, y, w, h + step * (b.faces().len() as i32 - 1)))
             }),
+            ("the turn order's word", b.column(v, &boxes).0),
         ];
         if let Some((r, _)) = b.banner(app, v, &boxes) {
             out.push(("banner", r));
@@ -2544,25 +2563,59 @@ mod tests {
     }
 
     #[test]
-    fn the_turn_order_lists_this_round_then_the_next() {
+    fn the_turn_order_shows_everyone_standing_once_in_this_rounds_order() {
+        // Four fighters, two of them alike, to the end of the battle.
         let (mut app, mut b) = battle(&["gnawer", "gnawer"], 12);
-        b.begin_round(&app.ctx.content);
-        let v = view(&mut app, SCREENS[1]);
-        let (_, fit) = b.column(&v, &b.boxes(&app, &v));
-        let faces = b.faces(&app, fit);
-        let round: Vec<usize> = faces
-            .iter()
-            .filter(|f| f.1 != Face::Next)
-            .map(|f| f.0)
+        let party = b.b.side(Side::Party);
+        for &i in party.iter().skip(2) {
+            b.b.units[i].hp = 0;
+            b.shown_hp[i] = 0;
+        }
+        for i in b.b.side(Side::Enemy) {
+            b.b.units[i].hp = 60;
+            b.b.units[i].max_hp = 60;
+            b.shown_hp[i] = 60;
+        }
+        let letters: Vec<_> = (b.b.side(Side::Enemy).iter())
+            .map(|&i| b.letter(i))
             .collect();
-        assert_eq!(round, b.order, "this round's order first");
-        assert!(faces.len() <= fit);
-        let now = faces.iter().find(|f| f.1 == Face::Now).map(|f| f.0);
-        assert_eq!(now, b.actor(), "whoever chooses is lit");
-        assert!(
-            faces.iter().any(|f| f.1 == Face::Next),
-            "then the next round"
-        );
+        assert_eq!(letters, [Some('A'), Some('B')]);
+        assert_eq!(b.letter(party[0]), None);
+        let (mut lit, mut dimmed, mut rounds, mut least) = (0, 0, 0, 4);
+        for _ in 0..20_000 {
+            if b.phase == Phase::Command {
+                let faces = b.faces();
+                let who: Vec<usize> = faces.iter().map(|f| f.0).collect();
+                assert_eq!(who, b.order, "a new round, a new order");
+                assert_eq!(
+                    faces.iter().find(|f| f.1 == Face::Now).map(|f| f.0),
+                    b.actor(),
+                    "whoever chooses is lit"
+                );
+                assert!(faces.iter().all(|f| f.1 != Face::Done));
+                rounds += usize::from(b.cur == 0);
+                let foe = b.b.living(Side::Enemy)[0];
+                b.push_command(Command::Attack(foe));
+            }
+            b.tick(&mut app);
+            if matches!(b.phase, Phase::Won | Phase::Lost) {
+                break;
+            }
+            let faces = b.faces();
+            let who: std::collections::BTreeSet<usize> = faces.iter().map(|f| f.0).collect();
+            assert!(faces.len() <= 4, "{faces:?}");
+            assert_eq!(who.len(), faces.len(), "each once: {faces:?}");
+            let standing = (0..b.b.units.len()).filter(|&i| b.standing(i));
+            if b.phase != Phase::Intro {
+                assert!(who.iter().copied().eq(standing), "{faces:?}");
+                least = least.min(faces.len());
+            }
+            assert!(faces.iter().filter(|f| f.1 == Face::Now).count() <= 1);
+            lit += usize::from(b.phase == Phase::Play && faces.iter().any(|f| f.1 == Face::Now));
+            dimmed += usize::from(faces.iter().any(|f| f.1 == Face::Done));
+        }
+        assert_eq!(b.phase, Phase::Won);
+        assert!(rounds > 1 && lit > 0 && dimmed > 0 && least < 4);
     }
 
     /// Windows of every shape, as the page makes a grid of them.
