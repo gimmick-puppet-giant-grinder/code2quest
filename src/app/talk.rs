@@ -1293,7 +1293,7 @@ impl Talk {
             return;
         }
         // Black over the whole screen, past its edges as a frame would be.
-        let (zoom, (w, h)) = app.surface.cover(area, story::STAGE_H as u32);
+        let (zoom, (w, h)) = app.surface.cover(area, STAGE);
         let black = Canvas::new(w.max(1) as usize, h.max(1) as usize, ui::INK);
         app.surface.paint_at(buf, area, zoom, &black);
         let k = o.text(app.ctx.settings.effects);
@@ -1382,7 +1382,7 @@ impl Talk {
         let frame = app.ctx.art.story.as_ref()?.frame(id)?;
         // A band over figures standing down to row `stand` of the stage lifts it, the sky cut
         // at the top, so they stay clear of the band with a row of air.
-        let (zoom, size) = app.surface.cover(area, story::STAGE_H as u32);
+        let (zoom, size) = app.surface.cover(area, STAGE);
         let still = Fit::new(app, area, zoom, size);
         let air = (still.cell.1 + still.zoom - 1) / still.zoom;
         let lift = stand.map_or(0, |y| (y + air - BOX_Y).max(0));
@@ -1400,7 +1400,7 @@ impl Talk {
         })
     }
 
-    /// The frame drawn for `area` with the stage `lift` rows higher than centred, the one
+    /// The frame drawn for `area` with the stage `lift` rows higher than it stands, the one
     /// before dissolving out of it, and the stage from `band_y` down darkened by `dark`.
     fn stage_canvas(
         &self,
@@ -1413,7 +1413,7 @@ impl Talk {
     ) -> (u32, Canvas, Fit) {
         let art = &app.ctx.art;
         let still = !app.ctx.settings.effects;
-        let (zoom, (w, h)) = app.surface.cover(area, story::STAGE_H as u32);
+        let (zoom, (w, h)) = app.surface.cover(area, STAGE);
         let (w, h) = (w.max(1), h.max(1));
         let ms = |since: u64| app.frame.saturating_sub(since) * 1000 / super::FPS;
         let draw = |f: &story::Frame, t: u64| lifted(art, f, (w, h), lift, t, still);
@@ -1556,6 +1556,8 @@ impl Backdrop {
     }
 }
 
+/// The stage of a frame, which covers the screen.
+const STAGE: (u32, u32) = (story::STAGE_W as u32, story::STAGE_H as u32);
 /// Ticks a new frame takes to dissolve in from the one before.
 const DISSOLVE: u64 = 15;
 /// The band under the words: from this row of the stage down, darkened this much.
@@ -1568,9 +1570,8 @@ const TEXT_X: i32 = 64;
 const CAPTION_Y: i32 = 80;
 const CAPTION_H: i32 = 48;
 
-/// `frame` on a canvas of `w` x `h` with the stage `lift` rows higher than centred: drawn
-/// on a canvas taller by twice that and cut at the top. Below the stage, if it shows, the
-/// colour of its last row on average goes on down.
+/// `frame` on a canvas of `w` x `h` with the stage `lift` rows higher than it stands. Below the
+/// stage, if it shows, the colour of its last row on average goes on down.
 fn lifted(
     art: &Art,
     frame: &story::Frame,
@@ -1579,12 +1580,11 @@ fn lifted(
     t: u64,
     still: bool,
 ) -> Canvas {
-    let (w, h, cut) = (w as usize, h as usize, 2 * lift.max(0) as usize);
-    let mut c = Canvas::new(w, h + cut, ui::INK);
-    frame.draw(art, &mut c, t, still);
-    c.pixels.drain(..cut * w);
-    c.height = h;
-    let end = lifted_top(h as i32, lift) + story::STAGE_H;
+    let top = lifted_top(h, lift);
+    let (w, h) = (w as usize, h as usize);
+    let mut c = Canvas::new(w, h, ui::INK);
+    frame.draw_at(art, &mut c, top, t, still);
+    let end = top + story::STAGE_H;
     if lift > 0 && end > 0 && (end as usize) < h {
         let end = end as usize;
         let last = &c.pixels[(end - 1) * w..end * w];
@@ -1601,10 +1601,9 @@ fn lifted(
     c
 }
 
-/// The stage's top row on a canvas `h` tall drawn by `lifted` (as `Frame::draw` centres it).
+/// The stage's top row on a canvas `h` tall drawn by `lifted`.
 fn lifted_top(h: i32, lift: i32) -> i32 {
-    let cut = 2 * lift.max(0);
-    (h + cut - story::STAGE_H) / 2 - cut
+    story::stage_top(h) - lift.max(0)
 }
 
 /// Where the stage lies on the screen, for a canvas painted over `area` at `zoom`, centred:

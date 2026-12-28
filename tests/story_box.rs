@@ -92,16 +92,16 @@ fn band_top(app: &App, ls: &[Layer]) -> i32 {
     let def = app.ctx.art.story.as_ref().unwrap().frame(&id).unwrap();
     let top = (0..24)
         .map(|lift| {
-            let cut = 2 * lift;
-            let mut plain = Canvas::new(c.width, c.height + cut, ui::INK);
-            def.draw(&app.ctx.art, &mut plain, 0, true);
+            let mut plain = Canvas::new(c.width, c.height, ui::INK);
+            let top = story::stage_top(c.height as i32) - lift;
+            def.draw_at(&app.ctx.art, &mut plain, top, 0, true);
             (0..c.height)
-                .take_while(|&y| (0..c.width).all(|x| c.get(x, y) == plain.get(x, y + cut)))
+                .take_while(|&y| (0..c.width).all(|x| c.get(x, y) == plain.get(x, y)))
                 .count()
         })
         .max()
         .unwrap();
-    top as i32 - (c.height as i32 - story::STAGE_H) / 2
+    top as i32 - story::stage_top(c.height as i32)
 }
 
 /// The letters on a picture of cells, one string a row.

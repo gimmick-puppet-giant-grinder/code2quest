@@ -9,7 +9,7 @@ use crate::game::state::counted;
 use crate::game::{Note, Received};
 use crate::input::Act;
 use crate::lang::{tr, trf};
-use crate::render::{Canvas, DrawOpts, Rgb};
+use crate::render::{Canvas, DrawOpts, Rgb, story};
 use crate::rng::Rng;
 use crate::ui::{self, INK};
 use ratatui::buffer::Buffer;
@@ -1127,17 +1127,33 @@ impl BattleUi {
     fn banner(&self, app: &App, v: &View, b: &Boxes) -> Option<(Rect, String)> {
         let text = self.banner_text(app)?;
         let area = v.area;
+        let (top, bottom) = self.banner_rows(v);
         let column = v.cells(self.column(v, b).0).x;
-        let mid = area.x + area.width / 2;
-        let half = column
-            .saturating_sub(mid)
-            .saturating_sub(2)
-            .min(mid - area.x);
+        // Heads as high as the banner (a tall boss on a low screen): it goes on their left.
+        let pos = self.places(app, v, b);
+        let heads = self
+            .b
+            .side(Side::Enemy)
+            .into_iter()
+            .map(|i| v.cells(pos[i]))
+            .filter(|r| r.y <= bottom)
+            .map(|r| r.x)
+            .min();
+        let (mid, half) = match heads {
+            Some(x) => {
+                let half = (x - area.x).saturating_sub(2) / 2;
+                (area.x + 1 + half, half)
+            }
+            None => {
+                let mid = area.x + area.width / 2;
+                let half = column.saturating_sub(mid).saturating_sub(2);
+                (mid, half.min(mid - area.x))
+            }
+        };
         let room = (half * 2).max(10);
         let len = text.chars().count() as u16 + 4;
         let (w, h) = if len <= room { (len, 1) } else { (room, 2) };
-        let (top, _) = self.banner_rows(v);
-        Some((Rect::new(mid - w / 2, top, w, h), text))
+        Some((Rect::new(mid.saturating_sub(w / 2), top, w, h), text))
     }
 
     /// What the banner says: the latest line while the battle plays out; while the party
@@ -1185,7 +1201,13 @@ impl BattleUi {
         let (x, y, w, _) = pos[i];
         let w_cells = name.chars().count() as u16 + 2;
         let at = v.cells((x + w / 2, y - MARK_ROOM, 1, 1));
-        let row = at.y.saturating_sub(1).max(self.banner_rows(v).1 + 1);
+        let unit = v.cells(pos[i]);
+        let first = self.banner_rows(v).1 + 1;
+        let row = at.y.saturating_sub(1).max(first);
+        // No room over a head this high: beside it.
+        if row >= unit.y {
+            return Some((Rect::new(unit.right() + 1, row, w_cells, 1), name));
+        }
         let min_x = if self.b.units[i].side == Side::Party {
             b.commands.right()
         } else {
@@ -1200,7 +1222,8 @@ impl BattleUi {
 
     /// Where each unit stands on the stage (top left and size). The enemies stand in a line
     /// across the middle of the clearing, a boss in the middle and nearer, at the size of its
-    /// art like everyone else. The party stands in front, seen from behind, spread between
+    /// art like everyone else; on a low screen they all come down as far as the banner needs, and
+    /// the party with them, and nobody is cut. The party stands in front, seen from behind, spread between
     /// the commands and its own box.
     fn places(&self, app: &App, v: &View, b: &Boxes) -> Vec<(i32, i32, i32, i32)> {
         let art = &app.ctx.art;
@@ -1232,19 +1255,38 @@ impl BattleUi {
             }
             None => STAGE_W / 2 - total / 2,
         };
+        // How much further down than on a whole stage the banner, the name of the one aimed at
+        // and the marker under it end.
+        let seen = v.seen();
+        let (ends, bottom) = {
+            let rows = self.banner_rows(v).1 + 2 - v.area.y;
+            let (_, y, _, h) = v.stage(Rect::new(v.area.x, v.area.y, 1, rows));
+            (y + h + MARK_ROOM, seen.1 + seen.3)
+        };
+        let down = (ends - BOSS_TOP).max(0);
+        let party = self.b.side(Side::Party);
+        let tallest = (party.iter().map(|&i| size(i, (20, 22)).1)).max();
+        let tallest = tallest.unwrap_or(0);
+        // A boss taller than 96 stands nearer still, its head clear of the banner.
+        let feet = |i: usize, h: i32| {
+            if Some(i) == boss {
+                BOSS_FEET.max(BOSS_TOP + down + h)
+            } else {
+                ENEMY_FEET.max(ENEMY_TOP + down + h)
+            }
+        };
+        let nearest = (line.iter().map(|&i| feet(i, size(i, (32, 32)).1))).max();
+        let party_feet = (nearest.unwrap_or(0) + 1 + tallest)
+            .min(bottom - PARTY_BELOW)
+            .max(PARTY_FEET);
         for (&i, &w) in line.iter().zip(&widths) {
             let (_, h) = size(i, (32, 32));
-            // A boss taller than 96 stands nearer still, its head clear of the banner.
-            let feet = if Some(i) == boss {
-                BOSS_FEET.max(BOSS_TOP + h)
-            } else {
-                ENEMY_FEET
-            };
+            // Behind the party as long as the whole of it fits on the screen.
+            let feet = feet(i, h).min(party_feet - tallest - 1).max(seen.1 + 1 + h);
             out[i] = (x, feet - h, w, h);
             x += w + ENEMY_GAP;
         }
         // The party between the commands and its box, evenly, at most PARTY_STEP apart.
-        let party = self.b.side(Side::Party);
         let lo = v.stage(b.commands).0 + v.stage(b.commands).2 + 4;
         let hi = v.stage(b.party).0 - 4;
         let n = party.len().max(1) as i32;
@@ -1253,7 +1295,7 @@ impl BattleUi {
         for (k, &i) in party.iter().enumerate() {
             let (w, h) = size(i, (20, 22));
             let cx = start + step * k as i32 + step / 2;
-            out[i] = (cx - w / 2, PARTY_FEET - h, w, h);
+            out[i] = (cx - w / 2, party_feet - h, w, h);
         }
         out
     }
@@ -1309,15 +1351,13 @@ impl BattleUi {
     fn scene_canvas(&self, app: &App, v: &View, pos: &[(i32, i32, i32, i32)], b: &Boxes) -> Canvas {
         let art = &app.ctx.art;
         let mut c = Canvas::new(v.w.max(1) as usize, v.h.max(1) as usize, INK);
-        // The scene, centred; a screen wider or taller than it carries its edges on.
+        // The scene covers the screen, so every pixel is one of its own.
         if let Some(sp) = art.sprite(&self.scene) {
             let frame = sp.frame_or_first("base");
             let (sw, sh) = (sp.width as i32, sp.height as i32);
-            for y in 0..v.h {
-                let sy = (y - v.oy).clamp(0, sh - 1);
-                for x in 0..v.w {
-                    let sx = (x - v.ox).clamp(0, sw - 1);
-                    if let Some(k) = frame.pixels[(sy * sw + sx) as usize] {
+            for y in (0..v.h).filter(|y| (0..sh).contains(&(y - v.oy))) {
+                for x in (0..v.w).filter(|x| (0..sw).contains(&(x - v.ox))) {
+                    if let Some(k) = frame.pixels[((y - v.oy) * sw + x - v.ox) as usize] {
                         c.set(x, y, art.palette.colors[k as usize]);
                     }
                 }
@@ -1435,7 +1475,7 @@ impl BattleUi {
                 arrow(
                     &mut c,
                     x + w / 2,
-                    y - MARK_ROOM + 2 + i32::from(pulse),
+                    (y - MARK_ROOM + 2).max(1) + i32::from(pulse),
                     ui::LEMON,
                 );
             } else if current == Some(i) {
@@ -1656,17 +1696,22 @@ impl BattleUi {
 }
 
 /// The battle stage, like the `bs_*` scenes: 384 x 216 art pixels, five device pixels each
-/// on a 1920x1080 screen. Other screens take the smallest whole zoom that fills the height,
-/// cut evenly at the edges, so keep what matters within x 64..319.
-const STAGE_W: i32 = 384;
-const STAGE_H: i32 = 216;
+/// on a 1920x1080 screen. Other screens take the smallest whole zoom that fills both sides,
+/// cut evenly left and right and as `story::stage_top` says up and down, so keep what matters
+/// within x 64..319.
+const STAGE_W: i32 = story::STAGE_W;
+const STAGE_H: i32 = story::STAGE_H;
 /// Where the enemies stand (their feet), a boss a little nearer, and the party in front.
 const ENEMY_FEET: i32 = 120;
 const BOSS_FEET: i32 = 138;
 /// The highest a boss's head may reach: room for the banner and the marker over it. A 96
 /// pixel boss stands at BOSS_FEET; a 128 one comes nearer to keep its head here.
 const BOSS_TOP: i32 = 28;
+/// The same for the others, whose heads are lower on a whole stage already.
+const ENEMY_TOP: i32 = 24;
 const PARTY_FEET: i32 = 192;
+/// Room under the party's feet for the ring round the one aimed at.
+const PARTY_BELOW: i32 = 5;
 /// Space between enemies side by side.
 const ENEMY_GAP: i32 = 14;
 /// The party's spacing: at most this far apart, and never closer than this.
@@ -1723,14 +1768,14 @@ struct View {
 
 impl View {
     fn new(app: &App, area: Rect) -> View {
-        let (zoom, (w, h)) = app.surface.cover(area, STAGE_H as u32);
+        let (zoom, (w, h)) = app.surface.cover(area, (STAGE_W as u32, STAGE_H as u32));
         let (cw, ch) = app.surface.cell();
         View {
             zoom: zoom as i32,
             w,
             h,
             ox: (w - STAGE_W) / 2,
-            oy: (h - STAGE_H) / 2,
+            oy: story::stage_top(h),
             area,
             cell: (cw as i32, ch as i32),
         }
@@ -1949,11 +1994,13 @@ mod tests {
         // Every pixel of the stage, and at most part of one more where the cells end.
         let (x, y, w, h) = v.seen();
         assert!(x == 0 && y == 0 && (STAGE_W..=STAGE_W + 1).contains(&w) && h == STAGE_H);
-        // 1366x768: zoom 4, the stage cut evenly at the edges.
+        // 1366x768: zoom 4, the stage cut evenly at the sides, and most of what does not fit
+        // at the top.
         let v = view(&mut app, SCREENS[0]);
         assert_eq!(v.zoom, 4);
         let (x, y, w, h) = v.seen();
-        assert!((x - (STAGE_W - x - w)).abs() <= 1 && (y - (STAGE_H - y - h)).abs() <= 1);
+        assert!((x - (STAGE_W - x - w)).abs() <= 1);
+        assert_eq!((y, STAGE_H - y - h), (18, 6));
         assert!(
             x <= 64 && x + w >= 320,
             "what matters is seen: {:?}",
@@ -2093,7 +2140,9 @@ mod tests {
             if side == 96 {
                 assert_eq!(boss.1 + boss.3, BOSS_FEET, "where it always stood");
             } else {
-                assert_eq!(boss.1, BOSS_TOP, "its head clear of the banner");
+                // Its head clear of the banner, of its name and of the marker.
+                let top = if screen == SCREENS[1] { BOSS_TOP } else { 38 };
+                assert_eq!(boss.1, top, "{screen:?}");
             }
             let party_top =
                 b.b.side(Side::Party)
@@ -2478,6 +2527,83 @@ mod tests {
             faces.iter().any(|f| f.1 == Face::Next),
             "then the next round"
         );
+    }
+
+    /// Windows of every shape, as the page makes a grid of them.
+    const WINDOWS: [(u32, u32); 5] = [
+        (1280, 720),
+        (1366, 640),
+        (1920, 950),
+        (2560, 1080),
+        (3440, 1440),
+    ];
+
+    fn window(app: &mut App, (w, h): (u32, u32)) -> View {
+        use crate::render::png::{CH, CW};
+        let (cols, rows, scale) = crate::web::proto::grid_for(w, h, 100, 0);
+        let s = u32::from(scale);
+        app.surface.set_window((w, h));
+        view(app, ((cols, rows), (CW as u32 * s, CH as u32 * s)))
+    }
+
+    #[test]
+    fn the_scene_covers_every_window_and_nobody_is_cut() {
+        let fights: [(&[&str], usize); 5] = [
+            (&["gnawer"], 0),
+            (
+                &["gnawer", "bramblehog", "copperbeak", "gnawer", "thornwolf"],
+                0,
+            ),
+            (&["greymane"], 0),
+            (&["rootmother"], 128),
+            (&["mudscrap_king", "mudscrap", "mudscrap"], 128),
+        ];
+        for (foes, side) in fights {
+            let (mut app, mut b) = battle(foes, 12);
+            if side > 0 {
+                boss_art(&mut app, &mut b, side);
+            }
+            b.begin_round(&app.ctx.content);
+            for size in WINDOWS {
+                let at = format!("{foes:?} at {size:?}");
+                let v = window(&mut app, size);
+                let boxes = b.boxes(&app, &v);
+                let pos = b.places(&app, &v, &boxes);
+                let c = b.scene_canvas(&app, &v, &pos, &boxes);
+                let (w, h) = (c.width, c.height);
+                assert!(w <= STAGE_W as usize && h <= STAGE_H as usize, "{at}");
+                assert!(w as i32 * v.zoom >= size.0 as i32, "{at}: no gap");
+                assert!(h as i32 * v.zoom >= size.1 as i32, "{at}: no gap");
+                let col = |x: usize| (0..h).map(|y| c.get(x, y)).collect::<Vec<Rgb>>();
+                let row = |y: usize| (0..w).map(|x| c.get(x, y)).collect::<Vec<Rgb>>();
+                for x in 0..8 {
+                    assert!(col(x) != col(x + 1), "{at}: column {x} again");
+                    assert!(col(w - 1 - x) != col(w - 2 - x), "{at}: at the right");
+                }
+                assert!(row(h - 1) != row(h - 2), "{at}: the last row again");
+                let (sx, sy, sw, sh) = v.seen();
+                assert!(sy >= STAGE_H - sy - sh, "{at}: more is cut from the sky");
+                assert!(STAGE_H - sy - sh <= 13, "{at}: little from the ground");
+                for (i, &(x, y, w, h)) in pos.iter().enumerate() {
+                    assert!(
+                        x >= sx && y >= sy && x + w <= sx + sw && y + h <= sy + sh,
+                        "{at}: {} is cut",
+                        b.b.units[i].name
+                    );
+                }
+                for (what, r) in overlays(&app, &b, &v) {
+                    assert_eq!(r, r.intersection(v.area), "{at}: {what} is cut");
+                    for &i in &b.b.side(Side::Enemy) {
+                        let unit = v.cells(pos[i]);
+                        assert!(
+                            r.intersection(unit).is_empty(),
+                            "{at}: {what} {r:?} covers {} {unit:?}",
+                            b.b.units[i].name
+                        );
+                    }
+                }
+            }
+        }
     }
 
     /// A boss's new art: its own size, with `steps` frames of change.
