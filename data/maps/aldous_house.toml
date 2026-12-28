@@ -12,12 +12,12 @@ exit = { at = [0, 0], to = "reedholm", pos = [31, 34] }
 
 grid = '''
 ############
-##oq#w##o###
+##oqtw##o###
 #e....B.B.B#
-#c....b.b.b#
-#...hNg...f#
+#.....b.b.b#
+#s..hNg...f#
 #...hM.....#
-#P.......T.#
+#P.........#
 #####_######
 '''
 
@@ -28,16 +28,16 @@ grid = '''
 "M" = "table_long_s"
 "N" = "table_long_n"
 "P" = "plant"
-"T" = "toy_shelf"
 "_" = "rug"
 "b" = "bed"
-"c" = "shelf_crockery_floor"
 "e" = "stove"
 "f" = "fish_basket"
 "g" = "chair_side_l"
 "h" = "chair_side_r"
 "o" = "window_lake"
 "q" = "shelf_pantry"
+"s" = "crockery_stand"
+"t" = "shelf_toys"
 "w" = "drawing_duck"
 
 # The windows at night.
@@ -56,5 +56,5 @@ at = [5, 1]
 text = ["A drawing: two children, an old man and an enormous duck. Under it is written: 'The duck is the quay'."]
 
 [[signs]]
-at = [9, 6]
+at = [4, 1]
 text = ["A wooden heron with one leg missing. It stands up perfectly well."]
