@@ -18,7 +18,7 @@ It belongs to the classic console RPG family (towns, inns, a world map, menus, t
 
 | | |
 |---|---|
-| ![Saltmere, the hero's island: the red and white lighthouse on its stepped headland by the sea, with the vegetable garden, the well and the washing line beside it](docs/images/saltmere.png) | ![Creating a hero: a boy flies a kite on the beach at sunset, and below him the class step shows the eight classes with the mage's portrait, stats and runes](docs/images/creator.png) |
+| ![Saltmere, the hero's island: the red and white lighthouse on its stepped headland by the sea, with the vegetable garden, the well and the washing line beside it](docs/images/saltmere.png) | ![Creating a hero: the class screen asks who you wanted to be when you grew up, with the eight classes in a list and, beside it, the chosen one's description and its six attributes, each with its value and what it does](docs/images/creator.png) |
 | ![Thornwick by day: the village shop with its striped awnings, the hero and Mira by a lamp post on the road, and Grunk the weaponsmith in front of his forge](docs/images/village.png) | ![Thornwick at night: the same corner in cool night colours, with the shop windows and the lamp post lit and the forge fire still glowing](docs/images/night.png) |
 | ![A battle in Seashell Cave: the hero and Mira, seen from behind, face a Nessalt made of salt and a spiked Shellvoid beside a glowing pool](docs/images/battle.png) | ![Seashell Cave by lantern light: the hero and Mira beside a glowing teal pool, with shells along the dark walls](docs/images/dungeon.png) |
 
