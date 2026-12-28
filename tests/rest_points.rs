@@ -94,8 +94,16 @@ fn moving_on_from_the_shrine_moves_no_bed() {
     app.warp("vale", 73, 119);
     let t = Talk::scene(&mut app, "wayshrine");
     app.queue.push(Mode::Talk(Box::new(t)));
-    // Its one line read, the second answer is to go.
-    ticks(&mut app, 300);
+    // Its words read, the second answer is to go.
+    let asks = |app: &App| matches!(app.stack.last(), Some(Mode::Talk(t)) if t.answers() > 0);
+    for _ in 0..200 {
+        ticks(&mut app, 4);
+        if asks(&app) {
+            break;
+        }
+        app.press(Act::Confirm);
+    }
+    assert!(asks(&app), "rest or go");
     app.press(Act::Down);
     app.press(Act::Confirm);
     settle(&mut app);

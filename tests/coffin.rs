@@ -113,6 +113,7 @@ fn only_what_raises_them_brings_them_back() {
         }
         let mut g = g.clone();
         g.add_item(id, 1);
+        let had = g.count(id);
         let said = g.use_item(id, "mira", &content);
         if u.revive > 0.0 {
             raising.push(id.clone());
@@ -121,7 +122,7 @@ fn only_what_raises_them_brings_them_back() {
             assert!(g.down("mira"), "{id} raised her");
             if !u.all {
                 assert_eq!(said, Err(not_enough.to_string()), "{id}");
-                assert_eq!(g.count(id), 1, "{id} is not spent");
+                assert_eq!(g.count(id), had, "{id} is not spent");
             }
         }
     }

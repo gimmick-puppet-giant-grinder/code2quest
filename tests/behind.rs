@@ -42,7 +42,7 @@ fn app(field: &str) -> App {
         "\n[[tile]]\nid = \"test_block\"\nsprite = \"test_block\"\nwalk = false\nencounter = 0\n\
          glyph = \"B\"\ncolor = \"red\"\nlayer = \"object\"\nshadow = false\n\
          \n[[tile]]\nid = \"test_edge\"\nsprite = \"grass\"\nwalk = true\nencounter = 0\n\
-         glyph = \".\"\ncolor = \"green\"\n{field}\n"
+         glyph = \".\"\ncolor = \"cream\"\n{field}\n"
     );
     let mut block = String::from("sprite test_block\nsize 80 48\nframe base\n");
     for _ in 0..48 {
