@@ -1017,6 +1017,24 @@ pub struct TileDef {
     pub glow_color: Option<String>,
 }
 
+impl TileDef {
+    /// Whether the tile's id names it as one of these, in a word of its own: `chair_side_l`
+    /// is a "chair", `workbench_l` is no "bench".
+    fn named(&self, words: &[&str]) -> bool {
+        self.id.split('_').any(|w| words.contains(&w))
+    }
+
+    /// A chair or a stool, whatever its colour and side.
+    pub fn is_seat(&self) -> bool {
+        self.named(&["chair", "stool"])
+    }
+
+    /// A table, or a piece of one.
+    pub fn is_table(&self) -> bool {
+        self.named(&["table"])
+    }
+}
+
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Deserialize)]
 #[serde(rename_all = "snake_case")]
 pub enum Layer {

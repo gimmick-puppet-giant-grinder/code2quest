@@ -565,6 +565,8 @@ occupation = "Gate guard (night)"
 faction = "thornwick"
 personality = { courage = 0.7, curiosity = 0.7, sociability = 0.6, caution = 0.4 }
 knows = ["Vaedris of the hollow wood only wakes after dark.", "Wisps do not come past the lamps."]
+# [1, 2] in the house is under the woodpile now: a new place to sleep is needed before this entry
+# is used again.
 schedule = [
   { time = "dawn", map = "wynne_house", at = [1, 2], activity = "asleep after the night watch", pose = "sleep" },
   { time = "day", map = "wynne_house", at = [1, 2], activity = "asleep after the night watch", pose = "sleep" },

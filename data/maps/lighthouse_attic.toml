@@ -1,5 +1,5 @@
 # The lighthouse, Grandpa's room under the lamp, shut for twenty-five years: his bed, wardrobe and
-# desk to the west, and all that was carried up since in one corner.
+# desk to the west, the lumber stacked by the east wall.
 
 id = "lighthouse_attic"
 name = "The Lighthouse, Grandpa's room"
@@ -11,13 +11,13 @@ music = "saltmere"
 grid = '''
 #############
 #############
-###AHC...Y###
+###AHCD..Y###
 ##d.b...q)(##
-#.......p><.#
-#...........#
+#.......p><o#
+#x..........#
 #..........x#
-##......D=B##
-###.......###
+##B.....D=B##
+###.D.....###
 ######Z######
 '''
 
@@ -39,6 +39,7 @@ grid = '''
 "d" = "lh_desk_dusty"
 "C" = "wardrobe"
 "D" = "dust_sheet"
+"o" = "pot_old"
 "x" = "crate"
 "B" = "barrel"
 

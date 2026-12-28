@@ -1,6 +1,6 @@
 """What tells one house of Thornwick from another: the tools of a trade and the things people keep.
 Oak in n U u, iron in 5 4 3 2, outline m, the light from the upper left. The pieces that stand
-against a back wall leave their last 8 rows empty, their feet by the skirting, and
+against a back wall leave their last 8 rows empty, and
 furnish.on_wall() lays their shadow; the flat wall pieces are overlays, like wall_saw.
 
 scythes, scythes_kept    two scythes against a rail, rusty; and a pair whose right one is kept bright.
@@ -35,9 +35,8 @@ def scythes(kept=False):
 
 
 def stove():
-    g = grid(16, 40)
-    rect(g, 6, 0, 9, 14, '3'); rect(g, 6, 0, 6, 14, '4'); rect(g, 9, 0, 9, 14, '2')       # the pipe
-    rect(g, 5, 0, 10, 1, '4'); rect(g, 5, 7, 10, 7, '4'); rect(g, 10, 7, 10, 7, '3')      # its collars
+    body = grid(16, 40)
+    g = body
     rect(g, 1, 14, 13, 16, '3'); rect(g, 1, 14, 13, 14, '4')                               # the top
     rect(g, 2, 17, 12, 28, '2'); rect(g, 2, 17, 2, 28, '3')                                # the body
     rect(g, 4, 19, 10, 25, '1')                                                            # the door, fire behind it
@@ -46,13 +45,17 @@ def stove():
         rect(g, x, 20, x, 23, '2')
     rect(g, 4, 26, 10, 26, '3'); put(g, 11, 22, 'Y')
     rect(g, 2, 29, 3, 30, '2'); rect(g, 11, 29, 12, 30, '2')                               # its feet
-    return on_wall(g)
+    g = grid(16, 11) + body[:37]                                                           # up to the ceiling
+    rect(g, 6, 0, 9, 24, '3'); rect(g, 6, 0, 6, 24, '4'); rect(g, 9, 0, 9, 24, '2')       # the pipe
+    for y in (0, 1, 10, 18):                                                               # its collars
+        rect(g, 5, y, 10, y, '4'); put(g, 10, y, '3')
+    return on_wall(g, 0)
 
 
 def mannequin():
     g = grid(16, 27)
-    rect(g, 7, 17, 8, 23, 'n'); rect(g, 8, 17, 8, 23, 'U')                                 # the pole and its foot
-    rect(g, 4, 24, 11, 25, 'U'); rect(g, 4, 24, 11, 24, 'n')
+    rect(g, 7, 17, 8, 22, 'n'); rect(g, 8, 17, 8, 22, 'U')                                 # the pole and its foot
+    rect(g, 3, 23, 12, 25, 'U'); rect(g, 3, 23, 12, 23, 'n')
     rect(g, 6, 1, 9, 3, 'n'); put(g, 6, 1, 'S'); put(g, 7, 1, 'S'); rect(g, 7, 4, 8, 4, 'U')     # a wooden knob for a head
     rows_at(g, 2, 5, ['.4555.54443.',
                       '44.5W5444.43',
@@ -70,8 +73,8 @@ def mannequin():
 
 def mannequin_small():
     g = grid(16, 20)
-    rect(g, 7, 13, 8, 16, 'n'); rect(g, 8, 13, 8, 16, 'U')
-    rect(g, 5, 17, 10, 18, 'U'); rect(g, 5, 17, 10, 17, 'n')
+    rect(g, 7, 13, 8, 15, 'n'); rect(g, 8, 13, 8, 15, 'U')
+    rect(g, 3, 16, 12, 18, 'U'); rect(g, 3, 16, 12, 16, 'n')
     rect(g, 6, 2, 9, 4, 'n'); put(g, 6, 2, 'S'); put(g, 7, 2, 'S')
     rows_at(g, 4, 5, ['.cCCcccB', 'cCcCcccB', 'c.CcCc.B', '..cCcB..', '..UYUu..', '..cccB..', '..cc.B..'])
     return ink(g)

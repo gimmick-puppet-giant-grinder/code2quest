@@ -557,6 +557,35 @@ KKKKKKKKKKKKKKKK
 sprite bookshelf
 size 16 24
 frame base
+.mmmmmmmmmmmmmm.
+mnnnnnnnnnnnnnnm
+mnSSSSSSSSSSSSUm
+mUuuuuuuuuuuuuUm
+mUuRruuBbuuuuuUm
+mUuRrGgBbuuuRuUm
+mUuRrGgBbuuRruUm
+mUuRrGgBbuRruuUm
+mnnnnnnnnnnnnnUm
+mUuuuuuuuuuuuuUm
+mUuuuBbBbuuGguUm
+mUuYUBbBbuuGguUm
+mUuYUBbBbuuGguUm
+mUuYUBbBbuuGguUm
+mnnnnnnnnnnnnnUm
+mUuuuuuuuuuuuuUm
+mUuRrRruuuuuuuUm
+mUuRrRrYUuuuuuUm
+mUuRrRrYUWWWWuUm
+mUuRrRrYUrRRRuUm
+mnnnnnnnnnnnnnUm
+mUUUUUUUUUUUUUum
+muummmmmmmmmmuum
+.mm..........mm.
+
+# A bookshelf packed tight, for the shops and the great houses.
+sprite bookshelf_full
+size 16 24
+frame base
 .KKKKKKKKKKKKKK.
 KnnnnnnnnnnnnnnK
 KnSSSSSSSSSSSSUK
@@ -696,34 +725,42 @@ K44544354443543K
 K33222332223322K
 .KKKKKKKKKKKKKK.
 
-# The same hearth with its fire out: split logs laid ready and never lit, no ash, no glow.
+# The tall hearth, logs laid and never lit.
 sprite hearth_cold
-size 16 24
+size 16 32
 frame base
-..KKKKKKKKKKKK..
-.K544354443543K.
-.K433243332432K.
-.K222222222222K.
-.K544435443543K.
-.K433324332432K.
-.K222222222222K.
-.K544354443543K.
-KSnnnnnnnnnnnnUK
-KUUUUUUUUUUUUUuK
-KuuuuuuuuuuuuuuK
-K54KKKKKKKKKK43K
-K43K11111111K32K
-K44K11211211K43K
-K54K111nn111K43K
-K43K11nSSU11K32K
-K44K11uUUu11K43K
-K54K1nn11nn1K43K
-K43KnSSUnSSUK32K
-K44KuUUuuUUuK43K
-K54KKKKKKKKKK43K
-K44544354443543K
-K33222332223322K
-.KKKKKKKKKKKKKK.
+................
+.mmmmmmmmmmmmmm.
+m22222222222222m
+m44233333233333m
+m44233333233333m
+m22222222222222m
+m44433233333233m
+m44433233333233m
+m22222222222222m
+m44233333233333m
+m44233333233333m
+m22222222222222m
+m44433233333233m
+m44433233333233m
+m22222222223322m
+m44233333233333m
+m44233333232233m
+nnnnnnnnnnnnnnnn
+UUUUUUUUUUUUUUUU
+m44433233333233m
+m22444444444422m
+m44111111111133m
+m441111nn111133m
+m22111nSSU11122m
+m44111nSSU11133m
+m4411nnuunn1133m
+m221nSSUnSSU122m
+m441nSSUnSSU133m
+m4411uu11uu1133m
+m22uuuuuuuuuu22m
+m44222222222233m
+m44222222222233m
 
 sprite altar
 size 16 16
@@ -2990,6 +3027,9 @@ mUUUUUUUUUUUUuum
 sprite sideboard_tall
 size 16 40
 frame base
+................
+................
+................
 ..mmmmmmmmmmmm..
 .mnnnnnnnnnnnnm.
 .mu444uuu444uumx
@@ -3027,13 +3067,13 @@ mUUUUUUUUUUUUuum
 ................
 ................
 ................
-................
-................
-................
 
 sprite dresser_tall
 size 16 32
 frame base
+................
+................
+................
 ................
 .........m......
 ........mLm.....
@@ -3044,12 +3084,12 @@ mnnnnnnnnnnnnnmx
 mnnnnnnnnnnnnnmx
 mSSSSSSSSSSSnnmx
 mUnnnnnnnnnUuumx
-mUUUUUUUUUUUuumx
-mUUUUUYYUUUUuumx
-mUuuuuuuuuuUuumx
-mUnnnnnnnnnUuum2
 mUUUUUUUUUUUuum2
 mUUUUUYYUUUUuum2
+mUuuuuuuuuuUuum2
+mUnnnnnnnnnUuum.
+mUUUUUUUUUUUuum.
+mUUUUUYYUUUUuum.
 mUuuuuuuuuuUuum.
 mUnnnnnnnnnUuum.
 mUUUUUUUUUUUuum.
@@ -3058,9 +3098,6 @@ mUuuuuuuuuuUuum.
 mUUUUUUUUUUUuum.
 mUUUUUUUUUUUuum.
 .mmmmmmmmmmmmm..
-................
-................
-................
 ................
 ................
 ................
@@ -3073,6 +3110,9 @@ frame base
 ................
 ................
 ................
+................
+................
+................
 .mmmmmmmmmmmmm..
 mnnnnnnnnnnnnnm.
 mnnnnnnnnnnnnnmx
@@ -3080,12 +3120,12 @@ mnnnnnnnnnnnnnmx
 mnnnnnnnnnnnnnmx
 mSSSSSSSSSSSnnmx
 mUnnnnnnnnnUuumx
-mUUUUUUUUUUUuumx
-mUUUUUYYUUUUuumx
-mUuuuuuuuuuUuumx
-mUnnnnnnnnnUuum2
 mUUUUUUUUUUUuum2
 mUUUUUYYUUUUuum2
+mUuuuuuuuuuUuum2
+mUnnnnnnnnnUuum.
+mUUUUUUUUUUUuum.
+mUUUUUYYUUUUuum.
 mUuuuuuuuuuUuum.
 mUnnnnnnnnnUuum.
 mUUUUUUUUUUUuum.
@@ -3094,9 +3134,6 @@ mUuuuuuuuuuUuum.
 mUUUUUUUUUUUuum.
 mUUUUUUUUUUUuum.
 .mmmmmmmmmmmmm..
-................
-................
-................
 ................
 ................
 ................
@@ -4015,3 +4052,39 @@ mSS4SSSSSSnmnm..
 mnU4nnnUnnnnUUm.
 mUU3UUUUuUUumm..
 mmmmmmmmmmmm...n
+
+sprite lh_dresser_tall
+size 16 32
+frame base
+................
+.........m......
+........mLm.....
+.mmmmmmmmWmmmm..
+mnnnnnnnWWWnnnm.
+mnnnnnnnx3xnnnmx
+mnnnnnnnnnnnnnmx
+mnnnnnnnnnnnnnmx
+mSSSSSSSSSSSnnmx
+mUnnnnnnnnnUuumx
+mUUUUUUUUUUUuumx
+mUUUUUYYUUUUuumx
+mUuuuuuuuuuUuumx
+mUnnnnnnnnnUuum2
+mUUUUUUUUUUUuum2
+mUUUUUYYUUUUuum2
+mUuuuuuuuuuUuum.
+mUnnnnnnnnnUuum.
+mUUUUUUUUUUUuum.
+mUUUUUYYUUUUuum.
+mUuuuuuuuuuUuum.
+mUUUUUUUUUUUuum.
+mUUUUUUUUUUUuum.
+.mmmmmmmmmmmmm..
+................
+................
+................
+................
+................
+................
+................
+................

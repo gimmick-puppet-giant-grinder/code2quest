@@ -3,22 +3,45 @@
 //! with everything still chosen, and the look the player picked whatever the class.
 
 use code2quest::app::create::{Create, Page, fit};
-use code2quest::app::{App, Click, Ctx, Mode, Settings, demo};
+use code2quest::app::{App, Click, Ctx, MIN_SIZE, Mode, Settings, demo};
 use code2quest::content::{Attr, Stats};
+use code2quest::game::GameState;
 use code2quest::input::Act;
 use code2quest::key::{KeyCode, KeyEvent};
 use code2quest::lang::tr;
+use code2quest::render::{font, png};
+use code2quest::ui;
 use code2quest::web::proto::grid_for;
 use ratatui::layout::Rect;
 
-/// The windows the screens are made for.
-const SIZES: [(u32, u32); 4] = [(1280, 720), (1366, 640), (1920, 950), (800, 600)];
+/// The smallest grid there is, a terminal, a phone on its side, and the windows of laptops
+/// and large screens.
+fn sizes() -> Vec<(u16, u16)> {
+    let windows = [
+        (844, 390),
+        (1366, 768),
+        (1536, 864),
+        (1920, 1080),
+        (1280, 720),
+        (1366, 640),
+        (1920, 950),
+        (800, 600),
+    ];
+    let grids = windows.map(|(w, h)| {
+        let (cols, rows, _) = grid_for(w, h, 100, 0);
+        (cols, rows)
+    });
+    [MIN_SIZE, (100, 30)].into_iter().chain(grids).collect()
+}
 
 /// The questions, in the order they are asked.
 const QUESTIONS: [[&str; 2]; 6] = [
     ["What is the little one's name?", "Come si chiama?"],
     ["What do you look like?", "Che aspetto hai?"],
-    ["What did you play at being?", "A che cosa giocavi?"],
+    [
+        "Who did you want to be when you grew up?",
+        "Da grande, chi volevi diventare?",
+    ],
     [
         "Where did you grow up on Saltmere?",
         "Dove hai passato l'infanzia, a Saltmere?",
@@ -110,8 +133,9 @@ fn assert_clean(p: &Page, at: &str) {
     }
 }
 
-/// All six attributes on the screen, one to a row: the whole name, its value in `stats` right
-/// beside it, `gap` cells at most and then what it does, with nothing drawn in between.
+/// All six attributes on the screen, one to a row and one under the other: the whole name,
+/// its value in `stats` right beside it, `gap` cells at most and then the whole of what it
+/// does, on as many lines as it takes, with nothing drawn in between.
 fn assert_attributes(p: &Page, stats: &Stats, gap: u16, at: &str) {
     use code2quest::render::png::{CH, CW};
     let name_w = Attr::ALL
@@ -121,15 +145,21 @@ fn assert_attributes(p: &Page, stats: &Stats, gap: u16, at: &str) {
     let name_w = name_w.unwrap() as u16;
     let all: Vec<&str> = p.words.iter().map(|(_, w)| w.as_str()).collect();
     let text = all.join(" ");
-    let mut last = 0;
-    for a in Attr::ALL {
-        let (r, _) = p
-            .words
+    let names = Attr::ALL.map(|a| {
+        p.words
             .iter()
             .find(|(_, w)| w == a.long())
-            .unwrap_or_else(|| panic!("{at}: no {}: {text}", a.long()));
-        assert!(r.y > last, "{at}: {} under the one before", a.long());
-        last = r.y;
+            .unwrap_or_else(|| panic!("{at}: no {}: {text}", a.long()))
+            .0
+    });
+    for (k, a) in Attr::ALL.into_iter().enumerate() {
+        let r = names[k];
+        assert_eq!(r.x, names[0].x, "{at}: {} out of the column", a.long());
+        assert!(
+            k == 0 || r.y > names[k - 1].y,
+            "{at}: {} under the one before",
+            a.long()
+        );
         let mut row: Vec<_> = p
             .words
             .iter()
@@ -143,9 +173,16 @@ fn assert_attributes(p: &Page, stats: &Stats, gap: u16, at: &str) {
             "{at}: {} and its value",
             a.long()
         );
-        let (about, words) = row[row.len() - 1];
-        let first = a.brief().split(' ').next().unwrap();
-        assert!(words.starts_with(first), "{at}: {words:?} of {}", a.long());
+        let about = row[row.len() - 1].0;
+        // Its lines under each other, up to the next attribute.
+        let end = names.get(k + 1).map_or(u16::MAX, |n| n.y);
+        let lines: Vec<&str> = (r.y..end)
+            .map_while(|y| {
+                let here = |(q, _): &&(Rect, String)| q.y == y && q.x == about.x;
+                p.words.iter().find(here).map(|(_, w)| w.as_str())
+            })
+            .collect();
+        assert_eq!(lines.join(" "), a.brief(), "{at}: {}", a.long());
         assert!(
             about.x <= value.right() + gap,
             "{at}: {} and what it does",
@@ -158,10 +195,6 @@ fn assert_attributes(p: &Page, stats: &Stats, gap: u16, at: &str) {
                 let empty = p.canvas.get(x, y) == code2quest::ui::INK;
                 assert!(word || empty, "{at}: something beside {}", a.long());
             }
-        }
-        // Its words, over as many rows as they take.
-        for word in a.brief().split(' ') {
-            assert!(text.contains(word), "{at}: {word} of {}", a.long());
         }
     }
 }
@@ -185,9 +218,8 @@ fn every_choice_has_a_screen_with_nothing_cut_at_every_size() {
         ];
         for (step, question) in QUESTIONS.iter().enumerate() {
             for k in 0..choices[step] {
-                for (w, h) in SIZES {
-                    let (cols, rows, _) = grid_for(w, h, 100, 0);
-                    let at = format!("{lang} {w}x{h} step {step} choice {k}");
+                for (cols, rows) in sizes() {
+                    let at = format!("{lang} {cols}x{rows} step {step} choice {k}");
                     let p = page_on(&app, cols, rows);
                     assert_eq!(p.words[0].1, question[l], "{at}");
                     assert_clean(&p, &at);
@@ -310,7 +342,11 @@ fn read_on(app: &mut App) {
 
 /// A new game of the real story, on the name.
 fn story() -> App {
-    let mut app = App::new(ctx("en"));
+    story_in("en")
+}
+
+fn story_in(lang: &str) -> App {
+    let mut app = App::new(ctx(lang));
     tick(&mut app, 30);
     app.press(Act::Confirm);
     tick(&mut app, 3);
@@ -463,6 +499,361 @@ fn the_mouse_does_it_all() {
     assert!(!creating(&app));
     let g = &app.session.as_ref().unwrap().g;
     assert_eq!(g.hero().class, app.ctx.content.classes[3].id);
+}
+
+/// The confirm key's words at the foot, clicked.
+fn click_confirm(app: &mut App) {
+    click(app, |_, i| i == 1000);
+}
+
+/// A click on the confirm key does what the key does: with "I want to change something."
+/// under the cursor it goes to the points, not into the game.
+#[test]
+fn a_click_on_confirm_takes_the_answer_under_the_cursor_at_the_end() {
+    let mut app = alone("en");
+    for _ in 0..5 {
+        enter(&mut app);
+    }
+    assert_eq!(asks(&app), QUESTIONS[5][0]);
+    app.press(Act::Down);
+    assert!(says(&page(&app), "I want to change something."));
+    click_confirm(&mut app);
+    assert!(creating(&app), "the game did not begin");
+    assert_eq!(asks(&app), QUESTIONS[4][0]);
+    click_confirm(&mut app);
+    assert_eq!(asks(&app), QUESTIONS[5][0]);
+    click_confirm(&mut app);
+    assert!(!creating(&app) && app.session.is_some(), "yes, that's me");
+}
+
+/// And with Yes under the cursor it does go back to the title.
+#[test]
+fn a_click_on_confirm_takes_the_answer_under_the_cursor_about_the_title() {
+    let mut app = alone("en");
+    esc(&mut app);
+    assert_eq!(asks(&app), "Go back to the title screen?");
+    click_confirm(&mut app);
+    assert_eq!(asks(&app), QUESTIONS[0][0], "No is under the cursor first");
+    esc(&mut app);
+    app.press(Act::Up);
+    click_confirm(&mut app);
+    tick(&mut app, 60);
+    assert!(matches!(app.stack.last(), Some(Mode::Title(_))));
+}
+
+/// Every letter with its shape. Two letters drawn alike read as the first of them.
+fn letters() -> &'static [(char, [u8; 8])] {
+    static LETTERS: std::sync::OnceLock<Vec<(char, [u8; 8])>> = std::sync::OnceLock::new();
+    LETTERS.get_or_init(|| {
+        ('!'..='~')
+            .chain("àèéìòùÀÈÉÌÒÙ·◂▸▴▾’…".chars())
+            .filter_map(|ch| Some((ch, shape(ch)?)))
+            .collect()
+    })
+}
+
+fn shape(ch: char) -> Option<[u8; 8]> {
+    let row = |r: &str| {
+        let dots = r.chars().enumerate();
+        dots.fold(0, |m, (x, b)| m | u8::from(b == '#') << x)
+    };
+    Some(font::glyph(ch)?.map(row))
+}
+
+/// `text` as `read` finds it on a picture.
+fn as_read(text: &str) -> String {
+    let same = |ch: char| {
+        let bits = shape(ch).unwrap_or_else(|| panic!("{ch} is not in the font"));
+        letters().iter().find(|(_, l)| *l == bits).unwrap().0
+    };
+    let read = |c: char| if c == ' ' { ' ' } else { same(c) };
+    text.chars().map(read).collect()
+}
+
+/// The creator as the player sees it on `cols` x `rows` cells, in the letters drawn: one
+/// string a row. What is larger than the rest (the question, the name) does not read.
+fn read(app: &App, (cols, rows): (u16, u16)) -> Vec<String> {
+    app.surface.take_layers();
+    let _ = demo::render(app, cols, rows);
+    let layers = app.surface.take_layers();
+    assert_eq!(layers.len(), 1, "one picture");
+    let c = &layers[0].canvas;
+    let (k, cols, rows) = fit(Rect::new(0, 0, cols, rows));
+    let (k, cols, rows) = (usize::from(k), usize::from(cols), usize::from(rows));
+    assert_eq!(
+        (c.width, c.height),
+        (cols * png::CW * k, rows * png::CH * k)
+    );
+    let inks = [ui::TEXT, ui::LEMON, ui::GREEN, ui::RUNE, ui::DIM];
+    let cell = |col: usize, row: usize| {
+        let mut bits = [0u8; 8];
+        for (y, b) in bits.iter_mut().enumerate() {
+            for x in 0..png::CW {
+                let p = c.get((col * png::CW + x) * k, (row * png::CH + 2 + y) * k);
+                *b |= u8::from(inks.contains(&p)) << x;
+            }
+        }
+        if bits == [0; 8] {
+            return ' ';
+        }
+        let letter = letters().iter().find(|(_, l)| *l == bits);
+        letter.map_or('\u{fffd}', |(ch, _)| *ch)
+    };
+    (0..rows)
+        .map(|row| (0..cols).map(|col| cell(col, row)).collect())
+        .collect()
+}
+
+fn find(rows: &[String], what: &str) -> Option<(usize, usize)> {
+    let what = as_read(what);
+    rows.iter()
+        .enumerate()
+        .find_map(|(y, r)| r.find(&what).map(|i| (y, r[..i].chars().count())))
+}
+
+/// One space between words.
+fn close_up(text: &str) -> String {
+    text.split_whitespace().collect::<Vec<_>>().join(" ")
+}
+
+/// Whether one row reads `words`, however far apart.
+fn on_a_row(rows: &[String], words: &str) -> bool {
+    let words = as_read(words);
+    rows.iter().any(|r| close_up(r).contains(&words))
+}
+
+/// The words of a choice, from where `text` starts, whole, to the foot.
+fn assert_told(rows: &[String], text: &str, at: &str) {
+    let start = text.split(' ').take(3).collect::<Vec<_>>().join(" ");
+    let screen = rows.join("\n");
+    let (y, x) = find(rows, &start).unwrap_or_else(|| panic!("{at}: no {start}\n{screen}"));
+    let all: Vec<String> = rows[y..]
+        .iter()
+        .map(|r| r.chars().skip(x).collect())
+        .collect();
+    let all = close_up(&all.join(" "));
+    assert!(all.contains(&as_read(text)), "{at}: {text}\n{screen}");
+}
+
+/// The keys at the foot, all of them and whole, on one row.
+fn assert_keys(app: &App, rows: &[String], keys: &[(&str, &str)], at: &str) {
+    let cap = |a: Act| {
+        let l = app.ctx.keys.label(a);
+        l[..1].to_uppercase() + &l[1..]
+    };
+    let mut want: Vec<String> = keys.iter().map(|(k, w)| format!("{k}: {w}")).collect();
+    want.push(format!("{}: {}", cap(Act::Confirm), tr("confirm")));
+    want.push(format!("{}: {}", cap(Act::Cancel), tr("back")));
+    let row = close_up(&rows[rows.len() - 2]);
+    assert_eq!(row, as_read(&want.join(" ")), "{at}: the keys");
+}
+
+/// The choice under the cursor is in sight, and the arrows after the names say whether
+/// there are more above and below.
+fn assert_chosen(rows: &[String], names: &[String], i: usize, at: &str) {
+    let screen = rows.join("\n");
+    let (_, x) = find(rows, &format!("▸ {}", names[i]))
+        .unwrap_or_else(|| panic!("{at}: {} is not in sight\n{screen}", names[i]));
+    let list: Vec<String> = rows
+        .iter()
+        .map(|r| r.chars().skip(x + 2).collect())
+        .collect();
+    let seen = |n: &String| {
+        let n = as_read(n) + " ";
+        list.iter().any(|r| r.starts_with(&n))
+    };
+    let column = x + 2 + names.iter().map(|n| n.chars().count()).max().unwrap() + 1;
+    let arrow = |a: char| rows.iter().any(|r| r.chars().nth(column) == Some(a));
+    let (above, below) = (names[..i].iter().all(seen), names[i..].iter().all(seen));
+    assert_eq!(arrow('▴'), !above, "{at}: above\n{screen}");
+    assert_eq!(arrow('▾'), !below, "{at}: below\n{screen}");
+}
+
+/// On the pictures themselves, at every size: the keys whole, each part of the look with all
+/// its options, each class and origin reached and read to its last word, and a point put on
+/// each attribute.
+#[test]
+fn every_choice_can_be_reached_and_read() {
+    for (l, lang) in ["en", "it"].into_iter().enumerate() {
+        let mut app = story_in(lang);
+        app.ctx.enter_lang();
+        let c = app.ctx.content.clone();
+        let choose = (tr("Up and Down"), tr("choose"));
+        let change = (tr("Left and Right"), tr("change"));
+        let each = |app: &App, step: &str, check: &dyn Fn(&[String], &str)| {
+            for size in sizes() {
+                check(&read(app, size), &format!("{lang} {size:?} {step}"));
+            }
+        };
+        let next = |app: &mut App, i: usize| {
+            enter(app);
+            read_on(app);
+            assert_eq!(asks(app), QUESTIONS[i][l]);
+        };
+
+        assert_eq!(asks(&app), QUESTIONS[0][l]);
+        each(&app, "name", &|rows, at| {
+            assert_keys(&app, rows, &[(tr("Backspace"), tr("delete"))], at);
+        });
+
+        next(&mut app, 1);
+        let mut parts: Vec<&str> = Vec::new();
+        for a in &c.appearances {
+            if !parts.contains(&a.part.as_str()) {
+                parts.push(&a.part);
+            }
+        }
+        for part in &parts {
+            let title = match *part {
+                "hair" => tr("Hair"),
+                "skin" => tr("Skin"),
+                "tunic" => tr("Tunic"),
+                p => panic!("{p} has no name"),
+            };
+            for a in c.appearances.iter().filter(|a| a.part == *part) {
+                each(&app, "look", &|rows, at| {
+                    assert_keys(&app, rows, &[choose, change], at);
+                    let screen = rows.join("\n");
+                    let (y, _) = find(rows, &format!("▸ {title}"))
+                        .unwrap_or_else(|| panic!("{at}: {title}\n{screen}"));
+                    let option = format!("◂ {} ▸", a.name);
+                    assert!(
+                        on_a_row(&rows[y + 1..y + 2], &option),
+                        "{at}: {option}\n{screen}"
+                    );
+                });
+                app.press(Act::Right);
+            }
+            app.press(Act::Down);
+        }
+
+        next(&mut app, 2);
+        let names: Vec<String> = c.classes.iter().map(|k| k.name.clone()).collect();
+        let mut reached = Vec::new();
+        for _ in 0..names.len() {
+            let rows = read(&app, MIN_SIZE);
+            let i = (0..names.len())
+                .find(|&i| find(&rows, &format!("▸ {}", names[i])).is_some())
+                .unwrap_or_else(|| panic!("{lang} class\n{}", rows.join("\n")));
+            reached.push(i);
+            let class = &c.classes[i];
+            each(&app, "class", &|rows, at| {
+                assert_keys(&app, rows, &[choose], at);
+                assert_chosen(rows, &names, i, at);
+                assert_told(rows, &class.role, at);
+                assert_told(rows, &class.description, at);
+                for a in Attr::ALL {
+                    let row = format!("{} {} {}", a.long(), class.base.get(a), a.brief());
+                    assert!(on_a_row(rows, &row), "{at}: {row}\n{}", rows.join("\n"));
+                }
+            });
+            app.press(Act::Down);
+        }
+        reached.sort_unstable();
+        assert_eq!(reached, (0..names.len()).collect::<Vec<_>>(), "{lang}");
+        let class = &c.classes[c.classes.iter().position(|k| k.id == "warrior").unwrap()];
+        while find(&read(&app, MIN_SIZE), &format!("▸ {}", class.name)).is_none() {
+            app.press(Act::Down);
+        }
+
+        next(&mut app, 3);
+        let names: Vec<String> = c.backgrounds.iter().map(|b| b.name.clone()).collect();
+        for (i, b) in c.backgrounds.iter().enumerate() {
+            let stats = GameState::hero_base(class.base, b.bonus, Stats::default());
+            each(&app, "origin", &|rows, at| {
+                assert_keys(&app, rows, &[choose], at);
+                assert_chosen(rows, &names, i, at);
+                assert_told(rows, &b.description, at);
+                for a in Attr::ALL {
+                    let plus = match b.bonus.get(a) {
+                        0 => String::new(),
+                        n => format!("{n:+} "),
+                    };
+                    let row = format!("{} {} {plus}{}", a.long(), stats.get(a), a.brief());
+                    assert!(on_a_row(rows, &row), "{at}: {row}\n{}", rows.join("\n"));
+                }
+            });
+            app.press(Act::Down);
+        }
+
+        next(&mut app, 4);
+        let stats = class.base + c.backgrounds[0].bonus;
+        for a in Attr::ALL {
+            // The point goes to the attribute under the cursor, on its own row.
+            app.press(Act::Right);
+            each(&app, "points", &|rows, at| {
+                assert_keys(&app, rows, &[choose, change], at);
+                let (name, v) = (a.long(), stats.get(a) + 1);
+                let row = format!("▸ {name} {v} +1 - + {}", a.brief());
+                assert!(on_a_row(rows, &row), "{at}: {row}\n{}", rows.join("\n"));
+            });
+            app.press(Act::Left);
+            app.press(Act::Down);
+        }
+
+        next(&mut app, 5);
+        for i in 0..2 {
+            each(&app, "summary", &|rows, at| {
+                assert_keys(&app, rows, &[choose], at);
+                let answers = [tr("Yes, that's me."), tr("I want to change something.")];
+                assert!(on_a_row(rows, &format!("▸ {}", answers[i])), "{at}");
+                assert!(on_a_row(rows, answers[1 - i]), "{at}");
+                for a in Attr::ALL {
+                    let row = format!("{} {} {}", a.long(), stats.get(a), a.brief());
+                    assert!(on_a_row(rows, &row), "{at}: {row}\n{}", rows.join("\n"));
+                }
+            });
+            app.press(Act::Down);
+        }
+    }
+}
+
+/// With more classes and origins than any screen has room for, the list scrolls to keep the
+/// one under the cursor in sight.
+#[test]
+fn a_list_too_long_for_the_screen_scrolls() {
+    let mut app = alone("en");
+    let c = &mut app.ctx.content;
+    let many = |i: usize| char::from(b'A' + i as u8);
+    c.classes = (0..26)
+        .map(|i| {
+            let mut k = c.classes[i % c.classes.len()].clone();
+            k.name = format!("Class {}", many(i));
+            k
+        })
+        .collect();
+    c.backgrounds = (0..26)
+        .map(|i| {
+            let mut b = c.backgrounds[i % c.backgrounds.len()].clone();
+            b.name = format!("Origin {}", many(i));
+            b
+        })
+        .collect();
+    let c = c.clone();
+    let classes: Vec<String> = c.classes.iter().map(|k| k.name.clone()).collect();
+    let origins: Vec<String> = c.backgrounds.iter().map(|b| b.name.clone()).collect();
+    enter(&mut app);
+    enter(&mut app);
+    for names in [classes, origins] {
+        for i in 0..names.len() {
+            for size in sizes() {
+                assert_chosen(&read(&app, size), &names, i, &format!("{size:?}"));
+            }
+            app.press(Act::Down);
+        }
+        enter(&mut app);
+    }
+}
+
+#[test]
+fn what_an_attribute_does_is_told_in_italian_too() {
+    let told = |lang: &str| {
+        ctx(lang).enter_lang();
+        Attr::ALL.map(|a| a.brief())
+    };
+    for (en, it) in told("en").into_iter().zip(told("it")) {
+        assert_ne!(en, it, "translated");
+    }
 }
 
 /// The hero as drawn on the page: its pixels, without the background, the words and the

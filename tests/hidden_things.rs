@@ -9,9 +9,15 @@ use code2quest::app::App;
 use code2quest::input::Act;
 use player::*;
 
-/// The game as this condition wants it: a quest under way, whoever gives it.
+/// The game as this condition wants it: something that has happened, or a quest under way,
+/// whoever gives it.
 fn as_asked(app: &mut App, when: &[String]) {
     for w in when {
+        if let Some(flag) = w.strip_prefix("flag:") {
+            let g = &mut app.session.as_mut().unwrap().g;
+            g.flags.insert(flag.into());
+            continue;
+        }
         let quest = (w.strip_prefix("quest:")).and_then(|w| w.strip_suffix("=active"));
         let quest = quest.unwrap_or_else(|| panic!("how is {w} set?"));
         let giver = app.ctx.content.quests[quest].giver.clone();

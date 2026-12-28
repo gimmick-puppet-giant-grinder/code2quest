@@ -11,7 +11,14 @@ What changed in each version, as a player sees it.
 - **The lighthouse.** The rooms are arranged again, the stairs meet from one floor to the next, and Grandpa's door is at the top. The night of the green light starts like any other.
 - **The headland.** Longer and cleaner cliffs, and a wide stair up to the lighthouse.
 - **Things that answer.** Trees, rocks, fences and most furniture keep quiet now. What answers has something to tell you, to give you or to do.
-- **Your saves.** Games from 0.1.3.1 go on where you left them.
+- **Making your hero.** Each choice has a screen of its own, with a summary at the end, and Esc always takes you back to the one before. The question over the classes is now "Who did you want to be when you grew up?", and the classes and the origins are told in new words. Your class no longer changes your hair.
+- **How to play.** Every new game starts with a card that shows the keys, and you can read it again from the menu.
+- **Settings.** They are in three sections: the game, audio and graphics, and the controls, with every key in sight at once.
+- **Time.** The world stands still while the game is closed.
+- **Thornwick's rooms.** Windows and chimneys are drawn anew, four homes have colours of their own, and the empty house has a wall between the kitchen and the bedroom.
+- **What blocks the way.** Indoors, what stops you now shows it. You can walk over the small stools, and read a table over its chair.
+- **Hidden on the Coast.** Two things you could see and not take can be taken now.
+- **Your saves.** Games from 0.1.3.1 go on where you left them. Starting a new game replaces your autosave only when the new hero is on the map, so you can look at the hero screens and go back.
 
 ## 0.1.3.1 (2026-12-26)
 

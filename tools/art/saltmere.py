@@ -23,6 +23,7 @@ import os
 import scenery
 from buildings import DARKER, LIGHTER, glass
 from common import ROOT, bayer, grid, sprite_text
+from keep import rug_study
 
 OUT = 'assets/sprites/tiles/saltmere.sprite'
 TW, TH = 13, 10                    # the round room in tiles
@@ -1160,7 +1161,7 @@ def covered_body():
     return [[BLANKET.get(c, '.') for c in r] for r in COVERED]
 
 
-# ---- the floors, one kind for each storey -----------------------------
+# ---- the floors, one kind for each storey, the low partition and the wall by Gran's bed --------
 
 FLOOR_KEYS = {
     'flag': ('floor_stone', dict(zip('W54', '443'))),     # the kitchen: dark flagstones
@@ -1199,6 +1200,88 @@ def floors():
     return out
 
 
+def partition(kind):
+    """A partition as high as a person's waist, 16x24, standing on its cell: `v` runs away from the
+    viewer and shows only its cap; `v_s` is the near end of a `v`."""
+    g = grid(16, 24)
+    for y in range(24):
+        for x in range(3, 14):                                        # the cap, then its side falling to the floor
+            front = kind == 'v_s' and y > 11
+            edge = x in (3, 13) or (kind == 'v_s' and (y == 23 or (y == 11 and x < 10)))
+            if front:
+                c = 'u' if y == 22 or x > 9 else 'n' if x == 4 else 'U'
+            else:
+                c = 'X' if x < 6 else 'n' if x < 9 else 'm' if x == 9 else 'u' if (y % 6) == 5 else 'U'
+            g[y][x] = 'm' if edge else c
+    return g
+
+
+BED_X, BED_Y = 8, 56                                                  # where the wall by Gran's bed lies on the floor's pixels
+
+
+def bed_face(x, y, rim, end, f):
+    """The face of the wall by the bed at (x, y): the round wall's own plaster, with its grain, dithered
+    into shade by the corner as the round wall is where it turns away."""
+    if y == 7 or x - rim < 3 + bayer(x, y) * 13:
+        return f['shade']
+    return f['shade'] if speck(x + 72, y + 5, 7) > .97 else f['upper']
+
+
+def bed_wall():
+    """The wall by Gran's bed, 64x24, standing on cell (2, 4) of her room and reaching from the round
+    wall to the end of cell 3. Its left end is cut along the light rim of the round wall, so the two
+    meet with no gap: the smooth grey top runs into the rim, and an ink line closes the corner below
+    it. Under the top the face is the
+    round wall's plaster, down to its foot on the floor."""
+    f = FLOORS['sleep']
+    whole = ring('sleep')
+    g = grid(64, 24)
+    x0, y0, end = BED_X, BED_Y, 55
+    for y in range(24):
+        rim = max(x for x in range(24) if whole[y0 + y][x] == '5') + 1 - x0
+        for x in range(rim, end + 1):
+            if y in (0, 6, 23) or x == end or (x == rim and y > 6):
+                c = 'm'
+            elif y < 6:
+                c = '5' if y == 1 else '3' if y == 5 else '4'
+            else:
+                c = bed_face(x, y, rim, end, f)
+            g[y][x] = c
+    return g
+
+
+def rug_book():
+    """The rug of the reading corner, 32x16: the study's border and fringe, and a plain teal middle with
+    a few gold stitches, like the large rug of the room."""
+    g = rug_study()
+    for y in range(5, 11):
+        for x in range(6, 26):
+            edge = y in (5, 10) or x in (6, 25)
+            g[y][x] = 'u' if edge else 'Y' if (x, y) in ((9, 8), (10, 8), (15, 7), (16, 7), (21, 8), (22, 8)) else 't'
+    return g
+
+
+def armchair_side():
+    """The red armchair seen from the side, 16x16: its back on the left, its seat to the right."""
+    return [list(r) for r in (
+        '................',
+        '..mmmmm.........',
+        '.mUqqqUm........',
+        '.mqRRRRrm.......',
+        '.mqRRRRrmmmmmm..',
+        '.mqRRRRrqqqqqNm.',
+        '.mqRRRRrrrrrrrm.',
+        '.mqRRRRrNqqNNNm.',
+        '.mNRRRRrNNNNNNm.',
+        '.mqqqqqqqqqqqNNm',
+        '.mqRRRRRRRRRRNrm',
+        '.mNRRRRRRRRRRrrm',
+        '.mUUUUUUUUUUUuum',
+        '..mUmmmmmmmmmum.',
+        '..mum.......mum.',
+        '...m.........m..')]
+
+
 def desk_hutch(dusty=False):
     """A writing desk against the wall, 16x24: the town's desk with a row of pigeonholes on its back."""
     g = grid(16, 24)
@@ -1224,8 +1307,19 @@ def sprites():
     out.append((OUT, sprite_text('lh_desk_dusty', 16, 24, [('base', desk_hutch(True))], "The grandfather's desk, dust on its shelf.")))
     for kind, frames in floors():
         out.append((OUT, sprite_text(f'lh_floor_{kind}', 16, 16, frames, 'A floor of the lighthouse (tools/art/saltmere.py).')))
+    for kind in ('v', 'v_s'):
+        out.append((OUT, sprite_text(f'lh_part_{kind}', 16, 24, [('base', partition(kind))], 'The low partition inside the lighthouse.')))
+    out.append((OUT, sprite_text('lh_wall_bed', 64, 24, [('base', bed_wall())], "The wall by Gran's bed, starting from the round wall.")))
+    for k, part in zip('lr', (0, 16)):
+        out.append((OUT, sprite_text(f'lh_rug_book_{k}', 16, 16, [('base', [r[part:part + 16] for r in rug_book()])], 'The rug of the reading corner, half of it.')))
+    out.append((OUT, sprite_text('armchair_side_r', 16, 16, [('base', armchair_side())], 'The red armchair from the side, its back on the left.')))
     for floor in FLOORS:
         whole = [a[:] for g in ring_pieces(floor, door=floor == 'living') for a in g]
+        if floor == 'sleep':                                          # the wall by the bed covers its own corner
+            for y, r in enumerate(bed_wall()):
+                for x, c in enumerate(r):
+                    if c != '.':
+                        whole[BED_Y + y][BED_X + x] = '.'
         # The back wall stands on row 2, on the blocking cells 3 and 9, so the furniture of that row
         # is drawn over it; what falls below row 2 stays with the near band.
         left = [['.'] * 32 + r[:144] for r in whole[:48]]

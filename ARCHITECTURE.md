@@ -98,7 +98,7 @@ The rules never read a text: they compare ids (a shop's `keeper`, a faction's `k
 
 Most of the living world runs once per game day, in `GameState::pass_days`. For each day that began since it last ran (at most seven, so a long jump stays bounded) it lets memories fade and gossip spread, runs one day of the faction simulation, and tries to start one regional event whose conditions hold. Each step draws from its own random stream derived from the seed and the day, so the same seed and the same days give the same world, whatever else happened in between.
 
-Offline progression uses the same step. Loading a save advances the clock by one game day per eight hours of real time away, up to the player's limit, and the next frame catches up day by day. Only the number of days depends on the real clock.
+Nothing moves while the game is closed. Loading a save puts the clock back where it was, however long the player has been away, so the world never depends on the real clock.
 
 Prices are a pure function of the world: `WorldState::prices` combines the keeper's faction stores, the events going on and the party's standing, and both the shop screen and `GameState::buy`/`sell` use it, so what you see is what you pay.
 

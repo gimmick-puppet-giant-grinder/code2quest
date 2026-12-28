@@ -34,7 +34,7 @@ const OLD_DOWN: &str = "stairs_wood_down";
 /// Furniture along the wall that stands past the rug of the stairs up, in the lighthouse.
 const BESIDE: [(&str, Cell, &str); 2] = [
     ("lighthouse", (5, 2), "woodpile"),
-    ("lighthouse_gran", (5, 2), "shelf_pantry_floor"),
+    ("lighthouse_gran", (5, 2), "lh_shelf_pantry_floor"),
 ];
 
 type Cell = (i32, i32);

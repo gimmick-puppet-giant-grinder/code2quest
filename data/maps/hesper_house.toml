@@ -13,9 +13,9 @@ grid = '''
 ################
 ##&o#########OO#
 #w;;hpK#d.ce..Q#
-#;;;;gN#..DE...#
-#;;;;gf#.1223..#
-#;;;;;;;.7889..#
+#;;;;;;#..DE...#
+#;;gNk;#.1223..#
+#;;;f;;;.7889..#
 #m;;;;;;.......#
 #a;;;;;#.......#
 ###_############
@@ -23,31 +23,32 @@ grid = '''
 
 [legend]
 "#" = "wall_wood"
-"&" = "hearth"
+"&" = "hearth_inn"
 "." = "floor_wood"
-"1" = "carpet_nw"
-"2" = "carpet_n"
-"3" = "carpet_ne"
-"7" = "carpet_sw"
-"8" = "carpet_s"
-"9" = "carpet_se"
+"1" = "carpet_blue_nw"
+"2" = "carpet_blue_n"
+"3" = "carpet_blue_ne"
+"7" = "carpet_blue_sw"
+"8" = "carpet_blue_s"
+"9" = "carpet_blue_se"
 ";" = "floor_tile"
-"D" = "bed_double_sw"
-"E" = "bed_double_se"
+"D" = "bed_double_blue_sw"
+"E" = "bed_double_blue_se"
 "K" = "sacks"
 "N" = "table_long_n"
 "O" = "window_stars"
 "Q" = "cradle_wood"
 "_" = "rug"
 "a" = "barrel"
-"c" = "bed_double_nw"
+"c" = "bed_double_blue_nw"
 "d" = "dresser_low"
-"e" = "bed_double_ne"
+"e" = "bed_double_blue_ne"
 "f" = "table_long_s"
 "g" = "chair_side_r"
 "h" = "shelf_crockery_floor"
+"k" = "chair_side_l"
 "m" = "basket"
-"o" = "window"
+"o" = "window_inn"
 "p" = "shelf_pantry_floor"
 "w" = "woodpile"
 

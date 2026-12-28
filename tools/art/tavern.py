@@ -50,10 +50,10 @@ def counter_register():
 
 def nightstand_wall():
     g = grid(16, 24)
-    box(g, 2, 12, 5, 3, 7)
-    rect(g, 3, 9, 9, 12, 'U'); rect(g, 3, 12, 9, 12, 'u')
-    put(g, 6, 10, 'Y'); put(g, 7, 10, 'Y')
-    rows_at(g, 6, 2, ['.W.', '.x.', 'YYy'])
+    box(g, 1, 13, 7, 3, 9)
+    rect(g, 2, 11, 10, 17, 'U'); rect(g, 2, 14, 10, 14, 'u'); rect(g, 2, 17, 10, 17, 'u')
+    put(g, 6, 12, 'Y'); put(g, 6, 15, 'Y')
+    rows_at(g, 6, 4, ['.W.', '.x.', 'YYy'])
     return ink(g)
 
 
