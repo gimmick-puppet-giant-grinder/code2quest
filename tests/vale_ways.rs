@@ -12,7 +12,14 @@ type Cell = (i32, i32);
 /// On the Vale with nothing left to happen on the way.
 fn on_the_vale(dir: &TempDir) -> App {
     let mut app = new_game(dir);
-    let flags = ["farewell", "night_passed", "thornwick_done", "keeper_down"];
+    // Nilo met too, or Mira stops the party at the south gate.
+    let flags = [
+        "farewell",
+        "night_passed",
+        "thornwick_done",
+        "keeper_down",
+        "nilo_met_after",
+    ];
     let g = &mut app.session.as_mut().unwrap().g;
     g.flags.extend(flags.map(String::from));
     app
@@ -47,7 +54,8 @@ fn thornwick_is_entered_from_every_free_cell_beside_it() {
         }
     }
     assert_eq!(tried, 12);
-    leave_by(&mut app, (45, 57), Act::Down);
+    // The way back starts from the last row of the village.
+    leave_by(&mut app, (45, 59), Act::Down);
     assert_eq!((map_id(&app), pos(&app)), ("vale", (66, 77)));
 }
 

@@ -18,6 +18,7 @@ use crate::render::sprite::Frame;
 use crate::render::{Art, Canvas, DrawOpts, Look, Palette, Rgb, Sprite};
 use crate::ui::INK;
 use std::cell::{Cell, OnceCell};
+use std::collections::HashSet;
 
 pub const TILE: i32 = crate::field::TILE;
 /// A quarter of a cell: the ground is painted in squares this wide.
@@ -27,6 +28,11 @@ const HALF: i32 = TILE / 2;
 /// pixels (the light comes from the top left). It starts on the line where the wall meets the
 /// ground and never comes down past it, so nothing dark lies before the front.
 pub const BUILDING_SHADOW: i32 = 8;
+
+/// In a village, how many rows of ground before the front of a building stay lit whatever stands
+/// beside it, and how wide a sprite is to count as one: nets, racks and oars are narrower.
+const LIT_FRONT: i32 = 5;
+const BUILDING_WIDTH: usize = 40;
 
 /// The furthest the shadow of a piece of furniture falls, right and down.
 const FURNITURE_SHADOW: (i32, i32) = (8, 5);
@@ -1967,6 +1973,8 @@ impl<'a> Painter<'a> {
     /// shadow, the ones the sprite covers included (the sprite is drawn over them later).
     /// Outdoors none of it lies under the sprite's own foot, column by column, not even where a
     /// part of the front stands nearer than the rest.
+    /// In a village it does not fall on the ground just before another building's front either
+    /// (`LIT_FRONT`).
     /// A shadow does not fall on water (tiles with `water`): the sea beside a tall lighthouse
     /// stays its own colour, by day and at night.
     fn building_shadows(
@@ -1981,6 +1989,9 @@ impl<'a> Painter<'a> {
         }
         let (x0, y0, x1, y1) = win;
         let (below, side) = self.reach();
+        let mut casters = Vec::new();
+        // The ground just before each building of a village, in canvas pixels.
+        let mut lit = HashSet::new();
         for ty in (y0 - 1)..=(y1 + below) {
             for tx in (x0 - 1 - side)..=(x1 + side) {
                 let Some(idx) = self.tile(tx, ty) else {
@@ -1995,9 +2006,8 @@ impl<'a> Painter<'a> {
                 };
                 let frame = self.pick(sp, tx, ty);
                 let (mid, feet) = self.stand(d, tx, ty);
-                let (sx, sy) = building_shadow(self.field.kind, sp.height);
-                let left = mid - sp.width as i32 / 2 - cam_x + sx;
-                let top = feet - sp.height as i32 - cam_y + sy;
+                let left = mid - sp.width as i32 / 2 - cam_x;
+                let top = feet - sp.height as i32 - cam_y;
                 // The foot of each column of the sprite: outdoors the ground below it stays lit.
                 let foot: Vec<Option<usize>> = (0..sp.width)
                     .map(|x| {
@@ -2006,20 +2016,31 @@ impl<'a> Painter<'a> {
                             .find(|&y| sp.pixel(frame, x, y).is_some())
                     })
                     .collect();
-                let before = |x: usize, y: usize| {
-                    let under = foot.get(x + sx as usize).copied().flatten();
-                    sy == 0 && under.is_some_and(|f| y > f)
-                };
-                for y in 0..sp.height {
-                    for x in 0..sp.width {
-                        if before(x, y) {
-                            continue;
-                        }
-                        let (px, py) = (left + x as i32, top + y as i32);
-                        let cell = ((px + cam_x).div_euclid(TILE), (py + cam_y).div_euclid(TILE));
-                        if sp.pixel(frame, x, y).is_some() && !self.water(cell.0, cell.1) {
-                            shade(px, py);
-                        }
+                if self.field.kind == MapKind::Town && sp.width >= BUILDING_WIDTH {
+                    for (x, f) in foot.iter().enumerate() {
+                        let Some(f) = f else { continue };
+                        let ground = top + *f as i32 + 1;
+                        lit.extend((ground..ground + LIT_FRONT).map(|y| (left + x as i32, y)));
+                    }
+                }
+                casters.push((sp, frame, left, top, foot));
+            }
+        }
+        for (sp, frame, left, top, foot) in casters {
+            let (sx, sy) = building_shadow(self.field.kind, sp.height);
+            let before = |x: usize, y: usize| {
+                let under = foot.get(x + sx as usize).copied().flatten();
+                sy == 0 && under.is_some_and(|f| y > f)
+            };
+            for y in 0..sp.height {
+                for x in 0..sp.width {
+                    if before(x, y) || sp.pixel(frame, x, y).is_none() {
+                        continue;
+                    }
+                    let (px, py) = (left + sx + x as i32, top + sy + y as i32);
+                    let cell = ((px + cam_x).div_euclid(TILE), (py + cam_y).div_euclid(TILE));
+                    if !lit.contains(&(px, py)) && !self.water(cell.0, cell.1) {
+                        shade(px, py);
                     }
                 }
             }
