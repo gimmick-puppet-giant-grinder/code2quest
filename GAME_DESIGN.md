@@ -80,7 +80,7 @@ Magic is written, not learned from a list. There are twelve First Runes (IGNIS, 
 - **Breakables.** Some crates and barrels in the open can be broken, once. What they held is yours and the way is clear.
 - **Economy.** Shops price goods by their keeper's faction: low stores make goods dear, full stores make them cheap, events push prices up or down, and good standing gets you a discount. Travelling traders keep list prices. The shop window says when prices are up or down.
 - **Bounties.** Some events come with a bounty, offered by the person they affect while the event lasts: break up the raiders, scatter the pack, bring bitterroot for the blight. Finishing a bounty ends the event early and raises your standing. Bounties come back when their event does. The people who offered them are set aside for now, so none can be taken today.
-- **While you are away.** When you load a save, the valley moves on by one game day for every eight hours of real time, up to a limit you choose in Settings (off, 1, 3 or 7 days, default 3). Gossip spreads, factions trade and events come and go; your party does not change.
+- **While you are away.** The world stands still while the game is closed. Load a save after an hour or after a month, and you find the same day, the same hour and the same news.
 
 ## The optional model
 
@@ -101,7 +101,7 @@ With a local model running (Ollama with `qwen2.5:3b` by default), NPCs get extra
 
 ### Phase 4, living world
 
-Done: NPC schedules, persistent memories, information spreading through gossip, relationships that change with events, a daily faction simulation (stores, strength, trade, standing, a warband that breaks up when its leader falls), regional events with consequences, prices that follow them, world history in the chronicle, legends told by the model when it is available, and bounded offline progression.
+Done: NPC schedules, persistent memories, information spreading through gossip, relationships that change with events, a daily faction simulation (stores, strength, trade, standing, a warband that breaks up when its leader falls), regional events with consequences, prices that follow them, world history in the chronicle, and legends told by the model when it is available.
 
 To do: diplomacy between factions (alliances, wars, changes of leadership, factions splitting or taking land), caravans and trade routes between towns, and a world larger than one valley to simulate at regional and background level.
 

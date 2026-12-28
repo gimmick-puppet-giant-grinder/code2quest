@@ -1,32 +1,29 @@
-//! The controls screen, opened from the settings: every action with its keys, changed one
+//! The controls, one of the sections of the settings: every action with its keys, changed one
 //! key at a time. Nothing counts until Apply, which saves the keys with the settings; Reset
 //! brings back the default keys, to apply in turn.
 //!
-//! A key taken from another action swaps places: that action gets the key it replaces. An
-//! action the game cannot be played without (walking, confirm, back, menu) never loses its
-//! last key, so a change that would leave it with none is refused.
+//! A key another action already has is taken from it only after asking: that action gets the
+//! key it replaces. An action the game cannot be played without (walking, confirm, back,
+//! menu) never loses its last key, so a change that would leave it with none is refused.
 
 use super::kit::{CARD, CARD_HI, EDGE, cap, key_cap, on, style};
-use super::menu::PILL;
+use super::options::{TABLE, band, button, hit};
 use super::{App, Flow};
 use crate::input::{Act, Keymap, MAX_KEYS, display, key_name};
 use crate::key::{KeyCode, KeyEvent};
 use crate::lang::{tr, trf};
-use crate::render::Canvas;
-use crate::render::png::{CH, CW};
-use crate::ui::icons::Icon;
-use crate::ui::{self, DIM, GOLD, GREEN, LEMON, PANEL, RED, TEXT};
+use crate::ui::{GREEN, LEMON, RED, TEXT};
 use ratatui::buffer::Buffer;
 use ratatui::layout::Rect;
 
-/// Rows: every action, then Reset and Apply.
+/// Rows: every action, then Reset and, when there is something to apply, Apply.
 const ACTS: usize = crate::input::ACTS;
 const RESET: usize = ACTS;
 const APPLY: usize = ACTS + 1;
-const ROWS: usize = ACTS + 2;
 
-/// The width of the page drawn from the title, and the narrowest the panel gets.
-const PAGE_W: u16 = 110;
+/// The narrowest a place for a key gets: Backspace, drawn as a key.
+const KEY_MIN: u16 = 12;
+/// The narrowest the table gets.
 const PANEL_MIN: u16 = 72;
 
 /// What an action does, in the line under the list.
@@ -79,31 +76,41 @@ pub fn act_label(a: Act) -> &'static str {
     }
 }
 
+/// What the page asks before going on.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub enum Ask {
+    /// Leaving with changes: apply them, drop them, or stay.
+    Leave,
+    /// Whether to bring back the default keys.
+    Reset,
+    /// Whether to take the key `name` from `other`.
+    Take { name: String, other: Act },
+}
+
 pub struct Controls {
     /// The keys as changed so far.
     draft: Keymap,
-    cursor: usize,
-    /// Which of the action's keys: one past the last is the free place for one more.
+    /// The action whose key is being changed, and which of its keys: one past the last is the
+    /// free place for one more.
+    act: usize,
     slot: usize,
     /// Waiting for the key to put in the chosen place.
     listening: bool,
     /// What the last change did, and whether it was refused.
     note: Option<(String, bool)>,
-    /// Back was pressed once with changes not applied: once more leaves without them.
-    leaving: bool,
-    pub full_screen: bool,
+    /// What it asks, and the answer under the cursor.
+    ask: Option<(Ask, usize)>,
 }
 
 impl Controls {
-    pub fn new(app: &App, full_screen: bool) -> Controls {
+    pub fn new(app: &App) -> Controls {
         Controls {
             draft: app.ctx.keys.clone(),
-            cursor: 0,
+            act: 0,
             slot: 0,
             listening: false,
             note: None,
-            leaving: false,
-            full_screen,
+            ask: None,
         }
     }
 
@@ -125,135 +132,230 @@ impl Controls {
         self.listening
     }
 
-    fn act(&self) -> Option<Act> {
-        Act::all().nth(self.cursor)
+    pub fn ask(&self) -> Option<&Ask> {
+        self.ask.as_ref().map(|(a, _)| a)
+    }
+
+    pub(super) fn ask_about(&mut self, ask: Ask) {
+        // The safe answer is the one under the cursor, but for a swap the player just made.
+        let at = match ask {
+            Ask::Reset => 1,
+            _ => 0,
+        };
+        self.ask = Some((ask, at));
+    }
+
+    /// How many rows there are to choose from: Apply is one only with changes to apply.
+    pub(super) fn rows(&self, app: &App) -> usize {
+        ACTS + 1 + usize::from(self.changed(app))
     }
 
     /// The last place on the row: the free one if the action has room for one more key.
-    fn last_slot(&self) -> usize {
-        self.act()
+    fn last_slot(&self, row: usize) -> usize {
+        Act::all()
+            .nth(row)
             .map_or(0, |a| self.draft.keys(a).len().min(MAX_KEYS - 1))
     }
 
-    pub fn key(&mut self, app: &mut App, act: Option<Act>, key: &KeyEvent) -> Flow {
-        if self.listening {
-            self.listening = false;
-            match key.code {
-                KeyCode::Esc => self.note = None,
-                code => match key_name(code) {
-                    Some(name) => self.bind(name),
-                    None => self.note = Some((tr("That key cannot be used.").into(), true)),
-                },
-            }
-            return Flow::Stay;
-        }
-        if !matches!(act, Some(Act::Cancel)) {
-            self.leaving = false;
-        }
+    pub(super) fn keep_slot(&mut self, row: Option<usize>) {
+        self.slot = self.slot.min(self.last_slot(row.unwrap_or(0)));
+    }
+
+    /// A key on row `row` of the table.
+    pub(super) fn key(&mut self, app: &mut App, row: usize, act: Option<Act>, key: &KeyEvent) {
+        self.act = row;
         if key.code == KeyCode::Delete {
             self.clear();
-            return Flow::Stay;
+            return;
         }
         match act {
-            Some(Act::Up) => {
-                self.cursor = (self.cursor + ROWS - 1) % ROWS;
-                self.slot = self.slot.min(self.last_slot());
-            }
-            Some(Act::Down) => {
-                self.cursor = (self.cursor + 1) % ROWS;
-                self.slot = self.slot.min(self.last_slot());
-            }
             Some(Act::Left) => self.slot = self.slot.saturating_sub(1),
-            Some(Act::Right) => self.slot = (self.slot + 1).min(self.last_slot()),
-            Some(Act::Confirm) => match self.cursor {
-                RESET => self.reset(app),
+            Some(Act::Right) => self.slot = (self.slot + 1).min(self.last_slot(row)),
+            Some(Act::Confirm) => match row {
+                RESET => self.ask_about(Ask::Reset),
                 APPLY => self.apply(app),
                 _ => {
                     self.listening = true;
                     self.note = None;
                 }
             },
-            Some(Act::Cancel) => {
-                if self.changed(app) && !self.leaving {
-                    self.leaving = true;
-                    self.note = Some((
-                        trf(
-                            "Changes not applied. {key} again to leave without them.",
-                            &[("key", &cap(&app.ctx.keys.label(Act::Cancel)))],
-                        ),
-                        true,
-                    ));
-                } else {
-                    return Flow::Close;
-                }
+            _ => {}
+        }
+    }
+
+    pub(super) fn stop_listening(&mut self) {
+        self.listening = false;
+    }
+
+    /// The key pressed for the chosen place, or Esc to leave it as it was.
+    pub(super) fn listen(&mut self, key: &KeyEvent) {
+        self.listening = false;
+        match key.code {
+            KeyCode::Esc => self.note = None,
+            code => match key_name(code) {
+                Some(name) => self.bind(name),
+                None => self.note = Some((tr("That key cannot be used.").into(), true)),
+            },
+        }
+    }
+
+    /// A click on the table: on a key, to change it, or on one of the buttons. The row.
+    pub(super) fn pick(&mut self, app: &mut App, what: usize) -> usize {
+        let row = what / MAX_KEYS;
+        self.act = row;
+        match row {
+            RESET => self.ask_about(Ask::Reset),
+            APPLY if self.changed(app) => self.apply(app),
+            APPLY => {}
+            _ => {
+                self.slot = (what % MAX_KEYS).min(self.last_slot(row));
+                self.listening = true;
+                self.note = None;
             }
+        }
+        row
+    }
+
+    // ---------------------------------------------------------------- asking
+
+    /// What it asks now, the answers, and the one under the cursor.
+    pub(super) fn question(&self) -> Option<(String, Vec<&'static str>, usize)> {
+        let (ask, at) = self.ask.as_ref()?;
+        let (text, answers) = match ask {
+            Ask::Leave => (
+                tr("Some keys have changed, and they are not applied yet.").to_string(),
+                vec![tr("Apply"), tr("Drop the changes"), tr("Stay here")],
+            ),
+            Ask::Reset => (
+                tr("Bring back the keys the game started with?").to_string(),
+                vec![tr("Yes"), tr("No")],
+            ),
+            Ask::Take { name, other } => {
+                let key = cap(&display(name));
+                let vars = [("key", key.as_str()), ("other", act_label(*other))];
+                let text = if self.replaced().is_some() {
+                    trf("{key} is already a key of {other}. Swap them?", &vars)
+                } else {
+                    trf("{key} is already a key of {other}. Move it here?", &vars)
+                };
+                (text, vec![tr("Yes"), tr("No")])
+            }
+        };
+        Some((text, answers, *at))
+    }
+
+    pub(super) fn turn_answer(&mut self, down: bool) -> Flow {
+        let n = self.question().map_or(1, |(_, a, _)| a.len());
+        if let Some((_, at)) = &mut self.ask {
+            *at = (*at + if down { 1 } else { n - 1 }) % n;
+        }
+        Flow::Stay
+    }
+
+    pub(super) fn chosen_answer(&self) -> Option<usize> {
+        self.ask.as_ref().map(|(_, at)| *at)
+    }
+
+    /// The answer given, none to go back to the page as it was.
+    pub(super) fn answer(&mut self, app: &mut App, answer: Option<usize>) -> Flow {
+        let Some((ask, _)) = self.ask.take() else {
+            return Flow::Stay;
+        };
+        match (ask, answer) {
+            (Ask::Leave, Some(0)) => {
+                self.apply(app);
+                return Flow::Close;
+            }
+            (Ask::Leave, Some(1)) => return Flow::Close,
+            (Ask::Reset, Some(0)) => {
+                self.draft = app.ctx.default_keys.clone();
+                self.slot = 0;
+                self.note = Some((
+                    tr("The default keys are back. Apply to keep them.").into(),
+                    false,
+                ));
+            }
+            (Ask::Take { name, other }, Some(0)) => self.take(name, other),
             _ => {}
         }
         Flow::Stay
     }
 
-    /// Put `name` in the chosen place. A key another action has swaps with the one it
-    /// replaces; with no key replaced, the other action just loses it, unless that would
-    /// leave an action the game needs with no key at all.
+    // ---------------------------------------------------------------- the keys
+
+    /// The key now in the chosen place.
+    fn replaced(&self) -> Option<&String> {
+        self.draft.keys(Act::all().nth(self.act)?).get(self.slot)
+    }
+
+    /// Put `name` in the chosen place, asking first if another action has it.
     fn bind(&mut self, name: String) {
-        let Some(act) = self.act() else {
+        let Some(act) = Act::all().nth(self.act) else {
             return;
         };
-        let mut mine = self.draft.keys(act).to_vec();
-        if mine.contains(&name) {
-            self.note = Some((
-                trf(
-                    "{key} is already a key of {action}.",
-                    &[("key", &cap(&display(&name))), ("action", act_label(act))],
-                ),
-                false,
-            ));
-            return;
-        }
-        let old = mine.get(self.slot).cloned();
         self.note = None;
-        if let Some(other) = self.draft.owner(&name) {
-            let mut theirs = self.draft.keys(other).to_vec();
-            let at = theirs.iter().position(|k| *k == name).unwrap_or(0);
-            let key = cap(&display(&name));
-            match &old {
-                Some(o) => {
-                    theirs[at] = o.clone();
-                    self.note = Some((
-                        trf(
-                            "{key} was a key of {other}: {other} takes {old} instead.",
-                            &[
-                                ("key", &key),
-                                ("other", act_label(other)),
-                                ("old", &cap(&display(o))),
-                            ],
-                        ),
-                        false,
-                    ));
-                }
-                None if theirs.len() == 1 && other.essential() => {
-                    self.note = Some((
-                        trf(
-                            "{key} is the only key of {other}, which needs one. Put it in place of another key to swap them.",
-                            &[("key", &key), ("other", act_label(other))],
-                        ),
-                        true,
-                    ));
-                    return;
-                }
-                None => {
-                    theirs.remove(at);
-                    self.note = Some((
-                        trf(
-                            "{key} moved here from {other}.",
-                            &[("key", &key), ("other", act_label(other))],
-                        ),
-                        false,
-                    ));
-                }
+        match self.draft.owner(&name) {
+            Some(own) if own == act => {
+                self.note = Some((
+                    trf(
+                        "{key} is already a key of {action}.",
+                        &[("key", &cap(&display(&name))), ("action", act_label(act))],
+                    ),
+                    false,
+                ));
             }
-            self.draft.set(other, theirs);
+            // With no key to give back, the other action would just lose its own.
+            Some(other)
+                if self.replaced().is_none()
+                    && other.essential()
+                    && self.draft.keys(other).len() == 1 =>
+            {
+                self.note = Some((
+                    trf(
+                        "{key} is the only key of {other}, which needs one. Put it in place of another key to swap them.",
+                        &[("key", &cap(&display(&name))), ("other", act_label(other))],
+                    ),
+                    true,
+                ));
+            }
+            Some(other) => self.ask_about(Ask::Take { name, other }),
+            None => self.put(act, name),
         }
+    }
+
+    /// `name` goes from `other` to the chosen place, and the key it replaces, if there is
+    /// one, the other way.
+    fn take(&mut self, name: String, other: Act) {
+        let Some(act) = Act::all().nth(self.act) else {
+            return;
+        };
+        let mut theirs = self.draft.keys(other).to_vec();
+        let Some(at) = theirs.iter().position(|k| *k == name) else {
+            return;
+        };
+        let key = cap(&display(&name));
+        let vars = [("key", key.as_str()), ("other", act_label(other))];
+        let note = match self.replaced().cloned() {
+            Some(old) => {
+                let old_cap = cap(&display(&old));
+                theirs[at] = old;
+                trf(
+                    "{key} was a key of {other}: {other} takes {old} instead.",
+                    &[vars[0], vars[1], ("old", &old_cap)],
+                )
+            }
+            None => {
+                theirs.remove(at);
+                trf("{key} moved here from {other}.", &vars)
+            }
+        };
+        self.draft.set(other, theirs);
+        self.put(act, name);
+        self.note = Some((note, false));
+    }
+
+    fn put(&mut self, act: Act, name: String) {
+        let mut mine = self.draft.keys(act).to_vec();
         if self.slot < mine.len() {
             mine[self.slot] = name;
         } else {
@@ -264,7 +366,7 @@ impl Controls {
 
     /// Take the chosen key off, unless it is the last key of an action the game needs.
     fn clear(&mut self) {
-        let Some(act) = self.act() else {
+        let Some(act) = Act::all().nth(self.act) else {
             return;
         };
         let mut mine = self.draft.keys(act).to_vec();
@@ -283,78 +385,28 @@ impl Controls {
         }
         mine.remove(self.slot);
         self.draft.set(act, mine);
-        self.slot = self.slot.min(self.last_slot());
         self.note = None;
-    }
-
-    fn reset(&mut self, app: &App) {
-        self.draft = app.ctx.default_keys.clone();
-        self.slot = 0;
-        self.note = Some((
-            tr("The default keys are back. Apply to keep them.").into(),
-            false,
-        ));
     }
 
     fn apply(&mut self, app: &mut App) {
         let mut s = app.ctx.settings.clone();
         s.keys = self.draft.changes(&app.ctx.default_keys);
         app.set_settings(s);
-        self.leaving = false;
         self.note = Some((tr("Keys saved.").into(), false));
     }
 
-    /// A page of the menu: over the game's menu, in place of its settings page, the list of
-    /// pages still on the left; from the title, the same page in a window of its own.
-    pub fn draw(&self, app: &App, buf: &mut Buffer, area: Rect) {
-        let t = &app.ctx.theme;
-        let (page, foot, big) = if self.full_screen {
-            buf.set_style(area, t.base());
-            let frame = ui::centered(area, area.width.min(PAGE_W + 6), area.height.min(40));
-            super::menu::window(app, buf, frame, Icon::Gear, tr("Settings"));
-            let inner = Rect::new(frame.x + 1, frame.y + 1, frame.width - 2, frame.height - 2);
-            let foot_y = inner.bottom().saturating_sub(1);
-            for x in inner.x..inner.right() {
-                buf.set_string(x, foot_y.saturating_sub(1), "─", style(EDGE));
-            }
-            let page = Rect::new(
-                inner.x + 2,
-                inner.y + 1,
-                inner.width.saturating_sub(4),
-                foot_y.saturating_sub(3).saturating_sub(inner.y),
-            );
-            (page, Rect::new(page.x, foot_y, page.width, 1), false)
-        } else {
-            let place = super::menu::page_place(area);
-            buf.set_style(place.cover, on(TEXT, PANEL));
-            for y in place.cover.top()..place.cover.bottom() {
-                buf.set_string(
-                    place.cover.x,
-                    y,
-                    " ".repeat(usize::from(place.cover.width)),
-                    on(TEXT, PANEL),
-                );
-            }
-            // The line over the keys, under the list too.
-            let rule_y = place.foot.y.saturating_sub(1);
-            for x in place.cover.x..place.cover.right() {
-                buf.set_string(x, rule_y, "─", style(EDGE));
-            }
-            (place.page, place.foot, place.big)
-        };
-        let body = super::menu::page_header(
-            app,
-            buf,
-            page,
-            big,
-            (
-                Icon::Keycap,
-                tr("Controls"),
-                tr("The keys for each action. Enter to change them."),
-            ),
-        );
-        // The panel, centred in the page: the actions and their keys, what the chosen one
-        // does, the last change, and the two buttons at its foot.
+    // ---------------------------------------------------------------- drawing
+
+    /// The table, what the chosen row does or the last change did, and the two buttons, which
+    /// are always there: where the table does not fit, it scrolls. `focused`: a click works.
+    pub(super) fn draw(
+        &self,
+        app: &App,
+        buf: &mut Buffer,
+        area: Rect,
+        cursor: Option<usize>,
+        focused: bool,
+    ) {
         let label_w = Act::all()
             .map(|a| act_label(a).chars().count())
             .max()
@@ -365,49 +417,53 @@ impl Controls {
             .map(|t| t.chars().count() as u16 + 3)
             .max()
             .unwrap_or(0)
-            .max(12);
+            .max(KEY_MIN);
         let want = 2 + label_w + 4 + slot_w * MAX_KEYS as u16;
-        let panel_w = want.max(PANEL_MIN).min(body.width);
-        let panel = Rect::new(
-            body.x + (body.width - panel_w) / 2,
-            body.y,
-            panel_w,
-            body.height,
-        );
-        let val_x = panel.x + 2 + label_w + 4;
-        let mut y = panel.y;
-        for (i, act) in Act::all().enumerate() {
-            if y >= panel.bottom() {
-                return;
-            }
-            let here = i == self.cursor;
+        let w = want.max(PANEL_MIN).min(area.width);
+        let r = Rect::new(area.x, area.y, w, area.height);
+        // In a narrow window the places draw closer, so every key of an action still shows.
+        let gap = if want > r.width { 2 } else { 4 };
+        let val_x = r.x + 2 + label_w + gap;
+        let slot_w = slot_w
+            .min(r.right().saturating_sub(val_x) / MAX_KEYS as u16)
+            .max(KEY_MIN);
+        // From the foot up: the buttons, a gap, the words, a gap, the table.
+        const WORDS: u16 = 2;
+        let room = r.height.saturating_sub(WORDS + 3).min(ACTS as u16);
+        let row = cursor.unwrap_or(0).min(ACTS - 1);
+        let first = crate::ui::scroll(row, usize::from(room));
+        for (k, (i, act)) in Act::all()
+            .enumerate()
+            .skip(first)
+            .take(usize::from(room))
+            .enumerate()
+        {
+            let y = r.y + k as u16;
+            let here = cursor == Some(i);
             let bg = if here { CARD_HI } else { CARD };
-            self.row(app, buf, Rect::new(panel.x, y, panel.width, 1), here, bg);
-            buf.set_string(
-                panel.x + 2,
-                y,
-                act_label(act),
-                on(if here { LEMON } else { TEXT }, bg),
-            );
+            band(app, buf, Rect::new(r.x, y, r.width, 1), here, bg);
+            let ink = if here { LEMON } else { TEXT };
+            buf.set_string(r.x + 2, y, act_label(act), on(ink, bg));
             let keys = self.draft.keys(act);
             for j in 0..MAX_KEYS {
                 let x = val_x + j as u16 * slot_w;
-                if x + slot_w > panel.right() + 1 {
+                if x + slot_w > r.right() + 1 {
                     break;
                 }
+                let place = Rect::new(x, y, slot_w - 1, 1);
                 let chosen = here && j == self.slot;
                 let cell = if chosen { EDGE } else { bg };
                 if chosen {
-                    buf.set_style(Rect::new(x, y, slot_w - 1, 1), on(TEXT, cell));
+                    buf.set_style(place, on(TEXT, cell));
                 }
+                let words = usize::from(slot_w - 2);
                 if chosen && self.listening {
-                    buf.set_stringn(
-                        x + 1,
-                        y,
-                        tr("press a key"),
-                        usize::from(slot_w - 2),
-                        on(LEMON, cell),
-                    );
+                    // Whole even in a narrow place: what follows it waits for the key.
+                    let ask = tr("press a key");
+                    let w = ask.chars().count() as u16;
+                    let at = (x + 1).min(r.right().saturating_sub(w + 1));
+                    buf.set_string(at, y, ask, on(LEMON, cell));
+                    break;
                 } else if let Some(k) = keys.get(j) {
                     let name = cap(&display(k));
                     let w = name.chars().count() as u16 + 1;
@@ -417,91 +473,49 @@ impl Controls {
                         &key_cap(&name, cell),
                     );
                 } else if chosen {
-                    buf.set_stringn(x + 1, y, tr("add"), usize::from(slot_w - 2), on(DIM, cell));
+                    buf.set_stringn(x + 1, y, tr("add"), words, on(TEXT, cell));
                 }
-            }
-            y += 1;
-        }
-        y += 1;
-        // What the chosen row does, in a card.
-        let help = match Act::all().nth(self.cursor) {
-            Some(a) => act_help(a),
-            None if self.cursor == RESET => tr("Puts back the keys the game started with."),
-            None => tr("Keeps the keys as they are here."),
-        };
-        let lines = super::kit::wrap(help, usize::from(panel.width.saturating_sub(6)));
-        let box_h = lines.len() as u16 + 2;
-        if y + box_h <= panel.bottom() {
-            buf.set_style(Rect::new(panel.x, y, panel.width, box_h), on(TEXT, CARD));
-            app.surface.paint_fine(
-                buf,
-                Rect::new(panel.x + 1, y + 1, 2, 1),
-                &Icon::Help.canvas(CARD),
-            );
-            for (k, l) in lines.iter().enumerate() {
-                buf.set_string(panel.x + 4, y + 1 + k as u16, l, on(TEXT, CARD));
-            }
-            y += box_h + 1;
-        }
-        // The buttons, at the foot of the panel; the last change just above them.
-        let buttons_y = panel.bottom().saturating_sub(1).max(y);
-        if let Some((note, bad)) = &self.note {
-            let lines = super::kit::wrap(note, usize::from(panel.width.saturating_sub(2)));
-            let top = buttons_y.saturating_sub(1 + lines.len() as u16).max(y);
-            for (k, line) in lines.iter().enumerate() {
-                let ly = top + k as u16;
-                if ly + 1 < buttons_y {
-                    buf.set_string(panel.x + 1, ly, line, style(if *bad { RED } else { GREEN }));
+                if focused && j <= keys.len() {
+                    hit(app, place, TABLE + i * MAX_KEYS + j);
                 }
             }
         }
-        if buttons_y < panel.bottom() {
-            let mut x = panel.x;
-            for (row, text) in [(RESET, tr("Reset to defaults")), (APPLY, tr("Apply"))] {
-                let here = row == self.cursor;
-                let w = text.chars().count() as u16 + 4;
-                let bg = if here { EDGE } else { PILL };
-                buf.set_style(Rect::new(x, buttons_y, w, 1), on(TEXT, bg));
-                buf.set_string(
-                    x + 2,
-                    buttons_y,
-                    text,
-                    on(if here { LEMON } else { TEXT }, bg),
-                );
-                x += w + 2;
-            }
-            if self.changed(app) {
-                buf.set_stringn(
-                    x,
-                    buttons_y,
-                    tr("changes not applied"),
-                    usize::from(panel.right().saturating_sub(x)),
-                    style(GOLD),
-                );
-            }
+        // Where the table goes on past what shows.
+        let edge = r.right().saturating_sub(1);
+        if first > 0 {
+            buf.set_string(edge, r.y, "▴", on(TEXT, CARD));
         }
-        let k = &app.ctx.keys;
-        let items = if self.listening {
-            vec![(vec!["Esc".to_string()], tr("Cancel"))]
-        } else {
-            vec![
-                (vec![cap(&k.label(Act::Confirm))], tr("Change")),
-                (vec!["◂".to_string(), "▸".to_string()], tr("Which key")),
-                (vec![tr("Del").to_string()], tr("Remove")),
-                (vec![cap(&k.label(Act::Cancel))], tr("Back")),
-            ]
+        if first + usize::from(room) < ACTS && room > 0 {
+            buf.set_string(edge, r.y + room - 1, "▾", on(TEXT, CARD));
+        }
+        let (words, ink) = match (&self.note, cursor) {
+            (Some((n, bad)), _) => (n.as_str(), if *bad { RED } else { GREEN }),
+            (None, Some(RESET)) => (tr("Puts back the keys the game started with."), TEXT),
+            (None, Some(APPLY)) => (tr("Keeps the keys as they are here."), TEXT),
+            (None, Some(i)) => (Act::all().nth(i).map_or("", act_help), TEXT),
+            (None, None) => (
+                tr("Choose a key and press Enter to change it, or Del to remove it. Then apply."),
+                TEXT,
+            ),
         };
-        super::menu::hints(app, buf, foot, &items);
-    }
-
-    /// A row's card, with the gold mark of the chosen one.
-    fn row(&self, app: &App, buf: &mut Buffer, r: Rect, here: bool, bg: crate::render::Rgb) {
-        buf.set_style(r, on(TEXT, bg));
-        if here {
-            let mut mark = Canvas::new(CW, CH, bg);
-            mark.fill_rect(0, 0, 2, CH as i32, GOLD);
-            app.surface
-                .paint_fine(buf, Rect::new(r.x, r.y, 1, 1), &mark);
+        let y = r.y + room + 1;
+        let lines = super::kit::wrap(words, usize::from(r.width.saturating_sub(2)));
+        for (k, l) in lines.iter().take(usize::from(WORDS)).enumerate() {
+            buf.set_string(r.x + 1, y + k as u16, l, style(ink));
+        }
+        let y = (y + WORDS + 1).min(r.bottom().saturating_sub(1));
+        let mut x = r.x;
+        for (row, text) in [
+            (RESET, tr("Restore the defaults")),
+            (APPLY, tr("Apply changes")),
+        ] {
+            let place = Rect::new(x, y, text.chars().count() as u16 + 4, 1);
+            let works = row == RESET || self.changed(app);
+            button(buf, place, text, cursor == Some(row), works);
+            if focused && works {
+                hit(app, place, TABLE + row * MAX_KEYS);
+            }
+            x += place.width + 2;
         }
     }
 }

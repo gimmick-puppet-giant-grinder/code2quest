@@ -247,10 +247,13 @@ fn the_opening_makes_the_hero_inside_its_frames() {
     assert!(app.session.is_some());
     assert_eq!(frame(&app).as_deref(), Some("t_one"));
     assert!(matches!(top(&app), Mode::Talk(t) if t.full_screen()));
-    // The first line, then the name over the same frame.
+    // The first line, then the frame goes dark and the name is asked.
     next(&mut app);
+    assert!(!in_story_creator(&app), "the frame fades first");
+    through_black(&mut app);
     assert!(in_story_creator(&app), "the name is asked");
-    // Esc has nothing to go back to.
+    // Esc asks whether to go back to the title; again, and it is the name once more.
+    app.key(KeyEvent::from(KeyCode::Esc));
     app.key(KeyEvent::from(KeyCode::Esc));
     assert!(in_story_creator(&app));
     for _ in 0..4 {
@@ -260,7 +263,7 @@ fn the_opening_makes_the_hero_inside_its_frames() {
         app.key(KeyEvent::from(KeyCode::Char(c)));
     }
     app.key(KeyEvent::from(KeyCode::Enter));
-    settle(&mut app);
+    through_black(&mut app);
     assert_eq!(hero(&app).name, "Ilka");
     assert_eq!(frame(&app).as_deref(), Some("t_one"));
     assert_eq!(code2quest::app::demo::said(&app), "Ilka. A good name.");
@@ -269,19 +272,21 @@ fn the_opening_makes_the_hero_inside_its_frames() {
     assert_eq!(frame(&app).as_deref(), Some("t_two"));
     let before = hero(&app).recolor.clone();
     next(&mut app);
+    through_black(&mut app);
     assert!(in_story_creator(&app), "the look is asked");
     app.press(Act::Right);
     app.press(Act::Confirm);
-    settle(&mut app);
+    through_black(&mut app);
     assert_ne!(hero(&app).recolor, before, "the look is the hero's");
     let look = hero(&app).recolor.clone();
-    // The caption's node, then the class with its origin and talents.
+    // The caption's node, then the class, its origin, the points and who came out of it.
     assert_eq!(frame(&app).as_deref(), Some("t_two"));
     next(&mut app);
+    through_black(&mut app);
     assert!(in_story_creator(&app), "the class is asked");
     let second = app.ctx.content.classes[1].id.clone();
     app.press(Act::Down);
-    for _ in 0..3 {
+    for _ in 0..4 {
         assert!(in_story_creator(&app));
         app.press(Act::Confirm);
         settle(&mut app);
@@ -291,10 +296,9 @@ fn the_opening_makes_the_hero_inside_its_frames() {
         (h.name.as_str(), h.class.as_str()),
         ("Ilka", second.as_str())
     );
-    // The hair follows the class unless the player picked one; the rest of the look stays.
-    assert_eq!(h.recolor.len(), look.len());
-    // The last node has no frame: through black, the map shows under the box again.
-    assert_eq!(frame(&app).as_deref(), Some("t_two"), "still going dark");
+    // The class does not touch the look.
+    assert_eq!(h.recolor, look);
+    // The last node has no frame: out of the same black, the map shows under the box again.
     through_black(&mut app);
     assert_eq!(frame(&app), None);
     assert!(matches!(top(&app), Mode::Talk(t) if !t.full_screen()));
@@ -313,8 +317,9 @@ fn layers(app: &mut App, w: u32, h: u32) -> (u16, u16, Vec<Layer>) {
 fn to_hal_over_t_two(app: &mut App) {
     new_game(app);
     next(app);
+    through_black(app);
     app.key(KeyEvent::from(KeyCode::Enter));
-    settle(app);
+    through_black(app);
     next(app);
     assert_eq!(frame(app).as_deref(), Some("t_two"));
 }
@@ -420,8 +425,9 @@ fn a_caption_sits_in_the_middle_and_narration_has_no_face() {
     to_hal_over_t_two(&mut app);
     // Through the look, to the caption's node.
     next(&mut app);
+    through_black(&mut app);
     app.press(Act::Confirm);
-    settle(&mut app);
+    through_black(&mut app);
     let (cols, rows, ls) = layers(&mut app, 1920, 1080);
     let fine: Vec<_> = ls[1..].iter().map(|l| l.area).collect();
     assert_eq!(fine.len(), 2, "the words and the caption: {fine:?}");
@@ -507,18 +513,24 @@ fn a_note_waits_for_the_frames_to_end() {
     assert!(!shows(&mut app), "no note over a frame");
     // Through the name, the look and the class to the last node, which has no frame.
     next(&mut app);
+    assert!(!shows(&mut app), "nor while the screen goes dark");
+    through_black(&mut app);
     app.key(KeyEvent::from(KeyCode::Enter));
-    settle(&mut app);
+    through_black(&mut app);
     next(&mut app);
     next(&mut app);
+    through_black(&mut app);
     app.press(Act::Confirm);
-    settle(&mut app);
+    through_black(&mut app);
     next(&mut app);
-    for _ in 0..3 {
+    through_black(&mut app);
+    // The class, the origin, the points and who came out of it.
+    for _ in 0..4 {
+        assert!(in_story_creator(&app));
+        assert!(!shows(&mut app), "nor over the hero's making");
         app.press(Act::Confirm);
         settle(&mut app);
     }
-    assert!(!shows(&mut app), "nor while the screen goes dark");
     through_black(&mut app);
     assert_eq!(frame(&app), None);
     assert!(shows(&mut app), "the note shows once the map is back");

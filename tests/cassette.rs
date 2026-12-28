@@ -203,11 +203,8 @@ fn settings_are_taken_one_by_one() {
     assert_eq!(s.text_speed, base.text_speed);
     assert_eq!(s.battle_speed, "fast");
     assert_eq!(s.effects, base.effects);
-    assert_eq!(s.days_away, 7);
     // A value the game does not offer becomes the default.
-    let s = base.merged(&over(
-        json!({ "language": "xx", "text_speed": "warp", "days_away": 2 }),
-    ));
+    let s = base.merged(&over(json!({ "language": "xx", "text_speed": "warp" })));
     assert_eq!(s, base);
 
     // The language of the cassette is the game's at once.
