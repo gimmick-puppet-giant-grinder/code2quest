@@ -1048,7 +1048,7 @@ def sprites():
                               'an apple tree for the orchards, the same crown hung with red apples')),
         (ANIMALS, sprite_text('hen', 16, 16, anim(HEN0, HEN1, HEN2, HEN3, night=(HEN_SLEEP, breathe(HEN_SLEEP, 12))) + walkers.frames('hen'), 'island animals: day poses f0 f1 ..., asleep at night n0 n1 (their [anim] tables). Those that\n'
                               'move also walk (walk_down_0 .. walk_right_1, the crab only left and right), react (react_0 ..\n'
-                              'react_2) and, the gull and the crow, fly (fly_0 fly_1): from walkers.py')),
+                              'react_2) and, the gull and the crow, fly (fly_*, glide_*): from walkers.py')),
         (ANIMALS, sprite_text('cat', 16, 16, anim(CAT0, CAT1, CAT2, CAT3, night=(CAT_SLEEP, breathe(CAT_SLEEP, 13))) + walkers.frames('cat'))),
         (ANIMALS, sprite_text('crab', 16, 16, anim(CRAB0, CRAB1, CRAB2, CRAB3, night=(CRAB_SLEEP, CRAB_SLEEP2)) + walkers.frames('crab'))),
         (ANIMALS, sprite_text('gull', 16, 16, anim(GULL0, GULL1, GULL2, GULL3, night=(GULL_SLEEP, breathe(GULL_SLEEP, 12))) + walkers.frames('gull'))),

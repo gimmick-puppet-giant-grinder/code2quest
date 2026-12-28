@@ -57,8 +57,19 @@ text = ["Sul corrimano, in basso, graffi e scarabocchi."]
 [[signs]]
 text = ["Sul corrimano, in basso, graffi e scarabocchi."]
 
-[[signs]]
-text = ["Sul corrimano, in basso, graffi e scarabocchi."]
+[[chests]]
+id = "aldren_chest_sling"
+text = ["Una fionda con l'elastico rotto."]
 
-[[signs]]
-text = ["Sul corrimano, in basso, graffi e scarabocchi."]
+[[chests]]
+id = "aldren_chest_stones"
+text = ["Sassi. Tutti tondi, tutti uguali. Li ha scelti qualcuno con molta pazienza."]
+
+[[chests]]
+id = "aldren_chest_ribbon"
+blocked = ["È chiusa a chiave. La chiave è legata al manico, con un fiocco."]
+text = ["Una copertina piegata in quattro."]
+
+[[chests]]
+id = "aldren_long_chest"
+text = ["Una tovaglia per dodici persone. Ha ancora le pieghe."]

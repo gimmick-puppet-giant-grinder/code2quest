@@ -49,6 +49,8 @@ impl Stage {
 #[derive(Clone, Debug)]
 enum Beat {
     Line(Option<Speaker>, String),
+    /// A line on a quest, a main one or not.
+    Quest(String, bool),
     /// The window of something received.
     Got(Received),
     /// The node whose lines follow is shown this way.
@@ -78,6 +80,7 @@ impl From<Note> for Beat {
     fn from(n: Note) -> Beat {
         match n {
             Note::Line(l) => Beat::Line(None, l),
+            Note::Quest(l, main) => Beat::Quest(l, main),
             Note::Got(what) => Beat::Got(what),
         }
     }
@@ -217,6 +220,8 @@ pub struct Talk {
     /// The line on screen, whole, and where in it (a byte offset) the step on screen
     /// starts: a box that changes width makes its steps again from there.
     line: Option<(Option<Speaker>, String)>,
+    /// The line is on a quest, a main one or not: in its colour, beside its sign.
+    quest: Option<bool>,
     /// Something received, in its window until Confirm.
     got: Option<Received>,
     from: usize,
@@ -224,6 +229,8 @@ pub struct Talk {
     /// fill it.
     cols: Cell<usize>,
     shown: usize,
+    /// Which variation the last node with words said, for one paired with it.
+    variant: usize,
     choices: Vec<Choice>,
     cursor: usize,
     /// Waiting for a screen opened by an action to close.
@@ -254,10 +261,12 @@ impl Talk {
             src,
             beats: VecDeque::new(),
             line: None,
+            quest: None,
             got: None,
             from: 0,
             cols: Cell::new(PAGE_CHARS),
             shown: 0,
+            variant: 0,
             choices: Vec::new(),
             cursor: 0,
             resume: false,
@@ -302,6 +311,10 @@ impl Talk {
         let def = content.npcs.get(npc)?;
         let entry = def.talk.iter().find(|e| s.g.check_all(&e.when, content))?;
         let node = entry.node.clone();
+        // Before anything of it is spent.
+        if let Some(line) = super::coffin::talk_waits(&s.g, content, npc, &node) {
+            return Some(Talk::lines(vec![line]));
+        }
         // Small talk is where people bring up what they remember about you.
         let chatter = entry.when.is_empty();
         let mut t = Talk::empty(Src::Npc(npc.to_string()));
@@ -631,15 +644,22 @@ impl Talk {
             .as_ref()
             .map(|s| (s.g.hero().name.clone(), s.g.gold))
             .unwrap_or_default();
-        let variant = if node.say.is_empty() {
+        // Whoever is in the coffin by now has no part in it.
+        let missing = match (node.speaker.as_deref(), &self.src) {
+            (Some(id), _) => app.session.as_ref().is_some_and(|s| s.g.down(id)),
+            _ => false,
+        };
+        let variant = if node.say.is_empty() || missing {
             Vec::new()
         } else {
-            let i = app
-                .session
-                .as_mut()
-                .map(|s| s.ui_rng.below(node.say.len() as u32) as usize)
-                .unwrap_or(0);
-            node.say[i].clone()
+            if !node.paired {
+                self.variant = app
+                    .session
+                    .as_mut()
+                    .map(|s| s.ui_rng.below(node.say.len() as u32) as usize)
+                    .unwrap_or(0);
+            }
+            node.say.get(self.variant).cloned().unwrap_or_default()
         };
         let mut beats = vec![Beat::Stage(Stage {
             frame: node.frame.clone(),
@@ -680,6 +700,13 @@ impl Talk {
             self.show(s, &l);
             return true;
         }
+        if let Some(Beat::Quest(..)) = self.beats.front()
+            && let Some(Beat::Quest(l, main)) = self.beats.pop_front()
+        {
+            self.show(None, &l);
+            self.quest = Some(main);
+            return true;
+        }
         if let Some(Beat::Got(_)) = self.beats.front()
             && let Some(Beat::Got(what)) = self.beats.pop_front()
         {
@@ -693,6 +720,7 @@ impl Talk {
     /// on Enter.
     fn show(&mut self, speaker: Option<Speaker>, line: &str) {
         self.line = Some((speaker, line.to_string()));
+        self.quest = None;
         self.from = 0;
         self.shown = 0;
     }
@@ -750,6 +778,11 @@ impl Talk {
                     self.show(s, &l);
                     return;
                 }
+                Beat::Quest(l, main) => {
+                    self.show(None, &l);
+                    self.quest = Some(main);
+                    return;
+                }
                 Beat::Got(what) => {
                     self.got = Some(what);
                     return;
@@ -801,6 +834,8 @@ impl Talk {
                     s.g.update_quests(content);
                     s.field.refresh(&s.g, content);
                     // Quiet ones are only kept in the log.
+                    // The coffins open on the map behind the words, which come here.
+                    let speak = super::coffin::raised_here(s, app.frame, quiet);
                     let notes = if quiet {
                         s.take_messages();
                         Vec::new()
@@ -809,6 +844,10 @@ impl Talk {
                     };
                     // In the dark they wait for the picture to come back.
                     let at = usize::from(matches!(self.beats.front(), Some(Beat::Light)));
+                    for (who, line) in speak.into_iter().rev() {
+                        let speaker = self.speaker(app, Some(&who));
+                        self.beats.insert(at, Beat::Line(speaker, line));
+                    }
                     for n in notes.into_iter().rev() {
                         self.beats.insert(at, Beat::from(n));
                     }
@@ -959,12 +998,23 @@ impl Talk {
         self.got.as_ref()
     }
 
+    /// The colour of the words on screen.
+    fn ink(&self) -> crate::render::Rgb {
+        self.quest
+            .map_or(self.stage.ink(), super::view::quest_color)
+    }
+
     /// The step on screen, its lines joined with spaces, or the name of what was received.
     pub fn page(&self) -> String {
         if let Some(what) = &self.got {
             return what.title.clone();
         }
         self.step_text(self.cols.get()).replace('\n', " ")
+    }
+
+    /// How many answers wait for the player to pick one: none while it is only words.
+    pub fn answers(&self) -> usize {
+        self.choices.len()
     }
 
     /// People in the scene are walking, with the box hidden.
@@ -1047,8 +1097,9 @@ impl Talk {
             return self.close_if_done(app);
         }
         // A held frame and a fade play out whatever is pressed, and nothing pressed meanwhile
-        // counts for the next line.
-        if self.pause.is_some() {
+        // counts for the next line. Nor does what is pressed as a battle or a card closes, before
+        // the talk under it has gone on: it would skip a line nobody has seen.
+        if self.pause.is_some() || self.resume {
             return Flow::Stay;
         }
         if self.got.is_some() {
@@ -1237,6 +1288,14 @@ impl Talk {
                 );
             }
         }
+        if let Some(main) = self.quest
+            && inner.width > 26
+        {
+            let sign = super::view::quest_icon(main).canvas(ui::PANEL).scaled(2);
+            app.surface
+                .paint_fine(buf, Rect::new(inner.x + 1, inner.y, 4, 2), &sign);
+            text_area = Rect::new(inner.x + 6, inner.y, inner.width - 6, inner.height);
+        }
         if self.line.is_some() {
             // Twice the size where three lines of it fit and a line holds enough words, a
             // cell in from either edge (the mark sits below the third line); else as text.
@@ -1260,7 +1319,7 @@ impl Talk {
                 );
                 let mut c = Canvas::new(cw as usize, ch as usize, ui::PANEL);
                 for (k, l) in shown.split('\n').enumerate() {
-                    big_text(&mut c, CW, 2 + k as i32 * 2 * CH, l, self.stage.ink(), 2);
+                    big_text(&mut c, CW, 2 + k as i32 * 2 * CH, l, self.ink(), 2);
                 }
                 if more {
                     // As large as the words: two cells wide, a cell in from the corner.
@@ -1273,7 +1332,7 @@ impl Talk {
             } else {
                 let mut p: Vec<Line> = shown
                     .split('\n')
-                    .map(|l| Line::styled(l.to_string(), t.text().fg(t.color(self.stage.ink()))))
+                    .map(|l| Line::styled(l.to_string(), t.text().fg(t.color(self.ink()))))
                     .collect();
                 if more {
                     p.push(Line::styled("▾", t.accent()).right_aligned());
@@ -1311,7 +1370,7 @@ impl Talk {
             return;
         }
         // Black over the whole screen, past its edges as a frame would be.
-        let (zoom, (w, h)) = app.surface.cover(area, story::STAGE_H as u32);
+        let (zoom, (w, h)) = app.surface.cover(area, STAGE);
         let black = Canvas::new(w.max(1) as usize, h.max(1) as usize, ui::INK);
         app.surface.paint_at(buf, area, zoom, &black);
         let k = o.text(app.ctx.settings.effects);
@@ -1395,7 +1454,7 @@ impl Talk {
     ) -> (u32, Canvas, Fit) {
         let art = &app.ctx.art;
         let still = !app.ctx.settings.effects;
-        let (zoom, (w, h)) = app.surface.cover(area, story::STAGE_H as u32);
+        let (zoom, (w, h)) = app.surface.cover(area, STAGE);
         let (w, h) = (w.max(1), h.max(1));
         let ms = |since: u64| app.frame.saturating_sub(since) * 1000 / super::FPS;
         let draw = |f: &story::Frame, t: u64| {
@@ -1471,6 +1530,10 @@ impl Talk {
                 big_text(&mut t, 0, y, &sp.name, ui::LEMON, 1);
                 y += CH + CH / 2;
             }
+            if let Some(main) = self.quest {
+                super::view::quest_icon(main).draw(&mut t, 0, y);
+                y += CH + CH / 2;
+            }
             let cols = (t.width as i32 / CW) as usize;
             let rows = ((t.height as i32 - y) / CH).max(0) as usize;
             // Steps as wide as the band, at the size their lines will have, clear of the mark.
@@ -1483,14 +1546,7 @@ impl Talk {
             let line = self.step_text(fill);
             let (scale, lines) = stage_words(&line, self.shown, cols, rows);
             for (k, l) in lines.iter().enumerate() {
-                big_text(
-                    &mut t,
-                    0,
-                    y + k as i32 * scale * CH,
-                    l,
-                    self.stage.ink(),
-                    scale,
-                );
+                big_text(&mut t, 0, y + k as i32 * scale * CH, l, self.ink(), scale);
             }
             let more = self.shown >= self.line_len()
                 && self.choices.is_empty()
@@ -1521,6 +1577,8 @@ impl Talk {
     }
 }
 
+/// The stage of a frame, which covers the screen.
+const STAGE: (u32, u32) = (story::STAGE_W as u32, story::STAGE_H as u32);
 /// Ticks a new frame takes to dissolve in from the one before.
 const DISSOLVE: u64 = 15;
 /// The band under the words: from this row of the stage down, darkened this much.
@@ -1554,7 +1612,7 @@ impl Fit {
         Fit {
             zoom,
             sx: (w - story::STAGE_W) / 2,
-            sy: (h - story::STAGE_H) / 2,
+            sy: story::stage_top(h),
             ox: (i32::from(area.width) * cw - w * zoom) / 2,
             oy: (i32::from(area.height) * ch - h * zoom) / 2,
             cell: (cw, ch),

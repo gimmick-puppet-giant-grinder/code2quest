@@ -11,7 +11,6 @@ pub const DEFAULTS: &str = include_str!("../../config/ai.toml");
 #[serde(default)]
 pub struct Tasks {
     pub npc_dialogue: bool,
-    pub npc_reaction: bool,
     pub memory_consolidation: bool,
     pub event_narration: bool,
     pub party_interactions: bool,
@@ -21,7 +20,6 @@ impl Default for Tasks {
     fn default() -> Self {
         Tasks {
             npc_dialogue: true,
-            npc_reaction: true,
             memory_consolidation: true,
             event_narration: true,
             party_interactions: true,
@@ -354,6 +352,25 @@ api_key_env = "C2Q_BEDROCK_API_KEY"
         let mut off = AiConfig::default();
         off.provider = "off".into();
         assert_eq!(off.clone().known_provider(), off, "off stays off");
+    }
+
+    /// Reactions were a task until 0.1.3.2. A player's `ai.toml` that still has them loads
+    /// whole, and the next save forgets them.
+    #[test]
+    fn a_file_that_still_asks_for_reactions_loads() {
+        let old = "enabled = false\nmodel = \"tiny:1b\"\n\n[tasks]\nnpc_dialogue = false\n\
+                   npc_reaction = true\nevent_narration = false\n";
+        let dir = std::env::temp_dir().join(format!("c2q-ai-tasks-{}", std::process::id()));
+        std::fs::create_dir_all(&dir).unwrap();
+        std::fs::write(dir.join("ai.toml"), old).unwrap();
+        let c = AiConfig::load(Some(&dir));
+        c.save(Some(&dir));
+        let saved = std::fs::read_to_string(dir.join("ai.toml")).unwrap();
+        let _ = std::fs::remove_dir_all(&dir);
+        assert_eq!(c.model, "tiny:1b", "the file was read, not dropped");
+        assert!(!c.tasks.npc_dialogue && !c.tasks.event_narration);
+        assert!(c.tasks.memory_consolidation && c.tasks.party_interactions);
+        assert!(!saved.contains("npc_reaction"), "{saved}");
     }
 
     #[test]

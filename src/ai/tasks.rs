@@ -145,23 +145,6 @@ pub fn npc_line(
     ))
 }
 
-/// Task B: how someone feels about an event (the engine has already decided what changes).
-pub fn reaction(g: &GameState, content: &Content, npc: &str, event: &str) -> Option<Prompt> {
-    let d = content.npcs.get(npc)?;
-    let data = json!({
-        "person": {"name": d.name, "occupation": d.occupation, "character": traits(&d.personality)},
-        "traveller": g.hero().name,
-        "event": event,
-    });
-    Some(prompt(
-        "Say in one word how the person feels about the event, and in one short sentence why.",
-        data,
-        r#"{"reaction": "grateful", "reason": "..."}"#,
-        70,
-        0.6,
-    ))
-}
-
 /// Task C: a short summary of someone's memories about the traveller.
 pub fn consolidate(content: &Content, npc: &str, memories: &[(u64, String)]) -> Option<Prompt> {
     let d = content.npcs.get(npc)?;
@@ -326,16 +309,6 @@ pub fn valid_line(raw: &str) -> Result<String, String> {
     clean(field(&v, "dialogue")?, 220)
 }
 
-pub fn valid_reaction(raw: &str) -> Result<String, String> {
-    let v = extract_json(raw)?;
-    let word = field(&v, "reaction")?.trim().to_lowercase();
-    if word.is_empty() || word.len() > 16 || !word.chars().all(|c| c.is_ascii_alphabetic()) {
-        return Err("reaction is not one word".into());
-    }
-    let reason = clean(field(&v, "reason")?, 140)?;
-    Ok(format!("{word}|{reason}"))
-}
-
 pub fn valid_summary(raw: &str) -> Result<String, String> {
     let v = extract_json(raw)?;
     clean(field(&v, "summary")?, 200)
@@ -366,21 +339,6 @@ pub fn valid_banter(raw: &str) -> Result<String, String> {
 }
 
 // ---------------------------------------------------------------- written fallbacks
-
-/// How someone feels about good news, from their character.
-pub fn fallback_reaction(p: &Personality) -> &'static str {
-    if p.compassion > 0.65 {
-        tr("grateful")
-    } else if p.caution > 0.65 {
-        tr("relieved")
-    } else if p.ambition > 0.65 {
-        tr("impressed")
-    } else if p.sociability > 0.65 {
-        tr("delighted")
-    } else {
-        tr("pleased")
-    }
-}
 
 /// A one-line summary built from the memories themselves.
 pub fn fallback_summary(name: &str, memories: &[(u64, String)]) -> String {
@@ -459,16 +417,11 @@ mod tests {
     }
 
     #[test]
-    fn banter_and_reactions_are_strict() {
+    fn banter_is_strict() {
         let ok =
             r#"{"lines":[{"speaker":"Oswin","text":"Tired?"},{"speaker":"Ilka","text":"Never."}]}"#;
         assert_eq!(valid_banter(ok).unwrap(), "Oswin: Tired?\nIlka: Never.");
         assert!(valid_banter(r#"{"lines":[{"speaker":"Oswin","text":"Alone."}]}"#).is_err());
-        assert_eq!(
-            valid_reaction(r#"{"reaction":"Grateful","reason":"You helped."}"#).unwrap(),
-            "grateful|You helped."
-        );
-        assert!(valid_reaction(r#"{"reaction":"very happy indeed","reason":"x"}"#).is_err());
     }
 
     #[test]

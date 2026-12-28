@@ -18,7 +18,7 @@ grid = '''
 #a....#o##
 #.......H#
 #tj.....b#
-#.......B#
+#........#
 #R.......#
 ###_######
 '''
@@ -31,7 +31,6 @@ grid = '''
 "X" = "room_dark"
 "H" = "bed_head"
 "b" = "bed"
-"B" = "blanket_chest"
 "n" = "desk"
 "s" = "stool_low"
 "v" = "wall_medal"
@@ -57,3 +56,11 @@ text = ["It is still warm. And yet Dozzo should have been on watch since this mo
 [[signs]]
 at = [8, 5]
 text = ["It is still warm. And yet Dozzo should have been on watch since this morning."]
+
+[[chests]]
+id = "dozzo_chest"
+at = [8, 7]
+look = "blanket_chest"
+look_open = "blanket_chest_open"
+text = ["Twelve guard's caps, all the same. On one of them it says: 'The good one'."]
+item = "guard_cap"

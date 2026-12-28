@@ -330,6 +330,13 @@ choices = [
   { text = "Arrivederci." },
 ]
 
+[npc.nodes.grotta_dopo]
+say = [["Sei ancora qui? La Secca non aspetta nessuno."]]
+choices = [
+  { text = "Lascia la conchiglia" },
+  { text = "Arrivederci." },
+]
+
 [npc.nodes.sparito_1]
 say = [["Conosci un bambino che si chiama Nilo?"]]
 
@@ -1094,3 +1101,29 @@ say = [["Di nessun posto."]]
 [npc.nodes.after_traffic]
 say = [["Bel posto. Poco traffico."]]
 
+[[npc]]
+id = "mill_howlgrima"
+name = "Howlgrima"
+species = "Lupo"
+occupation = "Madre di due cuccioli"
+
+[npc.nodes.meet]
+say = [["Dietro il mulino qualcosa ringhia."]]
+
+[[npc]]
+id = "mill_pup_a"
+name = "Wolfetto"
+species = "Lupo"
+occupation = "Cucciolo"
+
+[npc.nodes.meet]
+say = [["Dietro il mulino qualcosa ringhia."]]
+
+[[npc]]
+id = "mill_pup_b"
+name = "Wolfetto"
+species = "Lupo"
+occupation = "Cucciolo"
+
+[npc.nodes.meet]
+say = [["Dietro il mulino qualcosa ringhia."]]

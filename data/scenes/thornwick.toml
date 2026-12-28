@@ -344,25 +344,70 @@ say = [["Gran used to say nobody survives out there."]]
 
 # --- The mill wolves ---------------------------------------------------------------------------
 
-# Near the old mill, even before Aldren asks. The trigger repeats while !flag:wolves_done.
+# Near the old mill, even before Aldren asks. The trigger repeats while !flag:wolves_done. The
+# wolves are on the map until they are beaten (data/maps/vale.toml). After a defeat they are
+# waiting: one line, and the fight.
 [[scene]]
 id = "mill_wolves"
-start = "fight"
+talk = [
+  { when = ["flag:wolves_met"], node = "again" },
+  { node = "growl" },
+]
+
+[scene.nodes.growl]
+speaker = ""
+say = [["Something growls behind the mill."]]
+do = [
+  "walk:mill_howlgrima:82:59",
+  "walk:mill_pup_a:82:60",
+  "walk:mill_pup_b:83:60",
+]
+go = "out"
+
+[scene.nodes.out]
+speaker = ""
+say = [["A huge she-wolf comes out, with two cubs hidden between her legs. She howls, and she is crying as she does it."]]
+go = "calm"
+
+[scene.nodes.calm]
+speaker = "hero"
+say = [["Easy. I was just leaving."]]
+do = ["walk:mill_howlgrima:front:1"]
+go = "block"
+
+[scene.nodes.block]
+speaker = ""
+say = [["She isn't."]]
+do = ["set:wolves_met"]
+go = "fight"
+
+[scene.nodes.again]
+speaker = ""
+say = [["The she-wolf is still here. This time she was waiting for you."]]
+do = [
+  "walk:mill_howlgrima:front:1",
+  "walk:mill_pup_a:82:60",
+  "walk:mill_pup_b:83:60",
+]
+go = "fight"
 
 [scene.nodes.fight]
 do = ["battle:howlgrima,wolfetti,wolfetti|wolves_done"]
-go = "after_met"
+go = "after"
 
-[scene.nodes.after_met]
-when = ["flag:aldren_prima_1"]
-speaker = "hero"
-say = [["They didn't want to get into the town. They wanted to get away from the sea."]]
-go = "after_new"
+[scene.nodes.after]
+speaker = ""
+say = [["The she-wolf struggles to her feet. She gathers up her cubs one at a time and goes off towards the hills."]]
+do = [
+  "walk:mill_howlgrima:88:73",
+  "walk:mill_pup_a:87:74",
+  "walk:mill_pup_b:89:74",
+]
+go = "after_sea"
 
-[scene.nodes.after_new]
-when = ["!flag:aldren_prima_1"]
+[scene.nodes.after_sea]
 speaker = "hero"
-say = [["They weren't hunting. They wanted to get away from the sea."]]
+say = [["She kept looking at the sea. It wasn't me she was afraid of."]]
 go = "dusk"
 
 [scene.nodes.dusk]
@@ -384,7 +429,7 @@ go = "b"
 # Quiet: no message from heal. The hero wakes beside his bed upstairs.
 [scene.nodes.b]
 quiet = true
-do = ["heal", "set:night_passed", "wake:8", "respawn:coast:15:33", "warp:inn_upstairs:3:3"]
+do = ["heal", "set:night_passed", "wake:8", "respawn:inn_upstairs:3:3", "warp:inn_upstairs:3:3"]
 go = "c"
 
 [scene.nodes.c]
@@ -956,12 +1001,21 @@ go = "meet_19"
 speaker = ""
 say = [["He takes off the napkin and folds it in four."]]
 do = ["set:keeper_met", "battle:keeper|keeper_beaten"]
-go = "after_1"
+go = "water"
 
 [scene.nodes.again]
 speaker = "keeper"
 say = [["And again without knocking."]]
 do = ["battle:keeper|keeper_beaten"]
+go = "water"
+
+# Someone fell in the battle: they are back for what follows, and say their word as they step
+# out of the coffin.
+[scene.nodes.water]
+speaker = ""
+when = ["down"]
+say = [["The water comes back into the basin, warm. It spills over, it reaches the coffin, and the lid lifts."]]
+do = ["raise:50"]
 go = "after_1"
 
 [scene.nodes.after_1]
@@ -1132,12 +1186,21 @@ go = "meet_19"
 speaker = ""
 say = [["He takes off the napkin and folds it in four."]]
 do = ["set:keeper_met", "battle:keeper|keeper_beaten"]
-go = "after_1"
+go = "water"
 
 [scene.nodes.again]
 speaker = "keeper"
 say = [["And again without knocking."]]
 do = ["battle:keeper|keeper_beaten"]
+go = "water"
+
+# Someone fell in the battle: they are back for what follows, and say their word as they step
+# out of the coffin.
+[scene.nodes.water]
+speaker = ""
+when = ["down"]
+say = [["The water comes back into the basin, warm. It spills over, it reaches the coffin, and the lid lifts."]]
+do = ["raise:50"]
 go = "after_1"
 
 [scene.nodes.after_1]
@@ -1359,6 +1422,23 @@ do = ["set:seen_cards_table_1"]
 speaker = ""
 say = [["I took a peek. The one sitting on the right was about to win."]]
 
+# Aldren's desk, upstairs in his house.
+[[scene]]
+id = "aldren_desk"
+talk = [
+  { when = ["!flag:seen_aldren_desk_1"], node = "first" },
+  { when = ["flag:seen_aldren_desk_1"], node = "again" },
+]
+
+[scene.nodes.first]
+speaker = ""
+say = [["A letter begun five times. \"Honourable Sea.\" \"Kind Sea.\" \"Dear Sea.\" \"Sea.\" The fifth says only: \"Please.\""]]
+do = ["set:seen_aldren_desk_1"]
+
+[scene.nodes.again]
+speaker = ""
+say = [["In the drawer there is a note: \"Remember to.\" The rest is blank."]]
+
 # The school: one text on day 2, the other on every other day.
 
 [[scene]]
@@ -1390,6 +1470,18 @@ say = [["\"2 + 2 = fish.\" The handwriting is a child's."]]
 [scene.nodes.gone]
 speaker = ""
 say = [["\"2 + 2 =\". Nobody has written the answer."]]
+
+# The poster of the days, the same on every day.
+[[scene]]
+id = "school_days"
+start = "a"
+
+[scene.nodes.a]
+speaker = ""
+say = [[
+  "A poster coloured by hand: \"Seven sisters carry the sun, a day each. Agnese, Berta, Clelia, Dina, Elma, Fosca and Gilda.\"",
+  "Fosca is drawn with her feet in the water. Underneath it says: \"It rains on Fosca, because she drops it in the sea.\"",
+]]
 
 [[scene]]
 id = "school_register"
@@ -1506,6 +1598,7 @@ go = "wardrobe_mira"
 
 [scene.nodes.wardrobe_mira]
 speaker = "mira"
+optional = true
 say = [["At least there's room now."]]
 
 # Twinda and Twondo's house: the cradle full of firewood.

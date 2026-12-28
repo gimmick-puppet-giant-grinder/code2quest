@@ -11,7 +11,7 @@ use code2quest::game::GameState;
 use code2quest::game::state::Dir;
 use code2quest::input::Act;
 use code2quest::render::{Art, Canvas, Rgb};
-use std::collections::{BTreeSet, VecDeque};
+use std::collections::{BTreeMap, BTreeSet, VecDeque};
 
 type Cell = (i32, i32);
 const SIDES: [Cell; 4] = [(1, 0), (-1, 0), (0, 1), (0, -1)];
@@ -203,6 +203,63 @@ fn used(c: &Content, f: &Field, reached: &BTreeSet<Cell>, at: Cell) -> bool {
     })
 }
 
+/// The cells of each chest of a room: two for a wide one, whose halves share an id.
+fn chests(f: &Field) -> Vec<Vec<Cell>> {
+    let mut by_id: BTreeMap<&str, Vec<Cell>> = BTreeMap::new();
+    for h in &f.chests {
+        by_id.entry(&h.id).or_default().push(h.at);
+    }
+    by_id.into_values().collect()
+}
+
+/// Whether what stands on `cells` is used from one of them at least: a wide chest opens from
+/// either half.
+fn used_from_any(c: &Content, f: &Field, reached: &BTreeSet<Cell>, cells: &[Cell]) -> bool {
+    cells.iter().any(|&at| used(c, f, reached, at))
+}
+
+#[test]
+fn a_wide_chest_is_reached_from_either_half_and_lost_when_both_are_shut() {
+    let ctx = ctx();
+    let c = &ctx.content;
+    let mut f = Field::enter("aldren_house", &demo::demo_game(&ctx), c);
+    // Two halves of one chest and a small one beside them, in the corner of the dining room.
+    let half = code2quest::field::FieldChest {
+        id: "wide".into(),
+        at: (1, 12),
+        item: None,
+        count: 1,
+        gold: 0,
+        hidden: false,
+        look: None,
+        look_open: None,
+        breaks: None,
+        scene: None,
+        text: Vec::new(),
+        blocked: Vec::new(),
+        blocked_once: false,
+    };
+    let at = |id: &str, x: i32| code2quest::field::FieldChest {
+        id: id.into(),
+        at: (x, 12),
+        ..half.clone()
+    };
+    f.chests = vec![at("wide", 1), at("small", 4), at("wide", 2)];
+    let cells = chests(&f);
+    assert_eq!(cells, [vec![(4, 12)], vec![(1, 12), (2, 12)]]);
+    let from = |cells: &[Cell], floor: &[Cell]| {
+        used_from_any(c, &f, &floor.iter().copied().collect(), cells)
+    };
+    let (small, wide) = (&cells[0], &cells[1]);
+    assert!(from(wide, &[(1, 11)]), "over the left half");
+    assert!(from(wide, &[(2, 11)]), "over the right half");
+    assert!(!from(wide, &[(4, 11), (2, 10)]), "both halves shut");
+    assert!(
+        !from(small, &[(2, 11)]),
+        "a small one from its own cell only"
+    );
+}
+
 #[test]
 fn every_sign_and_chest_in_the_rooms_of_thornwick_is_reached() {
     let ctx = ctx();
@@ -213,11 +270,11 @@ fn every_sign_and_chest_in_the_rooms_of_thornwick_is_reached() {
         for g in states(c, &g, &id) {
             let f = Field::enter(&id, &g, c);
             let reached = floor(c, &f);
-            let signs = c.map(&id).def.signs.iter().map(|s| ("sign", s.at));
-            for (what, at) in signs.chain(f.chests.iter().map(|h| ("chest", h.at))) {
+            let signs = c.map(&id).def.signs.iter().map(|s| ("sign", vec![s.at]));
+            for (what, cells) in signs.chain(chests(&f).into_iter().map(|h| ("chest", h))) {
                 things += 1;
-                if !used(c, &f, &reached, at) {
-                    lost.insert(format!("{id} {at:?}: {what}"));
+                if !used_from_any(c, &f, &reached, &cells) {
+                    lost.insert(format!("{id} {:?}: {what}", cells[0]));
                 }
             }
         }

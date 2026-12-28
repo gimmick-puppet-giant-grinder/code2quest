@@ -270,6 +270,7 @@ scene = "garden"
 id = "saltmere_crate"
 at = [51, 48]
 breaks = "crate"
+item = "hard_bread"
 
 [[chests]]
 id = "saltmere_barrel"

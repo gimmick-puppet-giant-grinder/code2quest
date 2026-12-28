@@ -225,7 +225,8 @@ do = ["set:tobb_shown"]
 go = "levers"
 
 # The levers. Open or shut each sluice, then let the water go: which result comes depends on
-# which sluices stand open (A down a mark, B up a mark, C down a mark; see the ledger).
+# which sluices stand open (A down a mark, B up a mark, C down a mark; see the ledger). What the
+# levers and the water do is told by the narrator; Tobb says the rest.
 [npc.nodes.levers]
 say = [["Which one?"], ["Right. Which lever?"], ["Say the word."]]
 choices = [
@@ -247,31 +248,37 @@ choices = [
 ]
 
 [npc.nodes.a_open]
+speaker = ""
 say = [["Tobb hauls the first lever over. Down at the canal's mouth, sluice A grinds open."]]
 do = ["set:sluice_a"]
 go = "levers"
 
 [npc.nodes.a_shut]
+speaker = ""
 say = [["Tobb pushes the first lever back. Sluice A closes."]]
 do = ["clear:sluice_a"]
 go = "levers"
 
 [npc.nodes.b_open]
+speaker = ""
 say = [["The second lever is stiff. Tobb leans on it until sluice B, up on the north pool's race, opens."]]
 do = ["set:sluice_b"]
 go = "levers"
 
 [npc.nodes.b_shut]
+speaker = ""
 say = [["Tobb pushes the second lever back. Sluice B closes."]]
 do = ["clear:sluice_b"]
 go = "levers"
 
 [npc.nodes.c_open]
+speaker = ""
 say = [["Tobb hauls the third lever over. Out at the keep's landing, sluice C swings open."]]
 do = ["set:sluice_c"]
 go = "levers"
 
 [npc.nodes.c_shut]
+speaker = ""
 say = [["Tobb pushes the third lever back. Sluice C closes."]]
 do = ["clear:sluice_c"]
 go = "levers"
@@ -280,29 +287,53 @@ go = "levers"
 say = [["Right you are. They'll keep."]]
 
 [npc.nodes.run_held]
+speaker = ""
 say = [
-  ["Tobb lets the water go, and you both watch the post. Nothing. The lake held.", "Whatever one sluice lets out, another takes back in. It's which, and with which."],
-  ["The sluices roar for a while, and the water at the post doesn't move a finger's width.", "Held again. The lake's a patient thing. More patient than me."],
+  ["Tobb lets the water go, and you both watch the post. Nothing. The lake held."],
+  ["The sluices roar for a while, and the water at the post doesn't move a finger's width."],
+]
+go = "run_held_tobb"
+
+[npc.nodes.run_held_tobb]
+paired = true
+say = [
+  ["Whatever one sluice lets out, another takes back in. It's which, and with which."],
+  ["Held again. The lake's a patient thing. More patient than me."],
 ]
 do = ["clear:lake_one_mark", "clear:reedholm_square_flooded"]
 
 [npc.nodes.run_one]
+speaker = ""
 say = [
-  ["The water slides back from the post, the width of a hand. One mark down.", "Look there, under the keep's south wall. Something's showing above the water, just the top of it. Not far enough."],
-  ["One mark down, no more. The top of whatever's under the keep is showing again.", "Closer. The king got it lower than this."],
+  ["The water slides back from the post, the width of a hand. One mark down."],
+  ["One mark down, no more. The top of whatever's under the keep is showing again."],
+]
+go = "run_one_tobb"
+
+[npc.nodes.run_one_tobb]
+paired = true
+say = [
+  ["Look there, under the keep's south wall. Something's showing above the water, just the top of it. Not far enough."],
+  ["Closer. The king got it lower than this."],
 ]
 do = ["set:lake_one_mark", "clear:reedholm_square_flooded"]
 
 [npc.nodes.run_up]
-say = [[
-  "The north race roars, and the water climbs the post instead of leaving it. One mark up.",
-  "That's the low end of the square going under. It'll drain by dawn. Wenna won't thank either of us.",
-]]
+speaker = ""
+say = [["The north race roars, and the water climbs the post instead of leaving it. One mark up."]]
+go = "run_up_tobb"
+
+[npc.nodes.run_up_tobb]
+say = [["That's the low end of the square going under. It'll drain by dawn. Wenna won't thank either of us."]]
 do = ["clear:lake_one_mark", "set:reedholm_square_flooded:1d"]
 
 [npc.nodes.run_still]
+speaker = ""
+say = [["The water slides back from the post and keeps going. One mark. Two. It stops at the gold one."]]
+go = "run_still_tobb"
+
+[npc.nodes.run_still_tobb]
 say = [[
-  "The water slides back from the post and keeps going. One mark. Two. It stops at the gold one.",
   "The King's Still. I never thought I'd see it again.",
   "And look there, under the keep's south wall. The old quay, out of the water after all these years.",
 ]]

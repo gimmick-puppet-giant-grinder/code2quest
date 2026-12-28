@@ -1,5 +1,5 @@
 //! Whole buildings with `wall_shadow` cast a shadow on the ground: their sprite's own shape,
-//! moved right and down by `BUILDING_SHADOW`, in the colour of the shadows of walls. Shadows
+//! moved right by `BUILDING_SHADOW` and never past its foot, in the colour of the shadows of walls. Shadows
 //! of walls and buildings make one mask, so a pixel in both is darkened once, and none falls
 //! on a structure. A building's shadow does not fall on water either. Buildings without the
 //! field cast nothing, as before; the `block` cells around a building only block the way.
@@ -179,7 +179,10 @@ fn wall_shadow(x0: i32, x: i32, y: i32) -> bool {
 
 /// Whether a pixel of a half lies in the house's shadow: its shape, moved.
 fn house_shadow(x0: i32, x: i32, y: i32) -> bool {
-    house_shadow_by(BUILDING_SHADOW, x0, x, y)
+    // Nothing under the foot of any of its columns, the two posts and the hole between them.
+    let (dx, dy) = (x - x0 * TILE - SPRITE_AT.0, y - SPRITE_AT.1);
+    let foot = (0..HOUSE).rev().find(|&y| solid(dx, y));
+    house_shadow_by((BUILDING_SHADOW, 0), x0, x, y) && foot.is_none_or(|f| dy <= f)
 }
 
 /// The same, the shape moved by `shift`.
@@ -218,20 +221,80 @@ fn a_building_with_wall_shadow_casts_its_own_shape_moved() {
     // where they meet; nothing on the wall's cell, which the house's shadow crosses.
     let n = check(&c, 0, |x, y| wall_shadow(0, x, y) || house_shadow(0, x, y));
     assert!(n > 2000, "{n} pixels in shadow");
-    // The shadow reaches the full height of the house on its right and runs under its base.
-    let (sx, sy) = BUILDING_SHADOW;
-    let right = SPRITE_AT.0 + HOUSE + sx - 1;
-    let below = SPRITE_AT.1 + HOUSE + sy - 1;
+    // The shadow reaches the full height of the house on its right, down to the ground line,
+    // and nothing lies before the house.
+    let right = SPRITE_AT.0 + HOUSE + BUILDING_SHADOW - 1;
     let dark = BG.lerp(INK, 0.35);
     // (Its top row has the wall beside it.)
-    for y in [SPRITE_AT.1 + TILE + sy, SPRITE_AT.1 + HOUSE] {
+    for y in [SPRITE_AT.1 + TILE, SPRITE_AT.1 + HOUSE - 1] {
         assert_eq!(
             c.get(right as usize, y as usize),
             dark,
             "right of the house at {y}"
         );
     }
-    assert_eq!(c.get((SPRITE_AT.0 + sx) as usize, below as usize), dark);
+    for y in SPRITE_AT.1 + HOUSE..H * TILE {
+        for x in 0..HALF * TILE {
+            assert_eq!(
+                c.get(x as usize, y as usize),
+                BG,
+                "before the house at {x}, {y}"
+            );
+        }
+    }
+}
+
+/// Every building of the three villages that casts a shadow: just below the foot of each
+/// column of its front nothing is in shadow, unless a wall or another building beside it
+/// casts it there.
+#[test]
+fn nothing_dark_lies_before_a_building() {
+    use code2quest::app::{Ctx, demo};
+    let mut app = demo::village(Ctx::boot(None).expect("content loads"));
+    let dark = BG.lerp(INK, 0.35);
+    for map in ["thornwick", "saltmere", "reedholm"] {
+        app.warp(map, 5, 5);
+        let s = app.session.as_ref().unwrap();
+        let (f, content, art) = (&s.field, &app.ctx.content, &app.ctx.art);
+        let painter = Painter::new(art, content, f, 0);
+        let (w, h) = (f.width * TILE, f.height * TILE);
+        let mut c = Canvas::new(w as usize, h as usize, BG);
+        painter.paint_structures(&mut c, 0, 0, (0, 0, f.width - 1, f.height - 1));
+        let mut seen = 0;
+        for ty in 0..f.height {
+            for tx in 0..f.width {
+                let d = content.tile(f.tile(tx, ty).unwrap());
+                let Some(sp) = art.sprite(&d.sprite).filter(|_| d.wall_shadow) else {
+                    continue;
+                };
+                // Whole buildings, not the nets and oars about them.
+                if sp.width < 40 {
+                    continue;
+                }
+                seen += 1;
+                let frame = &sp.frames[0];
+                let left = tx * TILE + TILE / 2 - sp.width as i32 / 2;
+                let top = ty * TILE + TILE - sp.height as i32;
+                let mut strip = 0;
+                for x in 0..sp.width {
+                    let Some(foot) = (0..sp.height)
+                        .rev()
+                        .find(|&y| sp.pixel(frame, x, y).is_some())
+                    else {
+                        continue;
+                    };
+                    for y in 1..=5 {
+                        let (px, py) = (left + x as i32, top + foot as i32 + y);
+                        if (0..w).contains(&px) && (0..h).contains(&py) {
+                            strip += i32::from(c.get(px as usize, py as usize) == dark);
+                        }
+                    }
+                }
+                assert_eq!(strip, 0, "{map}: {} at ({tx}, {ty})", d.id);
+            }
+        }
+        assert!(seen > 0, "{map}: no buildings");
+    }
 }
 
 #[test]
@@ -266,14 +329,17 @@ fn a_building_casts_no_shadow_on_water() {
         wall_shadow(0, x, y) || (house_shadow(0, x, y) && !wet(0, x, y))
     });
     assert!(n > 1500, "{n} pixels in shadow");
-    // Water the house's shadow would have reached: on the right and under it.
+    // Water the house's shadow would have reached: the two cells right of it, `BUILDING_SHADOW`
+    // wide, but for the three rows the wall above them shades. None under it, where nothing
+    // falls now.
     let wet_in_shadow = (0..H * TILE)
         .flat_map(|y| (0..HALF * TILE).map(move |x| (x, y)))
         .filter(|&(x, y)| house_shadow(0, x, y) && wet(0, x, y) && !wall_shadow(0, x, y))
         .count();
-    assert!(
-        wet_in_shadow > 300,
-        "{wet_in_shadow} pixels of water kept lit"
+    assert_eq!(
+        wet_in_shadow as i32,
+        BUILDING_SHADOW * (2 * TILE - 3),
+        "pixels of water kept lit"
     );
 }
 
@@ -286,13 +352,17 @@ fn indoors_a_shadow_falls_as_far_as_the_sprite_is_tall() {
     assert_eq!(indoors(24), (3, 2));
     assert_eq!(indoors(38), (4, 3));
     assert_eq!(indoors(HOUSE as usize), (6, 4));
-    // Four cells and up: as far as outdoors.
-    assert_eq!(indoors(64), BUILDING_SHADOW);
-    assert_eq!(indoors(256), BUILDING_SHADOW);
-    // Outdoors every sprite casts the full shift, however short.
+    // Four cells and up: the full shift.
+    assert_eq!(indoors(64), (8, 5));
+    assert_eq!(indoors(256), (8, 5));
+    // Outdoors every sprite casts the full shift, however short, and only to the right.
     for kind in [MapKind::Town, MapKind::Overworld, MapKind::Dungeon] {
         for h in [16, 24, 38, 48, 64, 256] {
-            assert_eq!(building_shadow(kind, h), BUILDING_SHADOW, "{kind:?}, {h}");
+            assert_eq!(
+                building_shadow(kind, h),
+                (BUILDING_SHADOW, 0),
+                "{kind:?}, {h}"
+            );
         }
     }
 }

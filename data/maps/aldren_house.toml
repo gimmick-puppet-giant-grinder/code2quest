@@ -16,7 +16,7 @@ grid = '''
 #qO#&####p#######O##O##
 #..V.V#yztrABC#dH.HT.H#
 #.....#tttIDEF#.b.befb#
-#..N..#ttttttt#.c.cijc#
+#..N..#ttttttt#....ij.#
 #.hM..#ttttttt........#
 #..M..#tt123tt#########
 #..G..#tt456tt#########
@@ -24,7 +24,7 @@ grid = '''
 #..M..#tt456tt#....LQ.#
 #..S..#tt789tt....1223#
 #......ttttttt#...7889#
-#uv...#PtttttP#.......#
+#.....#PtttttP#.......#
 ##########_############
 '''
 
@@ -63,7 +63,6 @@ grid = '''
 "V" = "sideboard_rich"
 "_" = "rug"
 "b" = "bed_teal"
-"c" = "blanket_chest"
 "d" = "dresser_rich"
 "e" = "keep_rug_teal_nw"
 "f" = "keep_rug_teal_ne"
@@ -76,11 +75,19 @@ grid = '''
 "p" = "wall_portrait"
 "q" = "wall_painting"
 "t" = "floor_tile"
-"u" = "long_chest_l"
-"v" = "long_chest_r"
 "w" = "wardrobe_rich"
 "y" = "console_l"
 "z" = "console_r"
+
+[[warps]]
+at = [11, 2]
+to = "aldren_upstairs"
+pos = [10, 3]
+
+[[warps]]
+at = [11, 3]
+to = "aldren_upstairs"
+pos = [10, 3]
 
 [[signs]]
 at = [16, 2]
@@ -151,14 +158,6 @@ at = [12, 3]
 text = ["Low down on the banister, scratches and scribbles."]
 
 [[signs]]
-at = [11, 2]
-text = ["Low down on the banister, scratches and scribbles."]
-
-[[signs]]
-at = [11, 3]
-text = ["Low down on the banister, scratches and scribbles."]
-
-[[signs]]
 at = [13, 3]
 text = ["Low down on the banister, scratches and scribbles."]
 
@@ -166,3 +165,36 @@ text = ["Low down on the banister, scratches and scribbles."]
 npc = "aldren"
 at = [10, 6]
 facing = "left"
+
+[[chests]]
+id = "aldren_chest_sling"
+at = [16, 4]
+look = "blanket_chest"
+look_open = "blanket_chest_open"
+text = ["A sling with a broken band."]
+
+[[chests]]
+id = "aldren_chest_stones"
+at = [18, 4]
+look = "blanket_chest"
+look_open = "blanket_chest_open"
+text = ["Stones. All round, all the same. Somebody picked them out with a great deal of patience."]
+item = "good_stone"
+count = 3
+
+[[chests]]
+id = "aldren_chest_ribbon"
+at = [21, 4]
+look = "blanket_chest"
+look_open = "blanket_chest_open"
+blocked = ["It is locked. The key is tied to the handle, with a bow."]
+blocked_once = true
+text = ["A small blanket, folded in four."]
+
+[[chests]]
+id = "aldren_long_chest"
+at = [1, 12]
+look = "long_chest_l"
+look_open = "long_chest_l_open"
+wide = true
+text = ["A tablecloth for twelve. It still has its creases."]

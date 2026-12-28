@@ -11,9 +11,10 @@
 //! show the latest messages.
 
 use super::kit::{
-    AMBER, CARD, CARD_HI, EDGE, LINE, bar, cap, hp_color, key_cap, on, portrait, style, wrap,
+    AMBER, CARD, CARD_HI, EDGE, LINE, bar, cap, coffin_icon, hp_color, in_the_coffin, key_cap,
+    member_face, on, style, wrap,
 };
-use super::view::{current_goal, quest_icon, sky};
+use super::view::{current_goal, quest_color, quest_icon, sky};
 use super::{App, Session};
 use crate::game::DayPhase;
 use crate::input::Act;
@@ -21,7 +22,7 @@ use crate::lang::{tr, trf};
 use crate::render::png::{CH, CW};
 use crate::render::{Canvas, Rgb};
 use crate::ui::icons::Icon;
-use crate::ui::{DIM, GOLD, GREEN, INK, LEMON, PANEL, RED, RUNE, SKY, TEXT};
+use crate::ui::{DIM, GOLD, GREEN, INK, LEMON, PANEL, RED, SKY, TEXT};
 use ratatui::buffer::Buffer;
 use ratatui::layout::Rect;
 use ratatui::widgets::{Block, BorderType, Borders, Widget};
@@ -293,7 +294,7 @@ pub fn draw(app: &App, s: &Session, buf: &mut Buffer, area: Rect) {
         // A portrait in a small frame, the head and shoulders of the front frame.
         let (pw, ph) = (4 * CW as i32, i32::from(rows) * CH as i32);
         let mut pc = Canvas::new(pw as usize, ph as usize, bg);
-        let face = portrait(art, &c.sprite, &c.recolor, bg);
+        let face = member_face(art, c, bg);
         pc.blit(&face, 0, (ph - 24) / 2);
         surface.paint_fine(buf, Rect::new(x0 + 1, y, 4, rows), &pc);
         // Name, statuses and level.
@@ -304,7 +305,13 @@ pub fn draw(app: &App, s: &Session, buf: &mut Buffer, area: Rect) {
         let name = crate::ui::ellipsize(&c.name, usize::from(lx.saturating_sub(tx + 1)));
         buf.set_string(tx, y, &name, name_style);
         buf.set_string(lx, y, &lv, style(DIM));
-        if !c.statuses.is_empty() {
+        if !c.alive() {
+            let icon = coffin_icon(art, &c.id, &c.recolor, bg);
+            let ix = tx + name.chars().count() as u16 + 1;
+            if ix + 2 < lx {
+                surface.paint_fine(buf, Rect::new(ix, y, 2, 1), &icon);
+            }
+        } else if !c.statuses.is_empty() {
             let st: Vec<&str> = c.statuses.iter().map(|s| s.short()).collect();
             let sx = tx + name.chars().count() as u16 + 1;
             let room = usize::from(lx.saturating_sub(sx + 1));
@@ -325,7 +332,11 @@ pub fn draw(app: &App, s: &Session, buf: &mut Buffer, area: Rect) {
             };
         let hp = hp_color(c.hp, d.max_hp);
         let hp_text = if hp == GREEN { TEXT } else { hp };
-        gauge(buf, y + 1, Icon::Heart, c.hp, d.max_hp, hp, hp_text);
+        if c.alive() {
+            gauge(buf, y + 1, Icon::Heart, c.hp, d.max_hp, hp, hp_text);
+        } else {
+            buf.set_string(tx, y + 1, in_the_coffin(), style(DIM));
+        }
         if rows >= 3 && d.max_mp > 0 {
             gauge(buf, y + 2, Icon::Drop, c.mp, d.max_mp, SKY, SKY);
         }
@@ -337,11 +348,11 @@ pub fn draw(app: &App, s: &Session, buf: &mut Buffer, area: Rect) {
     if let (Some(goal), Some(lines)) = (&goal, &goal_lines)
         && y < bottom
     {
-        // A main quest's title is gold; a side quest's keeps the colour it had.
-        let (heading, fg) = if goal.main {
-            (tr("Main quest"), GOLD)
+        let fg = quest_color(goal.main);
+        let heading = if goal.main {
+            tr("Main quest")
         } else {
-            (tr("Side quest"), RUNE)
+            tr("Side quest")
         };
         let icon = quest_icon(goal.main);
         title(buf, y, heading);
@@ -531,9 +542,9 @@ fn minimap(app: &App, s: &Session, rect: Rect) -> Canvas {
                 Some(Danger::Deadly) => col = col.lerp(RED, 0.45),
                 _ => {}
             }
-            if f.chest_at(mx, my)
-                .is_some_and(|ch| !ch.hidden && ch.breaks.is_none() && !g.chests.contains(&ch.id))
-            {
+            if f.chest_at(mx, my).is_some_and(|ch| {
+                !ch.hidden && ch.breaks.is_none() && ch.opens() && !g.chests.contains(&ch.id)
+            }) {
                 col = GOLD;
             }
             if f.npc_at(mx, my).is_some() {

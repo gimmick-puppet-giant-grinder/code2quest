@@ -2,10 +2,25 @@
 //! formation, inns, chapels and what happens after a wipe. The menus call these; they never
 //! change the state themselves.
 
-use super::state::{GameState, PARTY_SIZE, Request};
+use super::state::{GameState, PARTY_SIZE, Request, Risen};
 use crate::content::{Content, ItemKind, SkillKind, Slot, Status, Target};
 use crate::events::EventKind;
 use crate::lang::{tr, trf};
+
+/// What stands in for a scene or a talk that has to wait for `name` to be back.
+pub fn not_now(name: &str) -> String {
+    trf("Not with {name} in the coffin.", &[("name", name)])
+}
+
+/// What someone says as they step out of the coffin, if they have a word for it.
+pub fn risen_line(who: &str) -> Option<&'static str> {
+    match who {
+        "hero" => Some(tr("I dreamt I was being dragged along.")),
+        "mira" => Some(tr("Narrow, but comfortable.")),
+        "ilka" => Some(tr("Who took my coins?")),
+        _ => None,
+    }
+}
 
 /// What the menu should say after an action.
 pub type Outcome = Result<String, String>;
@@ -16,6 +31,30 @@ pub type Outcome = Result<String, String>;
 pub const REGEN_STEPS: u64 = 8;
 
 impl GameState {
+    /// Bring `who` back from the coffin with this share of their HP. Whether they were in it.
+    pub fn raise(&mut self, who: &str, share: f64, speaks: bool, content: &Content) -> bool {
+        let Some(c) = self.member_mut(who).filter(|c| !c.alive()) else {
+            return false;
+        };
+        c.hp = ((f64::from(c.derive(content).max_hp) * share).round() as i32).max(1);
+        self.risen.push(Risen {
+            who: who.to_string(),
+            speaks,
+        });
+        true
+    }
+
+    /// Full HP and MP for all, with whoever is in the coffin back on their feet.
+    pub fn restore_all(&mut self, content: &Content) {
+        let mut speaks = true;
+        for who in self.active.clone() {
+            speaks &= !self.raise(&who, 1.0, speaks, content);
+        }
+        for c in &mut self.party {
+            c.restore(content);
+        }
+    }
+
     /// The party took a step on the map: every `REGEN_STEPS` steps, each member still
     /// standing mends what its gear mends, up to its maximum. The fallen stay down.
     pub fn mend_walking(&mut self, content: &Content) {
@@ -69,19 +108,22 @@ impl GameState {
         } else {
             vec![target.to_string()]
         };
+        if !u.all && u.revive == 0.0 {
+            self.reaches(target)?;
+        }
         let mut lines = Vec::new();
         for id in &ids {
             let Some(c) = self.party.iter_mut().find(|c| &c.id == id) else {
                 continue;
             };
-            let d = c.derive(content);
             if u.revive > 0.0 {
-                if c.hp == 0 {
-                    c.hp = ((f64::from(d.max_hp) * u.revive).round() as i32).max(1);
-                    lines.push(trf("{name} is back on their feet.", &[("name", &c.name)]));
+                let name = c.name.clone();
+                if self.raise(id, u.revive, true, content) {
+                    lines.push(trf("{name} is back on their feet.", &[("name", &name)]));
                 }
                 continue;
             }
+            let d = c.derive(content);
             if !c.alive() {
                 continue;
             }
@@ -122,6 +164,17 @@ impl GameState {
         Ok(lines.join(" "))
     }
 
+    /// Whether anything short of raising them does something for `target`: not in the coffin.
+    fn reaches(&self, target: &str) -> Result<(), String> {
+        match self.member(target) {
+            Some(c) if !c.alive() => Err(trf(
+                "{name} is in the coffin. This is not enough.",
+                &[("name", &c.name)],
+            )),
+            _ => Ok(()),
+        }
+    }
+
     /// Cast a healing, curing or reviving skill from the menu.
     pub fn cast_field(
         &mut self,
@@ -158,6 +211,9 @@ impl GameState {
             Target::SelfOnly => vec![caster.to_string()],
             _ => vec![target.to_string()],
         };
+        if s.target != Target::AllAllies && s.kind != SkillKind::Revive {
+            self.reaches(target)?;
+        }
         let mut lines = Vec::new();
         let spread = if ids.len() > 1 { 0.7 } else { 1.0 };
         for id in &ids {
@@ -179,9 +235,12 @@ impl GameState {
                         ],
                     ));
                 }
-                SkillKind::Revive if t.hp == 0 => {
-                    t.hp = ((f64::from(d.max_hp) * s.power).round() as i32).max(1);
-                    lines.push(trf("{name} is back on their feet.", &[("name", &t.name)]));
+                SkillKind::Revive => {
+                    let name = t.name.clone();
+                    if self.raise(id, s.power, true, content) {
+                        lines.push(trf("{name} is back on their feet.", &[("name", &name)]));
+                    }
+                    continue;
                 }
                 _ => {}
             }
@@ -341,9 +400,7 @@ impl GameState {
             return Err(tr("You can't afford a room.").into());
         }
         self.gold -= price;
-        for c in &mut self.party {
-            c.restore(content);
-        }
+        self.restore_all(content);
         self.time.advance_to_hour(6);
         self.emit(EventKind::Rested { map: at.0.clone() });
         self.last_inn = at;
@@ -377,10 +434,11 @@ impl GameState {
             ));
         }
         self.gold -= cost;
+        let mut speaks = true;
+        for who in self.party.iter().map(|c| c.id.clone()).collect::<Vec<_>>() {
+            speaks &= !self.raise(&who, 0.5, speaks, content);
+        }
         for c in &mut self.party {
-            if c.hp == 0 {
-                c.hp = (c.derive(content).max_hp / 2).max(1);
-            }
             c.statuses.retain(|s| *s != Status::Poison);
         }
         Ok(tr("The hot spring does its work. Everyone stands whole again.").into())
@@ -472,7 +530,7 @@ impl GameState {
     pub fn open_chest(
         &mut self,
         id: &str,
-        item: Option<&str>,
+        item: Option<(&str, u32)>,
         gold: u32,
         content: &Content,
     ) -> Option<Vec<Request>> {
@@ -480,8 +538,8 @@ impl GameState {
             return None;
         }
         let mut actions = Vec::new();
-        if let Some(i) = item {
-            actions.push(format!("give:{i}"));
+        if let Some((i, n)) = item {
+            actions.push(format!("give:{i}:{n}"));
         }
         if gold > 0 {
             actions.push(format!("gold:{gold}"));

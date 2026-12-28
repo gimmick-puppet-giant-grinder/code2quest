@@ -115,7 +115,7 @@ All slots live in one SQLite database in the data folder (`~/Library/Application
 
 ## The optional model
 
-The design spec puts a local model at the centre of the living world but also requires the game to be fully playable without it. Code2Quest takes the second requirement as the hard one: the model adds lines of NPC small talk, short reactions to quests, summaries of what an NPC remembers about the player, tales for the chronicle and companion banter. It never decides anything.
+The design spec puts a local model at the centre of the living world but also requires the game to be fully playable without it. Code2Quest takes the second requirement as the hard one: the model adds lines of NPC small talk, summaries of what an NPC remembers about the player, tales for the chronicle and companion banter. It never decides anything.
 
 ```text
  screen ──ask(purpose, prompt)──▶ AiHost ──cache hit──▶ text

@@ -18,13 +18,13 @@ magic = 0
 spirit = 2
 speed = 9
 luck = 8
-xp = 6
+xp = 8
 gold = 6
 weak = ["wind"]
 # It snatches coins while there are any, and flies off with them when it is alone and hurt.
 behavior = "opportunistic"
 actions = [{ skill = "attack", weight = 3 }, { skill = "peck_flurry", weight = 1 }, { skill = "coin_snatch", weight = 3 }, { skill = "flee", weight = 2 }]
-drops = [{ item = "herb", chance = 0.1 }]
+drops = [{ item = "herb", chance = 0.1 }, { item = "gullrak_feather", chance = 0.04 }]
 species = "Bird"
 habitat = "Thornwick's fields and the shore"
 description = "A blue bird with a taste for coins. It steals them, if you have any."
@@ -41,15 +41,81 @@ magic = 0
 spirit = 2
 speed = 5
 luck = 3
-xp = 5
+xp = 8
 gold = 5
 weak = ["fire"]
 behavior = "aggressive"
 actions = [{ skill = "attack", weight = 3 }, { skill = "boing", weight = 1 }]
-drops = [{ item = "herb", chance = 0.15 }]
+drops = [{ item = "herb", chance = 0.15 }, { item = "boingoar_thorn", chance = 0.04 }]
 species = "Beast"
 habitat = "Thornwick's fields"
 description = "A boar wrapped in brambles. It attacks by bouncing, thorns first."
+
+[[enemy]]
+id = "crabboot"
+name = "Crabboot"
+sprite = "crabboot"
+level = 1
+hp = 17
+attack = 9
+defense = 8
+magic = 0
+spirit = 2
+speed = 3
+luck = 4
+xp = 8
+gold = 6
+weak = ["fire"]
+behavior = "defensive"
+actions = [{ skill = "attack", weight = 3 }, { skill = "defend", weight = 1 }]
+moves_by_weight = true
+species = "Beast"
+habitat = "The shore"
+description = "A crab that lives in a boot. It isn't Dad's. I checked."
+
+[[enemy]]
+id = "snorehay"
+name = "Snorehay"
+sprite = "snorehay"
+level = 2
+hp = 24
+attack = 12
+defense = 3
+magic = 4
+spirit = 3
+speed = 3
+luck = 4
+xp = 9
+gold = 8
+weak = ["fire"]
+behavior = "opportunistic"
+actions = [{ skill = "attack", weight = 3 }, { skill = "snore", weight = 2 }]
+moves_by_weight = true
+species = "Construct"
+habitat = "Thornwick's fields"
+description = "A haystack that falls asleep halfway through everything, battles included."
+
+[[enemy]]
+id = "toadbrella"
+name = "Toadbrella"
+sprite = "toadbrella"
+level = 2
+hp = 24
+attack = 12
+defense = 6
+magic = 6
+spirit = 5
+speed = 6
+luck = 4
+xp = 10
+gold = 9
+weak = ["fire"]
+behavior = "support"
+actions = [{ skill = "attack", weight = 3 }, { skill = "spore_puff", weight = 1 }]
+moves_by_weight = true
+species = "Beast"
+habitat = "Thornwick's fields"
+description = "A toad that is afraid of the rain. It carries an umbrella, and hits people with it too."
 
 # --- The grotto -----------------------------------------------------------------------------------
 
@@ -70,7 +136,7 @@ gold = 9
 weak = ["water"]
 behavior = "opportunistic"
 actions = [{ skill = "attack", weight = 3 }, { skill = "salt_throw", weight = 1 }]
-drops = [{ item = "clear_drops", chance = 0.15 }]
+drops = [{ item = "clear_drops", chance = 0.15 }, { item = "salt_tear", chance = 0.05 }]
 species = "Spirit"
 habitat = "Seashell Cave"
 description = "A little heap of salt in the shape of a person, with no face."
@@ -119,7 +185,7 @@ status_immune = ["sleep", "stun"]
 behavior = "aggressive"
 boss = true
 actions = [{ skill = "attack", weight = 3 }, { skill = "thorn_bite", weight = 1 }, { skill = "pack_howl", weight = 1 }]
-drops = [{ item = "tonic", chance = 1.0 }]
+drops = [{ item = "tonic", chance = 1.0 }, { item = "milk_tooth", chance = 1.0 }]
 species = "Beast"
 habitat = "The old mill, north of Thornwick"
 description = "An enormous she-wolf who weeps as she howls, with two pups."

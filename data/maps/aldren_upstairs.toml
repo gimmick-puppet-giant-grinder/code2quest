@@ -1,0 +1,109 @@
+# Upstairs in Aldren's house: one long room under the roof where he keeps the accounts. The desk in the
+# middle, the lake and its canals on the wall, a corner to read in; and what was put away up here.
+
+id = "aldren_upstairs"
+name = "Aldren's House, upstairs"
+kind = "interior"
+region = "Thornwick Vale"
+place = "thornwick"
+music = "town"
+
+grid = '''
+#################
+#w#o#####MN##o###
+#....GLBt.aXVW.P#
+#T........Adef..#
+#.1hi...C...C..s#
+#SHxy.pDEg..Kk..#
+#Sjvz..rR......Q#
+#q...P.......p..#
+#################
+'''
+
+[legend]
+"#" = "wall_ashlar"
+"." = "floor_wood"
+"o" = "window_inn"
+"w" = "wall_painting"
+"M" = "keep_lakemap_l"
+"N" = "keep_lakemap_r"
+"G" = "shelf_ledgers"
+"L" = "bookshelf_wall"
+"B" = "bookshelf_full_wall"
+"t" = "dresser_rich"
+"a" = "stair_rug_down_n"
+"A" = "stair_rug_down_s"
+"X" = "stair_down_w_n"
+"V" = "stair_down_m_n"
+"W" = "stair_down_e_n"
+"d" = "stair_down_w_s"
+"e" = "stair_down_m_s"
+"f" = "stair_down_e_s"
+"1" = "carpet_teal_nw"
+"H" = "armchair_side_l_teal"
+"h" = "cushions_n_teal"
+"i" = "cushions_ne_teal"
+"x" = "cushions_c_teal"
+"y" = "cushions_e_teal"
+"j" = "cushions_sw_teal"
+"v" = "cushions_s_teal"
+"z" = "cushions_se_teal"
+"T" = "nightstand"
+"S" = "side_shelf_l"
+"s" = "side_shelf_r"
+"C" = "chair"
+"D" = "desk_study_l"
+"E" = "desk_study_r"
+"g" = "globe"
+"K" = "keep_worktable_l"
+"k" = "keep_worktable_r"
+"P" = "plant"
+"p" = "books_pile_a"
+"q" = "books_pile_b"
+"Q" = "chairs_stacked"
+"r" = "keep_rug_study_l"
+"R" = "keep_rug_study_r"
+
+[[warps]]
+at = [11, 2]
+to = "aldren_house"
+pos = [10, 3]
+
+[[warps]]
+at = [11, 3]
+to = "aldren_house"
+pos = [10, 3]
+
+[[signs]]
+at = [7, 5]
+scene = "aldren_desk"
+
+[[signs]]
+at = [8, 5]
+scene = "aldren_desk"
+
+[[signs]]
+at = [6, 2]
+text = ["Account books. In the middle there is one of fairy tales, and it is the most worn of all."]
+
+[[signs]]
+at = [3, 1]
+text = ["From up here you can see all of Thornwick. Low down on the glass there are the marks of three noses."]
+
+[[signs]]
+at = [15, 6]
+text = ["Four chairs, one on top of the other. They are the same as the one that stands alone at the big table."]
+
+[[chests]]
+id = "aldren_study_long_chest"
+at = [1, 2]
+look = "long_chest_l"
+look_open = "long_chest_l_open"
+wide = true
+text = ["Folded blankets, and nothing else."]
+
+[[chests]]
+id = "aldren_study_chest"
+at = [10, 7]
+look = "blanket_chest"
+blocked = ["It is locked. On the lid, in very crooked letters: \"No grown-ups\"."]

@@ -6,7 +6,9 @@ use code2quest::app::mapdraw::{Item, Painter};
 use code2quest::app::{App, Ctx, Mode, Settings, demo};
 use code2quest::assets::Assets;
 use code2quest::content::Content;
-use code2quest::field::{FLIGHT_HEIGHT, FLIGHT_MIN_FRAMES, Field, Flight, REACT_FRAMES};
+use code2quest::field::{
+    FLIGHT_CLIMB, FLIGHT_HEIGHT, FLIGHT_MIN_FRAMES, Field, Flight, LANDING_CLEAR, REACT_FRAMES,
+};
 use code2quest::game::{Dir, GameTime};
 use code2quest::input::{Act, Keymap};
 use code2quest::render::Art;
@@ -44,6 +46,10 @@ fn sprites() -> String {
         frames.extend((0..3).map(|k| format!("react_{k}")));
         if fly {
             frames.extend((0..2).map(|k| format!("fly_{k}")));
+            for way in ["left", "right"] {
+                frames.extend((0..4).map(|k| format!("fly_{way}_{k}")));
+                frames.push(format!("glide_{way}"));
+            }
         }
         let names: Vec<&str> = frames.iter().map(String::as_str).collect();
         out.push_str(&sprite(name, &names));
@@ -101,6 +107,25 @@ ssssssssssssssssssss
 "d" = "test_dog"
 "##;
 
+/// A long beach with the sea along the top, and one gull.
+fn beach() -> String {
+    let mut grid = String::new();
+    for y in 0..14 {
+        for x in 0..90 {
+            grid.push(match (x, y) {
+                (_, 0..3) => '~',
+                (20, 8) => 'g',
+                _ => 's',
+            });
+        }
+        grid.push('\n');
+    }
+    format!(
+        "id = \"strand\"\nname = \"Strand\"\nkind = \"town\"\nregion = \"Test\"\n\
+         grid = '''\n{grid}'''\n\n[legend]\n\"~\" = \"water\"\n\"s\" = \"sand\"\n\"g\" = \"test_gull\"\n"
+    )
+}
+
 const EXAMINE: &str = "\n[tiles.test_hen]\ntext = [\"A hen with opinions.\"]\n";
 
 fn assets(tiles: &str, examine: bool) -> Assets {
@@ -116,6 +141,7 @@ fn assets(tiles: &str, examine: bool) -> Assets {
         })
         .chain([
             ("data/maps/pen.toml".to_string(), PEN.to_string()),
+            ("data/maps/strand.toml".to_string(), beach()),
             (
                 "assets/sprites/tiles/test_animals.sprite".to_string(),
                 sprites(),
@@ -147,10 +173,14 @@ fn app(examine: bool) -> App {
     demo::village(Ctx::new(art, content, settings, keys))
 }
 
-fn pen(app: &App, hour: u64) -> Field {
+fn enter(app: &App, map: &str, hour: u64) -> Field {
     let mut g = demo::demo_game(&app.ctx);
     g.time = GameTime(hour * 60);
-    Field::enter("pen", &g, &app.ctx.content)
+    Field::enter(map, &g, &app.ctx.content)
+}
+
+fn pen(app: &App, hour: u64) -> Field {
+    enter(app, "pen", hour)
 }
 
 fn kind<'c>(c: &'c Content, f: &Field, i: usize) -> &'c str {
@@ -212,6 +242,9 @@ fn they_leave_their_cell_and_keep_to_their_range_and_ground() {
                 assert_eq!(ground, "sand", "the crab keeps to the sand");
                 assert_eq!(a.y, a.start.1, "the crab goes only sideways");
             }
+            if m.flies {
+                assert_eq!(a.y, a.start.1, "a bird on the ground goes only sideways");
+            }
         }
         for (i, a) in f.animals.iter().enumerate() {
             for b in &f.animals[i + 1..] {
@@ -262,7 +295,8 @@ fn they_never_stand_in_the_partys_way() {
     }
     assert_ne!((f.animals[hen].x, f.animals[hen].y), at, "the hen made way");
 
-    // A gull takes off when the hero comes near, and lands away from them.
+    // A gull takes off when the hero comes near. The pen has no room to land clear of them:
+    // it flies out of sight, and is in nobody's way.
     let gull = f
         .animals
         .iter()
@@ -271,11 +305,131 @@ fn they_never_stand_in_the_partys_way() {
     let near = (f.animals[gull].x + 1, f.animals[gull].y);
     f.tick_animals(&mut rng, &[near], near, false, c);
     assert!(f.animals[gull].flight.is_some(), "up in the air");
-    let (x, y) = (f.animals[gull].x, f.animals[gull].y);
-    assert!(
-        (x - near.0).abs() + (y - near.1).abs() > 2,
-        "lands away from the hero"
-    );
+    assert!(f.animals[gull].leaving(), "no room in the pen");
+    for _ in 0..600 {
+        f.tick_animals(&mut rng, &[near], near, false, c);
+    }
+    assert!(f.animals[gull].away, "gone while the hero is about");
+    assert!(gull_drawn(&app, &f, (0, 0, 19, 8)).is_none(), "not seen");
+
+    // Once they are far it flies in again, and comes down on its own cell.
+    let far = (-50, -50);
+    f.tick_animals(&mut rng, &[far], far, false, c);
+    assert!(f.animals[gull].flight.is_some(), "on its way back");
+    let mut ticks = 0;
+    while f.animals[gull].flight.is_some() {
+        f.tick_animals(&mut rng, &[far], far, false, c);
+        ticks += 1;
+        assert!(ticks < 600, "it lands");
+    }
+    let a = &f.animals[gull];
+    assert_eq!((a.x, a.y), a.start);
+    assert!(!a.away);
+}
+
+/// The hero runs after a gull from one end of the beach to the other. It never comes down near
+/// them nor for a moment, never moves on the ground but sideways, and is never seen to jump.
+#[test]
+fn chased_along_the_beach_a_gull_never_hops() {
+    let app = app(false);
+    let c = &app.ctx.content;
+    // Four frames a cell in a town, eight out on the wide maps.
+    for (pace, seed) in [4, 8]
+        .into_iter()
+        .flat_map(|p| (0..10).map(move |s| (p, s)))
+    {
+        let mut f = enter(&app, "strand", 12);
+        let mut rng = Rng::new(seed);
+        let mut hero = (12, 8);
+        let mut up = 0u32;
+        let (mut flights, mut landings) = (0, 0);
+        // Where it is on the ground and how high, in pixels, the last frame it was seen.
+        let mut last: Option<(i32, i32, i32)> = None;
+        for tick in 0..6000 {
+            // Straight at it.
+            let a = &f.animals[0];
+            if tick % pace == 0 && !a.leaving() {
+                let (dx, dy) = (a.x - hero.0, a.y - hero.1);
+                if dx.abs() >= dy.abs() {
+                    hero.0 = (hero.0 + dx.signum()).clamp(0, 89);
+                } else {
+                    hero.1 = (hero.1 + dy.signum()).clamp(3, 13);
+                }
+            } else if tick % pace == 0 {
+                // Lost sight of it: back towards the near end.
+                hero.0 = (hero.0 - 1).max(0);
+            }
+            let flew = f.animals[0].flight.is_some();
+            f.tick_animals(&mut rng, &[hero], hero, false, c);
+            let a = &f.animals[0];
+            match a.flight {
+                Some(_) => {
+                    flights += u32::from(!flew);
+                    up += 1;
+                }
+                None if flew => {
+                    if !a.away {
+                        landings += 1;
+                        let (dx, dy) = (a.x - hero.0, a.y - hero.1);
+                        assert!(
+                            dx * dx + dy * dy >= LANDING_CLEAR * LANDING_CLEAR,
+                            "seed {seed}: down at {:?}, the hero at {hero:?}",
+                            (a.x, a.y)
+                        );
+                        assert!(up >= FLIGHT_MIN_FRAMES, "seed {seed}: up for {up} frames");
+                    }
+                    up = 0;
+                }
+                None => {}
+            }
+            let now = (!a.away).then(|| {
+                let (fx, fy, lift) = a.flight.map_or((0, 0, 0), |f| f.offset((a.x, a.y)));
+                (a.x * 16 + fx, a.y * 16 + fy, lift)
+            });
+            if let (Some(was), Some(now)) = (last, now) {
+                assert!(
+                    (was.2 - now.2).abs() <= 2,
+                    "seed {seed}: {was:?} to {now:?}"
+                );
+                if a.flight.is_none() && !flew {
+                    assert_eq!(was.1, now.1, "seed {seed}: only sideways on the ground");
+                } else {
+                    let (dx, dy) = (was.0 - now.0, was.1 - now.1);
+                    assert!(dx * dx + dy * dy <= 36, "seed {seed}: {was:?} to {now:?}");
+                }
+            }
+            last = now;
+        }
+        assert!(flights > 0, "seed {seed}: it flew");
+        // The party is as fast as the bird in a town: it may well not let it come down.
+        assert!(pace == 4 || landings > 0, "seed {seed}: it landed");
+    }
+}
+
+/// Once down it stays down for five seconds at least, unless the hero goes up to it.
+#[test]
+fn a_gull_that_has_landed_stays_a_while() {
+    let app = app(false);
+    let c = &app.ctx.content;
+    for seed in 0..20 {
+        let mut f = enter(&app, "strand", 12);
+        let mut rng = Rng::new(seed);
+        let hero = (19, 8);
+        f.tick_animals(&mut rng, &[hero], hero, false, c);
+        let flight = f.animals[0].flight.expect("up in the air");
+        assert!(!flight.leaves, "there is a whole beach to land on");
+        assert!(f.animals[0].x > 20, "away from the hero");
+        for _ in 0..flight.frames {
+            f.tick_animals(&mut rng, &[hero], hero, false, c);
+        }
+        for tick in 0..150 {
+            assert!(
+                f.animals[0].flight.is_none(),
+                "seed {seed}: up after {tick}"
+            );
+            f.tick_animals(&mut rng, &[hero], hero, false, c);
+        }
+    }
 }
 
 /// The gull as drawn in the window `win`, if it shows there.
@@ -286,29 +440,35 @@ fn gull_drawn(app: &App, f: &Field, win: (i32, i32, i32, i32)) -> Option<Item> {
 }
 
 #[test]
-fn a_gull_climbs_flies_on_and_comes_down_in_a_second_and_a_half_or_more() {
-    const { assert!(FLIGHT_MIN_FRAMES >= 45, "a second and a half at 30 frames") };
-    let short = Flight::new((0, 0), (1, 0));
+fn a_gull_climbs_flies_on_and_comes_down_in_three_seconds_or_more() {
+    const { assert!(FLIGHT_MIN_FRAMES >= 90, "three seconds at 30 frames") };
+    const { assert!(FLIGHT_HEIGHT >= 40.0) };
+    let short = Flight::new((0, 0), (1, 0), false, false);
     assert_eq!(short.frames, FLIGHT_MIN_FRAMES);
-    let long = Flight::new((0, 0), (6, 0));
+    let long = Flight::new((0, 0), (20, 0), false, false);
     assert!(long.frames > short.frames, "farther takes longer");
 
-    // Up to its height in the first third, level in the middle, down in the last; across
-    // all the way from where it took off to where it lands.
+    // Up to its height as it sets out, level in between, down little by little; across all
+    // the way from where it took off to where it lands.
     let mut f = long;
-    let path: Vec<(i32, i32, i32)> = (1..=long.frames)
+    let path: Vec<(i32, i32, i32)> = (0..=long.frames)
         .rev()
         .map(|left| {
             f.left = left;
-            f.offset((6, 0))
+            f.offset((20, 0))
         })
         .collect();
-    assert_eq!(path[0], (-96, 0, 0), "it starts on the ground where it was");
+    assert_eq!(
+        path[0],
+        (-320, 0, 0),
+        "it starts on the ground where it was"
+    );
+    assert_eq!(*path.last().unwrap(), (0, 0, 0), "and ends on its cell");
     let lifts: Vec<i32> = path.iter().map(|p| p.2).collect();
     let top = FLIGHT_HEIGHT as i32;
-    let n = lifts.len();
+    let (n, climb) = (lifts.len(), FLIGHT_CLIMB as usize);
     assert!(
-        lifts[n / 3 + 1..2 * n / 3].iter().all(|&l| l == top),
+        lifts[climb..n - climb].iter().all(|&l| l == top),
         "{lifts:?}"
     );
     assert!(lifts[..n / 2].windows(2).all(|w| w[0] <= w[1]), "climbs");
@@ -316,45 +476,62 @@ fn a_gull_climbs_flies_on_and_comes_down_in_a_second_and_a_half_or_more() {
         lifts[n / 2..].windows(2).all(|w| w[0] >= w[1]),
         "comes down"
     );
-    assert!(*lifts.last().unwrap() <= 1, "all but landed");
     assert!(
         path.windows(2).all(|w| w[0].0 <= w[1].0),
         "always on its way"
     );
+    assert!(path[climb].0 >= -320 + top, "it climbs on a slant");
 
-    // In the pen it is in the air for the whole flight, flapping, its shadow on the ground.
+    // On the beach: up from the ground to its landing, beating and gliding, its shadow on the
+    // ground under it and smaller the higher it is.
     let app = app(false);
     let c = &app.ctx.content;
+    let mut field = enter(&app, "strand", 12);
+    let near = (19, 8);
+    let mut rng = Rng::new(5);
+    let win = (0, 0, 89, 13);
+    let ground = gull_drawn(&app, &field, win).unwrap().shadow.unwrap().2;
+    field.tick_animals(&mut rng, &[near], near, false, c);
+    let flight = field.animals[0].flight.expect("up in the air");
+    assert_eq!(flight.left, flight.frames);
+    let mut frames = std::collections::BTreeSet::new();
+    let mut ticks = 0;
+    while let Some(f) = field.animals[0].flight {
+        let item = gull_drawn(&app, &field, win).expect("drawn");
+        let (_, shadow_y, r) = item.shadow.unwrap();
+        assert_eq!(shadow_y, item.feet - 2, "the shadow stays on the ground");
+        assert!(r <= ground);
+        if ticks == flight.frames / 2 {
+            assert_eq!(item.y, item.feet - 8 - top, "high up at mid flight");
+            assert!(r < ground, "a smaller shadow: {r} of {ground}");
+        }
+        if f.age() < FLIGHT_CLIMB {
+            assert!(item.frame.starts_with("fly_right_"), "{}", item.frame);
+        }
+        frames.insert(item.frame);
+        field.tick_animals(&mut rng, &[near], near, false, c);
+        ticks += 1;
+    }
+    assert_eq!(ticks, flight.frames, "landed when the flight is over");
+    let want = [
+        "fly_right_0",
+        "fly_right_1",
+        "fly_right_2",
+        "fly_right_3",
+        "glide_right",
+    ];
+    assert_eq!(frames.into_iter().collect::<Vec<_>>(), want);
+
+    // Flying out of the window, it shows until it has left it.
     let mut field = pen(&app, 12);
     let gull = field
         .animals
         .iter()
         .position(|a| c.tile(a.tile).id == "test_gull")
         .unwrap();
-    let near = (field.animals[gull].x + 1, field.animals[gull].y);
-    let mut rng = Rng::new(5);
-    field.tick_animals(&mut rng, &[near], near, false, c);
-    let flight = field.animals[gull].flight.expect("up in the air");
-    assert_eq!(flight.left, flight.frames);
-    for _ in 0..flight.frames / 2 {
-        field.tick_animals(&mut rng, &[near], near, false, c);
-    }
-    let item = gull_drawn(&app, &field, (0, 0, 19, 8)).expect("drawn");
-    assert!(item.frame.starts_with("fly_"), "{}", item.frame);
-    let (_, shadow_y, _) = item.shadow.unwrap();
-    assert_eq!(shadow_y, item.feet - 2, "the shadow stays on the ground");
-    assert_eq!(item.y, item.feet - 8 - top, "high up at mid flight");
-    let mut ticks = flight.frames / 2;
-    while field.animals[gull].flight.is_some() {
-        field.tick_animals(&mut rng, &[near], near, false, c);
-        ticks += 1;
-    }
-    assert_eq!(ticks, flight.frames, "landed when the flight is over");
-
-    // Flying out of the window, it shows until it has left it.
     let a = &mut field.animals[gull];
     (a.x, a.y) = (4, 4);
-    let mut out = Flight::new((16, 4), (4, 4));
+    let mut out = Flight::new((16 * 16, 4 * 16), (4, 4), false, false);
     a.flight = Some(out);
     let win = (12, 0, 19, 8);
     assert!(

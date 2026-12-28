@@ -96,6 +96,30 @@ layout = 7
 # above layout 8's: from a cell that is closed now, or where somebody stands, to a free one beside
 # it. `tests/kept_places.rs` names any such cell without a row.
 
+# Layout 9: the wayside shrine stands in the way, and there is a second one by the east bridge.
+[[move]]
+map = "vale"
+from = [73, 118, 73, 118]
+to = [73, 119]
+
+[[move]]
+map = "vale"
+from = [170, 93, 170, 93]
+to = [170, 94]
+
+# Layout 9: a sign stands where the road leaves the east bridge for Reedholm. The nearest grass
+# joined to the road that the flood never covers is a little to the north.
+[[move]]
+map = "vale"
+from = [188, 96, 188, 96]
+to = [187, 92]
+
+# Layout 9: the wolves of the old mill stand by it until they are beaten.
+[[move]]
+map = "vale"
+from = [84, 59, 85, 60]
+to = [87, 60]
+
 # Twinda and Twondo's kitchen: the table and its chairs stand in the middle.
 [[move]]
 map = "hesper_house"

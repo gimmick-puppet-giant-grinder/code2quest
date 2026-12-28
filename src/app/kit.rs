@@ -2,7 +2,10 @@
 //! cards, bars, key caps and portraits. The art lies on text cells at one art pixel per
 //! pixel of the font (`Surface::paint_fine`), so it lines up with the text beside it.
 
+use super::coffin;
 use super::view::recolor_map;
+use crate::game::Character;
+use crate::lang::tr;
 use crate::render::font;
 use crate::render::png::{CH, CW};
 use crate::render::{Art, Canvas, DrawOpts, Rgb};
@@ -143,6 +146,40 @@ pub fn big_text(c: &mut Canvas, x: i32, y: i32, text: &str, color: Rgb, scale: i
             }
         }
     }
+}
+
+/// A member's portrait, dimmed while they are in the coffin.
+pub fn member_face(art: &Art, c: &Character, bg: Rgb) -> Canvas {
+    let mut face = portrait(art, &c.sprite, &c.recolor, bg);
+    if !c.alive() {
+        face.tint(INK, 0.6);
+    }
+    face
+}
+
+/// The little coffin beside the name of whoever is in one, on two cells.
+pub fn coffin_icon(art: &Art, id: &str, recolor: &[(char, char)], bg: Rgb) -> Canvas {
+    let mut c = Canvas::new(2 * CW, CH, bg);
+    if let Some(sp) = art.sprite(coffin::ICON) {
+        let tint = recolor_map(art, &[(coffin::RIBBON, coffin::ribbon(id, recolor))]);
+        c.draw(
+            &art.palette,
+            sp,
+            "base",
+            (2 * CW as i32 - sp.width as i32) / 2,
+            (CH as i32 - sp.height as i32) / 2,
+            DrawOpts {
+                recolor: Some(&tint),
+                ..Default::default()
+            },
+        );
+    }
+    c
+}
+
+/// What stands for the HP of whoever is in the coffin.
+pub fn in_the_coffin() -> &'static str {
+    tr("In the coffin")
 }
 
 /// A party member's head and shoulders in a 24x24 frame on the sea colour, its corners

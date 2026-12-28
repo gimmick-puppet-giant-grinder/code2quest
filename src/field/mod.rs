@@ -1,7 +1,9 @@
 //! The map the party is standing on: effective tiles (with patches and generated floors),
 //! NPCs, chests, walking rules, warps and random encounters. No drawing here.
 
-use crate::content::{Content, EncounterTable, Gait, Layer, Lever, MapKind, Secret, Warp, Zone};
+use crate::content::{
+    Content, EncounterTable, Gait, Layer, Lever, MapKind, Secret, Warp, Zone, right_half,
+};
 use crate::dungeon::{self, Floor};
 use crate::game::{Dir, GameState};
 use crate::rng::Rng;
@@ -69,8 +71,10 @@ pub struct NpcInst {
 pub struct Animal {
     /// The tile it was drawn as on the map.
     pub tile: usize,
-    /// Its cell on the map, the middle of its range.
+    /// Its cell on the map.
     pub start: (i32, i32),
+    /// The middle of its range: its cell, until a bird lands somewhere else.
+    pub home: (i32, i32),
     pub x: i32,
     pub y: i32,
     pub facing: Dir,
@@ -83,51 +87,117 @@ pub struct Animal {
     pub react: u32,
     /// In the air, on its way to its cell.
     pub flight: Option<Flight>,
+    /// Flown out of sight: nowhere on the map until it comes back.
+    pub away: bool,
 }
 
-/// A bird's flight from one cell to the one it now stands on: it climbs, flies on beating
-/// its wings, and comes down. Its shadow stays on the ground.
+impl Animal {
+    /// Out of sight, or on its way there: its cell is no place on the map.
+    pub fn leaving(&self) -> bool {
+        self.away || self.flight.is_some_and(|f| f.leaves)
+    }
+}
+
+/// A bird's flight to the cell it now stands on: it climbs as it goes, flies on beating its
+/// wings and gliding, and comes down little by little. Its shadow stays on the ground.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct Flight {
-    /// The cell it took off from.
+    /// Where on the ground it set out from, or what it was flying over, in map pixels.
     pub from: (i32, i32),
     /// Frames left, out of `frames`.
     pub left: u32,
     pub frames: u32,
+    /// It was already up in the air when it set out.
+    pub aloft: bool,
+    /// It flies out of sight and does not come down.
+    pub leaves: bool,
 }
 
-/// Frames the shortest flight takes: a second and a half.
-pub const FLIGHT_MIN_FRAMES: u32 = 45;
+/// Frames the shortest flight from the ground takes: three seconds.
+pub const FLIGHT_MIN_FRAMES: u32 = 90;
 /// How high a bird flies once it has climbed, in pixels.
-pub const FLIGHT_HEIGHT: f32 = 16.0;
+pub const FLIGHT_HEIGHT: f32 = 40.0;
+/// Frames it takes to climb, and to come down.
+pub const FLIGHT_CLIMB: u32 = 32;
+/// Pixels it goes in a frame once it has climbed.
+const FLIGHT_SPEED: f32 = 3.5;
+/// The nearest to the hero a bird lands, in cells.
+pub const LANDING_CLEAR: i32 = 8;
+/// How far the hero must be for it to start coming down: they may run at it all the while,
+/// four frames a cell where they are quickest.
+const DESCENT_CLEAR: i32 = LANDING_CLEAR + FLIGHT_CLIMB as i32 / 4;
+/// The farthest from the hero it looks for a place to land, in cells.
+const LANDING_REACH: i32 = 24;
+/// Cells it goes to be out of sight.
+const LEAVE_CELLS: i32 = 40;
 
 impl Flight {
-    /// Longer the farther it goes, and never under [`FLIGHT_MIN_FRAMES`].
-    pub fn new(from: (i32, i32), to: (i32, i32)) -> Flight {
-        let tiles = ((to.0 - from.0).abs() + (to.1 - from.1).abs()) as u32;
-        let frames = (30 + 6 * tiles).max(FLIGHT_MIN_FRAMES);
+    /// From a point of the map, in pixels, to a cell. Longer the farther it goes, and from the
+    /// ground never under [`FLIGHT_MIN_FRAMES`].
+    pub fn new(from: (i32, i32), to: (i32, i32), aloft: bool, leaves: bool) -> Flight {
+        let (dx, dy) = (to.0 * TILE - from.0, to.1 * TILE - from.1);
+        let ends = [aloft, leaves].iter().filter(|air| !**air).count() as u32;
+        let across = (dx as f32).hypot(dy as f32) / FLIGHT_SPEED;
+        let least = if aloft {
+            FLIGHT_CLIMB + 1
+        } else {
+            FLIGHT_MIN_FRAMES
+        };
+        let frames = (across as u32 + ends * FLIGHT_CLIMB / 2).max(least);
         Flight {
             from,
             left: frames,
             frames,
+            aloft,
+            leaves,
         }
     }
 
-    /// Where it is drawn, as pixels from its landing cell, and how high it is: the climb
-    /// and the way down take a third of the flight each end, eased, and it goes across
-    /// slowly at the start and the end.
+    /// Frames since it set out.
+    pub fn age(&self) -> u32 {
+        self.frames - self.left
+    }
+
+    /// Whether it is climbing, or about to touch the ground: it beats its wings.
+    pub fn labours(&self) -> bool {
+        !self.aloft && self.age() < FLIGHT_CLIMB || !self.leaves && self.left < FLIGHT_CLIMB / 3
+    }
+
+    /// Where it is drawn, as pixels from its landing cell, and how high it is. It gathers
+    /// speed as it climbs and loses it as it comes down, and goes evenly in between.
     pub fn offset(&self, to: (i32, i32)) -> (i32, i32, i32) {
-        let t = 1.0 - self.left as f32 / self.frames.max(1) as f32;
-        let ease = |x: f32| {
-            let x = x.clamp(0.0, 1.0);
+        let climb = FLIGHT_CLIMB as f32;
+        let up = if self.aloft { 0.0 } else { climb };
+        let down = if self.leaves { 0.0 } else { climb };
+        let (age, left) = (self.age() as f32, self.left as f32);
+        let whole = self.frames as f32 - (up + down) / 2.0;
+        let gone = if age < up {
+            age * age / (2.0 * up)
+        } else if left < down {
+            whole - left * left / (2.0 * down)
+        } else {
+            age - up / 2.0
+        };
+        let back = 1.0 - gone / whole;
+        let dx = (self.from.0 - to.0 * TILE) as f32 * back;
+        let dy = (self.from.1 - to.1 * TILE) as f32 * back;
+        let ease = |frames: f32, of: f32| {
+            let x = if of > 0.0 {
+                (frames / of).min(1.0)
+            } else {
+                1.0
+            };
             x * x * (3.0 - 2.0 * x)
         };
-        let back = 1.0 - ease(t);
-        let dx = (self.from.0 - to.0) as f32 * TILE as f32 * back;
-        let dy = (self.from.1 - to.1) as f32 * TILE as f32 * back;
-        let lift = FLIGHT_HEIGHT * ease(t * 3.0).min(ease((1.0 - t) * 3.0));
+        let lift = FLIGHT_HEIGHT * ease(age, up).min(ease(left, down));
         (dx.round() as i32, dy.round() as i32, lift.round() as i32)
     }
+}
+
+/// Whether two cells are at least `cells` apart, as the crow flies.
+fn apart(a: (i32, i32), b: (i32, i32), cells: i32) -> bool {
+    let (dx, dy) = (a.0 - b.0, a.1 - b.1);
+    dx * dx + dy * dy >= cells * cells
 }
 
 /// Frames an animal turns to the party when spoken to: half a second.
@@ -151,6 +221,7 @@ pub struct FieldChest {
     pub id: String,
     pub at: (i32, i32),
     pub item: Option<String>,
+    pub count: u32,
     pub gold: u32,
     pub hidden: bool,
     /// Tiles drawn in place of the chest, closed and opened (see `content::Chest`).
@@ -159,6 +230,41 @@ pub struct FieldChest {
     /// A crate or barrel that breaks (see `content::Chest`), and its scene.
     pub breaks: Option<crate::content::Breaks>,
     pub scene: Option<String>,
+    /// What it says as it opens, and while it is locked (see `content::Chest`).
+    pub text: Vec<String>,
+    pub blocked: Vec<String>,
+    pub blocked_once: bool,
+}
+
+/// The tiles that mark something small on the ground: gone once it is taken.
+fn is_glint(tile: &str) -> bool {
+    matches!(tile, "glint" | "glint_faint")
+}
+
+impl FieldChest {
+    /// Something lying on the ground, walked over and picked up from beside it or from on top.
+    fn glint(&self) -> bool {
+        self.look.as_deref().is_some_and(is_glint)
+    }
+
+    /// Whether it is drawn. A hidden one without a look never is: what it is hidden in stays
+    /// as it was. A glint is until it is taken, the rest always.
+    pub fn shown(&self, opened: bool) -> bool {
+        match self.look {
+            Some(_) => !(opened && self.look_open.is_none() && self.glint()),
+            None => !self.hidden,
+        }
+    }
+
+    /// Whether it can ever be opened.
+    pub fn opens(&self) -> bool {
+        self.blocked.is_empty() || self.blocked_once
+    }
+
+    /// The item inside, and how many of it.
+    pub fn held(&self) -> Option<(&str, u32)> {
+        self.item.as_deref().map(|i| (i, self.count))
+    }
 }
 
 #[derive(Clone, Debug)]
@@ -180,6 +286,8 @@ pub struct Field {
     pub npcs: Vec<NpcInst>,
     pub animals: Vec<Animal>,
     pub chests: Vec<FieldChest>,
+    /// Where a crate or barrel was broken: its pieces, walked over.
+    pub pieces: Vec<((i32, i32), crate::content::Breaks)>,
     pub floor: Option<Floor>,
     pub encounters: Option<String>,
     pub dark: bool,
@@ -251,6 +359,7 @@ impl Field {
             npcs: Vec::new(),
             animals: Vec::new(),
             chests: Vec::new(),
+            pieces: Vec::new(),
             floor,
             encounters: m.def.encounters.clone(),
             dark: m.def.dark,
@@ -294,7 +403,7 @@ impl Field {
             .map(|p| p.at)
             .chain(day)
             .chain(d.signs.iter().map(|s| s.at))
-            .chain(d.chests.iter().map(|c| c.at))
+            .chain(d.chests.iter().flat_map(|c| c.cells()))
             .collect();
         // Whether a tree must not hide this cell: something to see on it, a way, or an object
         // in the way that is not one a tree may hide.
@@ -616,11 +725,15 @@ impl Field {
             }
         }
         self.npcs = npcs;
+        self.pieces = (m.def.chests.iter())
+            .filter(|c| g.chests.contains(&c.id))
+            .filter_map(|c| c.breaks.map(|b| (c.at, b)))
+            .collect();
         let mut chests: Vec<FieldChest> = m
             .def
             .chests
             .iter()
-            // A crate or barrel once broken is gone, and a chest whose conditions fail is
+            // A crate or barrel once broken is only pieces, and a chest whose conditions fail is
             // not there.
             .filter(|c| c.breaks.is_none() || !g.chests.contains(&c.id))
             .filter(|c| g.check_all(&c.when, content))
@@ -628,6 +741,7 @@ impl Field {
                 id: c.id.clone(),
                 at: c.at,
                 item: c.item.clone(),
+                count: c.count,
                 gold: c.gold,
                 hidden: c.hidden,
                 look: c
@@ -637,19 +751,39 @@ impl Field {
                 look_open: c.look_open.clone(),
                 breaks: c.breaks,
                 scene: c.scene.clone(),
+                text: c.text.clone(),
+                blocked: c.blocked.clone(),
+                blocked_once: c.blocked_once,
             })
             .collect();
+        // The right half of a wide one is the same chest, with the same id, on the next cell.
+        let right = |look: &Option<String>| look.as_deref().and_then(right_half);
+        let halves: Vec<FieldChest> = (m.def.chests.iter())
+            .filter(|c| c.wide)
+            .filter_map(|c| chests.iter().find(|f| f.id == c.id))
+            .map(|f| FieldChest {
+                at: (f.at.0 + 1, f.at.1),
+                look: right(&f.look),
+                look_open: right(&f.look_open),
+                ..f.clone()
+            })
+            .collect();
+        chests.extend(halves);
         if let Some(f) = &self.floor {
             chests.extend(f.chests.iter().map(|c| FieldChest {
                 id: c.id.clone(),
                 at: c.at,
                 item: c.item.clone(),
+                count: 1,
                 gold: c.gold,
                 hidden: false,
                 look: None,
                 look_open: None,
                 breaks: None,
                 scene: None,
+                text: Vec::new(),
+                blocked: Vec::new(),
+                blocked_once: false,
             }));
         }
         self.chests = chests;
@@ -685,6 +819,7 @@ impl Field {
             self.animals.push(a.unwrap_or(Animal {
                 tile,
                 start,
+                home: start,
                 x: start.0,
                 y: start.1,
                 facing: Dir::Down,
@@ -693,6 +828,7 @@ impl Field {
                 cooldown: 30 + ((start.0 * 7 + start.1 * 13) as u32 % 60),
                 react: 0,
                 flight: None,
+                away: false,
             }));
         }
     }
@@ -787,7 +923,9 @@ impl Field {
     }
 
     pub fn animal_at(&self, x: i32, y: i32) -> Option<usize> {
-        self.animals.iter().position(|a| (a.x, a.y) == (x, y))
+        self.animals
+            .iter()
+            .position(|a| (a.x, a.y) == (x, y) && !a.leaving())
     }
 
     /// A cell the animal `i` may go to: in its range, on ground it walks (and keeps to), with
@@ -797,13 +935,21 @@ impl Field {
         let Some(m) = content.tile(a.tile).moves.as_ref() else {
             return false;
         };
+        (to.0 - a.home.0).abs() <= m.range
+            && (to.1 - a.home.1).abs() <= m.range
+            && self.open_for(i, to, player, content)
+    }
+
+    /// The same, however far from its range: where a bird may land.
+    fn open_for(&self, i: usize, to: (i32, i32), player: &[(i32, i32)], content: &Content) -> bool {
+        let Some(m) = content.tile(self.animals[i].tile).moves.as_ref() else {
+            return false;
+        };
         let Some(t) = self.tile(to.0, to.1) else {
             return false;
         };
         let d = content.tile(t);
-        (to.0 - a.start.0).abs() <= m.range
-            && (to.1 - a.start.1).abs() <= m.range
-            && d.walk
+        d.walk
             && !d.water
             && d.autotile != Some(crate::content::Autotile::Roof)
             && (m.on.is_empty()
@@ -840,8 +986,23 @@ impl Field {
             };
             if let Some(f) = &mut a.flight {
                 f.left -= 1;
-                if f.left == 0 {
+                let (left, leaves, to) = (f.left, f.leaves, (a.x, a.y));
+                if left == 0 {
                     a.flight = None;
+                    a.away = leaves;
+                } else if left == FLIGHT_CLIMB
+                    && !leaves
+                    && !(apart(to, hero, DESCENT_CLEAR) && self.open_for(i, to, player, content))
+                {
+                    // Someone is where it was to come down: it flies on.
+                    self.fly(i, player, hero, rng, content);
+                }
+                continue;
+            }
+            if a.away {
+                let start = a.start;
+                if apart(start, hero, DESCENT_CLEAR) && self.open_for(i, start, player, content) {
+                    self.come_back(i, hero);
                 }
                 continue;
             }
@@ -890,7 +1051,7 @@ impl Field {
     }
 
     /// A step for the animal `i`: the way given if it can go there, else one picked at
-    /// random among those it can. Crabs only go sideways.
+    /// random among those it can. Crabs and birds only go sideways.
     fn step_animal(
         &mut self,
         i: usize,
@@ -900,12 +1061,9 @@ impl Field {
         content: &Content,
         frames: u32,
     ) {
-        let gait = content
-            .tile(self.animals[i].tile)
-            .moves
-            .as_ref()
-            .map(|m| m.gait);
-        let ways: &[Dir] = if gait == Some(Gait::Scuttle) {
+        let moves = content.tile(self.animals[i].tile).moves.as_ref();
+        let ways: &[Dir] = if moves.is_some_and(|m| m.flies || m.gait == Gait::Scuttle) {
+            // On the ground a bird never goes up or down the screen: it would look like a hop.
             &[Dir::Left, Dir::Right]
         } else {
             &[Dir::Down, Dir::Up, Dir::Left, Dir::Right]
@@ -934,7 +1092,9 @@ impl Field {
         a.step_frames = frames;
     }
 
-    /// The bird `i` takes off and lands on a free cell of its range, away from the hero.
+    /// The bird `i` takes off, or flies on if it is in the air, to a free cell of its ground on
+    /// the side away from the hero and well clear of them. With no such place it flies out of
+    /// sight.
     fn fly(
         &mut self,
         i: usize,
@@ -943,34 +1103,59 @@ impl Field {
         rng: &mut Rng,
         content: &Content,
     ) {
-        let Some(range) = content
-            .tile(self.animals[i].tile)
-            .moves
-            .as_ref()
-            .map(|m| m.range)
-        else {
-            return;
+        let a = &self.animals[i];
+        let over = a.flight.map_or((0, 0, 0), |f| f.offset((a.x, a.y)));
+        let from = (a.x * TILE + over.0, a.y * TILE + over.1);
+        let at = (
+            (from.0 + TILE / 2).div_euclid(TILE),
+            (from.1 + TILE / 2).div_euclid(TILE),
+        );
+        let away = (at.0 - hero.0, at.1 - hero.1);
+        let reach = -LANDING_REACH..=LANDING_REACH;
+        let places: Vec<(i32, i32)> = reach
+            .clone()
+            .flat_map(|dy| reach.clone().map(move |dx| (hero.0 + dx, hero.1 + dy)))
+            .filter(|&to| {
+                let (dx, dy) = (to.0 - at.0, to.1 - at.1);
+                apart(to, hero, DESCENT_CLEAR)
+                    && !apart(to, hero, LANDING_REACH)
+                    && apart(to, at, LANDING_CLEAR)
+                    && dx * away.0 + dy * away.1 >= 0
+                    // Never straight up or down the screen.
+                    && dx.abs() * 3 >= dy.abs()
+                    && self.open_for(i, to, player, content)
+            })
+            .collect();
+        let a = &mut self.animals[i];
+        let to = if places.is_empty() {
+            let side = match (away.0.signum(), a.facing) {
+                (0, Dir::Left) => -1,
+                (0, _) => 1,
+                (side, _) => side,
+            };
+            (at.0 + side * LEAVE_CELLS, at.1 - LEAVE_CELLS / 3)
+        } else {
+            let to = places[rng.below(places.len() as u32) as usize];
+            a.home = to;
+            to
         };
-        let start = self.animals[i].start;
-        let side = (2 * range + 1) as u32;
-        for _ in 0..16 {
-            let to = (
-                start.0 - range + rng.below(side) as i32,
-                start.1 - range + rng.below(side) as i32,
-            );
-            let far = (to.0 - hero.0).abs() + (to.1 - hero.1).abs() > 2;
-            if far && self.good_for(i, to, player, content) {
-                let a = &mut self.animals[i];
-                let from = (a.x, a.y);
-                if to.0 != from.0 {
-                    a.facing = if to.0 > from.0 { Dir::Right } else { Dir::Left };
-                }
-                (a.x, a.y) = to;
-                a.flight = Some(Flight::new(from, to));
-                a.cooldown = 60 + rng.below(60);
-                return;
-            }
-        }
+        a.facing = if to.0 > at.0 { Dir::Right } else { Dir::Left };
+        (a.x, a.y) = to;
+        a.flight = Some(Flight::new(from, to, a.flight.is_some(), places.is_empty()));
+        a.cooldown = 60 + rng.below(60);
+    }
+
+    /// The bird `i`, out of sight, flies back to its cell from the side away from the hero.
+    fn come_back(&mut self, i: usize, hero: (i32, i32)) {
+        let a = &mut self.animals[i];
+        let to = a.start;
+        let side = if to.0 >= hero.0 { 1 } else { -1 };
+        let from = (to.0 + side * LEAVE_CELLS, to.1 - LEAVE_CELLS / 3);
+        a.facing = if side > 0 { Dir::Left } else { Dir::Right };
+        a.home = to;
+        (a.x, a.y) = to;
+        a.away = false;
+        a.flight = Some(Flight::new((from.0 * TILE, from.1 * TILE), to, true, false));
     }
 
     /// Whether the map is under the open sky: outdoors and not dark. Indoors, underground and
@@ -1088,12 +1273,21 @@ impl Field {
         (at.0 >= 0 && at.1 >= 0 && at.0 < self.width && at.1 < self.height).then(|| self.index(at))
     }
 
-    /// Nobody and no visible chest stands at (`x`, `y`).
+    /// Whether something small catches the light at a cell, lying there to be picked up: on the
+    /// map itself, or as the look of a chest not yet found.
+    pub fn glints(&self, at: (i32, i32), g: &GameState, content: &Content) -> bool {
+        let tile = self.tile(at.0, at.1);
+        let chest = self.chest_at(at.0, at.1);
+        tile.is_some_and(|t| is_glint(&content.tile(t).id))
+            || chest.is_some_and(|c| c.glint() && !g.chests.contains(&c.id))
+    }
+
+    /// Nobody and no visible chest stands at (`x`, `y`). A glint is no obstacle.
     fn free(&self, x: i32, y: i32, g: &GameState) -> bool {
         self.npc_at(x, y).is_none()
             && self
                 .chest_at(x, y)
-                .is_none_or(|c| c.hidden && c.look.is_none() && !g.chests.contains(&c.id))
+                .is_none_or(|c| c.glint() || !c.shown(g.chests.contains(&c.id)))
     }
 
     pub fn up_stairs(&self) -> Option<(i32, i32)> {
@@ -1167,9 +1361,11 @@ impl Field {
                 return Step::WarpRefused(Refusal {
                     to: w.to,
                     speaker: w.blocked_speaker,
-                    text: w
-                        .blocked
-                        .unwrap_or_else(|| crate::lang::tr("The way is shut.").into()),
+                    text: w.blocked.unwrap_or_else(|| match g.first_down() {
+                        // The only door with nothing to say waits for the whole party.
+                        Some(c) => crate::game::party::not_now(&c.name),
+                        None => crate::lang::tr("The way is shut.").into(),
+                    }),
                 });
             }
             return Step::Warp(w.to.clone(), w.pos.0, w.pos.1);
@@ -1231,6 +1427,16 @@ impl Field {
             Some(_) => None,
             None => content.map(&self.map_id).zone_at(x, y),
         }
+    }
+
+    /// The scene of a battle on the sand at a tile where it is no beach, on a drawn map.
+    pub fn sand_scene<'c>(&self, content: &'c Content, x: i32, y: i32) -> Option<&'c str> {
+        if self.floor.is_some() {
+            return None;
+        }
+        let scenes = &content.map(&self.map_id).def.sand_scenes;
+        let here = scenes.iter().find(|s| s.contains(x, y))?;
+        Some(&here.backdrop)
     }
 
     /// The encounter table at a tile: its zone's, or the map's.

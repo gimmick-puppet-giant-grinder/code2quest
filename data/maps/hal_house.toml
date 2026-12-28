@@ -59,13 +59,13 @@ grid = '''
 "x" = "crate"
 "y" = "stove"
 
-# The page behind the books waits for the end of chapter 1.
+# The page behind the books is there only for whoever has the quest.
 [[chests]]
 id = "hal_bookshelf"
 at = [2, 1]
 item = "tidewright_page_5"
 hidden = true
-when = ["flag:thornwick_done"]
+when = ["quest:tidewright_pages=active"]
 
 [[signs]]
 at = [1, 1]

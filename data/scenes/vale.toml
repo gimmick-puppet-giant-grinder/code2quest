@@ -8,7 +8,7 @@ start = "a"
 say = [[
   "The ferry landing. A flat-bottomed boat is tied to the post, half full of rainwater.",
   "A board is nailed above it: FERRY CLOSED UNTIL THE RIVER CALMS.",
-  "The river runs fast and brown, west to the sea. Whatever lies across it, and down the east road, will have to wait.",
+  "The river runs fast and brown, west to the sea. This boat isn't taking anyone anywhere.",
 ]]
 
 # The board by the Goblin Warren, until the way in opens at the end of Thornwick's chapter. After
@@ -27,7 +27,7 @@ start = "a"
 [scene.nodes.a]
 say = [["A little wayside shrine: a stone lantern carved with VITA, and a bowl of clean rainwater."]]
 choices = [
-  { text = "Rest a moment.", go = "rest", do = ["heal"] },
+  { text = "Rest a moment.", go = "rest", do = ["heal", "respawn:here"] },
   { text = "Move on.", go = "leave" },
 ]
 
@@ -90,7 +90,7 @@ start = "a"
 [scene.nodes.a]
 say = [[
   "The clearing is dark. The stump's eyes are open: two lanterns of old gold.",
-  "\"Another one from the sea,\" says a voice like roots cracking in frost. \"The last one brought me a song. What do you bring?\"",
+  "\"You have walked on my fingers all through the wood,\" says a voice like roots cracking in frost. \"What do you want?\"",
 ]]
 choices = [
   { text = "We've come to learn.", go = "fight" },
@@ -104,19 +104,19 @@ do = ["battle:rootmother|rootmother_down"]
 [scene.nodes.leave]
 say = [["\"Then leave.\" The golden eyes close, slowly, like a door you did not knock on."]]
 
-# Grandpa's last page comes with the gift only once Thornwick's trouble is over: until then
-# the Tidewright's pages are not to be found, and Vaedris gives the root and the rune alone.
+# Grandpa's last page comes with the gift only to whoever has the quest of the Tidewright's
+# pages: without it they are not to be found, and Vaedris gives the root and the rune alone.
 [[scene]]
 id = "rootmother_gift"
 talk = [
-  { when = ["!flag:thornwick_done"], node = "no_page" },
-  { node = "a" },
+  { when = ["quest:tidewright_pages=active"], node = "a" },
+  { node = "no_page" },
 ]
 
 [scene.nodes.no_page]
 say = [[
   "Vaedris settles back into the earth with a long, creaking sigh. The gold in her eyes is softer now.",
-  "\"Good. You fight like he did. Badly at first, then all at once.\"",
+  "\"Good. Badly at first, then all at once. That is how trees grow.\"",
   "A knot of root unwinds from her side and drops into your hands, still warm, still beating.",
   "\"And take ANIMA. You will need it further along the road.\"",
 ]]
@@ -125,7 +125,7 @@ do = ["give:rootheart", "rune:anima", "codex:rootmother"]
 [scene.nodes.a]
 say = [[
   "Vaedris settles back into the earth with a long, creaking sigh. The gold in her eyes is softer now.",
-  "\"Good. You fight like he did. Badly at first, then all at once.\"",
+  "\"Good. Badly at first, then all at once. That is how trees grow.\"",
   "A knot of root unwinds from her side and drops into your hands, still warm, still beating. With it falls a sheet of paper, damp and soft as cloth.",
   "\"His last page. He asked me to keep it for the next one. And take ANIMA. You will need it further along the road.\"",
 ]]

@@ -239,3 +239,105 @@ description = "He doesn't know why he gave it to you. He knows he owed it to you
 slot = "accessory"
 class = "any"
 bonus = { con = 3 }
+
+# Bucklara's cheaper wares, and the cap in Dozzo's chest, which is not for sale.
+[[item]]
+id = "padded_vest"
+name = "Padded Vest"
+kind = "armor"
+description = "Padded with wool and good intentions."
+price = 80
+slot = "body"
+class = "cloth"
+defense = 4
+
+[[item]]
+id = "pot_helm"
+name = "Head Pot"
+kind = "armor"
+description = "Good protection. In exchange, everything you hear has an echo."
+price = 90
+slot = "head"
+class = "light"
+defense = 3
+
+[[item]]
+id = "straw_hat"
+name = "Straw Hat"
+kind = "armor"
+description = "It brings luck, says Haybetta. It certainly brings shade."
+price = 30
+slot = "head"
+class = "cloth"
+defense = 1
+bonus = { con = 1 }
+
+[[item]]
+id = "cupboard_door"
+name = "Cupboard Door"
+kind = "armor"
+description = "It used to be the front of a cupboard. The knob is still there."
+price = 120
+slot = "shield"
+class = "shield"
+defense = 4
+
+[[item]]
+id = "guard_cap"
+name = "Guard's Cap"
+kind = "armor"
+description = "It's the good one."
+slot = "head"
+class = "cloth"
+defense = 2
+
+# Charms left behind by the first monsters of the chapter. A shop pays 30 gold for one.
+[[item]]
+id = "gullrak_feather"
+name = "Gullrak Feather"
+kind = "armor"
+description = "Blue on both sides. A little bit stolen, too."
+price = 60
+slot = "accessory"
+class = "any"
+bonus = { dex = 1 }
+
+[[item]]
+id = "boingoar_thorn"
+name = "Boingoar Thorn"
+kind = "armor"
+description = "Even the rain bounces off it."
+price = 60
+slot = "accessory"
+class = "any"
+bonus = { str = 1 }
+
+[[item]]
+id = "scarecrow_button"
+name = "Scarecrow Button"
+kind = "armor"
+description = "It used to be an eye. The other one is still looking for you."
+price = 60
+slot = "accessory"
+class = "any"
+bonus = { luk = 2 }
+
+[[item]]
+id = "salt_tear"
+name = "Salt Tear"
+kind = "armor"
+description = "It never melts, not even in water."
+price = 60
+slot = "accessory"
+class = "any"
+bonus = { wis = 2 }
+
+[[item]]
+id = "milk_tooth"
+name = "Milk Tooth"
+kind = "armor"
+description = "It belongs to a Wolfetti, who lost it biting you."
+price = 60
+slot = "accessory"
+class = "any"
+bonus = { dex = 1, str = 1 }

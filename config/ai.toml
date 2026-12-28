@@ -32,7 +32,6 @@ max_cloud_calls = 200
 
 [tasks]
 npc_dialogue = true
-npc_reaction = true
 memory_consolidation = true
 event_narration = true
 party_interactions = true

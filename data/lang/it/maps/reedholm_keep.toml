@@ -2,3 +2,15 @@
 id = "reedholm_keep"
 name = "La Rocca di Reedholm"
 region = "Valle di Thornwick"
+
+[[chests]]
+id = "keep_chest_heron_a"
+blocked = ["È chiusa a chiave. Sopra c'è l'airone della guardia."]
+
+[[chests]]
+id = "keep_chest_cloaks"
+text = ["Mantelli da pioggia. Sono ancora umidi."]
+
+[[chests]]
+id = "keep_chest_heron_b"
+blocked = ["È chiusa a chiave. Sopra c'è l'airone della guardia."]

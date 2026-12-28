@@ -404,15 +404,13 @@ say = [["Hm."]]
 }
 
 #[test]
-fn check_keeps_screens_time_and_travel_out_of_a_scene_with_people_walking() {
+fn check_keeps_screens_nights_and_travel_out_of_a_scene_with_people_walking() {
     for action in [
-        "battle:mudscrap_king",
         "warp:yard:1:1",
         "scene:zz_pass",
         "inn:5",
         "chapel:5",
         "wake:6",
-        "wait:dusk",
         "create:name",
     ] {
         let got = errors(&[scenes_with(
@@ -708,4 +706,128 @@ fn check_wants_a_person_and_a_way_to_turn_them() {
     assert_eq!(with("turn:zz_singer:left"), "");
     assert!(with("turn:nobody:right").contains("unknown npc nobody"));
     assert!(with("turn:zz_singer:west").contains("bad action"));
+}
+
+/// Grunk and Quill come on, there is a fight, they walk off, and it is dusk.
+const FIGHT: &str = r##"
+[[scene]]
+id = "zz_meet"
+start = "arrive"
+
+[scene.nodes.arrive]
+do = ["appear:grunk:0:4", "walk:grunk:front:2"]
+go = "fight"
+
+[scene.nodes.fight]
+do = ["battle:FOES|zz_won"]
+go = "after"
+
+[scene.nodes.after]
+speaker = "grunk"
+say = [["Well fought."]]
+do = ["walk:grunk:1:6"]
+go = "late"
+
+[scene.nodes.late]
+speaker = "grunk"
+say = [["Look how late it is."]]
+do = ["set:zz_met", "wait:dusk"]
+
+[[scene]]
+id = "zz_pass"
+start = "go"
+
+[scene.nodes.go]
+do = ["appear:grunk:0:1", "walk:grunk:8:1"]
+"##;
+
+/// The yard with the fight in it, the hero one step from the trigger. `first`: it is the first
+/// battle of the game, so its own scene plays over this one.
+fn before_the_fight(foes: &str, first: bool) -> App {
+    let (art, c) = load(&[("data/scenes/zz.toml", FIGHT.replace("FOES", foes))]);
+    let content = c.unwrap_or_else(|e| panic!("{}", e.join("\n")));
+    let settings = Settings {
+        effects: false,
+        language: "en".into(),
+        ..Settings::default()
+    };
+    let keys = Keymap::parse(Keymap::default_text()).unwrap();
+    let mut app = App::new(Ctx::new(art, content, settings, keys));
+    let mut g = game(&app.ctx.content, "yard", (11, 4));
+    g.last_inn = ("lane".into(), 3, 1);
+    if !first {
+        g.flags.insert("first_battle_seen".into());
+    }
+    play(&mut app, g);
+    app
+}
+
+/// Confirm until `done`, whatever is on screen.
+fn press_until(app: &mut App, what: &str, done: impl Fn(&App) -> bool) {
+    for _ in 0..4000 {
+        if done(app) {
+            return;
+        }
+        app.press(Act::Confirm);
+        ticks(app, 4);
+    }
+    panic!("never came to: {what}");
+}
+
+fn won(app: &App) -> bool {
+    app.session.as_ref().unwrap().g.flags.contains("zz_won")
+}
+
+#[test]
+fn a_scene_with_people_walking_can_hold_a_battle_and_change_the_hour() {
+    for first in [false, true] {
+        let mut app = before_the_fight("wolfetti", first);
+        app.session.as_mut().unwrap().g.party[0].level = 5;
+        step(&mut app, Act::Left);
+        until_arrived(&mut app, 400);
+        press_until(&mut app, "his words after the fight", |a| {
+            won(a) && talk(a).is_some_and(|t| t.page() == "Well fought.")
+        });
+        assert_eq!(at(&app, "grunk"), Some((8, 4)), "he waited, first: {first}");
+        app.press(Act::Confirm);
+        ticks(&mut app, 2);
+        if talk(&app).is_some_and(|t| !t.walking()) {
+            app.press(Act::Confirm);
+            ticks(&mut app, 2);
+        }
+        assert!(talk(&app).is_some_and(|t| t.walking()), "he walks off");
+        until_arrived(&mut app, 600);
+        assert_eq!(at(&app, "grunk"), Some((1, 6)));
+        press_until(&mut app, "the end", |a| talk(a).is_none());
+        ticks(&mut app, 2);
+        let s = app.session.as_ref().unwrap();
+        assert_eq!(
+            (s.g.time.day(), s.g.time.hour()),
+            (1, 18),
+            "dusk, the same day"
+        );
+        assert!(s.field.staged.is_empty());
+    }
+}
+
+#[test]
+fn a_battle_lost_in_such_a_scene_leaves_nobody_on_stage_and_nothing_done() {
+    let mut app = before_the_fight("mudscrap_king", false);
+    app.session.as_mut().unwrap().g.party[0].hp = 1;
+    step(&mut app, Act::Left);
+    until_arrived(&mut app, 400);
+    press_until(&mut app, "waking elsewhere", |a| {
+        let s = a.session.as_ref().unwrap();
+        s.g.map == "lane" && matches!(a.stack.last(), Some(Mode::Explore))
+    });
+    let s = app.session.as_ref().unwrap();
+    assert!(!s.g.flags.contains("zz_won") && !s.g.flags.contains("zz_met"));
+    assert!(s.field.staged.is_empty());
+    // It was noon. The night of a defeat is eight hours; the dusk the scene ends on, which
+    // would come before it, never came.
+    assert_eq!(s.g.time.hour(), 20, "only the night of the defeat went by");
+    app.warp("yard", 11, 4);
+    assert_eq!(at(&app, "grunk"), None, "he is not left there");
+    step(&mut app, Act::Left);
+    assert!(talk(&app).unwrap().walking(), "it plays again");
 }

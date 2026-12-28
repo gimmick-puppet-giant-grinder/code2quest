@@ -14,3 +14,7 @@ text = ["È ancora caldo. Eppure Dozzo dovrebbe essere di guardia da stamattina.
 
 [[signs]]
 text = ["È ancora caldo. Eppure Dozzo dovrebbe essere di guardia da stamattina."]
+
+[[chests]]
+id = "dozzo_chest"
+text = ["Dodici berretti da guardia, tutti uguali. Su uno c'è scritto: 'Quello buono'."]

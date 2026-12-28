@@ -9,6 +9,7 @@ pub mod ai;
 pub mod aisettings;
 pub mod banner;
 pub mod battle;
+pub mod coffin;
 pub mod controls;
 pub mod create;
 pub mod demo;
@@ -31,7 +32,7 @@ pub mod view;
 use crate::content::Content;
 use crate::content::script::Spot;
 use crate::field::Field;
-use crate::game::{Dir, GameState, Note, Request};
+use crate::game::{Dir, GameState, Mark, Note, Request};
 use crate::input::{Act, Keymap, is_force_quit};
 use crate::key::KeyEvent;
 use crate::lang::{self, Lang, tr, trf};
@@ -270,6 +271,9 @@ pub struct Session {
     pub queued: Option<Dir>,
     /// The last other key pressed during the step in progress, done at its end; not saved.
     pub command: Option<Act>,
+    /// The last of several like things listened to from the bag (the shells), where the next
+    /// one goes on from. Not saved.
+    pub heard: Option<String>,
     /// Directions down when walking opened a scene or a message: they count no more until
     /// they are let go. Not saved.
     pub spent: Vec<Dir>,
@@ -300,6 +304,10 @@ pub struct Session {
     pub emote: Option<talk::Emote>,
     /// The party members walking behind the hero; not saved.
     pub line: Vec<follow::Follower>,
+    /// Who has just stood up from the coffin, while it opens; not saved.
+    pub rising: Option<coffin::Rising>,
+    /// The chest whose lid is going up; not saved.
+    pub lid: Option<explore::Lid>,
     /// While a scene with people walking (`walk:`, `appear:`) or with `save_before` plays:
     /// the game from before it, which the autosave writes instead, so a game left in the
     /// middle plays the scene again from the start. Only the end of that same scene, or a
@@ -357,6 +365,7 @@ impl Session {
             walk: None,
             queued: None,
             command: None,
+            heard: None,
             spent: Vec::new(),
             carried: Vec::new(),
             left: String::new(),
@@ -371,6 +380,8 @@ impl Session {
             opening: false,
             emote: None,
             line: Vec::new(),
+            rising: None,
+            lid: None,
             scene_save: None,
             battle_after: None,
             ground: Default::default(),
@@ -379,7 +390,7 @@ impl Session {
 
     /// Move the new game messages into the history and return them.
     pub fn take_messages(&mut self) -> Vec<String> {
-        self.g.received.clear();
+        self.g.marks.clear();
         let msgs = std::mem::take(&mut self.g.messages);
         for m in &msgs {
             self.keep(m);
@@ -388,14 +399,19 @@ impl Session {
     }
 
     /// The new game messages to show, with a window in place of each line that says
-    /// something was received. The other lines go into the history.
+    /// something was received. The other lines go into the history, and those on a quest keep
+    /// its colour.
     pub fn take_notes(&mut self) -> Vec<Note> {
-        let mut received = std::mem::take(&mut self.g.received).into_iter().peekable();
+        let mut marks = std::mem::take(&mut self.g.marks).into_iter().peekable();
         let msgs = std::mem::take(&mut self.g.messages);
         msgs.into_iter()
             .enumerate()
-            .map(|(i, m)| match received.next_if(|(at, _)| *at == i) {
-                Some((_, what)) => Note::Got(what),
+            .map(|(i, m)| match marks.next_if(|(at, _)| *at == i) {
+                Some((_, Mark::Got(what))) => Note::Got(what),
+                Some((_, Mark::Quest(main))) => {
+                    self.keep(&m);
+                    Note::Quest(m, main)
+                }
                 None => {
                     self.keep(&m);
                     Note::Line(m)
@@ -602,8 +618,12 @@ impl Card {
             CardKind::Defeat => {
                 let content = &app.ctx.content;
                 if let Some(s) = app.session.as_mut() {
-                    // The scene the battle was in is over: what is saved is the waking.
-                    s.scene_save = None;
+                    // The scene the battle was in is over: what is saved is the waking. It never
+                    // came to its end, so a trigger that plays it once can play it again.
+                    if let Some(was) = s.scene_save.take() {
+                        let done = |f: &String| was.flags.contains(f);
+                        s.g.flags.retain(|f| !f.starts_with("trigger:") || done(f));
+                    }
                     let line = s.g.wake_after_defeat(content);
                     s.field = Field::enter(&s.g.map, &s.g, content);
                     s.walk = None;
@@ -1028,7 +1048,7 @@ impl App {
         self.with_top(|m, app| m.tick(app));
         self.open_chapter();
         self.world_step();
-        self.ai_step();
+        self.ai.poll(self.ctx.store.as_ref());
         // A note that arrives during a story frame waits for the scene to end.
         if self.in_frame() {
             let until = self.frame + FPS * 3;
@@ -1213,25 +1233,14 @@ impl App {
             let news = s.g.pass_days(content);
             remarks.extend(news);
         }
-        // What the optional model is asked to add: feelings about finished quests, tales of
-        // new chronicle entries, and (each day) summaries of what people remember.
-        let finished: Vec<String> = events
-            .iter()
-            .filter_map(|e| match &e.kind {
-                crate::events::EventKind::QuestCompleted(q) => content.quests.get(q),
-                _ => None,
-            })
-            .filter(|q| !q.untold)
-            .map(|q| q.giver.clone())
-            .filter(|g| content.npcs.contains_key(g))
-            .collect();
+        // What the optional model is asked to add: tales of new chronicle entries, and (each
+        // day) summaries of what people remember.
         let warm = std::mem::take(&mut self.ai_warm);
         let tales_from = if warm {
             s.g.world.chronicle.len().saturating_sub(6)
         } else {
             chronicled
         };
-        self.ai_reactions(&finished);
         self.ai_tales(tales_from);
         if new_day || warm {
             self.ai_summaries();
@@ -1263,67 +1272,6 @@ impl App {
         s.log.extend(remarks.iter().cloned());
         if let Some(r) = remarks.pop() {
             self.toast(r);
-        }
-    }
-
-    /// Answers from the model that are shown right away.
-    fn ai_step(&mut self) {
-        let done = self.ai.poll(self.ctx.store.as_ref());
-        for (purpose, result) in done {
-            if let ai::Purpose::Reaction { npc } = purpose {
-                let line = self.reaction_line(&npc, result.ok());
-                if let Some(s) = self.session.as_mut() {
-                    s.log.push_back(line.clone());
-                }
-                self.toast(line);
-            }
-        }
-    }
-
-    /// "Hal is grateful: ..." from the model's answer, or from their character alone.
-    fn reaction_line(&self, npc: &str, answer: Option<String>) -> String {
-        let Some(d) = self.ctx.content.npcs.get(npc) else {
-            return String::new();
-        };
-        match answer.as_deref().and_then(|a| a.split_once('|')) {
-            Some((word, reason)) => trf(
-                "{name} is {word}: \"{reason}\"",
-                &[("name", &d.name), ("word", word), ("reason", reason)],
-            ),
-            None => trf(
-                "{name} is {word}.",
-                &[
-                    ("name", &d.name),
-                    ("word", crate::ai::tasks::fallback_reaction(&d.personality)),
-                ],
-            ),
-        }
-    }
-
-    fn ai_reactions(&mut self, npcs: &[String]) {
-        for npc in npcs {
-            let prompt = self.session.as_ref().and_then(|s| {
-                let event = "the traveller finished the task they asked for";
-                crate::ai::tasks::reaction(&s.g, &self.ctx.content, npc, event)
-            });
-            let asked = match prompt {
-                Some(p) if self.ai.cfg.tasks.npc_reaction => self.ai.ask(
-                    self.ctx.store.as_ref(),
-                    "reaction",
-                    crate::ai::orchestrator::PRIORITY_EVENT,
-                    p,
-                    crate::ai::tasks::valid_reaction,
-                    ai::Purpose::Reaction { npc: npc.clone() },
-                ),
-                _ => None,
-            };
-            if asked.is_none() {
-                let line = self.reaction_line(npc, None);
-                if let Some(s) = self.session.as_mut() {
-                    s.log.push_back(line.clone());
-                }
-                self.toast(line);
-            }
         }
     }
 
@@ -1549,6 +1497,11 @@ impl App {
         let Some(s) = self.session.as_mut() else {
             return;
         };
+        // One played over another scene, such as the one before the first battle: the people on
+        // stage are the other's.
+        if !guarded && self.stack.iter().any(|m| matches!(m, Mode::Talk(_))) {
+            return;
+        }
         let was = if guarded { s.scene_save.take() } else { None };
         if s.field.staged.is_empty() && was.is_none() {
             return;

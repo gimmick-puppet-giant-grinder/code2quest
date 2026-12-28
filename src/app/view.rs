@@ -2,15 +2,15 @@
 //! light, and the sidebar.
 
 use super::mapdraw::Item;
-use super::{App, Session};
+use super::{App, Session, coffin};
 use crate::content::MapKind;
 use crate::field::NPC_STEP_FRAMES;
-use crate::game::{DayPhase, Dir};
+use crate::game::{Character, DayPhase, Dir};
 use crate::lang::{tr, trf};
 use crate::render::Light;
 use crate::render::{Art, Canvas, DrawOpts, Rgb, Sky, Sprite};
-use crate::ui::INK;
 use crate::ui::icons::Icon;
+use crate::ui::{GOLD, INK, RUNE};
 use ratatui::buffer::Buffer;
 use ratatui::layout::Rect;
 use ratatui::text::{Line, Span};
@@ -74,18 +74,45 @@ pub fn person_frame(sp: Option<&Sprite>, dir: Dir, motion: Motion) -> String {
     }
 }
 
+/// A member of the party on the map: on their feet, or in a coffin that slides along.
+fn member_item(
+    app: &App,
+    s: &Session,
+    c: &Character,
+    at: (i32, i32),
+    facing: Dir,
+    motion: Motion,
+) -> Item {
+    let art = &app.ctx.art;
+    let open = coffin::is_open(app, s, &c.id);
+    if c.alive() && !open {
+        let frame = person_frame(art.sprite(&c.sprite), facing, motion);
+        return person_item(art, &c.sprite, recolor_map(art, &c.recolor), at, frame);
+    }
+    let frame = if open {
+        "open".to_string()
+    } else {
+        dir_frame(facing, false)
+    };
+    let tint = recolor_map(art, &[(coffin::RIBBON, coffin::ribbon(&c.id, &c.recolor))]);
+    person_item(art, coffin::SPRITE, tint, at, frame)
+}
+
 /// A person whose tile has its top left at world pixel (`x`, `y`), step offset included. The
 /// sprite stands centred on the tile with its feet on the tile's bottom edge, whatever its
 /// size: a taller one reaches up into the tile above and a wider one spills over both sides,
 /// without taking more room on the map. It is sorted by its feet like everything else.
 /// The sprite a chest is drawn with. One with a look is that tile (an old pot, a hollow
-/// tree), found or not, and never a chest; one without is a chest, and a hidden one shows
-/// only once found (None until then).
+/// tree), found or not, and never a chest; a glint is gone once found. One without is a
+/// chest, and a hidden one never shows: what it was hidden in stays as it is.
 pub fn chest_sprite<'c>(
     content: &'c crate::content::Content,
     chest: &crate::field::FieldChest,
     opened: bool,
 ) -> Option<&'c str> {
+    if !chest.shown(opened) {
+        return None;
+    }
     match &chest.look {
         Some(look) => {
             let tile = if opened {
@@ -96,7 +123,6 @@ pub fn chest_sprite<'c>(
             let t = *content.tile_index.get(tile)?;
             Some(&content.tile(t).sprite)
         }
-        None if chest.hidden && !opened => None,
         None if opened => Some("chest_open"),
         None => Some("chest_closed"),
     }
@@ -300,8 +326,27 @@ pub fn map_canvas(app: &App, s: &Session, area: Rect) -> Canvas {
     let standing = items.len();
     items.extend(painter.animals(win));
     items.extend(painter.roofs(win));
+    // The pieces of what was broken lie low: whoever is on their cell is over them.
+    for &((x, y), kind) in &f.pieces {
+        let name = kind.pieces();
+        if let Some(sp) = art.sprite(name) {
+            items.push(Item {
+                feet: y * TILE + 1,
+                x: x * TILE + TILE / 2 - sp.width as i32 / 2,
+                y: y * TILE + TILE - sp.height as i32,
+                sprite: name.into(),
+                frame: sp.frames[0].name.clone(),
+                recolor: Vec::new(),
+                shadow: None,
+                scenery: true,
+                lit: false,
+            });
+        }
+    }
     for chest in &f.chests {
-        let opened = g.chests.contains(&chest.id);
+        // While its lid goes up it is the open drawing, in one of the frames on the way.
+        let lid = (s.lid.as_ref()).filter(|l| l.chest == chest.id);
+        let opened = lid.is_some() || g.chests.contains(&chest.id);
         let Some(name) = chest_sprite(content, chest, opened) else {
             continue;
         };
@@ -314,8 +359,9 @@ pub fn map_canvas(app: &App, s: &Session, area: Rect) -> Canvas {
                 .as_ref()
                 .and_then(|l| content.tile_index.get(l))
                 .map(|&t| content.tile(t));
-            let frame = look
-                .and_then(|_| painter.anim_frame(sp, chest.at.0, chest.at.1))
+            let frame = lid
+                .and_then(|l| sp.frame(l.frame()))
+                .or_else(|| look.and_then(|_| painter.anim_frame(sp, chest.at.0, chest.at.1)))
                 .or_else(|| sp.frame("base"))
                 .unwrap_or(&sp.frames[0])
                 .name
@@ -420,7 +466,12 @@ pub fn map_canvas(app: &App, s: &Session, area: Rect) -> Canvas {
     // The party in a line behind the hero, the last of them first, so on one tile the one
     // in front is drawn over the one behind.
     let members = super::follow::members(g);
-    let party = items.len();
+    let behind = |(x, y): (i32, i32)| {
+        let tile = f.tile(x, y);
+        tile.is_some_and(|t| content.tile(t).behind)
+    };
+    // Those who show through the trees in front of them.
+    let mut seen = Vec::new();
     let left = walking.map_or(0, |w| frames.saturating_sub(w.frame));
     for (i, (f, c)) in super::follow::line(s)
         .iter()
@@ -446,15 +497,17 @@ pub fn map_canvas(app: &App, s: &Session, area: Rect) -> Canvas {
                 beat: clock / 24 + i as u64 + 1,
             }
         };
-        items.push(person_item(
-            art,
-            &c.sprite,
-            recolor_map(art, &c.recolor),
-            pos,
-            person_frame(art.sprite(&c.sprite), f.facing, motion),
-        ));
+        let mut item = member_item(app, s, c, pos, f.facing, motion);
+        if behind(f.at) || behind(f.from) {
+            item.feet -= 1;
+        } else {
+            seen.push(item.clone());
+        }
+        items.push(item);
     }
-    let hero = g.hero();
+    // In front the hero, or the first on their feet while the hero is in the coffin.
+    let marching = super::follow::marching(g);
+    let first = marching.first().copied().unwrap_or(g.hero());
     let motion = match walking {
         Some(w) => Motion::Walk {
             step: g.steps % 2 == 1,
@@ -466,14 +519,14 @@ pub fn map_canvas(app: &App, s: &Session, area: Rect) -> Canvas {
         },
     };
     // Roofs and treetops in front of the hero hide it, as they would anything else.
-    items.push(person_item(
-        art,
-        &hero.sprite,
-        recolor_map(art, &hero.recolor),
-        (px, py),
-        person_frame(art.sprite(&hero.sprite), g.facing, motion),
-    ));
-    let ghosts: Vec<Item> = items[party..]
+    let mut item = member_item(app, s, first, (px, py), g.facing, motion);
+    if behind((g.x, g.y)) || walking.is_some_and(|w| behind(w.from)) {
+        item.feet -= 1;
+    } else {
+        seen.push(item.clone());
+    }
+    items.push(item);
+    let ghosts: Vec<Item> = seen
         .iter()
         .filter(|p| super::mapdraw::hidden(art, p, &items[..standing]) > super::mapdraw::GHOST_FROM)
         .cloned()
@@ -585,6 +638,11 @@ pub fn map_canvas(app: &App, s: &Session, area: Rect) -> Canvas {
 /// A star for a main quest, a scroll for a side quest, in the panel and the journal alike.
 pub fn quest_icon(main: bool) -> Icon {
     if main { Icon::Star } else { Icon::Scroll }
+}
+
+/// Its colour everywhere: gold for a main quest, sea green for a side quest.
+pub fn quest_color(main: bool) -> Rgb {
+    if main { GOLD } else { RUNE }
 }
 
 /// The quest the panel beside the map shows, and what to do next in it.

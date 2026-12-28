@@ -1,7 +1,7 @@
 # The school, south of the square: one wide room. The blackboard hangs over the teacher's platform,
 # with the desk and the class register on it; six small desks stand in two rows before it, each with
 # its stool, five in the dust and one with a letter cut in it. The books are on the back wall, across
-# from the stove and its firewood.
+# from the stove and its firewood, and beside them hangs the poster of the seven days.
 
 id = "school"
 name = "The School"
@@ -13,7 +13,7 @@ exit = { at = [0, 0], to = "thornwick", pos = [54, 47] }
 
 grid = '''
 ###############
-####o##Q##o####
+####o##Q##o%###
 #&w.(===LE).BC#
 #.............#
 #..d...d...d..#
@@ -30,6 +30,7 @@ grid = '''
 "_" = "rug"
 "o" = "window_inn"
 "Q" = "blackboard_fish"
+"%" = "wall_days"
 "&" = "stove"
 "(" = "keep_dais_l"
 "=" = "keep_dais_c"
@@ -79,6 +80,10 @@ scene = "school_register"
 [[signs]]
 at = [9, 2]
 scene = "school_register"
+
+[[signs]]
+at = [11, 1]
+scene = "school_days"
 
 # Day 2: no crooked N on the sixth desk, and no answer on the blackboard.
 [[patches]]

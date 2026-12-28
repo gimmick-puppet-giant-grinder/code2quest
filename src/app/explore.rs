@@ -1,9 +1,11 @@
 //! Walking around: steps with a short animation, talking, opening chests, reading signs,
 //! finding secret walls, map triggers, warps and random encounters.
 
+use super::coffin::scene_waits;
 use super::kit::cap;
 use super::{App, Card, CardKind, Flow, Mode, Walk, menu, talk::Talk};
 use crate::field::{Step, found_flag, secret_flag};
+use crate::game::party::not_now;
 use crate::game::{Dir, Note};
 use crate::input::{Act, Keymap, display};
 use crate::key::{KeyEvent, KeyEventKind};
@@ -30,6 +32,10 @@ pub fn key(app: &mut App, act: Option<Act>, key: &KeyEvent) -> Flow {
         return Flow::Stay;
     }
     let s = app.session.as_mut().unwrap();
+    // A coffin or a chest is opening: nobody goes anywhere.
+    if s.rising.is_some() || s.lid.is_some() {
+        return Flow::Stay;
+    }
     let walking = s.walk.is_some();
     if dir.is_some() {
         // During a step the last direction pressed waits for its end, let go or not.
@@ -215,7 +221,14 @@ fn choose(app: &mut App) {
             continue;
         }
         s.g.facing = d;
+        let down = |who: &String| s.g.down(who).then(|| s.g.member(who)).flatten();
         match step {
+            // Said by someone in the coffin: the narrator says why instead.
+            Step::WarpRefused(why) if why.speaker.as_ref().and_then(down).is_some() => {
+                let name = why.speaker.as_ref().and_then(down).map(|c| c.name.clone());
+                spend(app);
+                app.show_lines(name.iter().map(|n| not_now(n)).collect());
+            }
             Step::Blocked => {}
             Step::Moved => start_walk(s, d, None),
             Step::Warp(m, x, y) => start_walk(s, d, Some((m, x, y))),
@@ -261,6 +274,9 @@ fn start_walk(s: &mut super::Session, dir: Dir, then: Option<(String, i32, i32)>
 }
 
 pub fn tick(app: &mut App) -> Flow {
+    if super::coffin::tick(app) {
+        return Flow::Stay;
+    }
     let dark = app.darkness().is_some();
     let content = &app.ctx.content;
     let Some(s) = app.session.as_mut() else {
@@ -281,6 +297,16 @@ pub fn tick(app: &mut App) -> Flow {
     let night = s.g.time.phase() == crate::game::DayPhase::Night;
     s.field
         .tick_animals(&mut s.ui_rng, &player, (s.g.x, s.g.y), night, content);
+    if let Some(lid) = s.lid.as_mut() {
+        lid.age += 1;
+        if lid.age >= LID_FRAMES * LIDS.len() as u32 {
+            let id = s.lid.take().map(|l| l.chest);
+            if let Some(c) = (s.field.chests.iter().find(|c| Some(&c.id) == id.as_ref())).cloned() {
+                open_chest(app, &c);
+            }
+        }
+        return Flow::Stay;
+    }
     let frames = s.step_frames();
     if let Some(w) = s.walk.as_mut() {
         w.frame += 1;
@@ -314,10 +340,11 @@ pub fn tick(app: &mut App) -> Flow {
     Flow::Stay
 }
 
-/// Whether something has just opened over the map, or the map is going dark: what was
-/// pressed during the step is then forgotten.
+/// Whether something has just opened over the map or a chest on it, or the map is going dark:
+/// what was pressed during the step is then forgotten.
 fn opened(app: &mut App) -> bool {
-    let opened = !app.queue.is_empty() || app.closing();
+    let lid = app.session.as_ref().is_some_and(|s| s.lid.is_some());
+    let opened = lid || !app.queue.is_empty() || app.closing();
     if opened && let Some(s) = app.session.as_mut() {
         s.queued = None;
         s.command = None;
@@ -356,6 +383,23 @@ fn after_step(app: &mut App, then: Option<(String, i32, i32)>, from: (i32, i32))
                 && s.g.check_all(&t.when, content)
         })
         .cloned();
+    // Someone who speaks in it is in the coffin. What happens once lets the party by and
+    // waits for them; anything else keeps it off the cell.
+    let waits = trig
+        .as_ref()
+        .and_then(|t| Some((t.repeat, scene_waits(&s.g, content, &t.scene)?)));
+    let trig = match waits {
+        Some((true, line)) => {
+            (s.g.x, s.g.y) = from;
+            super::follow::regroup(s);
+            s.field.refresh(&s.g, content);
+            spend(app);
+            app.show_lines(vec![line]);
+            return;
+        }
+        Some((false, _)) => None,
+        None => trig,
+    };
     if let Some(t) = trig {
         // Left in the middle, the game goes back to the step before.
         let before = (t.save_before || content.scene_walks(&t.scene)).then(|| {
@@ -402,6 +446,7 @@ pub fn arrived(app: &mut App, loaded: bool) {
             && (loaded || t.at.contains(&here))
             && (t.repeat || !s.g.flags.contains(&trigger_flag(&map, &t.id)))
             && s.g.check_all(&t.when, content)
+            && scene_waits(&s.g, content, &t.scene).is_none()
     });
     let Some(t) = trig.cloned() else {
         return;
@@ -435,6 +480,10 @@ fn read_sign(app: &mut App, sign: &crate::content::Sign) {
         .scene
         .clone()
         .filter(|_| s.g.check_all(&sign.when, content));
+    if let Some(line) = scene.as_ref().and_then(|id| scene_waits(&s.g, content, id)) {
+        app.show_lines(vec![line]);
+        return;
+    }
     let before = sign.save_before.then(|| s.g.clone());
     match scene {
         Some(id) => {
@@ -450,10 +499,18 @@ fn read_sign(app: &mut App, sign: &crate::content::Sign) {
 }
 
 /// Break a crate or barrel: it says so, gives what it held (or says it held nothing, or
-/// plays its scene instead) and is gone from the map for good.
+/// plays its scene instead) and only its pieces are left, for good.
 fn break_open(app: &mut App, chest: &crate::field::FieldChest) {
     let content = &app.ctx.content;
     let s = app.session.as_mut().unwrap();
+    if let Some(line) = chest
+        .scene
+        .as_ref()
+        .and_then(|id| scene_waits(&s.g, content, id))
+    {
+        app.show_lines(vec![line]);
+        return;
+    }
     let mut lines = vec![Note::Line(match chest.breaks {
         Some(crate::content::Breaks::Barrel) => tr("The barrel breaks.").to_string(),
         _ => tr("The crate breaks.").to_string(),
@@ -463,9 +520,10 @@ fn break_open(app: &mut App, chest: &crate::field::FieldChest) {
         lines.push(Note::Line(tr("There's nothing inside.").into()));
     }
     let mut reqs =
-        s.g.open_chest(&chest.id, chest.item.as_deref(), chest.gold, content)
+        s.g.open_chest(&chest.id, chest.held(), chest.gold, content)
             .unwrap_or_default();
     s.field.chests.retain(|c| c.id != chest.id);
+    s.field.pieces.extend(chest.breaks.map(|b| (chest.at, b)));
     s.g.update_quests(content);
     lines.extend(s.take_notes());
     reqs.extend(chest.scene.clone().map(crate::game::Request::Scene));
@@ -477,7 +535,127 @@ pub fn trigger_flag(map: &str, id: &str) -> String {
     format!("trigger:{map}:{id}")
 }
 
-/// Confirm on the map: whatever is in front of the party.
+/// The frames of an open chest's drawing that show its lid on the way up, in order.
+pub const LIDS: [&str; 2] = ["lid1", "lid2"];
+/// How long each of them stays.
+pub const LID_FRAMES: u32 = 5;
+
+/// A chest whose lid is going up. It opens, and gives what it holds, once the lid is up.
+#[derive(Clone, Debug)]
+pub struct Lid {
+    pub chest: String,
+    age: u32,
+}
+
+impl Lid {
+    /// The frame it is drawn in now.
+    pub fn frame(&self) -> &'static str {
+        LIDS[((self.age / LID_FRAMES) as usize).min(LIDS.len() - 1)]
+    }
+}
+
+/// The flag of a chest that is locked only once, set when it has been tried.
+pub fn tried_flag(chest: &str) -> String {
+    format!("chest_tried:{chest}")
+}
+
+/// Whether the drawing of this chest, opened, has the frames of its lid going up.
+fn has_lid(app: &App, chest: &crate::field::FieldChest) -> bool {
+    super::view::chest_sprite(&app.ctx.content, chest, true)
+        .and_then(|name| app.ctx.art.sprite(name))
+        .is_some_and(|sp| LIDS.iter().all(|l| sp.frame(l).is_some()))
+}
+
+/// Confirm on a chest: what it says while locked or once empty, or else its lid goes up.
+fn use_chest(app: &mut App, chest: &crate::field::FieldChest) {
+    let s = app.session.as_mut().unwrap();
+    if s.g.chests.contains(&chest.id) {
+        // What it only told about is still in there.
+        app.show_lines(
+            if chest.held().is_none() && chest.gold == 0 && !chest.text.is_empty() {
+                chest.text.clone()
+            } else {
+                vec![tr("The chest is empty.").into()]
+            },
+        );
+        return;
+    }
+    let tried = tried_flag(&chest.id);
+    let unlocked = chest.blocked_once && s.g.flags.contains(&tried);
+    if !chest.blocked.is_empty() && !unlocked {
+        if chest.blocked_once {
+            s.g.flags.insert(tried);
+        }
+        app.show_lines(chest.blocked.clone());
+        return;
+    }
+    if app.ctx.settings.effects && has_lid(app, chest) {
+        app.session.as_mut().unwrap().lid = Some(Lid {
+            chest: chest.id.clone(),
+            age: 0,
+        });
+        return;
+    }
+    open_chest(app, chest);
+}
+
+/// Open a chest: what it says, then what the party finds in it.
+fn open_chest(app: &mut App, chest: &crate::field::FieldChest) {
+    let content = &app.ctx.content;
+    let s = app.session.as_mut().unwrap();
+    let mut lines = Vec::new();
+    if chest.text.is_empty() {
+        // What glinted was seen already: only what it was is shown.
+        if !chest.hidden {
+            lines.push(Note::Line(tr("You open the chest.").into()));
+        }
+        if chest.item.is_none() && chest.gold == 0 {
+            lines.push(Note::Line(tr("It's empty.").into()));
+        }
+    } else {
+        lines.extend(chest.text.iter().cloned().map(Note::Line));
+    }
+    let reqs =
+        s.g.open_chest(&chest.id, chest.held(), chest.gold, content)
+            .unwrap_or_default();
+    s.g.update_quests(content);
+    lines.extend(s.take_notes());
+    app.run_requests(reqs);
+    app.show_notes(lines);
+}
+
+/// The sign or the chest at a cell, if there is one: read it, or open it.
+fn read_or_open(app: &mut App, at: (i32, i32)) -> bool {
+    let content = &app.ctx.content;
+    let s = app.session.as_mut().unwrap();
+    // Signs. The cell an animal started from says nothing once it has walked off: its sign
+    // went with it. Nor do the pieces of what was broken.
+    let map = content.map(&s.field.map_id);
+    let broken = s.field.pieces.iter().any(|(cell, _)| *cell == at);
+    if let Some(sign) = (map.def.signs.iter())
+        .find(|x| x.at == at && !broken)
+        .cloned()
+    {
+        if !s.field.animals.iter().any(|a| a.start == at) {
+            read_sign(app, &sign);
+        }
+        return true;
+    }
+
+    // Chests. Once found, a hidden one is just what it was hidden in.
+    if let Some(chest) = s
+        .field
+        .chest_at(at.0, at.1)
+        .filter(|c| !(c.hidden && s.g.chests.contains(&c.id)))
+        .cloned()
+    {
+        use_chest(app, &chest);
+        return true;
+    }
+    false
+}
+
+/// Confirm on the map: whatever is in front of the party, else what glints under the hero.
 fn interact(app: &mut App) {
     let content = &app.ctx.content;
     let s = app.session.as_mut().unwrap();
@@ -536,48 +714,16 @@ fn interact(app: &mut App) {
         return;
     }
 
-    // Signs. The cell an animal started from says nothing once it has walked off: its sign
-    // went with it.
-    let map = content.map(&s.field.map_id);
-    if let Some(sign) = map.def.signs.iter().find(|x| x.at == (fx, fy)).cloned() {
-        if !s.field.animals.iter().any(|a| a.start == (fx, fy)) {
-            read_sign(app, &sign);
-        }
+    if read_or_open(app, (fx, fy)) {
         return;
     }
-
-    // Chests. Once found, a hidden one is just what it was hidden in.
-    if let Some(chest) = s
-        .field
-        .chest_at(fx, fy)
-        .filter(|c| !(c.hidden && s.g.chests.contains(&c.id)))
-        .cloned()
-    {
-        if s.g.chests.contains(&chest.id) {
-            app.show_lines(vec![tr("The chest is empty.").into()]);
-            return;
-        }
-        let mut lines = Vec::new();
-        // What glinted was seen already: only what it was is shown.
-        if !chest.hidden {
-            lines.push(Note::Line(tr("You open the chest.").into()));
-        }
-        if chest.item.is_none() && chest.gold == 0 {
-            lines.push(Note::Line(tr("It's empty.").into()));
-        }
-        let reqs =
-            s.g.open_chest(&chest.id, chest.item.as_deref(), chest.gold, content)
-                .unwrap_or_default();
-        s.g.update_quests(content);
-        lines.extend(s.take_notes());
-        app.run_requests(reqs);
-        app.show_notes(lines);
-        return;
-    }
+    let content = &app.ctx.content;
+    let s = app.session.as_mut().unwrap();
 
     // A lever: pulled, it sets its flag; pushed back, it clears it.
     if let Some(lever) = s.field.lever_at(content, fx, fy) {
         let on = s.g.flags.contains(&lever.flag);
+        let mut told = Vec::new();
         let lines = if on && lever.once {
             vec![tr("The lever will not move back.").to_string()]
         } else if !s.g.check_all(&lever.when, content) {
@@ -588,7 +734,7 @@ fn interact(app: &mut App) {
             }
         } else {
             let text = if on { &lever.text_off } else { &lever.text };
-            let mut lines = if !text.is_empty() {
+            let lines = if !text.is_empty() {
                 text.clone()
             } else if on {
                 vec![tr("You push the lever back.").to_string()]
@@ -602,10 +748,11 @@ fn interact(app: &mut App) {
             }
             s.g.update_quests(content);
             s.field.refresh(&s.g, content);
-            lines.extend(s.take_messages());
+            told = s.take_notes();
             lines
         };
-        app.show_lines(lines);
+        let lines = lines.into_iter().map(Note::Line).chain(told).collect();
+        app.show_notes(lines);
         return;
     }
 
@@ -614,7 +761,7 @@ fn interact(app: &mut App) {
         && s.g.check_all(&secret.when, content)
         && s.g.flags.insert(found_flag(&s.field.map_id, &secret.id))
     {
-        let mut lines = if secret.text.is_empty() {
+        let lines = if secret.text.is_empty() {
             vec![
                 tr("The cracked stone gives way under your hand.").to_string(),
                 tr("A narrow passage opens in the wall!").to_string(),
@@ -624,8 +771,9 @@ fn interact(app: &mut App) {
         };
         s.g.update_quests(content);
         s.field.refresh(&s.g, content);
-        lines.extend(s.take_messages());
-        app.show_lines(lines);
+        let told = s.take_notes();
+        let lines = lines.into_iter().map(Note::Line).chain(told).collect();
+        app.show_notes(lines);
         return;
     }
 
@@ -654,6 +802,13 @@ fn interact(app: &mut App) {
         return;
     }
 
+    // Nothing in front: what glints under the hero is picked up from where they stand.
+    let under = (s.g.x, s.g.y);
+    if s.field.glints(under, &s.g, content) {
+        read_or_open(app, under);
+        return;
+    }
+
     // A chair or a stool with nothing of its own does not keep the table behind it from being
     // read.
     let kind = |x: i32, y: i32| s.field.tile(x, y).map(|t| content.tile(t));
@@ -661,6 +816,7 @@ fn interact(app: &mut App) {
     if kind(fx, fy).is_some_and(|t| t.is_seat())
         && let Some(table) = kind(bx, by).filter(|t| t.is_table())
     {
+        let map = content.map(&s.field.map_id);
         if let Some(sign) = map.def.signs.iter().find(|x| x.at == (bx, by)).cloned() {
             read_sign(app, &sign);
         } else if let Some(lines) = content.examine.get(&table.id) {

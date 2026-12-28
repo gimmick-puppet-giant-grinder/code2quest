@@ -66,6 +66,12 @@ at = [7, 2]
 to = "lighthouse_gran"
 pos = [8, 4]
 
+# The morning after the green light, grey and still at every window until the hero sails.
+[[patches]]
+at = [3, 2]
+tile = "lh_parents_top_grey"
+when = ["flag:massacre", "!flag:left_saltmere"]
+
 # Bedtime: Mum and Dad are asleep.
 [[patches]]
 at = [2, 3]

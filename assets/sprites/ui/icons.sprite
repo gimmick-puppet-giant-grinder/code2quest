@@ -119,3 +119,15 @@ frame base
 KoOLLLoK
 KRoOOooK
 .KKKKKK.
+
+sprite icon_coffin
+size 8 8
+frame base
+..mmmm..
+.mnUUum.
+mnUUUUum
+mRRRRRRm
+.mnUUum.
+.mnUUum.
+.muuuum.
+..mmmm..

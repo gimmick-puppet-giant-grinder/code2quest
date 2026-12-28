@@ -1,9 +1,10 @@
 //! The pause menu and its pages, plus the settings screen. Every change goes through a
 //! `GameState` method; the menu only chooses and shows the result.
 
+use super::coffin::scene_waits;
 use super::kit::{
-    AMBER, CARD, CARD_HI, EDGE, LINE, SEA, bar, big_text, cap, hp_color, key_cap, on, portrait,
-    style, wrap,
+    AMBER, CARD, CARD_HI, EDGE, LINE, SEA, bar, big_text, cap, coffin_icon, hp_color,
+    in_the_coffin, key_cap, member_face, on, style, wrap,
 };
 use super::options::{Section, SettingsUi};
 use super::talk::Talk;
@@ -201,6 +202,13 @@ fn item_tab_label(tab: usize) -> &'static str {
 #[derive(Clone, Debug, PartialEq)]
 enum Sub {
     None,
+    /// Whether to use the item chosen in the bag: `no` with the cursor on "No", `why` it is no
+    /// use now, if it is none.
+    Ask {
+        item: String,
+        no: bool,
+        why: Option<&'static str>,
+    },
     /// Choose a party member to use an item or a skill on.
     Target {
         what: Use,
@@ -343,6 +351,17 @@ impl Menu {
         }
         // Sub-choices first.
         match self.sub.clone() {
+            Sub::Ask { item, no, why } => {
+                match act {
+                    Some(Act::Left | Act::Right | Act::Up | Act::Down) => {
+                        self.sub = Sub::Ask { item, no: !no, why }
+                    }
+                    Some(Act::Confirm) if no => self.sub = Sub::None,
+                    Some(Act::Confirm) if why.is_none() => return self.use_item(app, item),
+                    _ => {}
+                }
+                return Flow::Stay;
+            }
             Sub::Target { what, cursor } => {
                 let n = app.session.as_ref().unwrap().g.active.len();
                 match act {
@@ -465,25 +484,14 @@ impl Menu {
                 let Some(id) = list.get(self.cursor) else {
                     return Flow::Stay;
                 };
-                let d = content.item(id);
                 // Gear, most keys and keepsakes: what they are is on the card beside the list.
-                if let Some(u) = d.bag_use() {
-                    if let Some(scene) = &u.scene {
-                        // Out of the menu and into the scene, the item still in the bag.
-                        let scene = scene.clone();
-                        let t = Talk::scene(app, &scene);
-                        app.queue.push(Mode::Talk(Box::new(t)));
-                        return Flow::Close;
-                    } else if u.battle_only || u.damage > 0 || u.escape {
-                        self.note = trf("{item} is for battle.", &[("item", &d.name)]);
-                    } else if u.all || u.no_target() {
-                        self.apply_use(app, &Use::Item(id.clone()), 0);
-                    } else {
-                        self.sub = Sub::Target {
-                            what: Use::Item(id.clone()),
-                            cursor: 0,
-                        };
-                    }
+                if content.item(id).bag_use().is_some() {
+                    self.note.clear();
+                    self.sub = Sub::Ask {
+                        item: id.clone(),
+                        no: false,
+                        why: no_use(app, id),
+                    };
                 }
             }
             Page::Equip => {
@@ -598,6 +606,41 @@ impl Menu {
         Flow::Stay
     }
 
+    /// Use an item of the bag, its "Use" pressed: at once, or after picking on whom if there
+    /// is anyone to pick.
+    fn use_item(&mut self, app: &mut App, item: String) -> Flow {
+        self.sub = Sub::None;
+        let content = &app.ctx.content;
+        let Some(u) = content.item(&item).bag_use() else {
+            return Flow::Stay;
+        };
+        if let Some(scene) = &u.scene {
+            // Out of the menu and into the scene, the item still in the bag.
+            let scene = scene.clone();
+            let g = app.session.as_ref().map(|s| &s.g);
+            let t = match g.and_then(|g| scene_waits(g, content, &scene)) {
+                Some(line) => Talk::lines(vec![line]),
+                None => {
+                    if let Some(s) = app.session.as_mut() {
+                        s.heard = Some(item);
+                    }
+                    Talk::scene(app, &scene)
+                }
+            };
+            app.queue.push(Mode::Talk(Box::new(t)));
+            return Flow::Close;
+        }
+        let alone = app.session.as_ref().is_some_and(|s| s.g.active.len() < 2);
+        let at_once = u.all || u.no_target() || alone;
+        let what = Use::Item(item);
+        if at_once {
+            self.apply_use(app, &what, 0);
+        } else {
+            self.sub = Sub::Target { what, cursor: 0 };
+        }
+        Flow::Stay
+    }
+
     fn apply_use(&mut self, app: &mut App, what: &Use, target: usize) {
         let content = &app.ctx.content;
         let s = app.session.as_mut().unwrap();
@@ -684,6 +727,9 @@ impl Menu {
         {
             self.draw_target(app, buf, frame, *cursor);
         }
+        if let Sub::Ask { item, no, why } = &self.sub {
+            draw_ask(app, buf, frame, item, *no, *why);
+        }
         if let Sub::Gear {
             options, cursor, ..
         } = &self.sub
@@ -709,6 +755,13 @@ impl Menu {
             return v;
         }
         let back = (esc, tr("Back"));
+        if let Sub::Ask { no, why, .. } = &self.sub {
+            return match (no, why) {
+                (false, None) => vec![(enter, tr("Use")), back],
+                (false, Some(_)) => vec![back],
+                (true, _) => vec![(enter, tr("No")), back],
+            };
+        }
         match self.page {
             Page::Items => vec![(enter, tr("Use")), (sides, tr("Tab")), back],
             Page::Equip => vec![(enter, tr("Change")), (sides, tr("Party member")), back],
@@ -879,43 +932,19 @@ impl Menu {
         rows: &[(String, String, bool)],
         cursor: usize,
     ) {
-        self.list_icons(app, buf, area, rows, &[], cursor);
-    }
-
-    /// A list with an icon before each row: `icons[k]` for row `k`, none past its end.
-    fn list_icons(
-        &self,
-        app: &App,
-        buf: &mut Buffer,
-        area: Rect,
-        rows: &[(String, String, bool)],
-        icons: &[Icon],
-        cursor: usize,
-    ) {
         let step = if area.height >= 16 { 2 } else { 1 };
         let n = usize::from(area.height.div_ceil(step));
         let start = ui::scroll(cursor, n);
         for (k, (label, right, ok)) in rows.iter().enumerate().skip(start).take(n) {
-            let width = area.width as usize;
-            let room = width.saturating_sub(right.chars().count() + 6);
-            // A label too long for its room ends in "…" and keeps a space before the right
-            // column, so the two never run together.
-            let gap = usize::from(!right.is_empty());
-            let shown: String = if label.chars().count() + gap <= room {
-                label.clone()
-            } else {
-                let keep = room.saturating_sub(gap + 1);
-                label.chars().take(keep).chain(['…']).collect()
-            };
+            let shown = shortened(label, right, area.width);
             let y = area.y + (k - start) as u16 * step;
             let here = k == cursor && !self.nav;
-            let bg = if here { CARD_HI } else { PANEL };
             self.list_row(
                 app,
                 buf,
                 Rect::new(area.x, y, area.width, 1),
                 here,
-                icons.get(k).map(|i| i.canvas(bg)),
+                None,
                 &shown,
                 right,
                 if *ok { TEXT } else { DIM },
@@ -974,7 +1003,8 @@ impl Menu {
             let band = Rect::new(rows.x, y, rows.width, 2);
             let bg = item_band(app, buf, band, here, &item_icon(app, id, CARD_HI));
             let d = content.item(id);
-            let q = format!("x{}", s.g.count(id));
+            let n: u32 = alike(app, id).iter().map(|i| s.g.count(i)).sum();
+            let q = format!("x{n}");
             let room = usize::from(rows.width.saturating_sub(q.len() as u16 + 6));
             buf.set_string(
                 rows.x + 4,
@@ -1097,7 +1127,7 @@ impl Menu {
             if here {
                 face.fill_rect(0, 0, 2, 2 * CH as i32, GOLD);
             }
-            face.blit(&portrait(&app.ctx.art, &c.sprite, &c.recolor, bg), 2, 0);
+            face.blit(&member_face(&app.ctx.art, c, bg), 2, 0);
             app.surface
                 .paint_fine(buf, Rect::new(band.x, y, 4, 2), &face);
             let dd = c.derive(content);
@@ -1118,7 +1148,15 @@ impl Menu {
                 &c.name,
                 on(if here { LEMON } else { TEXT }, bg),
             );
-            if here && gain > 0 {
+            mark_down(app, buf, (band.x + 5, y), c, bg);
+            // Only what raises them has anything to add up.
+            let adds = here && gain > 0;
+            if !c.alive() && !adds {
+                buf.set_string(band.x + 5, y + 1, in_the_coffin(), on(DIM, bg));
+                y += 3;
+                continue;
+            }
+            if adds {
                 let g = format!("+{gain}");
                 buf.set_string(band.right() - 1 - g.len() as u16, y, &g, on(GREEN, bg));
             }
@@ -1143,12 +1181,12 @@ impl Menu {
     /// The party as tabs along the top of the page, a portrait and the name and class on
     /// each, the shown member lit. Returns the page under them.
     fn party_tabs(&self, app: &App, buf: &mut Buffer, area: Rect) -> Rect {
-        let content = &app.ctx.content;
         let s = app.session.as_ref().unwrap();
         let mut x = area.x;
         for (k, c) in s.g.party.iter().enumerate() {
-            let class = &c.class_def(content).name;
-            let w = 5 + c.name.chars().count().max(class.chars().count()) as u16 + 2;
+            let class = under_name(app, c);
+            let name_w = c.name.chars().count() + if c.alive() { 0 } else { 3 };
+            let w = 5 + name_w.max(class.chars().count()) as u16 + 2;
             if x + w > area.right() || area.height < 3 {
                 break;
             }
@@ -1164,6 +1202,7 @@ impl Menu {
                 on(if here { LEMON } else { TEXT }, bg),
             );
             buf.set_string(x + 5, area.y + 1, class, on(DIM, bg));
+            mark_down(app, buf, (x + 5, area.y), c, bg);
             if here {
                 let mut line = Canvas::new(usize::from(w) * CW, CH, PANEL);
                 line.fill_rect(0, 0, i32::from(w) * CW as i32, 2, GOLD);
@@ -1437,8 +1476,9 @@ impl Menu {
         // The party as tabs, a portrait and the name and class on each.
         let mut x = area.x;
         for (k, c) in s.g.party.iter().enumerate() {
-            let class = &c.class_def(content).name;
-            let w = 5 + c.name.chars().count().max(class.chars().count()) as u16 + 2;
+            let class = under_name(app, c);
+            let name_w = c.name.chars().count() + if c.alive() { 0 } else { 3 };
+            let w = 5 + name_w.max(class.chars().count()) as u16 + 2;
             if x + w > area.right() {
                 break;
             }
@@ -1455,6 +1495,7 @@ impl Menu {
                 on(if here { LEMON } else { TEXT }, bg),
             );
             put(buf, x + 5, area.y + 1, class, on(DIM, bg));
+            mark_down(app, buf, (x + 5, area.y), c, bg);
             if here {
                 let mut line = Canvas::new(usize::from(w) * CW, CH, PANEL);
                 line.fill_rect(0, 0, i32::from(w) * CW as i32, 2, GOLD);
@@ -1715,7 +1756,6 @@ impl Menu {
 
     fn draw_formation(&self, app: &App, buf: &mut Buffer, area: Rect) {
         let t = &app.ctx.theme;
-        let content = &app.ctx.content;
         let s = app.session.as_ref().unwrap();
         let order = formation_order(&s.g);
         let rows: Vec<(String, String, bool)> = order
@@ -1730,7 +1770,7 @@ impl Menu {
                         "{}{:<10} {}",
                         if picked { "* " } else { "" },
                         c.name,
-                        c.class_def(content).name
+                        under_name(app, c)
                     ),
                     if active {
                         format!("#{}", s.g.active.iter().position(|a| a == id).unwrap() + 1)
@@ -1758,6 +1798,63 @@ impl Menu {
             .render(r, buf);
     }
 
+    /// The quests under a heading for each kind there is, main ones first. A title keeps its
+    /// colour under the cursor, and is duller once the quest is over.
+    fn quest_list(&self, app: &App, buf: &mut Buffer, area: Rect, list: &[(String, QuestPhase)]) {
+        let content = &app.ctx.content;
+        let g = &app.session.as_ref().unwrap().g;
+        // The rows: a heading, or the place of a quest in the list.
+        let mut rows: Vec<Result<usize, bool>> = Vec::new();
+        let mut kind = None;
+        for (k, (id, _)) in list.iter().enumerate() {
+            let main = content.quests[id].is_main();
+            if kind.replace(main) != Some(main) {
+                rows.push(Err(main));
+            }
+            rows.push(Ok(k));
+        }
+        let step = if area.height >= 16 { 2 } else { 1 };
+        let n = usize::from(area.height.div_ceil(step));
+        let at = rows.iter().position(|r| *r == Ok(self.cursor));
+        let start = ui::scroll(at.unwrap_or(0), n);
+        for (i, row) in rows.iter().skip(start).take(n).enumerate() {
+            let r = Rect::new(area.x, area.y + i as u16 * step, area.width, 1);
+            let k = match row {
+                Err(main) => {
+                    let heading = if *main {
+                        tr("Main quests")
+                    } else {
+                        tr("Side quests")
+                    };
+                    let fg = view::quest_color(*main);
+                    buf.set_stringn(r.x, r.y, heading, usize::from(r.width), style(fg));
+                    continue;
+                }
+                Ok(k) => *k,
+            };
+            let (id, phase) = &list[k];
+            let q = &content.quests[id];
+            let right = match phase {
+                QuestPhase::Active if g.follows(id) => tr("followed"),
+                QuestPhase::Done => tr("done"),
+                QuestPhase::Failed => tr("failed"),
+                QuestPhase::Expired => tr("expired"),
+                _ => "",
+            };
+            let here = k == self.cursor && !self.nav;
+            let bg = if here { CARD_HI } else { PANEL };
+            let mut fg = view::quest_color(q.is_main());
+            if *phase != QuestPhase::Active {
+                fg = fg.lerp(PANEL, 0.45);
+            }
+            let label = shortened(&q.title, right, r.width);
+            let sign = view::quest_icon(q.is_main()).canvas(bg);
+            self.list_row(app, buf, r, here, Some(sign), &label, right, fg);
+            let words = Rect::new(r.x + 4, r.y, label.chars().count() as u16, 1);
+            buf.set_style(words.intersection(r), on(fg, bg));
+        }
+    }
+
     fn draw_quests(&self, app: &App, buf: &mut Buffer, area: Rect) {
         let t = &app.ctx.theme;
         let content = &app.ctx.content;
@@ -1765,32 +1862,10 @@ impl Menu {
         let list = quests(app);
         let (l, r) = Self::split(area, 34);
         let r = card(buf, r);
-        let rows: Vec<(String, String, bool)> = list
-            .iter()
-            .map(|(id, phase)| {
-                (
-                    content.quests[id].title.clone(),
-                    match phase {
-                        QuestPhase::Active if s.g.follows(id) => tr("followed"),
-                        QuestPhase::Active => "",
-                        QuestPhase::Done => tr("done"),
-                        QuestPhase::Failed => tr("failed"),
-                        QuestPhase::Expired => tr("expired"),
-                        _ => "",
-                    }
-                    .into(),
-                    *phase == QuestPhase::Active,
-                )
-            })
-            .collect();
-        if rows.is_empty() {
+        if list.is_empty() {
             empty_note(buf, l, tr("No quests yet."), t.dim());
         }
-        let icons: Vec<Icon> = list
-            .iter()
-            .map(|(id, _)| view::quest_icon(content.quests[id].is_main()))
-            .collect();
-        self.list_icons(app, buf, l, &rows, &icons, self.cursor);
+        self.quest_list(app, buf, l, &list);
         if let Some((id, _)) = list.get(self.cursor) {
             let q = &content.quests[id];
             let giver = content
@@ -1798,14 +1873,15 @@ impl Menu {
                 .get(&q.giver)
                 .map(|n| n.name.clone())
                 .unwrap_or_else(|| q.giver.clone());
+            let color = t.color(view::quest_color(q.is_main()));
             let kind = if q.is_main() {
-                Line::styled(tr("Main quest"), t.gold())
+                tr("Main quest")
             } else {
-                Line::styled(tr("Side quest"), t.dim())
+                tr("Side quest")
             };
             let mut lines = vec![
-                Line::styled(q.title.clone(), t.title()),
-                kind,
+                Line::styled(q.title.clone(), t.title().fg(color)),
+                Line::styled(kind, t.text().fg(color)),
                 Line::styled(trf("From {giver}", &[("giver", &giver)]), t.dim()),
                 Line::styled(q.description.clone(), t.text()),
                 Line::from(""),
@@ -2422,11 +2498,15 @@ impl Menu {
         for (k, c) in s.g.active_members().iter().enumerate() {
             let d = c.derive(content);
             let mut line = t.row(format!("{:<10}", c.name), k == cursor, true);
-            line.spans.push(Span::styled(
-                format!("{} {}/{}", tr("HP"), c.hp, d.max_hp),
-                t.hp_style(c.hp, d.max_hp),
-            ));
-            if d.max_mp > 0 {
+            line.spans.push(if c.alive() {
+                Span::styled(
+                    format!("{} {}/{}", tr("HP"), c.hp, d.max_hp),
+                    t.hp_style(c.hp, d.max_hp),
+                )
+            } else {
+                Span::styled(in_the_coffin(), t.dim())
+            });
+            if d.max_mp > 0 && c.alive() {
                 line.spans
                     .push(Span::styled(format!("  {} {}", tr("MP"), c.mp), t.mp()));
             }
@@ -2792,10 +2872,29 @@ pub fn item_icon(app: &App, id: &str, bg: Rgb) -> Canvas {
     c
 }
 
+/// The line under a member's name: their class, or that they are in the coffin.
+fn under_name<'a>(app: &'a App, c: &crate::game::Character) -> &'a str {
+    if c.alive() {
+        &c.class_def(&app.ctx.content).name
+    } else {
+        in_the_coffin()
+    }
+}
+
+/// The little coffin after the name written at `at`, for whoever is in one.
+fn mark_down(app: &App, buf: &mut Buffer, at: (u16, u16), c: &crate::game::Character, bg: Rgb) {
+    if c.alive() {
+        return;
+    }
+    let r = Rect::new(at.0 + c.name.chars().count() as u16 + 1, at.1, 2, 1);
+    let icon = coffin_icon(&app.ctx.art, &c.id, &c.recolor, bg);
+    app.surface.paint_fine(buf, r, &icon);
+}
+
 /// A member's head and shoulders, on a tile of four cells by two.
 fn face_tile(app: &App, c: &crate::game::Character, bg: Rgb) -> Canvas {
     let mut t = Canvas::new(4 * CW, 2 * CH, bg);
-    t.blit(&portrait(&app.ctx.art, &c.sprite, &c.recolor, bg), 0, 0);
+    t.blit(&member_face(&app.ctx.art, c, bg), 0, 0);
     t
 }
 
@@ -2887,7 +2986,112 @@ fn items(app: &App) -> Vec<String> {
         };
         (k, d.name.clone())
     });
-    list
+    // Things that are all alike to look at take one row, under the one that is next.
+    list.into_iter()
+        .filter_map(|i| {
+            let all = alike(app, &i);
+            (all.first() == Some(&i)).then(|| next_of(app, all))
+        })
+        .collect()
+}
+
+/// This item and those in the bag that cannot be told from it: the same name and kind, each
+/// with a scene of its own to play (the seven shells). In the order of their ids.
+fn alike(app: &App, item: &str) -> Vec<String> {
+    let content = &app.ctx.content;
+    let s = app.session.as_ref().unwrap();
+    let plays = |d: &crate::content::ItemDef| d.bag_use().is_some_and(|u| u.scene.is_some());
+    let d = content.item(item);
+    if !plays(d) {
+        return vec![item.to_string()];
+    }
+    let same = |i: &&String| {
+        let o = content.item(i);
+        o.name == d.name && o.kind == d.kind && plays(o)
+    };
+    let mut all: Vec<String> = s.g.inventory.keys().filter(same).cloned().collect();
+    all.sort();
+    all
+}
+
+/// The one to use next among things alike: after the last one used, then the first again.
+fn next_of(app: &App, all: Vec<String>) -> String {
+    let content = &app.ctx.content;
+    let last = app.session.as_ref().and_then(|s| s.heard.as_ref());
+    let name = |i: &String| &content.item(i).name;
+    let last = last.filter(|l| name(l) == name(&all[0]));
+    let next = last.and_then(|l| all.iter().find(|i| *i > l));
+    next.unwrap_or(&all[0]).clone()
+}
+
+/// Why an item of the bag is no use now, if it is none.
+fn no_use(app: &App, item: &str) -> Option<&'static str> {
+    let content = &app.ctx.content;
+    let g = &app.session.as_ref()?.g;
+    let u = content.item(item).bag_use()?;
+    if u.battle_only || u.damage > 0 || u.escape {
+        return Some(tr("Only useful in battle."));
+    }
+    // Tried on a copy of the game, on everyone.
+    let helps = |who: &String| g.clone().use_item(item, who, content).is_ok();
+    (!u.no_target() && !g.active.iter().any(helps)).then(|| tr("Nobody needs it."))
+}
+
+/// The window that asks whether to use an item: its picture and name, what it is and does,
+/// and the two buttons, with the reason under them when there is no using it now.
+fn draw_ask(app: &App, buf: &mut Buffer, over: Rect, item: &str, no: bool, why: Option<&str>) {
+    let content = &app.ctx.content;
+    let s = app.session.as_ref().unwrap();
+    let d = content.item(item);
+    let width = 52.min(over.width.saturating_sub(4));
+    let about = s.g.text_now(&d.description, &d.description_when, content);
+    let words = wrap(about, usize::from(width.saturating_sub(6)));
+    let why_rows = if why.is_some() { 2 } else { 0 };
+    let height = 5 + words.len() as u16 + 3 + why_rows + 2;
+    let r = ui::centered(over, width, height.min(over.height));
+    Clear.render(r, buf);
+    Block::default()
+        .borders(Borders::ALL)
+        .border_type(BorderType::Plain)
+        .border_style(style(GOLD))
+        .style(on(TEXT, CARD))
+        .render(r, buf);
+    let inner = Rect::new(r.x + 1, r.y + 1, width - 2, r.height.saturating_sub(2));
+    item_head(app, buf, inner, item, None);
+    let mut y = inner.y + 5;
+    // Whatever the room, the buttons and the reason keep theirs.
+    let low = inner.bottom().saturating_sub(2 + why_rows);
+    for l in &words {
+        if y >= low {
+            break;
+        }
+        buf.set_string(inner.x + 2, y, l, on(TEXT, CARD));
+        y += 1;
+    }
+    let y = low;
+    let mut x = inner.x + 2;
+    for (label, here, on_no) in [(tr("Use"), !no, false), (tr("No"), no, true)] {
+        let w = label.chars().count() as u16 + 6;
+        let button = Rect::new(x, y, w, 1).intersection(inner);
+        let bg = if here { PILL } else { CARD_HI };
+        let fg = match (on_no || why.is_none(), here) {
+            (false, _) => DIM,
+            (true, true) => LEMON,
+            (true, false) => TEXT,
+        };
+        buf.set_style(button, on(fg, bg));
+        let mark = if here { "▸" } else { " " };
+        let text = format!(" {mark} {label}");
+        buf.set_stringn(x, y, text, usize::from(button.width), on(fg, bg));
+        // A click presses the button under the cursor, or moves the cursor to the other.
+        let act = if here { Act::Confirm } else { Act::Right };
+        app.hits.borrow_mut().push((button, super::Click::Key(act)));
+        x += w + 2;
+    }
+    if let Some(why) = why {
+        let room = usize::from(inner.width.saturating_sub(4));
+        buf.set_stringn(inner.x + 2, y + 2, why, room, on(AMBER, CARD));
+    }
 }
 
 fn skills(app: &App, member: usize) -> Vec<String> {
@@ -2922,6 +3126,18 @@ fn listed_factions(
     content.factions.values().filter(|f| !f.parked)
 }
 
+/// A row's label as it fits: one too long for its room ends in "…" and keeps a space before
+/// the right column, so the two never run together.
+fn shortened(label: &str, right: &str, width: u16) -> String {
+    let room = usize::from(width).saturating_sub(right.chars().count() + 6);
+    let gap = usize::from(!right.is_empty());
+    if label.chars().count() + gap <= room {
+        return label.to_string();
+    }
+    let keep = room.saturating_sub(gap + 1);
+    label.chars().take(keep).chain(['…']).collect()
+}
+
 fn quests(app: &App) -> Vec<(String, QuestPhase)> {
     let s = app.session.as_ref().unwrap();
     let content = &app.ctx.content;
@@ -2931,11 +3147,11 @@ fn quests(app: &App) -> Vec<(String, QuestPhase)> {
             .filter_map(|(id, q)| q.phase.map(|p| (id.clone(), p, q.started)))
             .filter(|(id, p, _)| *p != QuestPhase::Available && !content.quest_parked(id))
             .collect();
-    // In progress first, main quests before side quests, the latest first.
+    // Main quests before side quests; in progress first, the latest first.
     list.sort_by_key(|(id, p, started)| {
         (
-            *p != QuestPhase::Active,
             !content.quests[id].is_main(),
+            *p != QuestPhase::Active,
             u64::MAX - started,
         )
     });

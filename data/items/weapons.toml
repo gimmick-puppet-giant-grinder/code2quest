@@ -204,3 +204,68 @@ slot = "weapon"
 class = "dagger"
 attack = 10
 crit = 0.08
+
+# Grunk's cheaper wares, a step above what each class starts with.
+[[item]]
+id = "billhook"
+name = "Billhook"
+kind = "weapon"
+description = "Haybetta orders two a year. One always gets lost in the wheat."
+price = 120
+slot = "weapon"
+class = "axe"
+attack = 8
+
+[[item]]
+id = "nail_club"
+name = "Nail Club"
+kind = "weapon"
+description = "A club somebody added nails to. A lot of nails."
+price = 140
+slot = "weapon"
+class = "mace"
+attack = 9
+
+[[item]]
+id = "scaling_knife"
+name = "Scaling Knife"
+kind = "weapon"
+description = "It has been cleaning fish for forty years. It has never lost."
+price = 110
+slot = "weapon"
+class = "dagger"
+attack = 7
+crit = 0.05
+
+[[item]]
+id = "knotted_staff"
+name = "Knotted Staff"
+kind = "weapon"
+description = "Every knot looks like a face. One of them looks like Dozzo."
+price = 110
+slot = "weapon"
+class = "staff"
+attack = 4
+magic = 4
+
+[[item]]
+id = "hunting_bow"
+name = "Hunting Bow"
+kind = "weapon"
+description = "Harder to draw than the willow one, and harder to ignore."
+price = 150
+slot = "weapon"
+class = "bow"
+attack = 8
+accuracy = 0.05
+
+[[item]]
+id = "resin_wraps"
+name = "Resin Wraps"
+kind = "weapon"
+description = "A bit sticky. Whoever takes the punch gets to keep it."
+price = 110
+slot = "weapon"
+class = "fist"
+attack = 7
+crit = 0.05

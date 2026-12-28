@@ -398,6 +398,9 @@ pub struct SkillDef {
     pub verb: Option<String>,
     #[serde(default)]
     pub fx: Option<String>,
+    /// An enemy's: the frame of its art to show while it does this, in place of `act`.
+    #[serde(default)]
+    pub pose: Option<String>,
 }
 
 fn one() -> f64 {
@@ -472,7 +475,9 @@ pub struct Moves {
     /// The ground it keeps to, by tile id or terrain; any ground it can walk on if empty.
     #[serde(default)]
     pub on: Vec<String>,
-    /// It takes off when the party comes close (`fly_0`, `fly_1`), and lands in its range.
+    /// It takes off when the party comes close and lands far from them, where its range then is.
+    /// It beats `fly_left_0` to `_3` (and `fly_right_*`) and glides on `glide_left` and
+    /// `glide_right`; until those are drawn, on `fly_0` and `fly_1`.
     #[serde(default)]
     pub flies: bool,
 }
@@ -683,6 +688,10 @@ pub struct EnemyDef {
     pub behavior: Behavior,
     #[serde(default)]
     pub actions: Vec<EnemyAction>,
+    /// It draws each move at random, as often as the weights of its `actions` say, among those
+    /// it can make then. Without this it makes the one that serves it best.
+    #[serde(default)]
+    pub moves_by_weight: bool,
     #[serde(default)]
     pub drops: Vec<Drop>,
     #[serde(default)]
@@ -816,6 +825,11 @@ pub struct EncounterTable {
     pub groups: Vec<EncounterGroup>,
     #[serde(default)]
     pub backdrop: Option<String>,
+    /// Enemies of its groups that draw their moves by weight in the battles fought where this
+    /// table holds, as [`EnemyDef::moves_by_weight`] has them do everywhere. By id: a rare form
+    /// goes by its own.
+    #[serde(default)]
+    pub moves_by_weight: Vec<String>,
 }
 
 impl EncounterTable {
@@ -913,6 +927,10 @@ pub struct TileDef {
     /// wall: every other side is a wall. None: any side.
     #[serde(default)]
     pub enter_from: Option<Side>,
+    /// Whoever stands on it is behind the objects of its row, not in front of them, and does
+    /// not show through: the edge of a village drawn whole, which the party walks into.
+    #[serde(default)]
+    pub behind: bool,
     /// Encounter rate multiplier on this tile (tall grass > path).
     #[serde(default = "one")]
     pub encounter: f64,
@@ -966,8 +984,7 @@ pub struct TileDef {
     #[serde(default)]
     pub shadow: Option<bool>,
     /// Objects (whole buildings): the sprite casts a shadow on the ground, its own shape
-    /// moved right and down (see `mapdraw::BUILDING_SHADOW`), in the colour of the shadows of
-    /// walls.
+    /// moved right (see `mapdraw::building_shadow`), in the colour of the shadows of walls.
     #[serde(default)]
     pub wall_shadow: bool,
     /// Objects: an animal that walks about near its cell instead of standing still.
@@ -1183,16 +1200,21 @@ pub struct Chest {
     pub at: (i32, i32),
     #[serde(default)]
     pub item: Option<String>,
+    /// How many of the item it holds.
+    #[serde(default = "one_item")]
+    pub count: u32,
     #[serde(default)]
     pub gold: u32,
-    /// Hidden chests use the tile underneath and only show once found.
+    /// Hidden in what is there already (a cupboard, a heap of rocks): never drawn, before or
+    /// after it is found, unless it has a `look`.
     #[serde(default)]
     pub hidden: bool,
     /// A tile drawn in place of the closed chest (an old pot, a hollow tree): it shows even
     /// while a hidden chest is not found yet.
     #[serde(default)]
     pub look: Option<String>,
-    /// The tile drawn once it is opened; the closed look if there is none.
+    /// The tile drawn once it is opened; the closed look if there is none, and nothing for a
+    /// glint.
     #[serde(default)]
     pub look_open: Option<String>,
     /// A crate or a barrel to break open: once broken it is gone for good and the cell is
@@ -1208,6 +1230,39 @@ pub struct Chest {
     /// that it held nothing.
     #[serde(default)]
     pub scene: Option<String>,
+    /// Said as it opens, in place of the words that it opens and that it is empty.
+    #[serde(default)]
+    pub text: Vec<String>,
+    /// Locked: said in place of opening it.
+    #[serde(default)]
+    pub blocked: Vec<String>,
+    /// Locked only the first time: it opens from the second on.
+    #[serde(default)]
+    pub blocked_once: bool,
+    /// Two cells wide, `at` being the left one. Its looks are the tiles of the left half
+    /// (`long_chest_l`), and the right half is the same name with an `r` (`long_chest_r`).
+    #[serde(default)]
+    pub wide: bool,
+}
+
+impl Chest {
+    /// The cells it stands on.
+    pub fn cells(&self) -> impl Iterator<Item = (i32, i32)> + use<> {
+        let (x, y) = self.at;
+        (x..=x + i32::from(self.wide)).map(move |x| (x, y))
+    }
+}
+
+/// The tile of the right half of a wide chest, from the one of its left half: the `l` in its
+/// name becomes an `r`. None if the name has none.
+pub fn right_half(left: &str) -> Option<String> {
+    let mut parts: Vec<&str> = left.split('_').collect();
+    *parts.iter_mut().rfind(|p| **p == "l")? = "r";
+    Some(parts.join("_"))
+}
+
+fn one_item() -> u32 {
+    1
 }
 
 /// What a breakable chest is.
@@ -1224,6 +1279,14 @@ impl Breaks {
         match self {
             Breaks::Crate => "crate",
             Breaks::Barrel => "barrel",
+        }
+    }
+
+    /// The sprite of its pieces, left on the ground for good.
+    pub fn pieces(self) -> &'static str {
+        match self {
+            Breaks::Crate => "crate_broken",
+            Breaks::Barrel => "barrel_broken",
         }
     }
 }
@@ -1432,6 +1495,9 @@ pub struct MapFile {
     /// earlier one; outside every zone the map's `encounters` hold.
     #[serde(default)]
     pub zones: Vec<Zone>,
+    /// Where the sand is no beach: the scene its battles take instead of the coast's.
+    #[serde(default)]
+    pub sand_scenes: Vec<SandScene>,
 }
 
 /// A named part of a map: a meadow, a marsh, the foot of the hills.
@@ -1449,10 +1515,30 @@ pub struct Zone {
 
 impl Zone {
     pub fn contains(&self, x: i32, y: i32) -> bool {
-        self.area
-            .iter()
-            .any(|&[x0, y0, x1, y1]| (x0..=x1).contains(&x) && (y0..=y1).contains(&y))
+        within(&self.area, x, y)
     }
+}
+
+/// The scene of the battles on the sand of a place from which no sea is seen. Any other ground
+/// there keeps its own.
+#[derive(Clone, Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct SandScene {
+    pub backdrop: String,
+    /// Rectangles as in [`Zone::area`].
+    pub area: Vec<[i32; 4]>,
+}
+
+impl SandScene {
+    pub fn contains(&self, x: i32, y: i32) -> bool {
+        within(&self.area, x, y)
+    }
+}
+
+/// Whether a tile is in one of the rectangles, each `[x0, y0, x1, y1]`.
+fn within(area: &[[i32; 4]], x: i32, y: i32) -> bool {
+    area.iter()
+        .any(|&[x0, y0, x1, y1]| (x0..=x1).contains(&x) && (y0..=y1).contains(&y))
 }
 
 #[derive(Clone, Debug, Deserialize)]
@@ -1526,6 +1612,10 @@ pub struct Node {
     /// One of these is picked each time (variation); each is a list of lines.
     #[serde(default)]
     pub say: Vec<Vec<String>>,
+    /// Its variations go with those of the node that leads to it: the same one is picked, so
+    /// that two people can share what is one speech.
+    #[serde(default)]
+    pub paired: bool,
     #[serde(default)]
     pub choices: Vec<Choice>,
     #[serde(default, rename = "do")]
@@ -1549,6 +1639,10 @@ pub struct Node {
     /// them.
     #[serde(default)]
     pub quiet: bool,
+    /// With its speaker in the coffin the talk goes on without these words. Any other node
+    /// of theirs keeps the whole talk from beginning (see `app::coffin`).
+    #[serde(default)]
+    pub optional: bool,
     /// Its words are a voice heard, such as one in a shell: with no name, in a box and a
     /// colour of their own, so they are not taken for the narrator's.
     #[serde(default)]

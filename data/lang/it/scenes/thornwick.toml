@@ -195,11 +195,26 @@ say = [["La nonna diceva che nessuno sopravvive, là fuori."]]
 [[scene]]
 id = "mill_wolves"
 
-[scene.nodes.after_met]
-say = [["Non volevano entrare in città. Volevano allontanarsi dal mare."]]
+[scene.nodes.growl]
+say = [["Dietro il mulino qualcosa ringhia."]]
 
-[scene.nodes.after_new]
-say = [["Non stavano cacciando. Volevano allontanarsi dal mare."]]
+[scene.nodes.out]
+say = [["Esce una lupa enorme, con due cuccioli nascosti tra le zampe. Ulula, e intanto piange."]]
+
+[scene.nodes.calm]
+say = [["Buona. Io me ne stavo andando."]]
+
+[scene.nodes.block]
+say = [["Lei no."]]
+
+[scene.nodes.again]
+say = [["La lupa è ancora qui. Stavolta ti stava aspettando."]]
+
+[scene.nodes.after]
+say = [["La lupa si rialza a fatica. Raccoglie i cuccioli uno alla volta e se ne va verso le colline."]]
+
+[scene.nodes.after_sea]
+say = [["Continuava a guardare il mare. Non era di me che aveva paura."]]
 
 [[scene]]
 id = "thornwick_night"
@@ -491,6 +506,9 @@ say = [["Si toglie il tovagliolo e lo piega in quattro."]]
 [scene.nodes.again]
 say = [["E di nuovo senza bussare."]]
 
+[scene.nodes.water]
+say = [["L'acqua torna nella vasca, tiepida. Trabocca, arriva alla bara, e il coperchio si alza."]]
+
 [scene.nodes.after_1]
 say = [["Le pietre ricadono e si rimettono insieme alla meglio. Il Keeper rutta.", "Dall'occhio gli esce una piccola luce verde, che entra nella conchiglia in mano a Mira."]]
 
@@ -589,6 +607,9 @@ say = [["Si toglie il tovagliolo e lo piega in quattro."]]
 
 [scene.nodes.again]
 say = [["E di nuovo senza bussare."]]
+
+[scene.nodes.water]
+say = [["L'acqua torna nella vasca, tiepida. Trabocca, arriva alla bara, e il coperchio si alza."]]
 
 [scene.nodes.after_1]
 say = [["Le pietre ricadono e si rimettono insieme alla meglio. Il Keeper rutta.", "Dall'occhio gli esce una piccola luce verde, che entra nella conchiglia in mano a Mira."]]
@@ -714,6 +735,15 @@ say = [["Una partita lasciata a metà. Le carte dei due giocatori sono ancora co
 say = [["Ho sbirciato. Quello seduto a destra stava per vincere."]]
 
 [[scene]]
+id = "aldren_desk"
+
+[scene.nodes.first]
+say = [["Una lettera cominciata cinque volte. \"Egregio Mare.\" \"Gentile Mare.\" \"Caro Mare.\" \"Mare.\" La quinta dice soltanto: \"Per favore.\""]]
+
+[scene.nodes.again]
+say = [["Nel cassetto c'è un biglietto: \"Ricordarsi di.\" Il resto è bianco."]]
+
+[[scene]]
 id = "school_desks"
 
 [scene.nodes.other]
@@ -730,6 +760,15 @@ say = [["\"2 + 2 = pesce.\" La calligrafia è quella di un bambino."]]
 
 [scene.nodes.gone]
 say = [["\"2 + 2 =\". Nessuno ha scritto il risultato."]]
+
+[[scene]]
+id = "school_days"
+
+[scene.nodes.a]
+say = [[
+  "Un cartellone colorato a mano: \"Sette sorelle portano il sole, un giorno per una. Agnese, Berta, Clelia, Dina, Elma, Fosca e Gilda.\"",
+  "Fosca è disegnata con i piedi nell'acqua. Sotto c'è scritto: \"Di Fosca piove, perché lo fa cadere in mare.\"",
+]]
 
 [[scene]]
 id = "school_register"

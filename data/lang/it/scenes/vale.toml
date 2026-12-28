@@ -7,7 +7,7 @@ say = [
   [
     "L'approdo del traghetto. Una barca a fondo piatto è legata al palo, mezza piena d'acqua piovana.",
     "Sopra c'è un'asse inchiodata: TRAGHETTO CHIUSO FINCHÉ IL FIUME NON SI CALMA.",
-    "Il fiume corre veloce e torbido, verso ovest, al mare. Quello che c'è dall'altra parte, e lungo la strada a est, dovrà aspettare.",
+    "Il fiume corre veloce e torbido, verso ovest, al mare. Con questa barca non si va da nessuna parte.",
   ],
 ]
 
@@ -119,7 +119,7 @@ id = "rootmother_wakes"
 say = [
   [
     "La radura è buia. Gli occhi del ceppo sono aperti: due lanterne d'oro antico.",
-    "\"Ancora qualcuno dal mare\", dice una voce simile a radici che si spaccano nel gelo. \"L'ultimo mi portò una canzone. Tu cosa mi porti?\"",
+    "\"Hai camminato sulle mie dita per tutto il bosco\", dice una voce simile a radici che si spaccano nel gelo. \"Che cosa vuoi?\"",
   ],
 ]
 choices = [
@@ -149,7 +149,7 @@ id = "rootmother_gift"
 say = [
   [
     "Vaedris torna ad affondare nella terra con un lungo sospiro scricchiolante. L'oro dei suoi occhi ora è più tenue.",
-    "\"Bene. Combatti come lui. Male all'inizio, poi tutto d'un tratto.\"",
+    "\"Bene. Male all'inizio, poi tutto d'un tratto. Gli alberi crescono così.\"",
     "Un nodo di radice si srotola dal suo fianco e ti cade tra le mani, ancora caldo, ancora pulsante.",
     "\"E prendi ANIMA. Ti servirà, più avanti lungo la strada.\"",
   ],
@@ -159,7 +159,7 @@ say = [
 say = [
   [
     "Vaedris torna ad affondare nella terra con un lungo sospiro scricchiolante. L'oro dei suoi occhi ora è più tenue.",
-    "\"Bene. Combatti come lui. Male all'inizio, poi tutto d'un tratto.\"",
+    "\"Bene. Male all'inizio, poi tutto d'un tratto. Gli alberi crescono così.\"",
     "Un nodo di radice si srotola dal suo fianco e ti cade tra le mani, ancora caldo, ancora pulsante. Con lui scende un foglio di carta, umido e morbido come stoffa.",
     "\"La sua ultima pagina. Mi chiese di custodirla per chi sarebbe venuto dopo. E prendi ANIMA. Ti servirà, più avanti lungo la strada.\"",
   ],

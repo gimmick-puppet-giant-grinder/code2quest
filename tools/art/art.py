@@ -9,7 +9,7 @@
 
 Groups: terrain, village, objects, people, monsters, bosses, items, wilds, yard, interior, rooms, thornwick, banners,
 scenes, bridges, buildings, houses, saltmere, scarps, coast, story (assets/story.toml and the story frames), vale,
-emotes, hiding, homes, keep, grotto, lair, foes, ebb, trades, parlour, school, barn, tavern. Standard library only.
+emotes, hiding, homes, keep, grotto, lair, foes, ebb, trades, parlour, school, barn, tavern, coffin, study, chests. Standard library only.
 """
 import os
 import sys
@@ -21,6 +21,8 @@ import bridges
 import bushes
 import buildings
 import canals
+import coffin
+import chests
 import coast
 import ebb
 import bosses
@@ -56,20 +58,22 @@ import school
 import shortcuts
 import story
 import tavern
+import study
 import terrain
 import thornwick
 import trades
 import wilds
+import wolves
 import yard
 
 GROUPS = {'terrain': terrain, 'objects': objects, 'people': people, 'monsters': monsters, 'bosses': bosses,
           'village': village, 'items': items, 'wilds': wilds, 'yard': yard, 'interior': interior, 'thornwick': thornwick, 'shortcuts': shortcuts,
           'banners': banners, 'scenes': scenes, 'bridges': bridges, 'buildings': buildings, 'houses': houses,
-          'saltmere': saltmere, 'shed': shed, 'scarps': scarps, 'vale': vale, 'coast': coast, 'story': story,
+          'saltmere': saltmere, 'shed': shed, 'scarps': scarps, 'vale': vale, 'coast': coast, 'coffin': coffin, 'story': story,
           'rooms': rooms, 'emotes': emotes, 'hiding': hiding, 'rare': rare,
-          'beasts': beasts, 'foes': foes, 'nomads': nomads, 'reedholm': reedholm, 'keep': keep, 'bushes': bushes, 'canals': canals,
+          'beasts': beasts, 'foes': foes, 'nomads': nomads, 'wolves': wolves, 'reedholm': reedholm, 'keep': keep, 'bushes': bushes, 'canals': canals,
           'homes': homes, 'grotto': grotto, 'lair': lair, 'ebb': ebb,
-          'trades': trades, 'parlour': parlour, 'village': village, 'yard': yard, 'school': school, 'barn': barn, 'tavern': tavern, 'colours': colours}
+          'trades': trades, 'parlour': parlour, 'village': village, 'yard': yard, 'school': school, 'barn': barn, 'tavern': tavern, 'colours': colours, 'study': study, 'chests': chests}
 
 
 def generated(groups):

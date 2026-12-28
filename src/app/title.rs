@@ -230,7 +230,7 @@ pub(super) fn veiled(app: &App, buf: &mut Buffer, area: Rect) {
 /// the whole of `area`, cut at the edges, at full resolution.
 fn title_canvas(app: &App, area: Rect, age: u64) -> (u32, Canvas) {
     let art = &app.ctx.art;
-    let (zoom, (cw, ch)) = app.surface.cover(area, STAGE_H as u32);
+    let (zoom, (cw, ch)) = app.surface.cover_height(area, STAGE_H as u32);
     let mut c = Canvas::new(cw.max(1) as usize, ch.max(1) as usize, INK);
     if let Some(def) = &art.title {
         // The layered scene, at the game's 30 frames a second.
