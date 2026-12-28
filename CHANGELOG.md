@@ -11,6 +11,10 @@ What changed in each version, as a player sees it.
 - **The lighthouse.** The rooms are arranged again, the stairs meet from one floor to the next, and Grandpa's door is at the top. The night of the green light starts like any other.
 - **The headland.** Longer and cleaner cliffs, and a wide stair up to the lighthouse.
 - **Things that answer.** Trees, rocks, fences and most furniture keep quiet now. What answers has something to tell you, to give you or to do.
+- **Making your hero.** Each choice has a screen of its own, with a summary at the end, and Esc always takes you back to the one before. The question over the classes is now "Who did you want to be when you grew up?", and the classes and the origins are told in new words. Your class no longer changes your hair.
+- **How to play.** Every new game starts with a card that shows the keys, and you can read it again from the menu.
+- **Settings.** They are in three sections: the game, sound and graphics, and the controls, with every key in sight at once.
+- **Time.** The world stands still while the game is closed.
 - **Your saves.** Games from 0.1.3.1 go on where you left them.
 
 ## 0.1.3.1 (2026-12-26)
