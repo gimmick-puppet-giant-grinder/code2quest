@@ -78,6 +78,11 @@ id = "warren_hoard"
 at = [20, 2]
 gold = 120
 
+[[chests]]
+id = "warren_sting"
+at = [19, 2]
+item = "stingblade"
+
 [[triggers]]
 id = "king"
 at = [[15, 10], [16, 10]]
