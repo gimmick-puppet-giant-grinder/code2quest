@@ -1253,6 +1253,7 @@ faction = "thornwick"
 personality = { courage = 0.5, compassion = 0.9, honesty = 0.9, sociability = 0.6, caution = 0.6, curiosity = 0.5 }
 knows = ["He is the Bailiff: the one people come to with their complaints.", "The road inland is under water.", "Wolves have come down as far as the town's hedges."]
 talk = [
+  { when = ["flag:aldren_chairs", "!flag:aldren_chairs_told"], node = "dopo_sedie" },
   { when = ["flag:wolves_done", "!flag:aldren_prima_1"], node = "prima_1" },
   { when = ["flag:wolves_done", "item:coin_pouch", "!flag:wolves_paid"], node = "paga" },
   { when = ["flag:wolves_done", "!item:coin_pouch", "!flag:wolves_paid"], node = "paga_no_sacchetto" },
@@ -1430,6 +1431,11 @@ choices = [
   { text = "Leave the shell", when = ["any:item:shell_1|item:shell_2|item:shell_3|item:shell_4"], go = "shells_home" },
   { text = "Goodbye.", when = ["any:item:shell_1|item:shell_2|item:shell_3|item:shell_4"] },
 ]
+
+# The four chairs from upstairs are at the table again (data/scenes/thornwick_homes.toml).
+[npc.nodes.dopo_sedie]
+say = [["I've put them back at the table. I don't know who for. But one eats better now."]]
+do = ["set:aldren_chairs_told"]
 
 # The shells of his family: he takes every one the hero has at that moment.
 [npc.nodes.shells_home]
@@ -1774,11 +1780,41 @@ sprite = "howlgrima_map"
 species = "Wolf"
 age = 9
 occupation = "Mother of two cubs"
-talk = [{ when = ["!flag:wolves_done"], node = "meet" }]
+talk = [
+  { when = ["!flag:wolves_done"], node = "meet" },
+  { when = ["flag:keeper_down", "!flag:wolves_home_seen"], node = "wolves_1" },
+  { when = ["flag:keeper_down"], node = "wolves_again" },
+]
 
 [npc.nodes.meet]
 speaker = ""
 say = [["Something growls behind the mill."]]
+
+[npc.nodes.wolves_1]
+speaker = ""
+say = [["The she-wolf lifts her head, looks at you, and lays it down again."]]
+do = ["set:wolves_home_seen"]
+go = "wolves_2"
+
+[npc.nodes.wolves_2]
+speaker = ""
+say = [["One of the cubs bites your boot, out of habit."]]
+go = "wolves_3"
+
+[npc.nodes.wolves_3]
+when = ["party:mira"]
+speaker = "mira"
+say = [["Friends of yours?"]]
+go = "wolves_4"
+
+[npc.nodes.wolves_4]
+when = ["party:mira"]
+speaker = "hero"
+say = [["We met over a few bites."]]
+
+[npc.nodes.wolves_again]
+speaker = ""
+say = [["The cubs are playing at who howls worst. They both win."]]
 
 [[npc]]
 id = "mill_pup_a"
@@ -1787,11 +1823,41 @@ sprite = "wolfetto_map"
 species = "Wolf"
 age = 1
 occupation = "Cub"
-talk = [{ when = ["!flag:wolves_done"], node = "meet" }]
+talk = [
+  { when = ["!flag:wolves_done"], node = "meet" },
+  { when = ["flag:keeper_down", "!flag:wolves_home_seen"], node = "wolves_1" },
+  { when = ["flag:keeper_down"], node = "wolves_again" },
+]
 
 [npc.nodes.meet]
 speaker = ""
 say = [["Something growls behind the mill."]]
+
+[npc.nodes.wolves_1]
+speaker = ""
+say = [["The she-wolf lifts her head, looks at you, and lays it down again."]]
+do = ["set:wolves_home_seen"]
+go = "wolves_2"
+
+[npc.nodes.wolves_2]
+speaker = ""
+say = [["One of the cubs bites your boot, out of habit."]]
+go = "wolves_3"
+
+[npc.nodes.wolves_3]
+when = ["party:mira"]
+speaker = "mira"
+say = [["Friends of yours?"]]
+go = "wolves_4"
+
+[npc.nodes.wolves_4]
+when = ["party:mira"]
+speaker = "hero"
+say = [["We met over a few bites."]]
+
+[npc.nodes.wolves_again]
+speaker = ""
+say = [["The cubs are playing at who howls worst. They both win."]]
 
 [[npc]]
 id = "mill_pup_b"
@@ -1800,8 +1866,38 @@ sprite = "wolfetto_map"
 species = "Wolf"
 age = 1
 occupation = "Cub"
-talk = [{ when = ["!flag:wolves_done"], node = "meet" }]
+talk = [
+  { when = ["!flag:wolves_done"], node = "meet" },
+  { when = ["flag:keeper_down", "!flag:wolves_home_seen"], node = "wolves_1" },
+  { when = ["flag:keeper_down"], node = "wolves_again" },
+]
 
 [npc.nodes.meet]
 speaker = ""
 say = [["Something growls behind the mill."]]
+
+[npc.nodes.wolves_1]
+speaker = ""
+say = [["The she-wolf lifts her head, looks at you, and lays it down again."]]
+do = ["set:wolves_home_seen"]
+go = "wolves_2"
+
+[npc.nodes.wolves_2]
+speaker = ""
+say = [["One of the cubs bites your boot, out of habit."]]
+go = "wolves_3"
+
+[npc.nodes.wolves_3]
+when = ["party:mira"]
+speaker = "mira"
+say = [["Friends of yours?"]]
+go = "wolves_4"
+
+[npc.nodes.wolves_4]
+when = ["party:mira"]
+speaker = "hero"
+say = [["We met over a few bites."]]
+
+[npc.nodes.wolves_again]
+speaker = ""
+say = [["The cubs are playing at who howls worst. They both win."]]

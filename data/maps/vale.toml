@@ -627,3 +627,22 @@ npc = "mill_pup_b"
 at = [85, 60]
 when = ["!flag:wolves_done"]
 facing = "left"
+
+# After the Keeper they are back by the mill, and nobody's enemy: she lies down, the cubs beside her.
+[[npcs]]
+npc = "mill_howlgrima"
+at = [81, 60]
+when = ["flag:keeper_down"]
+pose = "fallen"
+
+[[npcs]]
+npc = "mill_pup_a"
+at = [80, 61]
+when = ["flag:keeper_down"]
+facing = "right"
+
+[[npcs]]
+npc = "mill_pup_b"
+at = [82, 61]
+when = ["flag:keeper_down"]
+facing = "left"
