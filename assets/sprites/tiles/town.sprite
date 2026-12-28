@@ -504,6 +504,40 @@ frame base
 .KnUUUUyUUUUUuK.
 .KuuuuuyuuuuuuK.
 ..KKKKKKKKKKKK..
+frame lid1
+................
+................
+...KKKKKKKKKK...
+..KnnnnynnnnnK..
+.KnSSSSySSSSSnK.
+.KnnnnnynnnnnUK.
+.KYYYYYYYYYYYyK.
+.K111111111111K.
+.KYYYYYYYYYYYyK.
+.KUuUUUYYUUUuuK.
+.KUUUUY1YyUUUuK.
+.KUUUUUyyUUUuuK.
+.KnUUUUyUUUUUuK.
+.KnUUUUyUUUUUuK.
+.KuuuuuyuuuuuuK.
+..KKKKKKKKKKKK..
+frame lid2
+................
+................
+...KKKKKKKKKK...
+..KYYYYYYYYYYK..
+.KnuuuuyuuuuuuK.
+.KYYYYYYYYYYYyK.
+.KY1111111111yK.
+.KY1111111111yK.
+.KYYYYYYYYYYYyK.
+.KUuUUUYYUUUuuK.
+.KUUUUY1YyUUUuK.
+.KUUUUUyyUUUuuK.
+.KnUUUUyUUUUUuK.
+.KnUUUUyUUUUUuK.
+.KuuuuuyuuuuuuK.
+..KKKKKKKKKKKK..
 
 # Interior furniture. counter, counter_l and counter_r join seamlessly in a row.
 sprite counter
@@ -4083,6 +4117,78 @@ mUUUUUUUUUUUuum.
 ................
 ................
 ................
+................
+................
+................
+................
+................
+
+sprite bookshelf_wall
+size 16 32
+frame base
+................
+................
+................
+.mmmmmmmmmmmmmm.
+mnnnnnnnnnnnnnnm
+mnSSSSSSSSSSSSUm
+mUuuuuuuuuuuuuUm
+mUuRruuBbuuuuuUm
+mUuRrGgBbuuuRuUm
+mUuRrGgBbuuRruUm
+mUuRrGgBbuRruuUm
+mnnnnnnnnnnnnnUm
+mUuuuuuuuuuuuuUm
+mUuuuBbBbuuGguUm
+mUuYUBbBbuuGguUm
+mUuYUBbBbuuGguUm
+mUuYUBbBbuuGguUm
+mnnnnnnnnnnnnnUm
+mUuuuuuuuuuuuuUm
+mUuRrRruuuuuuuUm
+mUuRrRrYUuuuuuUm
+mUuRrRrYUWWWWuUm
+mUuRrRrYUrRRRuUm
+mnnnnnnnnnnnnnUm
+mUUUUUUUUUUUUUum
+muummmmmmmmmmuum
+.mm..........mm.
+................
+................
+................
+................
+................
+
+sprite bookshelf_full_wall
+size 16 32
+frame base
+................
+................
+................
+.KKKKKKKKKKKKKK.
+KnnnnnnnnnnnnnnK
+KnSSSSSSSSSSSSUK
+KUuuuuuuuuuuuuUK
+KUuRBBhGyrPPhuUK
+KUuRBcGhyRPvhuUK
+KUuRBcGhyRPvhuUK
+KUuRBBGGyrPPhuUK
+KnnnnnnnnnnnnnUK
+KUuuuuuuuuuuuuUK
+KUuyyPBGrrhcBuUK
+KUuYyPcGRRhcBuUK
+KUuYyvcGRRhcBuUK
+KUuyyPBGrrhBBuUK
+KnnnnnnnnnnnnnUK
+KUuuuuuuuuuuuuUK
+KUuGhrRyKKWW4uUK
+KUuGHrRyyKW5KuUK
+KUuGHrRyYKW5KuUK
+KUuGhrRyyKW5KuUK
+KnnnnnnnnnnnnnUK
+KUUUUUUUUUUUUUuK
+KuuKKKKKKKKKKuuK
+.KK..........KK.
 ................
 ................
 ................

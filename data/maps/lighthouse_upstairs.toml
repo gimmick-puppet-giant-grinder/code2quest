@@ -13,7 +13,7 @@ grid = '''
 #############
 ###AH._SEY###
 ##dlb...q)(##
-#...=...p><.#
+#.......p><.#
 #n..........#
 #....12..a.R#
 ##B..34..[]##
@@ -30,7 +30,6 @@ grid = '''
 "<" = "stair_down_round_e_s"
 ")" = "stair_down_round_w_n"
 "(" = "stair_down_round_e_n"
-"=" = "sea_chest"
 "_" = "stair_rug_round"
 "p" = "stair_rug_down_s"
 "q" = "stair_rug_down_n"
@@ -90,5 +89,6 @@ text = ["Stories about the lands across the sea. I don't know if they're true."]
 [[chests]]
 id = "lighthouse_sea_chest"
 at = [4, 4]
+look = "sea_chest"
+look_open = "sea_chest_open"
 item = "herb"
-hidden = true

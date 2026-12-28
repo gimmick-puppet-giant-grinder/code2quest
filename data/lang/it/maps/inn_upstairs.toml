@@ -8,3 +8,19 @@ text = ["Oltre gli alberi si intravede il mare."]
 
 [[signs]]
 text = ["Oltre gli alberi si intravede il mare."]
+
+[[chests]]
+id = "inn_chest_blanket"
+text = ["Una coperta in più. Punge anche da piegata."]
+
+[[chests]]
+id = "inn_chest_rolling"
+blocked = ["È chiusa a chiave. Dentro, qualcosa rotola."]
+
+[[chests]]
+id = "inn_chest_sheets"
+text = ["Lenzuola. Sotto, altre lenzuola. Burpina non scherza."]
+
+[[chests]]
+id = "inn_long_chest"
+blocked = ["È chiusa a chiave. C'è un biglietto: 'Non è brodo. Smettila di annusare. B.'"]

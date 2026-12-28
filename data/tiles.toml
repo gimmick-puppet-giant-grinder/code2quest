@@ -2664,6 +2664,15 @@ color = "oak"
 layer = "object"
 
 [[tile]]
+id = "sea_chest_open"
+sprite = "sea_chest_open"
+walk = false
+encounter = 0
+glyph = "="
+color = "oak"
+layer = "object"
+
+[[tile]]
 id = "covered_body"
 sprite = "covered_body"
 walk = false
@@ -5206,8 +5215,28 @@ layer = "object"
 wall_shadow = true
 
 [[tile]]
+id = "long_chest_l_open"
+sprite = "long_chest_l_open"
+walk = false
+encounter = 0.0
+glyph = "="
+color = "tan"
+layer = "object"
+wall_shadow = true
+
+[[tile]]
 id = "long_chest_r"
 sprite = "long_chest_r"
+walk = false
+encounter = 0.0
+glyph = "="
+color = "tan"
+layer = "object"
+wall_shadow = true
+
+[[tile]]
+id = "long_chest_r_open"
+sprite = "long_chest_r_open"
 walk = false
 encounter = 0.0
 glyph = "="
@@ -12229,6 +12258,201 @@ sprite = "lh_basket"
 walk = false
 encounter = 0.0
 glyph = "u"
+color = "tan"
+layer = "object"
+wall_shadow = true
+
+# Aldren's study, up the stairs of his house (tools/art/study.py, furnish.py, rooms.py).
+
+[[tile]]
+id = "desk_study_l"
+sprite = "desk_study_l"
+walk = false
+encounter = 0.0
+glyph = "n"
+color = "oak"
+layer = "object"
+wall_shadow = true
+
+
+[[tile]]
+id = "desk_study_r"
+sprite = "desk_study_r"
+walk = false
+encounter = 0.0
+glyph = "n"
+color = "oak"
+layer = "object"
+wall_shadow = true
+glow = 16
+
+
+[[tile]]
+id = "shelf_ledgers"
+sprite = "shelf_ledgers"
+walk = false
+encounter = 0.0
+glyph = "["
+color = "flame"
+layer = "object"
+tall = true
+shadow = false
+wall_shadow = true
+
+
+[[tile]]
+id = "globe"
+sprite = "globe"
+walk = false
+encounter = 0.0
+glyph = "o"
+color = "sky"
+layer = "object"
+wall_shadow = true
+
+
+[[tile]]
+id = "armchair_side_l_teal"
+sprite = "armchair_side_l"
+walk = false
+encounter = 0.0
+glyph = "h"
+color = "flame"
+layer = "object"
+ground = "carpet_teal_w"
+
+[[tile]]
+id = "cushions_n_teal"
+sprite = "cushions_n"
+walk = true
+encounter = 0.0
+glyph = "o"
+color = "gold"
+layer = "object"
+shadow = false
+ground = "carpet_teal_n"
+
+[[tile]]
+id = "cushions_ne_teal"
+sprite = "cushions_ne"
+walk = true
+encounter = 0.0
+glyph = "o"
+color = "gold"
+layer = "object"
+shadow = false
+ground = "carpet_teal_ne"
+
+[[tile]]
+id = "cushions_c_teal"
+sprite = "cushions_c"
+walk = true
+encounter = 0.0
+glyph = "o"
+color = "gold"
+layer = "object"
+shadow = false
+ground = "carpet_teal_c"
+
+[[tile]]
+id = "cushions_e_teal"
+sprite = "cushions_e"
+walk = true
+encounter = 0.0
+glyph = "o"
+color = "gold"
+layer = "object"
+shadow = false
+ground = "carpet_teal_e"
+
+[[tile]]
+id = "cushions_sw_teal"
+sprite = "cushions_sw"
+walk = true
+encounter = 0.0
+glyph = "o"
+color = "gold"
+layer = "object"
+shadow = false
+ground = "carpet_teal_sw"
+
+[[tile]]
+id = "cushions_s_teal"
+sprite = "cushions_s"
+walk = true
+encounter = 0.0
+glyph = "o"
+color = "gold"
+layer = "object"
+shadow = false
+ground = "carpet_teal_s"
+
+[[tile]]
+id = "cushions_se_teal"
+sprite = "cushions_se"
+walk = true
+encounter = 0.0
+glyph = "o"
+color = "gold"
+layer = "object"
+shadow = false
+ground = "carpet_teal_se"
+
+[[tile]]
+id = "books_pile_a"
+sprite = "lair_books_a"
+walk = false
+encounter = 0.0
+glyph = "="
+color = "violet"
+layer = "object"
+ground = "floor_wood"
+wall_shadow = true
+
+
+[[tile]]
+id = "books_pile_b"
+sprite = "lair_books_b"
+walk = false
+encounter = 0.0
+glyph = "="
+color = "violet"
+layer = "object"
+ground = "floor_wood"
+wall_shadow = true
+
+[[tile]]
+id = "bookshelf_wall"
+sprite = "bookshelf_wall"
+walk = false
+encounter = 0.0
+glyph = "["
+color = "violet"
+tall = true
+layer = "object"
+shadow = false
+wall_shadow = true
+
+
+[[tile]]
+id = "bookshelf_full_wall"
+sprite = "bookshelf_full_wall"
+walk = false
+encounter = 0.0
+glyph = "["
+color = "violet"
+tall = true
+layer = "object"
+shadow = false
+wall_shadow = true
+
+
+[[tile]]
+id = "chairs_stacked"
+sprite = "chairs_stacked"
+walk = false
+encounter = 0.0
+glyph = "h"
 color = "tan"
 layer = "object"
 wall_shadow = true

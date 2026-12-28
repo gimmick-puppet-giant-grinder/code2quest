@@ -735,6 +735,15 @@ say = [["Una partita lasciata a metà. Le carte dei due giocatori sono ancora co
 say = [["Ho sbirciato. Quello seduto a destra stava per vincere."]]
 
 [[scene]]
+id = "aldren_desk"
+
+[scene.nodes.first]
+say = [["Una lettera cominciata cinque volte. \"Egregio Mare.\" \"Gentile Mare.\" \"Caro Mare.\" \"Mare.\" La quinta dice soltanto: \"Per favore.\""]]
+
+[scene.nodes.again]
+say = [["Nel cassetto c'è un biglietto: \"Ricordarsi di.\" Il resto è bianco."]]
+
+[[scene]]
 id = "school_desks"
 
 [scene.nodes.other]

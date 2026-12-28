@@ -1422,6 +1422,23 @@ do = ["set:seen_cards_table_1"]
 speaker = ""
 say = [["I took a peek. The one sitting on the right was about to win."]]
 
+# Aldren's desk, upstairs in his house.
+[[scene]]
+id = "aldren_desk"
+talk = [
+  { when = ["!flag:seen_aldren_desk_1"], node = "first" },
+  { when = ["flag:seen_aldren_desk_1"], node = "again" },
+]
+
+[scene.nodes.first]
+speaker = ""
+say = [["A letter begun five times. \"Honourable Sea.\" \"Kind Sea.\" \"Dear Sea.\" \"Sea.\" The fifth says only: \"Please.\""]]
+do = ["set:seen_aldren_desk_1"]
+
+[scene.nodes.again]
+speaker = ""
+say = [["In the drawer there is a note: \"Remember to.\" The rest is blank."]]
+
 # The school: one text on day 2, the other on every other day.
 
 [[scene]]
