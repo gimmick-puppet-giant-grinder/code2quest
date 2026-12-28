@@ -61,7 +61,12 @@ fn on_vale(edit: impl Fn(String) -> String) -> App {
     let art = Art::load(&a).expect("art loads");
     let content = Content::load(&a, &art).expect("content loads");
     let keys = Keymap::parse(Keymap::default_text()).unwrap();
-    let app = demo::screen(Ctx::new(art, content, Settings::default(), keys), "field");
+    // The panel open by the player's choice, beside the map on every screen.
+    let settings = Settings {
+        panel_chosen: true,
+        ..Settings::default()
+    };
+    let app = demo::screen(Ctx::new(art, content, settings, keys), "field");
     assert_eq!(app.session.as_ref().unwrap().field.map_id, "vale");
     app
 }
@@ -96,8 +101,8 @@ fn map_layer(app: &mut App, w: u32, h: u32) -> Layer {
 fn a_wide_map_is_drawn_smaller_and_any_other_as_before() {
     // Zoom and canvas, as the view drew them before maps could be wide, then wide.
     let screens = [
-        (1920, 1080, 4, (384, 270), 3, (512, 360)),
-        (1366, 768, 3, (390, 256), 2, (585, 384)),
+        (1920, 1080, 4, (333, 270), 2, (666, 540)),
+        (1366, 768, 3, (324, 256), 2, (486, 384)),
     ];
     let mut plain = on_vale(|t| t);
     let mut said = on_vale(|t| {
@@ -125,6 +130,7 @@ fn a_wide_map_is_drawn_smaller_and_any_other_as_before() {
     }
     // Towns stay as they were.
     let mut town = demo::screen(Ctx::boot(None).unwrap(), "village");
+    town.ctx.settings.panel_chosen = true;
     assert!(!town.session.as_ref().unwrap().field.wide);
     assert_eq!(map_layer(&mut town, 1920, 1080).zoom, 4);
 }
@@ -207,7 +213,7 @@ fn the_map_page_shows_a_large_map_whole_with_the_party_on_it() {
         assert_eq!((s.field.width, s.field.height), (256, 192));
         (s.g.x, s.g.y)
     };
-    for (w, h, zoom) in [(1920, 1080, 4), (1366, 768, 2), (640, 360, 1)] {
+    for (w, h, zoom) in [(1920, 1080, 4), (1366, 768, 3), (640, 360, 1)] {
         let p = map_page(&mut app, w, h);
         let l = &p.layer;
         assert_eq!(

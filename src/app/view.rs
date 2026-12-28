@@ -179,7 +179,7 @@ pub fn person_item(
 /// The map and, on wide screens, the sidebar to its right; narrow screens have a status line
 /// under the map instead. With the panel hidden (`panel` false) there is neither: the map
 /// takes the whole area. Windows opened over the map stay inside the map, so the sidebar
-/// keeps showing whole.
+/// keeps showing whole, except where it crowds the map (see `panel_crowds`).
 pub fn layout(area: Rect, panel: bool) -> (Rect, Option<Rect>) {
     if !panel {
         return (area, None);
@@ -198,17 +198,25 @@ pub fn layout(area: Rect, panel: bool) -> (Rect, Option<Rect>) {
     }
 }
 
+/// Whether the panel would take more than a quarter of the width of `area`.
+pub fn panel_crowds(area: Rect) -> bool {
+    layout(area, true)
+        .1
+        .is_some_and(|side| side.width * 4 > area.width)
+}
+
 pub fn draw_explore(app: &App, buf: &mut Buffer, area: Rect) {
     let Some(s) = app.session.as_ref() else {
         return;
     };
     let t = &app.ctx.theme;
-    let panel = app.ctx.settings.panel;
+    let panel = app.panel_shown(area);
     let (map_area, side) = layout(area, panel);
     let mut canvas = map_canvas(app, s, map_area);
     super::banner::draw(app, &mut canvas);
     app.fade_scene(&mut canvas);
-    app.surface.paint(buf, map_area, aim(&s.field), &canvas);
+    app.surface
+        .paint_at(buf, map_area, zoom(app, &s.field, map_area), &canvas);
     match side {
         Some(r) => super::sidebar::draw(app, s, buf, r),
         None if !panel => {}
@@ -259,11 +267,29 @@ pub fn aim(f: &crate::field::Field) -> (u32, u32) {
     }
 }
 
-/// Render the visible part of the map into a canvas of `app.surface.size(area, aim)` pixels.
+/// How much larger than a town a room may be drawn, in whole steps of the zoom.
+const ROOM_STEPS: u32 = 2;
+
+/// Device pixels per art pixel for the map over `area`. A room indoors that fits whole is
+/// drawn as large as it still does, up to `ROOM_STEPS` past the zoom a town has there; one
+/// that does not fit is drawn like a town.
+pub fn zoom(app: &App, f: &crate::field::Field, area: Rect) -> u32 {
+    let usual = app.surface.zoom(area, aim(f));
+    if !matches!(f.kind, MapKind::Interior | MapKind::Dungeon) {
+        return usual;
+    }
+    let room = ((f.width * TILE) as u32, (f.height * TILE) as u32);
+    let town = app.surface.zoom(area, crate::render::surface::AIM);
+    (app.surface.fitting(area, room))
+        .min(town + ROOM_STEPS)
+        .max(usual)
+}
+
+/// Render the visible part of the map into a canvas of `app.surface.size(area, zoom)` pixels.
 pub fn map_canvas(app: &App, s: &Session, area: Rect) -> Canvas {
     let art = &app.ctx.art;
     let content = &app.ctx.content;
-    let (cw, ch) = app.surface.size(area, aim(&s.field));
+    let (cw, ch) = app.surface.size(area, zoom(app, &s.field, area));
     let mut c = Canvas::new(cw.max(1) as usize, ch.max(1) as usize, INK);
     let f = &s.field;
     let g = &s.g;

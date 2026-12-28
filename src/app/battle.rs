@@ -1127,14 +1127,26 @@ impl BattleUi {
     fn boxes(&self, app: &App, v: &View) -> Boxes {
         let area = v.area;
         let members = self.b.side(Side::Party).len() as u16;
-        let party_w = PARTY_BOX_W.min(area.width.saturating_sub(2));
         let party_h = (members + 2).min(area.height);
-        let party = Rect::new(
-            area.right().saturating_sub(party_w + 1),
-            area.bottom().saturating_sub(party_h + 1),
-            party_w,
-            party_h,
-        );
+        // The widest that leaves the enemies clear: with both bars, without the MP's, or with
+        // the numbers alone.
+        let (standing, _) = self.enemy_places(app, v);
+        let clear = |r: &Rect| {
+            let foes = self.b.side(Side::Enemy);
+            foes.iter()
+                .all(|&i| r.intersection(v.cells(standing[i])).is_empty())
+        };
+        let boxed = |w: u16| {
+            let w = w.min(area.width.saturating_sub(2));
+            let x = area.right().saturating_sub(w + 1);
+            Rect::new(x, area.bottom().saturating_sub(party_h + 1), w, party_h)
+        };
+        let least = PARTY_NUMBERS_W + self.name_w();
+        let party = [PARTY_BOX_W, PARTY_ONE_BAR_W]
+            .map(boxed)
+            .into_iter()
+            .find(clear)
+            .unwrap_or_else(|| boxed(least));
         let cmd_w = 14.min(area.width);
         let cmd_h = 7.min(area.height);
         let left = v.cells((COMMANDS_X, 0, 1, 1)).x.max(area.x + 1);
@@ -1186,6 +1198,13 @@ impl BattleUi {
             .map(|id| self.told(app, *skills, id, width).len() as u16)
             .max()
             .unwrap_or(0)
+    }
+
+    /// The letters of the longest name in the party, as the narrowest box shows them.
+    fn name_w(&self) -> u16 {
+        let names = self.b.side(Side::Party);
+        let len = |i: &usize| self.b.units[*i].name.chars().count() as u16;
+        names.iter().map(len).max().unwrap_or(0).min(NAME_W)
     }
 
     /// The rows the banner may use: from the top of the screen down to where the enemies'
@@ -1299,11 +1318,31 @@ impl BattleUi {
     /// the party with them, and nobody is cut. The party stands in front, seen from behind, spread between
     /// the commands and its own box.
     fn places(&self, app: &App, v: &View, b: &Boxes) -> Vec<(i32, i32, i32, i32)> {
-        let art = &app.ctx.art;
-        let size = |i: usize, or: (i32, i32)| {
-            art.sprite(&self.shown_sprite[i])
-                .map_or(or, |s| (s.width as i32, s.height as i32))
-        };
+        let (mut out, party_feet) = self.enemy_places(app, v);
+        let party = self.b.side(Side::Party);
+        // The party between the commands and its box, evenly, at most PARTY_STEP apart.
+        let lo = v.stage(b.commands).0 + v.stage(b.commands).2 + 4;
+        let hi = v.stage(b.party).0 - 4;
+        let n = party.len().max(1) as i32;
+        let step = ((hi - lo) / n).clamp(PARTY_MIN_STEP, PARTY_STEP);
+        let start = lo + ((hi - lo) - step * n) / 2;
+        for (k, &i) in party.iter().enumerate() {
+            let (w, h) = self.drawn_size(app, i, (20, 22));
+            let cx = start + step * k as i32 + step / 2;
+            out[i] = (cx - w / 2, party_feet - h, w, h);
+        }
+        out
+    }
+
+    /// The size of a unit's art, or `or` without any.
+    fn drawn_size(&self, app: &App, i: usize, or: (i32, i32)) -> (i32, i32) {
+        let sprite = app.ctx.art.sprite(&self.shown_sprite[i]);
+        sprite.map_or(or, |s| (s.width as i32, s.height as i32))
+    }
+
+    /// Where the enemies stand, whatever the boxes, and the row of the party's feet.
+    fn enemy_places(&self, app: &App, v: &View) -> (Vec<(i32, i32, i32, i32)>, i32) {
+        let size = |i: usize, or: (i32, i32)| self.drawn_size(app, i, or);
         let mut out = vec![(0, 0, 0, 0); self.b.units.len()];
         let enemies = self.b.side(Side::Enemy);
         let boss = enemies.iter().copied().find(|&i| self.b.units[i].boss);
@@ -1359,18 +1398,7 @@ impl BattleUi {
             out[i] = (x, feet - h, w, h);
             x += w + ENEMY_GAP;
         }
-        // The party between the commands and its box, evenly, at most PARTY_STEP apart.
-        let lo = v.stage(b.commands).0 + v.stage(b.commands).2 + 4;
-        let hi = v.stage(b.party).0 - 4;
-        let n = party.len().max(1) as i32;
-        let step = ((hi - lo) / n).clamp(PARTY_MIN_STEP, PARTY_STEP);
-        let start = lo + ((hi - lo) - step * n) / 2;
-        for (k, &i) in party.iter().enumerate() {
-            let (w, h) = size(i, (20, 22));
-            let cx = start + step * k as i32 + step / 2;
-            out[i] = (cx - w / 2, party_feet - h, w, h);
-        }
-        out
+        (out, party_feet)
     }
 
     /// The turn order down the right edge: the box of its word on the screen, where its first
@@ -1720,6 +1748,8 @@ impl BattleUi {
         let inner = t.frame(buf, area, "");
         let current = self.current();
         let target = self.targeted();
+        let (hp_bar, mp_bar) = (area.width >= PARTY_ONE_BAR_W, area.width >= PARTY_BOX_W);
+        let name_w = usize::from(if hp_bar { NAME_W } else { self.name_w() });
         for (row, i) in self.b.side(Side::Party).into_iter().enumerate() {
             if row as u16 >= inner.height {
                 break;
@@ -1735,11 +1765,11 @@ impl BattleUi {
             let y = inner.y + row as u16;
             // In the coffin: a little one beside the name, and that in place of the numbers.
             if hp == 0 {
-                let name: String = u.name.chars().take(8).collect();
+                let name: String = u.name.chars().take(name_w).collect();
                 let x = inner.x + 2 + name.chars().count() as u16;
                 let line = Line::from(vec![
                     Span::styled(mark.to_string(), t.accent()),
-                    Span::styled(format!("{name:<8}    "), t.dim()),
+                    Span::styled(format!("{name:<name_w$}    "), t.dim()),
                     Span::styled(in_the_coffin(), t.dim()),
                 ]);
                 buf.set_line(inner.x, y, &line, inner.width);
@@ -1750,21 +1780,29 @@ impl BattleUi {
             let mut spans = vec![
                 Span::styled(mark.to_string(), t.accent()),
                 Span::styled(
-                    format!("{:<8.8} ", u.name),
+                    format!("{:<name_w$.name_w$} ", u.name),
                     if current == Some(i) {
                         t.selected()
                     } else {
                         t.text()
                     },
                 ),
-                Span::styled(format!("{} ", tr("HP")), t.bad()),
-                t.gauge(hp, u.max_hp, 7, t.hp_style(hp, u.max_hp)),
+                Span::styled(tr("HP").to_string(), t.bad()),
+            ];
+            if hp_bar {
+                spans.push(Span::raw(" "));
+                spans.push(t.gauge(hp, u.max_hp, 7, t.hp_style(hp, u.max_hp)));
+            }
+            spans.extend([
                 Span::styled(format!(" {hp:>3}"), t.hp_style(hp, u.max_hp)),
                 Span::styled(format!("/{:<3}", u.max_hp), t.dim()),
-            ];
+            ]);
             if u.max_mp > 0 {
-                spans.push(Span::styled(format!(" {} ", tr("MP")), t.mp()));
-                spans.push(t.gauge(mp, u.max_mp, 5, t.mp()));
+                spans.push(Span::styled(format!(" {}", tr("MP")), t.mp()));
+                if mp_bar {
+                    spans.push(Span::raw(" "));
+                    spans.push(t.gauge(mp, u.max_mp, 5, t.mp()));
+                }
                 spans.push(Span::styled(format!(" {mp:>3}"), t.mp()));
             }
             let st: Vec<&str> = u.statuses.keys().map(|s| s.short()).collect();
@@ -1804,8 +1842,13 @@ const COMMANDS_X: i32 = 56;
 const BANNER_Y: i32 = 8;
 /// Room above a unit's head for the marker over it.
 const MARK_ROOM: i32 = 8;
-/// Cells of the party's box, and the widest list of skills or items.
+/// Cells of the party's box: with bars for HP and MP, with the HP's alone, and with only the
+/// numbers beside a name of no letters. Then the most letters of a name in it, and the widest
+/// list of skills or items.
 const PARTY_BOX_W: u16 = 44;
+const PARTY_ONE_BAR_W: u16 = 38;
+const PARTY_NUMBERS_W: u16 = 21;
+const NAME_W: u16 = 8;
 const LIST_W: u16 = 34;
 /// The turn order: faces 16 pixels square in a frame, one under the other.
 const FACE: i32 = 16;
@@ -2817,7 +2860,10 @@ mod tests {
                 assert!(row(h - 1) != row(h - 2), "{at}: the last row again");
                 let (sx, sy, sw, sh) = v.seen();
                 assert!(sy >= STAGE_H - sy - sh, "{at}: more is cut from the sky");
-                assert!(STAGE_H - sy - sh <= 13, "{at}: little from the ground");
+                // Measured on the picture: it goes on past the last whole row of cells, to the
+                // edge of the window.
+                let below = v.oy + STAGE_H - h as i32;
+                assert!(below <= 12, "{at}: {below} rows from the ground");
                 for (i, &(x, y, w, h)) in pos.iter().enumerate() {
                     assert!(
                         x >= sx && y >= sy && x + w <= sx + sw && y + h <= sy + sh,

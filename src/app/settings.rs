@@ -16,6 +16,9 @@ pub struct Settings {
     pub language: String,
     /// The panel beside the map is shown; hidden, the map takes the whole screen.
     pub panel: bool,
+    /// The player chose with the panel's key whether it shows. Until then it starts closed
+    /// where it would crowd the map (see `App::panel_shown`).
+    pub panel_chosen: bool,
     /// The player's own keys for some actions, by action name (see `input::Keymap::with`);
     /// the others keep the default keys. Last, so `settings.toml` writes it as a table.
     pub keys: BTreeMap<String, Vec<String>>,
@@ -31,6 +34,7 @@ impl Default for Settings {
             effects: true,
             language: "auto".into(),
             panel: true,
+            panel_chosen: false,
             keys: BTreeMap::new(),
         }
     }
