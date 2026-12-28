@@ -383,7 +383,11 @@ pub fn parse_action(text: &str) -> Result<Action, String> {
         },
         "hour" => match parts.get(1).map(|h| h.parse::<u32>()) {
             Some(Ok(h)) if h < 24 && parts.len() == 2 => Action::Hour(h),
-            _ => return Err(format!("{text:?} needs an hour from 0 to 23, as in hour:15")),
+            _ => {
+                return Err(format!(
+                    "{text:?} needs an hour from 0 to 23, as in hour:15"
+                ));
+            }
         },
         "wake" => match parts.get(1).map(|h| h.parse::<u32>()) {
             Some(Ok(h)) if h < 24 => Action::Wake(h),
