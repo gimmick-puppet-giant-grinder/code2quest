@@ -247,7 +247,23 @@ at = [52, 11]
 to = "reedholm_keep"
 pos = [14, 33]
 
-# Who stands where by day. Their nights indoors come with the interiors. The princess, her
+# The houses with a way in: the inn, Old Aldous's and Tobb's.
+[[warps]]
+at = [29, 16]
+to = "reedholm_inn"
+pos = [7, 8]
+
+[[warps]]
+at = [31, 33]
+to = "aldous_house"
+pos = [5, 7]
+
+[[warps]]
+at = [14, 33]
+to = "tobb_house"
+pos = [4, 7]
+
+# Who stands where by day. The princess, her
 # captain and the two guards come down to meet the party (data/scenes/reedholm.toml); after
 # that the captain and the guards keep to the keep's courtyard, and the princess goes back in
 # to the king's hall (data/maps/reedholm_keep.toml).
@@ -267,8 +283,10 @@ npc = "keep_guard_b"
 at = [55, 13]
 when = ["flag:met_ysmay"]
 
-# The townsfolk are indoors at night (no house has a way in yet, so they are simply not
-# about). Tobb keeps to his sluices and Hollis to the inn, which takes guests at any hour.
+# The townsfolk are indoors at night: Aldous, Nib and Ree in bed in their house
+# (data/maps/aldous_house.toml), the others in houses with no way in yet, so they are simply not
+# about. Tobb keeps to his sluices, and Hollis is in the inn at any hour
+# (data/maps/reedholm_inn.toml).
 [[npcs]]
 npc = "tobb"
 at = [36, 26]
@@ -287,10 +305,6 @@ when = ["!time:night"]
 npc = "corla"
 at = [53, 41]
 when = ["!time:night"]
-
-[[npcs]]
-npc = "hollis"
-at = [30, 17]
 
 [[npcs]]
 npc = "dagny"
@@ -346,8 +360,8 @@ text = [
   "The lowest, two marks below the top, in gold that has nearly gone: 'The King's Still'.",
 ]
 
-# The town's doors, shut (no house here has a way in yet): one sign each, read from the
-# cell in front. The shrine at (57,30) stays open for its altar.
+# The town's doors with no way in yet, shut: one sign each, read from the cell in front. The
+# door of Aldous's house is open, and keeps its drawing. The shrine at (57,30) stays open for its altar.
 [[signs]]
 at = [23, 2]
 text = ["The door is shut. Somewhere above, a kettle starts to sing."]
@@ -377,10 +391,6 @@ at = [3, 16]
 text = ["Shut. There's a smell of smoked fish and pipe smoke."]
 
 [[signs]]
-at = [29, 16]
-text = ["The Heron's Rest keeps its door shut against the damp. Hollis does the talking out here."]
-
-[[signs]]
 at = [19, 24]
 text = ["The shop door is shut. Wenna sells from the step, where the fish stay cool."]
 
@@ -389,12 +399,8 @@ at = [43, 31]
 text = ["A low house over the water. The door is shut, and an eel trap leans beside it."]
 
 [[signs]]
-at = [14, 33]
-text = ["Shut, and nobody answers. The shutters are closed too."]
-
-[[signs]]
 at = [31, 33]
-text = ["The door is shut. A child's drawing of the statue in the square is pinned to it."]
+text = ["A child's drawing of the statue in the square is pinned to the door."]
 
 [[signs]]
 at = [38, 40]

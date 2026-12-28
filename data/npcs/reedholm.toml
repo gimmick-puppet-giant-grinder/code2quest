@@ -603,6 +603,7 @@ occupation = "Child of the town"
 faction = "reedholm"
 personality = { courage = 0.8, sociability = 1.0, curiosity = 1.0 }
 knows = ["Every child in Reedholm knows the song of the sleeping quay."]
+schedule = [{ time = "night", map = "aldous_house", at = [8, 2], activity = "asleep", pose = "sleep" }]
 talk = [
   { when = ["flag:reedholm_square_flooded"], node = "flooded" },
   { node = "song" },
@@ -628,6 +629,7 @@ occupation = "Child of the town"
 faction = "reedholm"
 personality = { courage = 0.4, sociability = 0.7, curiosity = 0.9 }
 knows = ["Her grandad says the quay under the lake wakes up when the water goes down."]
+schedule = [{ time = "night", map = "aldous_house", at = [10, 2], activity = "asleep", pose = "sleep" }]
 talk = [
   { when = ["flag:lake_kings_still"], node = "awake" },
   { node = "first" },
@@ -652,6 +654,7 @@ occupation = "The oldest man in Reedholm"
 faction = "reedholm"
 personality = { compassion = 0.8, curiosity = 0.5, sociability = 0.6, honesty = 0.9 }
 knows = ["A village stood where the lake is now, before a spring flood took it."]
+schedule = [{ time = "night", map = "aldous_house", at = [6, 2], activity = "asleep", pose = "sleep" }]
 talk = [{ node = "first" }]
 
 [npc.nodes.first]
