@@ -127,13 +127,19 @@ fn day_three(app: &mut App) {
 fn go_to(app: &mut App, map: &str, at: (i32, i32)) {
     app.warp(map, at.0, at.1);
     free(app);
+    // The first Confirm would only take the name of the place away.
+    app.session.as_mut().unwrap().banner = None;
 }
 
 fn beat_skarrow(app: &mut App) -> String {
     toughen(app);
-    go_to(app, "warren_hall", (6, 17));
-    let at = triggers_for(app, "king_battle");
-    assert!(!at.is_empty() && walk_to(app, &at), "no way to Skarrow");
+    let (x, y) = {
+        go_to(app, "warren_hall", (6, 17));
+        *triggers_for(app, "king_battle").first().expect("Skarrow")
+    };
+    go_to(app, "warren_hall", (x, y + 1));
+    app.press(Act::Up);
+    ticks(app, 12);
     let said = settle_reading(app, true);
     assert!(flag(app, "king_down"), "{said}");
     said
