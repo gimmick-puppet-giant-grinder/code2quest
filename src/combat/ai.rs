@@ -1,17 +1,57 @@
 //! Enemy decisions by utility scoring. Each profile weighs the same candidate actions
-//! differently; a little noise keeps fights from being predictable without being random.
+//! differently; a little noise keeps fights from being predictable without being random. An
+//! enemy with `moves_by_weight` draws its move by the weights instead.
+
+use std::ops::Range;
 
 use super::{Aim, Battle, Command, Side};
 use crate::content::{Behavior, Content, SkillKind, Status, Target};
 
 pub fn choose(b: &mut Battle, actor: usize, content: &Content) -> Command {
+    let foes = b.living(Side::Party);
+    if foes.is_empty() {
+        return Command::Defend;
+    }
+    let (mut candidates, moves) = candidates(b, actor, content);
+    if b.units[actor].moves_by_weight {
+        // The weights draw the move, among those it can make now; its target is chosen below,
+        // as for everyone.
+        let can = |m: &Move| candidates[m.1.clone()].iter().any(|(s, _)| *s > 0.0);
+        let weights: Vec<f64> = (moves.iter())
+            .map(|m| if can(m) { m.0 } else { 0.0 })
+            .collect();
+        if let Some(k) = b.rng.weighted(&weights) {
+            candidates = candidates.drain(moves[k].1.clone()).collect();
+        }
+    }
+    if candidates.is_empty() {
+        return Command::Attack(foes[0]);
+    }
+    let mut best = 0;
+    let mut best_score = f64::MIN;
+    for (i, (score, _)) in candidates.iter().enumerate() {
+        let noisy = score * (0.8 + 0.4 * b.rng.unit());
+        if noisy > best_score {
+            best_score = noisy;
+            best = i;
+        }
+    }
+    candidates.swap_remove(best).1
+}
+
+/// One of an enemy's `actions`: its weight, and which of the candidates are ways to make it.
+pub(super) type Move = (f64, Range<usize>);
+
+/// Every way `actor` could act now with its score, and the moves they belong to.
+pub(super) fn candidates(
+    b: &Battle,
+    actor: usize,
+    content: &Content,
+) -> (Vec<(f64, Command)>, Vec<Move>) {
     let me = &b.units[actor];
     let behavior = me.behavior.unwrap_or(Behavior::Aggressive);
     let foes = b.living(Side::Party);
     let friends = b.living(Side::Enemy);
-    if foes.is_empty() {
-        return Command::Defend;
-    }
     let hp_frac = f64::from(me.hp) / f64::from(me.max_hp.max(1));
     let focus = b.adapt.focus_target(actor).filter(|t| b.units[*t].alive());
 
@@ -25,7 +65,10 @@ pub fn choose(b: &mut Battle, actor: usize, content: &Content) -> Command {
         me.actions.clone()
     };
 
+    // Where the candidates of each move begin.
+    let mut starts = Vec::with_capacity(actions.len());
     for a in &actions {
+        starts.push(candidates.len());
         match a.skill.as_str() {
             "attack" => {
                 for &t in &foes {
@@ -189,19 +232,11 @@ pub fn choose(b: &mut Battle, actor: usize, content: &Content) -> Command {
             }
         }
     }
-    if candidates.is_empty() {
-        return Command::Attack(foes[0]);
-    }
-    let mut best = 0;
-    let mut best_score = f64::MIN;
-    for (i, (score, _)) in candidates.iter().enumerate() {
-        let noisy = score * (0.8 + 0.4 * b.rng.unit());
-        if noisy > best_score {
-            best_score = noisy;
-            best = i;
-        }
-    }
-    candidates.swap_remove(best).1
+    let ends = starts.iter().copied().skip(1).chain([candidates.len()]);
+    let moves = (actions.iter().zip(&starts).zip(ends))
+        .map(|((a, &start), end)| (a.weight, start..end))
+        .collect();
+    (candidates, moves)
 }
 
 /// How attractive a party member is as a target for this profile.

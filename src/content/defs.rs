@@ -688,6 +688,10 @@ pub struct EnemyDef {
     pub behavior: Behavior,
     #[serde(default)]
     pub actions: Vec<EnemyAction>,
+    /// It draws each move at random, as often as the weights of its `actions` say, among those
+    /// it can make then. Without this it makes the one that serves it best.
+    #[serde(default)]
+    pub moves_by_weight: bool,
     #[serde(default)]
     pub drops: Vec<Drop>,
     #[serde(default)]
