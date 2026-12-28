@@ -54,7 +54,7 @@ description = "A boar wrapped in brambles. It attacks by bouncing, thorns first.
 [[enemy]]
 id = "crabboot"
 name = "Crabboot"
-sprite = "bramblehog"
+sprite = "crabboot"
 level = 1
 hp = 17
 attack = 9
@@ -76,7 +76,7 @@ description = "A crab that lives in a boot. It isn't Dad's. I checked."
 [[enemy]]
 id = "snorehay"
 name = "Snorehay"
-sprite = "strawjack"
+sprite = "snorehay"
 level = 2
 hp = 24
 attack = 12
@@ -98,7 +98,7 @@ description = "A haystack that falls asleep halfway through everything, battles 
 [[enemy]]
 id = "toadbrella"
 name = "Toadbrella"
-sprite = "gloomcap"
+sprite = "toadbrella"
 level = 2
 hp = 24
 attack = 12

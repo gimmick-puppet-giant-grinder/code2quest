@@ -662,6 +662,7 @@ id = "snore"
 name = "Snore"
 kind = "cure"
 target = "self_only"
+pose = "sleep"
 description = "Falls asleep where it stands."
 verb = "{user} snores."
 
