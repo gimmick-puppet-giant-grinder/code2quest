@@ -280,7 +280,7 @@ fn lost_since((c, texts): &(Content, String), v: &Version) -> Vec<String> {
                 "moves out of reach"
             } else if def.warps.iter().any(|w| w.at == to) {
                 "moves onto a door"
-            } else if def.chests.iter().any(|h| h.at == to) {
+            } else if def.chests.iter().any(|h| h.cells().any(|at| at == to)) {
                 "moves onto a chest"
             } else if def.npcs.iter().any(|n| n.at == to) || spots.contains(&(id, to)) {
                 "moves onto someone"

@@ -542,9 +542,9 @@ fn minimap(app: &App, s: &Session, rect: Rect) -> Canvas {
                 Some(Danger::Deadly) => col = col.lerp(RED, 0.45),
                 _ => {}
             }
-            if f.chest_at(mx, my)
-                .is_some_and(|ch| !ch.hidden && ch.breaks.is_none() && !g.chests.contains(&ch.id))
-            {
+            if f.chest_at(mx, my).is_some_and(|ch| {
+                !ch.hidden && ch.breaks.is_none() && ch.opens() && !g.chests.contains(&ch.id)
+            }) {
                 col = GOLD;
             }
             if f.npc_at(mx, my).is_some() {

@@ -344,7 +344,9 @@ pub fn map_canvas(app: &App, s: &Session, area: Rect) -> Canvas {
         }
     }
     for chest in &f.chests {
-        let opened = g.chests.contains(&chest.id);
+        // While its lid goes up it is the open drawing, in one of the frames on the way.
+        let lid = (s.lid.as_ref()).filter(|l| l.chest == chest.id);
+        let opened = lid.is_some() || g.chests.contains(&chest.id);
         let Some(name) = chest_sprite(content, chest, opened) else {
             continue;
         };
@@ -357,8 +359,9 @@ pub fn map_canvas(app: &App, s: &Session, area: Rect) -> Canvas {
                 .as_ref()
                 .and_then(|l| content.tile_index.get(l))
                 .map(|&t| content.tile(t));
-            let frame = look
-                .and_then(|_| painter.anim_frame(sp, chest.at.0, chest.at.1))
+            let frame = lid
+                .and_then(|l| sp.frame(l.frame()))
+                .or_else(|| look.and_then(|_| painter.anim_frame(sp, chest.at.0, chest.at.1)))
                 .or_else(|| sp.frame("base"))
                 .unwrap_or(&sp.frames[0])
                 .name

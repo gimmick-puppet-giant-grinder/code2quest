@@ -1563,7 +1563,7 @@ impl Content {
             }
             // Levers and secrets each want a tile of their own: Confirm finds one thing there.
             let mut taken: BTreeSet<(i32, i32)> = m.def.signs.iter().map(|x| x.at).collect();
-            taken.extend(m.def.chests.iter().map(|c| c.at));
+            taken.extend(m.def.chests.iter().flat_map(|c| c.cells()));
             let mut claim = |what: String, at: (i32, i32)| {
                 if !in_bounds(at) {
                     err(format!("map {id}: {what} at {at:?} is outside the map"));
@@ -1741,7 +1741,26 @@ impl Content {
                         ch.id
                     ));
                 }
-                for look in [&ch.look, &ch.look_open].into_iter().flatten() {
+                let looks = [&ch.look, &ch.look_open].into_iter().flatten();
+                let mut looks: Vec<String> = looks.cloned().collect();
+                if ch.wide {
+                    if ch.look.is_none() {
+                        err(format!(
+                            "map {id}: chest {}: a wide one needs a look",
+                            ch.id
+                        ));
+                    }
+                    for look in looks.clone() {
+                        match right_half(&look) {
+                            Some(right) => looks.push(right),
+                            None => err(format!(
+                                "map {id}: chest {}: look {look} of a wide one is not a left half (_l)",
+                                ch.id
+                            )),
+                        }
+                    }
+                }
+                for look in &looks {
                     match self.tile_index.get(look) {
                         None => err(format!("map {id}: chest {}: unknown look {look}", ch.id)),
                         Some(&t) if art.sprite(&self.tiles[t].sprite).is_none() => err(format!(
@@ -1759,6 +1778,50 @@ impl Content {
                 if ch.look_open.is_some() && ch.look.is_none() {
                     err(format!("map {id}: chest {}: look_open needs a look", ch.id));
                 }
+                for at in ch.cells() {
+                    if !in_bounds(at) {
+                        err(format!(
+                            "map {id}: chest {} at {at:?} is outside the map",
+                            ch.id
+                        ));
+                    }
+                    // What breaks is broken before a sign there is read; any other sign would
+                    // be read in place of opening the chest.
+                    if ch.breaks.is_none() && m.def.signs.iter().any(|s| s.at == at) {
+                        err(format!(
+                            "map {id}: chest {}: the sign at {at:?} keeps it from opening",
+                            ch.id
+                        ));
+                    }
+                    // Its own drawing on the map under it would show once it is open.
+                    let under = m.tile_at(at.0, at.1).map(|t| &self.tiles[t].id);
+                    if let Some(t) = under
+                        && (looks.contains(t)
+                            || (looks.is_empty()
+                                && !ch.hidden
+                                && matches!(t.as_str(), "chest_closed" | "chest_open")))
+                    {
+                        err(format!(
+                            "map {id}: chest {}: {t} is still on the map under it at {at:?}",
+                            ch.id
+                        ));
+                    }
+                }
+                if ch.blocked_once && ch.blocked.is_empty() {
+                    err(format!(
+                        "map {id}: chest {}: blocked_once needs blocked",
+                        ch.id
+                    ));
+                }
+                if !ch.blocked.is_empty()
+                    && !ch.blocked_once
+                    && (ch.item.is_some() || ch.gold > 0 || !ch.text.is_empty())
+                {
+                    err(format!(
+                        "map {id}: chest {}: it never opens, and nobody finds what is in it",
+                        ch.id
+                    ));
+                }
                 for c in &ch.when {
                     if let Err(e) = self.check_cond(c) {
                         err(format!("map {id}: chest {}: {e}", ch.id));
@@ -1769,6 +1832,12 @@ impl Content {
                     if ch.hidden || ch.look_open.is_some() {
                         err(format!(
                             "map {id}: chest {}: one that breaks is neither hidden nor left open",
+                            ch.id
+                        ));
+                    }
+                    if ch.wide || !ch.text.is_empty() || !ch.blocked.is_empty() {
+                        err(format!(
+                            "map {id}: chest {}: one that breaks is not wide or locked and has no text",
                             ch.id
                         ));
                     }
@@ -2446,7 +2515,7 @@ impl Content {
                     let d = self.tile(t);
                     d.walk && d.autotile != Some(Autotile::Roof)
                 }) && !door(at)
-                    && !m.def.chests.iter().any(|c| c.at == at)
+                    && !m.def.chests.iter().any(|c| c.cells().any(|p| p == at))
             };
             let inside = |(x, y): (i32, i32)| x >= 0 && y >= 0 && x < m.width && y < m.height;
             // Where each of them starts: where they first appear, else their spot here.
@@ -2508,7 +2577,7 @@ impl Content {
                 let d = self.tile(t);
                 d.walk && d.autotile != Some(Autotile::Roof)
             }) && !m.def.warps.iter().any(|w| w.at == (x, y))
-                && !m.def.chests.iter().any(|c| c.at == (x, y))
+                && !m.def.chests.iter().any(|c| c.cells().any(|p| p == (x, y)))
         };
         let mut seen = BTreeSet::from([from]);
         let mut queue = std::collections::VecDeque::from([from]);

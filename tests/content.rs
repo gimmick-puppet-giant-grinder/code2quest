@@ -227,7 +227,7 @@ fn every_chest_can_be_reached_on_foot() {
             .chests
             .iter()
             .filter(|ch| !ch.hidden)
-            .map(|ch| ch.at)
+            .flat_map(|ch| ch.cells())
             .collect();
         let starts = arrivals.get(id).cloned().unwrap_or_default();
         let mut seen: BTreeSet<(i32, i32)> = starts.iter().copied().collect();
@@ -241,10 +241,12 @@ fn every_chest_can_be_reached_on_foot() {
             }
         }
         for ch in &m.def.chests {
-            let (x, y) = ch.at;
-            let beside = [(1, 0), (-1, 0), (0, 1), (0, -1)]
-                .iter()
-                .any(|(dx, dy)| seen.contains(&(x + dx, y + dy)));
+            // A wide one opens from either half.
+            let beside = ch.cells().any(|(x, y)| {
+                [(1, 0), (-1, 0), (0, 1), (0, -1)]
+                    .iter()
+                    .any(|(dx, dy)| seen.contains(&(x + dx, y + dy)))
+            });
             if !beside {
                 problems.push(format!("{id}: chest {} at {:?}", ch.id, ch.at));
             }

@@ -32,8 +32,8 @@ pub fn key(app: &mut App, act: Option<Act>, key: &KeyEvent) -> Flow {
         return Flow::Stay;
     }
     let s = app.session.as_mut().unwrap();
-    // A coffin is opening: nobody goes anywhere.
-    if s.rising.is_some() {
+    // A coffin or a chest is opening: nobody goes anywhere.
+    if s.rising.is_some() || s.lid.is_some() {
         return Flow::Stay;
     }
     let walking = s.walk.is_some();
@@ -297,6 +297,16 @@ pub fn tick(app: &mut App) -> Flow {
     let night = s.g.time.phase() == crate::game::DayPhase::Night;
     s.field
         .tick_animals(&mut s.ui_rng, &player, (s.g.x, s.g.y), night, content);
+    if let Some(lid) = s.lid.as_mut() {
+        lid.age += 1;
+        if lid.age >= LID_FRAMES * LIDS.len() as u32 {
+            let id = s.lid.take().map(|l| l.chest);
+            if let Some(c) = (s.field.chests.iter().find(|c| Some(&c.id) == id.as_ref())).cloned() {
+                open_chest(app, &c);
+            }
+        }
+        return Flow::Stay;
+    }
     let frames = s.step_frames();
     if let Some(w) = s.walk.as_mut() {
         w.frame += 1;
@@ -330,10 +340,11 @@ pub fn tick(app: &mut App) -> Flow {
     Flow::Stay
 }
 
-/// Whether something has just opened over the map, or the map is going dark: what was
-/// pressed during the step is then forgotten.
+/// Whether something has just opened over the map or a chest on it, or the map is going dark:
+/// what was pressed during the step is then forgotten.
 fn opened(app: &mut App) -> bool {
-    let opened = !app.queue.is_empty() || app.closing();
+    let lid = app.session.as_ref().is_some_and(|s| s.lid.is_some());
+    let opened = lid || !app.queue.is_empty() || app.closing();
     if opened && let Some(s) = app.session.as_mut() {
         s.queued = None;
         s.command = None;
@@ -524,6 +535,95 @@ pub fn trigger_flag(map: &str, id: &str) -> String {
     format!("trigger:{map}:{id}")
 }
 
+/// The frames of an open chest's drawing that show its lid on the way up, in order.
+pub const LIDS: [&str; 2] = ["lid1", "lid2"];
+/// How long each of them stays.
+pub const LID_FRAMES: u32 = 5;
+
+/// A chest whose lid is going up. It opens, and gives what it holds, once the lid is up.
+#[derive(Clone, Debug)]
+pub struct Lid {
+    pub chest: String,
+    age: u32,
+}
+
+impl Lid {
+    /// The frame it is drawn in now.
+    pub fn frame(&self) -> &'static str {
+        LIDS[((self.age / LID_FRAMES) as usize).min(LIDS.len() - 1)]
+    }
+}
+
+/// The flag of a chest that is locked only once, set when it has been tried.
+pub fn tried_flag(chest: &str) -> String {
+    format!("chest_tried:{chest}")
+}
+
+/// Whether the drawing of this chest, opened, has the frames of its lid going up.
+fn has_lid(app: &App, chest: &crate::field::FieldChest) -> bool {
+    super::view::chest_sprite(&app.ctx.content, chest, true)
+        .and_then(|name| app.ctx.art.sprite(name))
+        .is_some_and(|sp| LIDS.iter().all(|l| sp.frame(l).is_some()))
+}
+
+/// Confirm on a chest: what it says while locked or once empty, or else its lid goes up.
+fn use_chest(app: &mut App, chest: &crate::field::FieldChest) {
+    let s = app.session.as_mut().unwrap();
+    if s.g.chests.contains(&chest.id) {
+        // What it only told about is still in there.
+        app.show_lines(
+            if chest.held().is_none() && chest.gold == 0 && !chest.text.is_empty() {
+                chest.text.clone()
+            } else {
+                vec![tr("The chest is empty.").into()]
+            },
+        );
+        return;
+    }
+    let tried = tried_flag(&chest.id);
+    let unlocked = chest.blocked_once && s.g.flags.contains(&tried);
+    if !chest.blocked.is_empty() && !unlocked {
+        if chest.blocked_once {
+            s.g.flags.insert(tried);
+        }
+        app.show_lines(chest.blocked.clone());
+        return;
+    }
+    if app.ctx.settings.effects && has_lid(app, chest) {
+        app.session.as_mut().unwrap().lid = Some(Lid {
+            chest: chest.id.clone(),
+            age: 0,
+        });
+        return;
+    }
+    open_chest(app, chest);
+}
+
+/// Open a chest: what it says, then what the party finds in it.
+fn open_chest(app: &mut App, chest: &crate::field::FieldChest) {
+    let content = &app.ctx.content;
+    let s = app.session.as_mut().unwrap();
+    let mut lines = Vec::new();
+    if chest.text.is_empty() {
+        // What glinted was seen already: only what it was is shown.
+        if !chest.hidden {
+            lines.push(Note::Line(tr("You open the chest.").into()));
+        }
+        if chest.item.is_none() && chest.gold == 0 {
+            lines.push(Note::Line(tr("It's empty.").into()));
+        }
+    } else {
+        lines.extend(chest.text.iter().cloned().map(Note::Line));
+    }
+    let reqs =
+        s.g.open_chest(&chest.id, chest.held(), chest.gold, content)
+            .unwrap_or_default();
+    s.g.update_quests(content);
+    lines.extend(s.take_notes());
+    app.run_requests(reqs);
+    app.show_notes(lines);
+}
+
 /// The sign or the chest at a cell, if there is one: read it, or open it.
 fn read_or_open(app: &mut App, at: (i32, i32)) -> bool {
     let content = &app.ctx.content;
@@ -549,25 +649,7 @@ fn read_or_open(app: &mut App, at: (i32, i32)) -> bool {
         .filter(|c| !(c.hidden && s.g.chests.contains(&c.id)))
         .cloned()
     {
-        if s.g.chests.contains(&chest.id) {
-            app.show_lines(vec![tr("The chest is empty.").into()]);
-            return true;
-        }
-        let mut lines = Vec::new();
-        // What glinted was seen already: only what it was is shown.
-        if !chest.hidden {
-            lines.push(Note::Line(tr("You open the chest.").into()));
-        }
-        if chest.item.is_none() && chest.gold == 0 {
-            lines.push(Note::Line(tr("It's empty.").into()));
-        }
-        let reqs =
-            s.g.open_chest(&chest.id, chest.held(), chest.gold, content)
-                .unwrap_or_default();
-        s.g.update_quests(content);
-        lines.extend(s.take_notes());
-        app.run_requests(reqs);
-        app.show_notes(lines);
+        use_chest(app, &chest);
         return true;
     }
     false
