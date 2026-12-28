@@ -771,9 +771,12 @@ fn the_three_are_covered_when_the_hero_speaks() {
     // How many lie there, and how many blankets.
     let floor = |app: &App| {
         let f = &app.session.as_ref().unwrap().field;
-        let blanket = app.ctx.content.tile_index["covered_body"];
+        // One over the boards, one over the flagstones.
+        let blankets = ["covered_body", "covered_body_flag"].map(|t| app.ctx.content.tile_index[t]);
         let places = [(3, 3), (7, 3), (4, 6)];
-        let covered = places.iter().filter(|p| f.tile(p.0, p.1) == Some(blanket));
+        let covered = places
+            .iter()
+            .filter(|p| f.tile(p.0, p.1).is_some_and(|t| blankets.contains(&t)));
         (f.npcs.len(), covered.count())
     };
     assert_eq!(floor(&app), (3, 0), "before the scene");

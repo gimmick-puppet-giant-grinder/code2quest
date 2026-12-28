@@ -180,3 +180,47 @@ fn the_compass_spins_then_stops() {
         assert!(said.contains(says), "{flags:?}: {said}");
     }
 }
+
+/// What lies on the floor the morning after, and the blankets, never change the floor: under
+/// every cell of the lighthouse the ground looks as it did the day before, in every state.
+#[test]
+fn the_floor_stays_the_rooms_own_in_every_state() {
+    let morning = ["bedtime", "massacre", "saw_family", "grandpa_clothes"];
+    let boat = [&morning[..], &["take_boat"]].concat();
+    let farewell = [&boat[..], &["farewell"]].concat();
+    let compass = [&farewell[..], &["compass_taken"]].concat();
+    let states: [&[&str]; 5] = [&["bedtime"], &morning, &boat, &farewell, &compass];
+    let look = |flags: &[&str], map: &str, from: Cell| -> Vec<(Cell, String)> {
+        let dir = TempDir::new("floors");
+        let mut app = new_game(&dir);
+        let g = &mut app.session.as_mut().unwrap().g;
+        g.flags.extend(flags.iter().map(|f| f.to_string()));
+        app.warp(map, from.0, from.1);
+        let c = &app.ctx.content;
+        let field = &app.session.as_ref().unwrap().field;
+        let cells = (0..field.height).flat_map(|y| (0..field.width).map(move |x| (x, y)));
+        cells
+            .map(|(x, y)| {
+                let ground = field.ground_under(c, x, y).expect("a floor");
+                ((x, y), c.tile(ground).sprite.clone())
+            })
+            .collect()
+    };
+    for (map, from, _) in FLOORS {
+        let day = look(&[], map, from);
+        for flags in states {
+            for (was, is) in day.iter().zip(look(flags, map, from)) {
+                assert_eq!(*was, is, "{map}, {flags:?}");
+            }
+        }
+    }
+    let day = look(&[], "lighthouse", (6, 2));
+    for (at, floor) in [
+        ((4, 5), "lh_floor_flag"),
+        ((4, 6), "lh_floor_flag"),
+        ((3, 3), "lh_floor_flag"),
+        ((7, 3), "floor_wood"),
+    ] {
+        assert!(day.contains(&(at, floor.to_string())), "{at:?}: {floor}");
+    }
+}
