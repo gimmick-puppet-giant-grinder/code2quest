@@ -18,7 +18,7 @@ What changed in each version, as a player sees it.
 - **Thornwick's rooms.** Windows and chimneys are drawn anew, four homes have colours of their own, and the empty house has a wall between the kitchen and the bedroom.
 - **What blocks the way.** Indoors, what stops you now shows it. You can walk over the small stools, and read a table over its chair.
 - **Hidden on the Coast.** Two things you could see and not take can be taken now.
-- **When someone falls.** Whoever is left at 0 HP after a battle no longer walks beside you: a coffin follows the party until they are raised. If everyone falls, you wake where you last rested.
+- **When someone falls.** Whoever is left at 0 HP after a battle no longer walks beside you: a coffin follows the party until they are raised. The Kindling Feather, which raises them, costs much less. If everyone falls, you wake where you last rested.
 - **Rest on the road.** Wayside shrines open when you ask, from any side, and there is a second one by the east bridge.
 - **The road to Reedholm.** It has its own creatures now, and the first meadows have three new ones: Crabboot, Snorehay and Toadbrella.
 - **Battles.** Each one is set in the place and at the hour where it starts, on the beach too, and fills every window without repeating its edges. The turn order shows everyone once, and descriptions are read whole.
