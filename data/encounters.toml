@@ -173,6 +173,21 @@ groups = [
   { enemies = ["strawjack", "strawjack", "strawjack"], weight = 0.5 },
 ]
 
+# The road from the bridge to Reedholm, for a party of two that has just finished the first
+# chapter. The pastures on both sides keep their own table, and their rams.
+[[table]]
+id = "east_road"
+steps = 16
+backdrop = "bs_vale"
+groups = [
+  { enemies = ["stiltwader"], weight = 3 },
+  { enemies = ["stiltwader", "copperbeak"], weight = 2 },
+  { enemies = ["thornwolf", "thornwolf"], weight = 2 },
+  { enemies = ["mire_wisp", "stiltwader"], weight = 2 },
+  { enemies = ["copperbeak", "copperbeak", "copperbeak"], weight = 1 },
+  { enemies = ["strawjack", "strawjack", "strawjack"], weight = 1 },
+]
+
 [[table]]
 id = "vale_hollow_road"
 steps = 10

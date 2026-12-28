@@ -1716,9 +1716,41 @@ fn battles_come_as_often_as_the_tables_say() {
             );
         }
     }
-    for t in ["thornwick_shore", "thornwick_fields", "vale"] {
+    for t in ["thornwick_shore", "thornwick_fields", "vale", "east_road"] {
         assert!(met.contains(t), "{t} is walked");
     }
+}
+
+/// The road from the bridge to Reedholm keeps to its own monsters, those of a party that has
+/// just finished the first chapter. The rams of the pastures stay off it.
+#[test]
+fn the_road_to_reedholm_stays_out_of_the_pastures() {
+    let c = content();
+    let mut g = GameState::new(1, make(&c, "hero", "warrior", None, 5, &[], 1), &c);
+    // The lagoon covers the road until the Keeper is down.
+    g.flags.insert("keeper_down".into());
+    let field = Field::enter("vale", &g, &c);
+    let table = |x, y| field.table(&c, x, y).map(|t| t.id.as_str());
+    let (from, to) = ((184, 96), (219, 67));
+    for (x, y) in by_road(&field, &g, &c, from, to) {
+        assert_eq!(table(x, y), Some("east_road"), "({x},{y}) on the way");
+    }
+    // And every stretch of it, not only the cells of the best way.
+    let mut road = 0;
+    for y in 60..=104 {
+        for x in 184..=240 {
+            if field.tile(x, y).is_some_and(|t| c.tile(t).id == "path") {
+                road += 1;
+                assert_eq!(table(x, y), Some("east_road"), "({x},{y}) of the road");
+            }
+        }
+    }
+    assert!(road > 100, "{road} cells of road");
+    assert_eq!(
+        table(188, 80),
+        Some("vale_pasture"),
+        "the meadows keep their rams"
+    );
 }
 
 #[test]
@@ -3733,5 +3765,56 @@ fn road_to_the_mill() {
             xp as f64 / f64::from(arrived.max(1)),
             f64::from(battles) / runs as f64,
         );
+    }
+}
+
+#[test]
+#[ignore = "a report for tuning, slow: cargo test --test content road_to_reedholm -- --ignored --nocapture"]
+fn road_to_reedholm() {
+    // From Thornwick to Reedholm by the road, for the hero and Mira at the same level, with a
+    // rest before the bridge. At least 90 in 100 should make it at level 6, and 65 at level 5.
+    let c = content();
+    let runs = 100;
+    for level in 4..=7 {
+        for class in &c.classes {
+            let (mut made, mut battles) = (0, 0);
+            for s in 0..runs {
+                let hero = make(&c, "hero", &class.id, None, level, &[], s);
+                let knife = ["copper_dagger", "leather_jerkin"];
+                let mira = make(&c, "mira", "thief", Some("mira"), level, &knife, s);
+                let mut g = GameState::new(s, hero, &c);
+                g.active.push(mira.id.clone());
+                g.party.push(mira);
+                for f in [
+                    "keeper_down",
+                    "nilo_met_after",
+                    "thornwick_done",
+                    "wolves_done",
+                ] {
+                    g.flags.insert(f.into());
+                }
+                g.inventory = crossing_kit();
+                let field = Field::enter("vale", &g, &c);
+                let mut run = Run::default();
+                let arrives = [((66, 77), (170, 94)), ((170, 94), (219, 67))]
+                    .into_iter()
+                    .all(|(from, to)| {
+                        let path = by_road(&field, &g, &c, from, to);
+                        let made =
+                            walk_through(&field, &mut g, &c, &FIRST_RUNES, &path, &mut run, s);
+                        for m in &mut g.party {
+                            m.restore(&c);
+                        }
+                        made
+                    });
+                made += u32::from(arrives);
+                battles += run.battles;
+            }
+            println!(
+                "level {level} {}: {made} of {runs} arrive, {:.1} battles",
+                class.id,
+                f64::from(battles) / runs as f64
+            );
+        }
     }
 }
