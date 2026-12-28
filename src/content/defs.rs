@@ -913,6 +913,10 @@ pub struct TileDef {
     /// wall: every other side is a wall. None: any side.
     #[serde(default)]
     pub enter_from: Option<Side>,
+    /// Whoever stands on it is behind the objects of its row, not in front of them, and does
+    /// not show through: the edge of a village drawn whole, which the party walks into.
+    #[serde(default)]
+    pub behind: bool,
     /// Encounter rate multiplier on this tile (tall grass > path).
     #[serde(default = "one")]
     pub encounter: f64,

@@ -444,7 +444,12 @@ pub fn map_canvas(app: &App, s: &Session, area: Rect) -> Canvas {
     // The party in a line behind the hero, the last of them first, so on one tile the one
     // in front is drawn over the one behind.
     let members = super::follow::members(g);
-    let party = items.len();
+    let behind = |(x, y): (i32, i32)| {
+        let tile = f.tile(x, y);
+        tile.is_some_and(|t| content.tile(t).behind)
+    };
+    // Those who show through the trees in front of them.
+    let mut seen = Vec::new();
     let left = walking.map_or(0, |w| frames.saturating_sub(w.frame));
     for (i, (f, c)) in super::follow::line(s)
         .iter()
@@ -470,7 +475,13 @@ pub fn map_canvas(app: &App, s: &Session, area: Rect) -> Canvas {
                 beat: clock / 24 + i as u64 + 1,
             }
         };
-        items.push(member_item(app, s, c, pos, f.facing, motion));
+        let mut item = member_item(app, s, c, pos, f.facing, motion);
+        if behind(f.at) || behind(f.from) {
+            item.feet -= 1;
+        } else {
+            seen.push(item.clone());
+        }
+        items.push(item);
     }
     // In front the hero, or the first on their feet while the hero is in the coffin.
     let marching = super::follow::marching(g);
@@ -486,8 +497,14 @@ pub fn map_canvas(app: &App, s: &Session, area: Rect) -> Canvas {
         },
     };
     // Roofs and treetops in front of the hero hide it, as they would anything else.
-    items.push(member_item(app, s, first, (px, py), g.facing, motion));
-    let ghosts: Vec<Item> = items[party..]
+    let mut item = member_item(app, s, first, (px, py), g.facing, motion);
+    if behind((g.x, g.y)) || walking.is_some_and(|w| behind(w.from)) {
+        item.feet -= 1;
+    } else {
+        seen.push(item.clone());
+    }
+    items.push(item);
+    let ghosts: Vec<Item> = seen
         .iter()
         .filter(|p| super::mapdraw::hidden(art, p, &items[..standing]) > super::mapdraw::GHOST_FROM)
         .cloned()
