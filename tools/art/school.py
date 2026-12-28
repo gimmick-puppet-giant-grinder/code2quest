@@ -4,6 +4,7 @@ desk_dusty             a pupil's small desk nobody uses, its top grey with dust
 desk_carved            the sixth one, clean, a crooked N cut in its top
 desk_teacher_l, _r     the teacher's desk, two cells wide, the class register open on its west half
 blackboard_fish        the blackboard of homes.py with the sum answered: a fish in chalk
+wall_days              a poster coloured by hand: seven sisters in a row, each with a sun
 
 Standard library only."""
 import homes
@@ -57,6 +58,26 @@ def blackboard_fish():
     return g
 
 
+def wall_days():
+    """16x24: a sheet pinned to the wall. Seven sisters two pixels wide, each in her own colour, every
+    other one a little shorter, each holding up her sun; the sixth stands in the sea."""
+    g = grid(16, 24)
+    rect(g, 1, 2, 14, 17, 'W'); rect(g, 1, 17, 14, 17, 'w')
+    for i, (hair, dress) in enumerate(zip('uYRuUmY', 'RBGPotv')):
+        x, y = 1 + 2 * i, 5 + i % 2
+        rect(g, x, y - 1, x + 1, y, 'Y' if i % 2 else 'O')              # the sun, over her head
+        put(g, x, y - 1, 'L')
+        rect(g, x, y + 2, x + 1, y + 2, hair)
+        rect(g, x, y + 3, x + 1, y + 3, 's')
+        rect(g, x, y + 4, x + 1, 11, dress)
+        rect(g, x, 12, x, 13, 's')
+    rect(g, 10, 13, 13, 14, 'c'); put(g, 10, 13, 'C'); put(g, 13, 13, 'C')   # the sixth, her feet in the water
+    for x in (2, 3, 4, 6, 7, 9, 10, 11, 13):                          # a line of careful writing
+        put(g, x, 16, '3')
+    put(g, 2, 2, 'R'); put(g, 13, 2, 'R')                                # two pins
+    return ink(g)
+
+
 def sprites():
     one = lambda n, g, note: (OUT, sprite_text(n, len(g[0]), len(g), [('base', g)], note))
     t = teacher()
@@ -64,4 +85,5 @@ def sprites():
             one('desk_carved', pupil(carved), "A pupil's small desk, clean, a crooked N cut in it."),
             one('desk_teacher_l', [r[:16] for r in t], "The teacher's desk, its west half: the class register open."),
             one('desk_teacher_r', [r[16:] for r in t], "The teacher's desk, its east half: an inkwell and a stick of chalk."),
-            one('blackboard_fish', blackboard_fish(), 'The blackboard, two and two answered with a fish.')]
+            one('blackboard_fish', blackboard_fish(), 'The blackboard, two and two answered with a fish.'),
+            one('wall_days', wall_days(), 'A poster coloured by hand: seven sisters in a row, each with a sun, the sixth in the sea.')]
