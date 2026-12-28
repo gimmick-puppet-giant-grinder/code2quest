@@ -1,5 +1,5 @@
 //! Optional AI: a model (local Ollama by default, or a cloud provider the player chooses)
-//! adds small talk, reactions, memory summaries, chronicle tales and companion banter. The game never needs it and never waits
+//! adds small talk, memory summaries, chronicle tales and companion banter. The game never needs it and never waits
 //! for it, and the model never changes game state: its checked text is only shown.
 
 pub mod config;

@@ -21,7 +21,6 @@ pub type Validator = fn(&str) -> Result<String, String>;
 /// Higher runs first.
 pub const PRIORITY_PLAYER: u8 = 5;
 pub const PRIORITY_COMPANION: u8 = 4;
-pub const PRIORITY_EVENT: u8 = 3;
 pub const PRIORITY_MEMORY: u8 = 2;
 pub const PRIORITY_BACKGROUND: u8 = 1;
 

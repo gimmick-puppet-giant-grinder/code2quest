@@ -15,8 +15,6 @@ use std::sync::atomic::AtomicU32;
 pub enum Purpose {
     /// A dialogue window is waiting for it (a line, or companions' banter).
     Talk,
-    /// Someone's feelings about news, shown as a toast.
-    Reaction { npc: String },
     /// A one-sentence summary of what someone remembers about the hero.
     Summary { npc: String },
     /// A storyteller's version of a chronicle entry.
@@ -31,8 +29,6 @@ pub struct AiHost {
     waiting: HashMap<Ticket, (String, Vec<Purpose>)>,
     /// Answers for dialogue windows, collected with `take`.
     talk: HashMap<Ticket, Result<String, AiError>>,
-    /// Answers found in the cache, handed out at the next poll.
-    instant: Vec<(Purpose, Result<String, AiError>)>,
     next_local: Ticket,
     pub summaries: HashMap<String, String>,
     pub tales: HashMap<String, String>,
@@ -72,7 +68,6 @@ impl AiHost {
             calls: Arc::new(AtomicU32::new(0)),
             waiting: HashMap::new(),
             talk: HashMap::new(),
-            instant: Vec::new(),
             // Cache hits get tickets far from the orchestrator's, so they never collide.
             next_local: u64::MAX / 2,
             summaries: HashMap::new(),
@@ -148,29 +143,23 @@ impl AiHost {
     }
 
     fn deliver(&mut self, t: Ticket, purpose: Purpose, r: Result<String, AiError>) {
-        match &purpose {
-            Purpose::Talk => {
+        match (purpose, r) {
+            (Purpose::Talk, r) => {
                 self.talk.insert(t, r);
-                return;
             }
-            Purpose::Summary { npc } => {
-                if let Ok(text) = &r {
-                    self.summaries.insert(npc.clone(), text.clone());
-                }
+            (Purpose::Summary { npc }, Ok(text)) => {
+                self.summaries.insert(npc, text);
             }
-            Purpose::Tale { entry } => {
-                if let Ok(text) = &r {
-                    self.tales.insert(entry.clone(), text.clone());
-                }
+            (Purpose::Tale { entry }, Ok(text)) => {
+                self.tales.insert(entry, text);
             }
-            Purpose::Reaction { .. } => {}
+            _ => {}
         }
-        self.instant.push((purpose, r));
     }
 
-    /// Collect finished work. Never blocks. Returns answers the caller shows itself
-    /// (reactions); summaries and tales are kept here, dialogue answers wait for `take`.
-    pub fn poll(&mut self, store: Option<&Store>) -> Vec<(Purpose, Result<String, AiError>)> {
+    /// Collect finished work. Never blocks. Summaries and tales are kept here, dialogue
+    /// answers wait for `take`.
+    pub fn poll(&mut self, store: Option<&Store>) {
         for d in self.orch.poll() {
             let Some((key, purposes)) = self.waiting.remove(&d.ticket) else {
                 continue;
@@ -184,10 +173,6 @@ impl AiHost {
                 self.deliver(d.ticket, p, d.result.clone());
             }
         }
-        std::mem::take(&mut self.instant)
-            .into_iter()
-            .filter(|(p, _)| !matches!(p, Purpose::Summary { .. } | Purpose::Tale { .. }))
-            .collect()
     }
 
     /// The answer for a dialogue window, once it is there.
