@@ -260,6 +260,7 @@ fn the_windows_go_dark_at_night() {
         let mut app = before(&dir, (29, 16), 12);
         let mut looks = Vec::new();
         for hour in [12, 23] {
+            app.warp("reedholm", 29, 17);
             app.session.as_mut().unwrap().g.time = GameTime(hour * 60);
             app.warp(house, rug.0, rug.1);
             let f = &app.session.as_ref().unwrap().field;
