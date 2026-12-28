@@ -549,11 +549,13 @@ fn buying_after_dark_is_cheaper_on_top_of_the_faction_and_selling_is_not() {
 /// How much the encounter meter rises in one step on a grass tile of `map` with battles.
 fn meter_step(c: &Content, map: &str, hour: u64) -> f64 {
     let m = c.map(map);
-    let f = Field::enter(map, &game(c, 1, map, (0, 0), at(2, hour)), c);
+    let start = game(c, 1, map, (0, 0), at(2, hour));
+    let f = Field::enter(map, &start, c);
     let at_cell = (0..m.height)
         .flat_map(|y| (0..m.width).map(move |x| (x, y)))
         .find(|&(x, y)| {
-            f.table(c, x, y).is_some() && f.tile(x, y).is_some_and(|t| c.tile(t).id == "grass")
+            f.table(c, &start, (x, y)).is_some()
+                && f.tile(x, y).is_some_and(|t| c.tile(t).id == "grass")
         })
         .expect("grass with battles");
     let mut g = game(c, 1, map, at_cell, at(2, hour));

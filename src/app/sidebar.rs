@@ -90,11 +90,11 @@ fn party_level(g: &crate::game::GameState) -> u32 {
 fn zone_danger(
     zone: &crate::content::Zone,
     content: &crate::content::Content,
-    party: u32,
+    g: &crate::game::GameState,
 ) -> Option<(u32, Danger)> {
-    let table = content.encounters.get(zone.encounters.as_ref()?)?;
+    let table = g.zone_table(zone, content)?;
     let level = table.level(&content.enemies);
-    Some((level, Danger::of(level, party)))
+    Some((level, Danger::of(level, party_level(g))))
 }
 
 /// The buttons, in order: the action, its icon and its name.
@@ -260,7 +260,7 @@ pub fn draw(app: &App, s: &Session, buf: &mut Buffer, area: Rect) {
         surface.paint_fine(buf, Rect::new(x0 + 1, y, 2, 1), &Icon::Map.canvas(CARD));
         let zone_name = crate::ui::ellipsize(&z.name, usize::from(w) - 5);
         buf.set_string(x0 + 4, y, zone_name, style(TEXT));
-        match zone_danger(z, content, party_level(g)) {
+        match zone_danger(z, content, g) {
             Some((level, danger)) => {
                 let lv = trf("Monsters Lv {level}", &[("level", &level.to_string())]);
                 buf.set_stringn(x0 + 4, y + 1, &lv, usize::from(w) - 5, style(DIM));
@@ -514,12 +514,11 @@ fn minimap(app: &App, s: &Session, rect: Rect) -> Canvas {
     let look = app.ctx.art.look(f.biome.as_deref(), sky(s));
     let scene = &look.scene;
     // Zones harder than the party are tinted, so danger shows before the party walks in.
-    let party = party_level(g);
     let dangers: Vec<(&str, Option<Danger>)> = f
         .zones(content)
         .iter()
         .map(|z| {
-            let d = zone_danger(z, content, party).map(|(_, d)| d);
+            let d = zone_danger(z, content, g).map(|(_, d)| d);
             (z.id.as_str(), d)
         })
         .collect();

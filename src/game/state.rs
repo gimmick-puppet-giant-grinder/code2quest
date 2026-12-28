@@ -6,7 +6,7 @@
 use super::character::Character;
 use super::time::{DayPhase, GameTime};
 use crate::content::script::{Action, Cond, Lasting, QuestPhase, Spot, parse_action, parse_cond};
-use crate::content::{Content, Element, Stats, TextWhen};
+use crate::content::{Content, Element, EncounterTable, Stats, TextWhen, Zone};
 use crate::events::{EventKind, GameEvent};
 use crate::lang::{tr, trf};
 use crate::rng::Rng;
@@ -500,6 +500,19 @@ impl GameState {
 
     pub fn check_all(&self, conds: &[String], content: &Content) -> bool {
         conds.iter().all(|c| self.check(c, content))
+    }
+
+    /// The encounter table of a zone now: its `after` once those conditions hold, or its own.
+    pub fn zone_table<'c>(
+        &self,
+        zone: &'c Zone,
+        content: &'c Content,
+    ) -> Option<&'c EncounterTable> {
+        let id = match &zone.after {
+            Some(a) if self.check_all(&a.when, content) => &a.encounters,
+            _ => zone.encounters.as_ref()?,
+        };
+        content.encounters.get(id)
     }
 
     /// The words to show now: the first of `others` whose conditions hold, or `text`.

@@ -275,6 +275,93 @@ fn a_zone_name_can_be_translated() {
     assert_eq!(names, ["Colline di prova", "Quiet Green"]);
 }
 
+/// The hills over the whole Vale, tamer (or without battles) until a flag of the test is set.
+fn story_zone(quiet: bool) -> String {
+    let before = if quiet { "" } else { "encounters = \"vale\"" };
+    format!(
+        r#"
+
+[[zones]]
+id = "hills"
+name = "Test Hills"
+{before}
+after = {{ when = ["flag:zz_later"], encounters = "test_hills" }}
+area = [[0, 0, 255, 191]]
+"#
+    )
+}
+
+#[test]
+fn a_zone_changes_its_battles_when_the_story_says_so() {
+    let (_, wild) = two_places();
+    let hills: BTreeSet<String> = ["rust_sentinel", "inkling"].map(String::from).into();
+    for quiet in [false, true] {
+        let (art, c) = load(&story_zone(quiet));
+        let c = c.unwrap();
+        let mut g = game(&c, wild.0, wild.1);
+        let f = Field::enter("vale", &g, &c);
+        let table = |g: &GameState| f.table(&c, g, wild).map(|t| t.id.clone());
+        let seen = |g: &GameState| {
+            let mut g = g.clone();
+            (0..3000)
+                .filter_map(|_| f.roll_encounter(&mut g, &c))
+                .flatten()
+                .collect::<BTreeSet<String>>()
+        };
+        // The panel's words for the danger, for a party of level 1.
+        let keys = Keymap::parse(Keymap::default_text()).unwrap();
+        let panel = |g: &GameState| {
+            let mut ctx = Ctx::new(art.clone(), c.clone(), Settings::default(), keys.clone());
+            ctx.set_system_lang(code2quest::lang::Lang::En);
+            let mut app = App::new(ctx);
+            app.begin(g.clone(), None);
+            let pending = std::mem::take(&mut app.queue);
+            app.stack.extend(pending);
+            app.stack.truncate(1);
+            rows(&app, 160, 45).join("\n")
+        };
+
+        let own = (!quiet).then(|| "vale".to_string());
+        assert_eq!(table(&g), own);
+        let before = seen(&g);
+        assert_eq!(before.is_empty(), quiet);
+        assert!(before.is_disjoint(&hills), "{before:?}");
+        assert!(!panel(&g).contains("Monsters Lv 6"));
+
+        g.flags.insert("zz_later".into());
+        assert_eq!(table(&g).as_deref(), Some("test_hills"));
+        assert_eq!(seen(&g), hills);
+        assert!(panel(&g).contains("Monsters Lv 6"));
+    }
+}
+
+#[test]
+fn what_a_zone_becomes_is_checked() {
+    let zone = |after: &str| {
+        let bad = format!(
+            "\n\n[[zones]]\nid = \"a\"\nname = \"A\"\nafter = {after}\narea = [[0, 0, 3, 3]]\n"
+        );
+        load(&bad).1.unwrap_err().join("\n")
+    };
+    for (after, want) in [
+        (
+            r#"{ when = ["flag:zz_later"], encounters = "nowhere" }"#,
+            "zone a: unknown encounter table nowhere",
+        ),
+        (
+            r#"{ when = [], encounters = "vale" }"#,
+            "zone a: after has no conditions",
+        ),
+        (
+            r#"{ when = ["nonsense"], encounters = "vale" }"#,
+            "zone a: bad condition",
+        ),
+    ] {
+        let errs = zone(after);
+        assert!(errs.contains(want), "missing {want:?} in:\n{errs}");
+    }
+}
+
 /// The screen as text, one string per row.
 fn rows(app: &App, w: u16, h: u16) -> Vec<String> {
     let buf = code2quest::app::demo::render(app, w, h);

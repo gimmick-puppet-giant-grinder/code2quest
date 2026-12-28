@@ -1399,13 +1399,17 @@ impl Field {
         }
     }
 
-    /// The encounter table at a tile: its zone's, or the map's.
-    pub fn table<'c>(&self, content: &'c Content, x: i32, y: i32) -> Option<&'c EncounterTable> {
-        let id = match self.zone(content, x, y) {
-            Some(z) => z.encounters.as_ref()?,
-            None => self.encounters.as_ref()?,
-        };
-        content.encounters.get(id)
+    /// The encounter table at a tile as the story stands: its zone's, or the map's.
+    pub fn table<'c>(
+        &self,
+        content: &'c Content,
+        g: &GameState,
+        (x, y): (i32, i32),
+    ) -> Option<&'c EncounterTable> {
+        match self.zone(content, x, y) {
+            Some(z) => g.zone_table(z, content),
+            None => content.encounters.get(self.encounters.as_ref()?),
+        }
     }
 
     /// Advance the encounter meter after a step; true if a battle starts here.
@@ -1418,7 +1422,7 @@ impl Field {
             }
             return None;
         }
-        let table = self.table(content, g.x, g.y)?;
+        let table = self.table(content, g, (g.x, g.y))?;
         let t = content.tile(self.tile(g.x, g.y)?);
         if t.encounter <= 0.0 {
             return None;

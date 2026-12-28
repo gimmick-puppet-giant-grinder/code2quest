@@ -91,11 +91,12 @@ fn game(c: &Content, map: &str, at: (i32, i32), hour: u64) -> GameState {
 
 /// The enemies met in `rolls` battles on the Vale cells of `table` at `hour`.
 fn met(c: &Content, table: &str, hour: u64, rolls: usize) -> BTreeSet<String> {
-    let f = Field::enter("vale", &game(c, "vale", (0, 0), hour), c);
+    let start = game(c, "vale", (0, 0), hour);
+    let f = Field::enter("vale", &start, c);
     let at = (0..f.height)
         .flat_map(|y| (0..f.width).map(move |x| (x, y)))
         .find(|&(x, y)| {
-            f.table(c, x, y).is_some_and(|t| t.id == table)
+            f.table(c, &start, (x, y)).is_some_and(|t| t.id == table)
                 && f.tile(x, y).is_some_and(|t| c.tile(t).encounter > 0.0)
                 && f.walkable(x, y, c, &game(c, "vale", (x, y), hour))
         })
