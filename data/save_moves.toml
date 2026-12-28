@@ -96,6 +96,17 @@ layout = 7
 # above layout 8's: from a cell that is closed now, or where somebody stands, to a free one beside
 # it. `tests/kept_places.rs` names any such cell without a row.
 
+# Layout 9: the wayside shrine stands in the way, and there is a second one by the east bridge.
+[[move]]
+map = "vale"
+from = [73, 118, 73, 118]
+to = [73, 119]
+
+[[move]]
+map = "vale"
+from = [170, 93, 170, 93]
+to = [170, 94]
+
 # Layout 9: on the Coast the tide pool is a cell wider and one more rock lies on the spit, each
 # with something hidden in it.
 [[move]]

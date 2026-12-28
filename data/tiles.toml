@@ -337,7 +337,7 @@ layer = "object"
 [[tile]]
 id = "ow_shrine"
 sprite = "ow_shrine"
-walk = true
+walk = false
 encounter = 0
 glyph = "S"
 color = "rune"

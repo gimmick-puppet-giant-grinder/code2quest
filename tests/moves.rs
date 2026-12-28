@@ -534,7 +534,6 @@ fn a_scene_walked_into_plays_once_while_the_key_is_down() {
         "lighthouse_attic look_again",
         "thornwick mira_gate",
         "vale ferry",
-        "vale shrine",
         "vale boulder",
         "vale mira_bridge",
         "vale drownway_flooded",
