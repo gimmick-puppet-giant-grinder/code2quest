@@ -15,6 +15,9 @@ What changed in each version, as a player sees it.
 - **How to play.** Every new game starts with a card that shows the keys, and you can read it again from the menu.
 - **Settings.** They are in three sections: the game, sound and graphics, and the controls, with every key in sight at once.
 - **Time.** The world stands still while the game is closed.
+- **Thornwick's rooms.** Windows and chimneys are drawn anew, four homes have colours of their own, and the empty house has a wall between the kitchen and the bedroom.
+- **What blocks the way.** Indoors, what stops you now shows it. You can walk over the small stools, and read a table over its chair.
+- **Hidden on the Coast.** Two things you could see and not take can be taken now.
 - **Your saves.** Games from 0.1.3.1 go on where you left them.
 
 ## 0.1.3.1 (2026-12-26)
