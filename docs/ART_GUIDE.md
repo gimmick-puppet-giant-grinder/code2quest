@@ -55,13 +55,16 @@ have several poses by day, `f0` to `f3`, and two frames for the night, `n0 n1`: 
 the crab dug into the sand. `butterflies` is a pair over a flower patch, walkable,
 with an empty night frame so they are gone after dusk. `fish` goes on a water tile: `f0` is a
 ripple, `f1` to `f4` the leap and the splash. Their `[anim]` tables in `data/tiles.toml` set the
-order and the pauses; each animal starts at its own point, so no two move in step.
+order and the pauses; each animal starts at its own point, so no two move in step. On the ground
+the birds that fly never bounce: the gull's `f1` (sinking on its legs) and the crow's `f3` (a hop)
+are in no table, and a step moves only their feet.
 
 An animal whose tile has `moves` (the hen, the cat, the dog, the gull, the crow, the crab and the
 `sheep` in `wilds.sprite`) also needs `walk_down_0 walk_down_1`, `walk_up_*`, `walk_left_*` and
 `walk_right_*` (the crab, which scuttles, only left and right), `react_0` to `react_2` for when the
-hero comes up, and, if it `flies`, `fly_0` to `fly_3`: wings up, wings level, wings down, and the
-glide with the wings held out. A beat of the wings is 0, 1, 2, 1; between beats the bird rests on 3.
+hero comes up, and, if it `flies`, `fly_left_0` to `fly_left_3` (wings up, level,
+down, level again), `glide_left` (the wings held out) and the same to the `right`, besides `fly_0`
+and `fly_1`, the beat in two frames.
 `cargo run -- --check` asks for the walking frames, `react_*`, `fly_0` and `fly_1`. `tools/art/walkers.py` draws them.
 
 To see a biome, add `--biome ID` to any `c2q-art` command.

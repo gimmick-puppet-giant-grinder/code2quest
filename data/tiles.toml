@@ -5960,8 +5960,8 @@ night = ["n0", "n0", "n1"]
 night_ticks = [90, 60, 18]
 
 [anim.gull]
-frames = ["f0", "f1", "f0", "f3", "f0", "f2", "f0", "f1"]
-ticks = [60, 12, 45, 24, 55, 10, 30, 12]
+frames = ["f0", "f3", "f0", "f2"]
+ticks = [117, 24, 97, 10]
 night = ["n0", "n1"]
 night_ticks = [75, 75]
 
@@ -5982,8 +5982,8 @@ night = ["n0", "n1"]
 night_ticks = [65, 65]
 
 [anim.crow]
-frames = ["f0", "f1", "f0", "f1", "f0", "f2", "f0", "f3"]
-ticks = [50, 10, 20, 10, 45, 30, 35, 8]
+frames = ["f0", "f1", "f0", "f1", "f0", "f2"]
+ticks = [93, 10, 20, 10, 45, 30]
 night = ["n0", "n1"]
 night_ticks = [70, 70]
 
