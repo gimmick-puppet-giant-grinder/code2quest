@@ -1,0 +1,177 @@
+//! The wolves of the old mill: seen from the first day until they are beaten, a scene before
+//! the fight, one line from the second time on, and they walk off before dusk.
+
+mod player;
+
+use code2quest::app::{App, Mode, demo};
+use code2quest::game::state::Dir;
+use code2quest::input::Act;
+use player::*;
+
+const PACK: [&str; 3] = ["mill_howlgrima", "mill_pup_a", "mill_pup_b"];
+const HOME: [(i32, i32); 3] = [(84, 59), (85, 59), (85, 60)];
+const BEFORE: [&str; 4] = [
+    "Something growls behind the mill.",
+    "A huge she-wolf comes out, with two cubs hidden between her legs. She howls, and she is \
+     crying as she does it.",
+    "Easy. I was just leaving.",
+    "She isn't.",
+];
+const AGAIN: &str = "The she-wolf is still here. This time she was waiting for you.";
+const AFTER: [&str; 2] = [
+    "The she-wolf struggles to her feet. She gathers up her cubs one at a time and goes off \
+     towards the hills.",
+    "She kept looking at the sea. It wasn't me she was afraid of.",
+];
+
+fn pack(app: &App) -> Vec<Option<(i32, i32)>> {
+    let npcs = &app.session.as_ref().unwrap().field.npcs;
+    let at = |id: &str| npcs.iter().find(|n| n.npc == id).map(|n| (n.x, n.y));
+    PACK.iter().map(|id| at(id)).collect()
+}
+
+fn hour(app: &App) -> (u64, u64) {
+    let t = &app.session.as_ref().unwrap().g.time;
+    (t.day(), t.hour())
+}
+
+/// Read on, every page once, until `screen` is on top.
+fn read_until(app: &mut App, screen: &str) -> Vec<String> {
+    let mut said: Vec<String> = Vec::new();
+    for _ in 0..4000 {
+        if top(app) == screen {
+            return said;
+        }
+        if top(app) == "talk" {
+            let page = demo::said(app)
+                .split_whitespace()
+                .collect::<Vec<_>>()
+                .join(" ");
+            if !page.is_empty() && said.last() != Some(&page) {
+                said.push(page);
+            }
+            app.press(Act::Confirm);
+        }
+        ticks(app, 4);
+    }
+    panic!("never came to {screen}: {said:?}");
+}
+
+/// Up to the mill, and what is said before the fight.
+fn meet(app: &mut App) -> Vec<String> {
+    settle(app);
+    assert_eq!(pack(app), HOME.map(Some), "they are there to be seen");
+    let cells = triggers_for(app, "mill_wolves");
+    assert!(walk_to(app, &cells), "no way to the mill");
+    read_until(app, "battle")
+}
+
+#[test]
+fn the_wolves_come_out_fight_and_walk_off_before_dusk() {
+    let dir = TempDir::new("mill-won");
+    let mut app = landed(&dir);
+    go_out(&mut app, Dir::Up, "vale");
+    let day = hour(&app).0;
+    assert_eq!(meet(&mut app), BEFORE);
+
+    // The fight, up to the first words after it.
+    for i in 0..3000 {
+        if top(&app) == "talk" && demo::said(&app).starts_with("The she-wolf") {
+            break;
+        }
+        assert!(i < 2999, "the fight never ends");
+        app.press(Act::Confirm);
+        ticks(&mut app, 4);
+    }
+    assert!(flag(&app, "wolves_done"));
+    let stood = pack(&app);
+    assert!(stood.iter().all(Option::is_some), "still there: {stood:?}");
+
+    // They walk: some way on they are neither where they were nor gone.
+    let mut on_the_way = false;
+    let mut said: Vec<String> = Vec::new();
+    for _ in 0..4000 {
+        let Some(Mode::Talk(t)) = app.stack.last() else {
+            break;
+        };
+        if t.walking() {
+            let now = pack(&app);
+            on_the_way |= now.iter().zip(&stood).all(|(n, s)| n.is_some() && n != s);
+        } else {
+            let page = demo::said(&app)
+                .split_whitespace()
+                .collect::<Vec<_>>()
+                .join(" ");
+            if !page.is_empty() && said.last() != Some(&page) {
+                said.push(page);
+            }
+            app.press(Act::Confirm);
+        }
+        ticks(&mut app, 1);
+    }
+    assert!(on_the_way, "they walk off");
+    assert_eq!(said, AFTER);
+    settle(&mut app);
+    assert_eq!(pack(&app), [None; 3], "gone");
+    assert_eq!(hour(&app), (day, 18), "dusk, the same day");
+}
+
+#[test]
+fn after_a_defeat_one_line_and_the_fight() {
+    let dir = TempDir::new("mill-lost");
+    let mut app = landed(&dir);
+    go_out(&mut app, Dir::Up, "vale");
+    let strong = app.session.as_ref().unwrap().g.party.clone();
+    {
+        let g = &mut app.session.as_mut().unwrap().g;
+        for c in &mut g.party {
+            c.hp = 1;
+            c.level = 1;
+            c.stats = Default::default();
+        }
+    }
+    let then = hour(&app);
+    assert_eq!(meet(&mut app), BEFORE);
+    settle(&mut app);
+    assert!(!flag(&app, "wolves_done"), "lost");
+    assert!(flag(&app, "wolves_met"), "she has been met");
+    assert_eq!(hour(&app), then, "a defeat takes no time");
+    app.session.as_mut().unwrap().g.party = strong;
+
+    // Kept and opened again between the two times.
+    app.autosave(true);
+    let mut app = reopen(app, &dir, 0);
+    go_out(&mut app, Dir::Up, "vale");
+    assert_eq!(meet(&mut app), [AGAIN]);
+    settle(&mut app);
+    assert!(flag(&app, "wolves_done"));
+}
+
+/// From every side the scene plays before anyone gets next to them, and they shut no road.
+#[test]
+fn nobody_gets_to_the_wolves_without_the_scene() {
+    let dir = TempDir::new("mill-round");
+    let mut app = landed(&dir);
+    go_out(&mut app, Dir::Up, "vale");
+    let cells = triggers_for(&app, "mill_wolves");
+    let s = app.session.as_ref().unwrap();
+    let open = |x, y| s.field.walkable(x, y, &app.ctx.content, &s.g);
+    for (x, y) in HOME {
+        for (dx, dy) in [(0, 1), (0, -1), (1, 0), (-1, 0)] {
+            let at = (x + dx, y + dy);
+            assert!(
+                HOME.contains(&at) || cells.contains(&at) || !open(at.0, at.1),
+                "{at:?} is beside them with no scene"
+            );
+        }
+    }
+    // With the scene's cells shut too, Thornwick, the bridge and the road east are still
+    // one piece.
+    let shut: Vec<(i32, i32)> = cells.iter().copied().chain(HOME).collect();
+    for goal in [(66, 77), (181, 97)] {
+        assert!(
+            first_step_around(&app, &[goal], &shut).is_some() || pos(&app) == goal,
+            "no way to {goal:?}"
+        );
+    }
+}

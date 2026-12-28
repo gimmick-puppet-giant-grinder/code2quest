@@ -157,7 +157,7 @@ Bozza del 2026-12-19. Ogni nome si traduce una volta sola, qui, e poi si usa sem
 | Goblin | Goblin |
 | Rust Sentinel | Sentinella arrugginita |
 | Inkling | Inchiostrino |
-| Boingoar, Gullrak, Howlgrima, Nessalt, Shellvoid, Wolfetti | invariati |
+| Boingoar, Gullrak, Howlgrima, Nessalt, Shellvoid, Wolfetti (one: Wolfetto) | invariati |
 
 ## Oggetti
 ### Consumabili

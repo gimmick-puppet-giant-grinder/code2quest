@@ -1764,3 +1764,44 @@ go = "after_traffic"
 
 [npc.nodes.after_traffic]
 say = [["Nice place. Not much traffic."]]
+
+# --- The wolves of the old mill (data/scenes/thornwick.toml, mill_wolves) ---
+
+[[npc]]
+id = "mill_howlgrima"
+name = "Howlgrima"
+sprite = "howlgrima_map"
+species = "Wolf"
+age = 9
+occupation = "Mother of two cubs"
+talk = [{ when = ["!flag:wolves_done"], node = "meet" }]
+
+[npc.nodes.meet]
+speaker = ""
+say = [["Something growls behind the mill."]]
+
+[[npc]]
+id = "mill_pup_a"
+name = "Wolfetto"
+sprite = "wolfetto_map"
+species = "Wolf"
+age = 1
+occupation = "Cub"
+talk = [{ when = ["!flag:wolves_done"], node = "meet" }]
+
+[npc.nodes.meet]
+speaker = ""
+say = [["Something growls behind the mill."]]
+
+[[npc]]
+id = "mill_pup_b"
+name = "Wolfetto"
+sprite = "wolfetto_map"
+species = "Wolf"
+age = 1
+occupation = "Cub"
+talk = [{ when = ["!flag:wolves_done"], node = "meet" }]
+
+[npc.nodes.meet]
+speaker = ""
+say = [["Something growls behind the mill."]]
