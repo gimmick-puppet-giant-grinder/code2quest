@@ -13008,7 +13008,7 @@ terrain = "path"
 priority = 3
 blend = true
 edge = "z"
-decals = [["pebbles_a", 0.25], ["pebbles_b", 0.15], ["leaf", 0.06], ["puddle", 0.04]]
+decals = [["pebbles_a", 0.25], ["pebbles_b", 0.15], ["leaf", 0.06], ["puddle", 0.009], ["puddle_b", 0.013], ["puddle_c", 0.018]]
 
 [[tile]]
 id = "path_hill_c2"
@@ -13022,7 +13022,7 @@ terrain = "path"
 priority = 3
 blend = true
 edge = "z"
-decals = [["pebbles_a", 0.25], ["pebbles_b", 0.15], ["leaf", 0.06], ["puddle", 0.04]]
+decals = [["pebbles_a", 0.25], ["pebbles_b", 0.15], ["leaf", 0.06], ["puddle", 0.009], ["puddle_b", 0.013], ["puddle_c", 0.018]]
 
 # Two flights of old steps where the path climbs, on the path itself: battles come as on it.
 [[tile]]
