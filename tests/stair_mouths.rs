@@ -8,7 +8,7 @@
 //! lands on one of them coming back from the other floor, or just past it where a scene waits on
 //! the rug. The cell past the rug is open too, but for the two of `BESIDE` (the lower one, where it covers two: furniture may
 //! stand along the wall), and one walks from the rug to every other way in. The stone stairs of the dungeons are not
-//! rooms' and stay out of this.
+//! rooms' and stay out of this. No stair is there for show: each leads to another floor.
 
 use code2quest::assets::Assets;
 use code2quest::content::{Content, MapKind, Warp};
@@ -114,12 +114,13 @@ fn wrong((c, art): &(Content, Art), rug: &str) -> Vec<String> {
             .collect();
         // Every cell a rug has to lie on, for the ones that lie elsewhere.
         let mut mouths = BTreeSet::new();
-        // The cells a stair is taken by, with where each leads: one that stands there for show
-        // (the flight in Aldren's hall) leads nowhere, and has its rug all the same.
+        // The cells a stair is taken by, as drawn or once the story opens it, with where each leads.
         let mut stairs: BTreeMap<Cell, Option<&Warp>> = BTreeMap::new();
         for at in (0..m.height).flat_map(|y| (0..m.width).map(move |x| (x, y))) {
-            let t = tile(0, at.0, at.1).map(|t| c.tile(t));
-            if t.is_some_and(|t| is_stair(&t.id) && t.enter_from.is_some()) {
+            let taken = (0..rooms.len())
+                .filter_map(|r| tile(r, at.0, at.1).map(|t| c.tile(t)))
+                .any(|t| is_stair(&t.id) && t.enter_from.is_some());
+            if taken {
                 stairs.insert(at, None);
             }
         }
@@ -221,7 +222,10 @@ fn wrong((c, art): &(Content, Art), rug: &str) -> Vec<String> {
             if m.def.chests.iter().any(|h| h.at == at) {
                 say(at, "a chest is at the mouth of a stair".into());
             }
-            let Some(w) = w else { continue };
+            let Some(w) = w else {
+                say(stair, "a stair that leads nowhere".into());
+                continue;
+            };
             let back = &c.maps[&w.to].def.warps;
             let twins = [
                 above.map(|_| (at.0, at.1 - 1)),
@@ -288,5 +292,27 @@ fn what_is_wrong_at_a_stair_is_told_with_its_map_and_cell() {
     assert_eq!(
         at_the_inn(RUG, "[[npcs]]\nnpc = \"skrimpa\"\nat = [9, 3]\n"),
         ["inn (9, 3): skrimpa stands at the mouth of a stair"]
+    );
+}
+
+#[test]
+fn a_stair_drawn_with_no_way_up_is_told() {
+    let c = content(|p, t| match p {
+        "data/maps/aldren_house.toml" => t
+            .replace("to = \"aldren_upstairs\"", "to = \"inn\"")
+            .replace("at = [11, 2]", "at = [10, 11]")
+            .replace("at = [11, 3]", "at = [10, 12]"),
+        _ => t.to_string(),
+    });
+    let nowhere: Vec<String> = wrong(&c, RUG)
+        .into_iter()
+        .filter(|l| l.ends_with("a stair that leads nowhere"))
+        .collect();
+    assert_eq!(
+        nowhere,
+        [
+            "aldren_house (11, 2): a stair that leads nowhere",
+            "aldren_house (11, 3): a stair that leads nowhere"
+        ]
     );
 }

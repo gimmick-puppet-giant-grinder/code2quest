@@ -4088,3 +4088,75 @@ mUUUUUUUUUUUuum.
 ................
 ................
 ................
+
+sprite bookshelf_wall
+size 16 32
+frame base
+................
+................
+................
+.mmmmmmmmmmmmmm.
+mnnnnnnnnnnnnnnm
+mnSSSSSSSSSSSSUm
+mUuuuuuuuuuuuuUm
+mUuRruuBbuuuuuUm
+mUuRrGgBbuuuRuUm
+mUuRrGgBbuuRruUm
+mUuRrGgBbuRruuUm
+mnnnnnnnnnnnnnUm
+mUuuuuuuuuuuuuUm
+mUuuuBbBbuuGguUm
+mUuYUBbBbuuGguUm
+mUuYUBbBbuuGguUm
+mUuYUBbBbuuGguUm
+mnnnnnnnnnnnnnUm
+mUuuuuuuuuuuuuUm
+mUuRrRruuuuuuuUm
+mUuRrRrYUuuuuuUm
+mUuRrRrYUWWWWuUm
+mUuRrRrYUrRRRuUm
+mnnnnnnnnnnnnnUm
+mUUUUUUUUUUUUUum
+muummmmmmmmmmuum
+.mm..........mm.
+................
+................
+................
+................
+................
+
+sprite bookshelf_full_wall
+size 16 32
+frame base
+................
+................
+................
+.KKKKKKKKKKKKKK.
+KnnnnnnnnnnnnnnK
+KnSSSSSSSSSSSSUK
+KUuuuuuuuuuuuuUK
+KUuRBBhGyrPPhuUK
+KUuRBcGhyRPvhuUK
+KUuRBcGhyRPvhuUK
+KUuRBBGGyrPPhuUK
+KnnnnnnnnnnnnnUK
+KUuuuuuuuuuuuuUK
+KUuyyPBGrrhcBuUK
+KUuYyPcGRRhcBuUK
+KUuYyvcGRRhcBuUK
+KUuyyPBGrrhBBuUK
+KnnnnnnnnnnnnnUK
+KUuuuuuuuuuuuuUK
+KUuGhrRyKKWW4uUK
+KUuGHrRyyKW5KuUK
+KUuGHrRyYKW5KuUK
+KUuGhrRyyKW5KuUK
+KnnnnnnnnnnnnnUK
+KUUUUUUUUUUUUUuK
+KuuKKKKKKKKKKuuK
+.KK..........KK.
+................
+................
+................
+................
+................

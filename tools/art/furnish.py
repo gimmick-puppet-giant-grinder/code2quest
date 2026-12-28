@@ -26,6 +26,7 @@ the back wall and rise a cell over its face.
 Every piece covers whole cells and stands on its cell's bottom row but one, as the rest of the
 furniture. Keys as in tools/art/rooms.py. Standard library only."""
 from common import grid
+from rare import read
 from rooms import box, ink, plate, put, rect, rows_at
 
 # ---------- stairs ----------
@@ -381,6 +382,13 @@ def compass_wall(turn=0):
     return ink(g)
 
 
+def bookshelf_wall(name='bookshelf'):
+    """A bookshelf of town.sprite standing against the back wall, 16x32, its feet where those of
+    the dressers are."""
+    rows = [list(r) for r in dict(read('assets/sprites/tiles/town.sprite', name)[2])['base']]
+    return grid(16, 27 - len(rows)) + rows + grid(16, 5)
+
+
 def pieces():
     """[(name, w, h, rows)] for every piece."""
     out = []
@@ -411,5 +419,7 @@ def pieces():
     out.append(('sideboard_tall', 16, 40, sideboard_tall()))
     out.append(('dresser_tall', 16, 32, dresser_tall()))
     out.append(('dresser_low', 16, 32, dresser_tall(candle=False)))
+    out.append(('bookshelf_wall', 16, 32, bookshelf_wall()))
+    out.append(('bookshelf_full_wall', 16, 32, bookshelf_wall('bookshelf_full')))
     out.append(('lh_dresser_tall', 16, 32, dresser_tall(drop=0)))
     return out

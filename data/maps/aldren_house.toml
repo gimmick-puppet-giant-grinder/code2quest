@@ -82,6 +82,16 @@ grid = '''
 "y" = "console_l"
 "z" = "console_r"
 
+[[warps]]
+at = [11, 2]
+to = "aldren_upstairs"
+pos = [10, 3]
+
+[[warps]]
+at = [11, 3]
+to = "aldren_upstairs"
+pos = [10, 3]
+
 [[signs]]
 at = [16, 2]
 text = ["One big bed and three small ones. The small ones are made up, as if nobody had ever slept in them."]
@@ -148,14 +158,6 @@ text = ["Aldren standing, far over on the left. The rest of the canvas is empty.
 
 [[signs]]
 at = [12, 3]
-text = ["Low down on the banister, scratches and scribbles."]
-
-[[signs]]
-at = [11, 2]
-text = ["Low down on the banister, scratches and scribbles."]
-
-[[signs]]
-at = [11, 3]
 text = ["Low down on the banister, scratches and scribbles."]
 
 [[signs]]

@@ -815,6 +815,24 @@ def chair_side(facing):
     return topdown.grid('chair_side_' + facing)
 
 
+def chairs_stacked():
+    """Four chairs one on the other, each the chair_side_r of the long table: the legs of a chair stand on
+    the seat of the one under it, which lies in its shade."""
+    chair = chair_side('r')
+    shade = {'S': 'n', 'n': 'U', 'U': 'u'}
+    g = grid(16, 32)
+    for dy in (16, 10, 4, -2):
+        if dy < 16:
+            for y in (13, 14):
+                for x in range(6, 13):
+                    g[y + dy][x] = shade.get(g[y + dy][x], g[y + dy][x])
+        for y, row in enumerate(chair):
+            for x, k in enumerate(row):
+                if k != '.':
+                    g[y + dy][x] = k
+    return g
+
+
 def bar_stool():
     """A small bar stool to walk over, at the top of its cell, by the counter (tools/art/topdown.py)."""
     return topdown.grid('bar_stool')
@@ -1252,6 +1270,7 @@ def sprites():
         (OUT, sprite_text('wall_inn_corner_r', 16, 16, wall_corner('r'))),
         (OUT, sprite_text('chair_side_l', 16, 16, one(chair_side('l')))),
         (OUT, sprite_text('chair_side_r', 16, 16, one(chair_side('r')))),
+        (OUT, sprite_text('chairs_stacked', 16, 32, one(chairs_stacked()))),
         (OUT, sprite_text('bar_stool', 16, 16, one(bar_stool()))),
         (OUT, sprite_text('stool_low', 16, 16, one(stool_low()))),
         (OUT, sprite_text('inn_table_l', 16, 16, one(inn_table('l')))),

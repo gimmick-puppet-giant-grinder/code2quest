@@ -3175,3 +3175,39 @@ frame base
 ...myYyyYyyYm...
 ...mYyyYyyYym...
 ....mmmmmmmm....
+
+sprite chairs_stacked
+size 16 32
+frame base
+...mmmm.........
+..mUnnSm........
+..muUUnm........
+...muUnm........
+...muUnmmmmmm...
+...muUnSSSSSSm..
+...muUnnnnnnnm..
+..mmuUnnnnnnnm..
+..mmuUnnnnnnnm..
+...muUUUUUUUUm..
+...muuuuuuuuum..
+...muUmnnnnmUm..
+...mmUmUUUUmUm..
+..mmumnnnnnnmm..
+..mmuUnnnnnnnm..
+...muUUUUUUUUm..
+...muuuuuuuuum..
+...muUmnnnnmUm..
+...mmUmUUUUmUm..
+..mmumnnnnnnmm..
+..mmuUnnnnnnnm..
+...muUUUUUUUUm..
+...muuuuuuuuum..
+...muUmnnnnmUm..
+...mmUmUUUUmUm..
+...mumnnnnnnmm..
+...muUnnnnnnnm..
+...muUUUUUUUUm..
+...muuuuuuuuum..
+...muUm....mUm..
+....mUm....mUm..
+.....m......m...

@@ -1,0 +1,165 @@
+# A desk with letters begun and given up.
+sprite desk_study_l
+size 16 24
+frame base
+................
+................
+................
+................
+................
+.mmmmmmmmmmmmmmm
+mnnnnnnnnnnnnnnn
+mUUUUUUWWWWUWWWW
+mUU5W5W44WWUW444
+mUUW4WWWWWWUWWWW
+mUU5WW55555UWWWW
+mUUUUUUUUUUUWWWW
+mUUUUUUUUUUUUUUU
+mkkkkkkkkkkkkkkk
+.muuuuuuuuuuuuuu
+.muUUUUUUUUuKKKK
+.muUUUYLUUUuKKKK
+.muKKKKKKKKuKKKK
+.muuuuuuuuuuKKKK
+.muUUUUUUUUuKKKK
+.muUUUYLUUUuKKKK
+.muKKKKKKKKuKKKK
+.muuuuuuuuuuKKKK
+..mmmmmmmmmmmmmm
+
+# A desk with letters begun and given up.
+sprite desk_study_r
+size 16 24
+frame base
+.........mWLm...
+.........mLLm...
+........mYLOYm..
+........mYOOYm..
+.......m.mYYm...
+mmmmmmmWmmyymmm.
+nnnnnnW5nnYynnnm
+WWUUb5UUUYYYyUUm
+WWUbBbUUUyyyyUUm
+WWUbbbUUUUUUUUUm
+WWUUUUUUUUUUUUUm
+WWUUUUUUUUUUUUUm
+UUUUUUUUUUUUUUUm
+kkkkkkkkkkkkkkkm
+uuuuuuuuuuuuKKm.
+KKKuUUUUUUUUKKm.
+KKKuUUUYLUUUKKm.
+KKKuKKKKKKKKKKm.
+KKKuuuuuuuuuKKm.
+KKKuUUUUUUUUKKm.
+KKKuUUUYLUUUKKm.
+KKKuKKKKKKKKKKm.
+KKKuuuuuuuuuKKm.
+mmmmmmmmmmmmmm..
+
+# Account books.
+sprite shelf_ledgers
+size 16 32
+frame base
+................
+................
+................
+.mmmmmmmmmmmmmm.
+mnnnnnnnnnnnnnnm
+mUUUUUUUUUUUUUUm
+mUuuuuuuuuuuuuKm
+mURrRrRrRrRrRrKm
+mUErErErErErErKm
+mURrRrRrRrRrRrKm
+mURrRrRrRrRrRrKm
+mURrRrRrRrRrRrKm
+mUUUUUUUUUUUUUKm
+mUuuuuuuuuuuuuKm
+mUiGiGiGiGiGiGKm
+mUEGEGEGEGEGEGKm
+mUiGiGiGiGiGiGKm
+mUiGiGiGiGiGiGKm
+mUiGiGiGiGiGiGKm
+mUUUUUUUUUUUUUKm
+mUuuuuuuuuuuuuKm
+mUMkMkMkMkMkKKKm
+mUEkEkEkEkEkKKKm
+mUMkMkMkMkMkKKKm
+mUMkMkMkMkMkKMKm
+mUMkMkMkMkMkkKKm
+mUUUUUUUUUUUUUKm
+.mmmmmmmmmmmmmm.
+................
+................
+................
+................
+
+# A globe on its foot.
+sprite globe
+size 16 24
+frame base
+.......mYYmm....
+.....mmmmmYYm...
+....mDDDdddmYm..
+...mDDHHddddmYm.
+..mDDHhhHddddYm.
+..mDDhhhddddAmYm
+.mDDddhGdddAAAYm
+.mDddddGdhhAAAYm
+.mdddddddhGAAaYm
+..mdddddGGAAamYm
+..mddddAAAAaaYm.
+...mddAAAAaamYm.
+....mAAAAaamYm..
+.....mmmmmYYm...
+.......mYYmm....
+......mnUm......
+......mnUm......
+......mnUm......
+....mmmnUmmm....
+...mnnnnnnnnm...
+...mnUUUUUUUm...
+..mUUmmmmmmuum..
+..mUUm....muum..
+...mm......mm...
+
+# The red armchair, its back on the right.
+sprite armchair_side_l
+size 16 16
+frame base
+................
+.........mmmmm..
+........mUqqqUm.
+.......mrRRRRqm.
+..mmmmmmrRRRRqm.
+.mNqqqqqrRRRRqm.
+.mrrrrrrrRRRRqm.
+.mNNNqqNrRRRRqm.
+.mNNNNNNrRRRRNm.
+mNNqqqqqqqqqqqm.
+mrNRRRRRRRRRRqm.
+mrrRRRRRRRRRRNm.
+muuUUUUUUUUUUUm.
+.mummmmmmmmmUm..
+.mum.......mum..
+..m.........m...
+
+# A cushion to sit on.
+sprite cushion_floor
+size 16 16
+frame base
+................
+................
+.m.mmmmmmmmmm.m.
+mRmLLLLLLLLLLmRm
+.mYYLLLLLLYYYYm.
+.mLLYYYYYYYYYYm.
+.mLLYYYYYYYYYYm.
+.mLLYYYRyYYYYym.
+.mYYYYYyyYYYYym.
+.mYYYYYYYYYYYym.
+.mYYYYYYYYYYYym.
+.mYYYYYYYYYYYym.
+.mYYyyyyyyyyyym.
+mRmyyyyyyyyyymRm
+.m.mmmmmmmmmm.m.
+................

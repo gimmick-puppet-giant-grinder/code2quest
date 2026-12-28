@@ -1,0 +1,20 @@
+# Italiano, sopra data/maps/aldren_upstairs.toml. Solo id e testi: il resto viene dal file inglese.
+id = "aldren_upstairs"
+name = "Casa di Aldren, piano di sopra"
+region = "Valle di Thornwick"
+
+[[signs]]
+
+[[signs]]
+
+[[signs]]
+text = ["Libri di conti. In mezzo ce n'è uno di favole, ed è il più consumato."]
+
+[[signs]]
+text = ["Da quassù si vede tutta Thornwick. In basso, sul vetro, c'è il segno di tre nasi."]
+
+[[signs]]
+text = ["Quattro sedie, una sull'altra. Sono uguali a quella che sta da sola al tavolo grande."]
+
+[[signs]]
+text = ["È chiusa a chiave. Sul coperchio c'è scritto, tutto storto: \"Vietato ai grandi\"."]
