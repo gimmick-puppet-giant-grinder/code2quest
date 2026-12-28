@@ -1484,6 +1484,9 @@ pub struct MapFile {
     /// `{ map = "...", at = [x, y] }` in another map (a room upstairs). None: where it slept.
     #[serde(default)]
     pub inn_return: Option<InnReturn>,
+    /// The morning after a paid night finds the party at `inn_return`, not where it paid.
+    #[serde(default)]
+    pub inn_wakes_there: bool,
     /// The palette its scenery is drawn with: `assets/palettes/<biome>.toml`. None: the base.
     #[serde(default)]
     pub biome: Option<String>,

@@ -1651,6 +1651,9 @@ impl Content {
                     }
                 }
             }
+            if m.def.inn_wakes_there && m.def.inn_return.is_none() {
+                err(format!("map {id}: inn_wakes_there needs an inn_return"));
+            }
             if let Some(r) = &m.def.inn_return {
                 let (to, x, y) = r.place(id);
                 match self.maps.get(&to) {

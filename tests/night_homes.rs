@@ -272,6 +272,8 @@ fn an_inn_can_wake_the_party_upstairs() {
     app.press(Act::Confirm);
     let g = &app.session.as_ref().unwrap().g;
     assert_eq!(g.last_inn, ("inn_upstairs".to_string(), 3, 2));
+    // This inn does not say that the party wakes there: it stays where it paid.
+    assert_eq!((g.map.as_str(), g.x, g.y), ("inn", 3, 4));
 }
 
 #[test]
@@ -293,4 +295,5 @@ fn a_bad_inn_return_is_reported() {
     assert!(load(r#"inn_return = { map = "attic", at = [1, 1] }"#).contains("unknown map attic"));
     assert!(load("inn_return = [0, 0]").contains("inn_return lands on a blocked tile"));
     assert_eq!(load("inn_return = [9, 4]"), "");
+    assert!(load("inn_wakes_there = true").contains("inn_wakes_there needs an inn_return"));
 }
