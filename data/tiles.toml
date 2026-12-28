@@ -4931,24 +4931,22 @@ glow = 28
 [[tile]]
 id = "chair_side_l"
 sprite = "chair_side_l"
-walk = true
+walk = false
 encounter = 0.0
 glyph = "h"
 color = "tan"
 layer = "object"
 wall_shadow = true
-shadow = true
 
 [[tile]]
 id = "chair_side_r"
 sprite = "chair_side_r"
-walk = true
+walk = false
 encounter = 0.0
 glyph = "h"
 color = "tan"
 layer = "object"
 wall_shadow = true
-shadow = true
 
 [[tile]]
 id = "bar_stool"
@@ -7629,26 +7627,24 @@ ground = "carpet_c"
 [[tile]]
 id = "chair_side_r_rug"
 sprite = "chair_side_r"
-walk = true
+walk = false
 encounter = 0.0
 glyph = "h"
 color = "tan"
 layer = "object"
 ground = "carpet_w"
 wall_shadow = true
-shadow = true
 
 [[tile]]
 id = "chair_side_l_rug"
 sprite = "chair_side_l"
-walk = true
+walk = false
 encounter = 0.0
 glyph = "h"
 color = "tan"
 layer = "object"
 ground = "carpet_e"
 wall_shadow = true
-shadow = true
 
 # Tall pieces on the floor against the back wall, one cell of foot, rising over the wall's face.
 [[tile]]
@@ -10438,14 +10434,13 @@ ground = "carpet_c"
 [[tile]]
 id = "chair_side_l_rug_ne"
 sprite = "chair_side_l"
-walk = true
+walk = false
 encounter = 0.0
 glyph = "h"
 color = "tan"
 layer = "object"
 ground = "carpet_ne"
 wall_shadow = true
-shadow = true
 
 [[tile]]
 id = "bucket_sand"
