@@ -1,5 +1,6 @@
 //! Windows keep their share of the screen: on every screen the browser may run on, the grid
-//! the page picks still gives the menu most of the room.
+//! the page picks still gives the menu most of the room, and the making of the hero no less
+//! than it has now.
 
 use code2quest::app::{Ctx, demo};
 use code2quest::web::proto::grid_for;
@@ -57,6 +58,41 @@ fn windows_keep_their_share_of_every_screen() {
         assert!(
             pct(w, cols) >= 35 && pct(h, rows) >= 60,
             "{sw}x{sh}: menu {w}x{h} on {cols}x{rows}"
+        );
+    }
+}
+
+/// The least of each of `SCREENS`, in the same order, that the making of the hero covers:
+/// width and height in percent. It grows by whole sizes of the font, so not all alike.
+const CREATOR: [(u32, u32); SCREENS.len()] = [
+    (90, 86),
+    (67, 64),
+    (67, 71),
+    (76, 80),
+    (63, 66),
+    (67, 71),
+    (67, 71),
+    (50, 71),
+    (69, 71),
+    (96, 68),
+    (100, 76),
+];
+
+#[test]
+fn the_making_of_the_hero_keeps_its_share_of_every_screen() {
+    let app = demo::screen(Ctx::boot(None).expect("content loads"), "create");
+    for ((sw, sh, ratio), (least_w, least_h)) in SCREENS.into_iter().zip(CREATOR) {
+        let (cols, rows, _) = grid_for(sw, sh, ratio, 0);
+        app.surface.take_layers();
+        demo::render(&app, cols, rows);
+        let layers = app.surface.take_layers();
+        assert_eq!(layers.len(), 1, "{sw}x{sh}: one picture");
+        let page = layers[0].area;
+        let w = u32::from(page.width) * 100 / u32::from(cols);
+        let h = u32::from(page.height) * 100 / u32::from(rows);
+        assert!(
+            w >= least_w && h >= least_h,
+            "{sw}x{sh}: {w}% x {h}%, not {least_w}% x {least_h}%"
         );
     }
 }
