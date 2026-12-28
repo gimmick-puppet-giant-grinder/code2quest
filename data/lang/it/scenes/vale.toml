@@ -49,6 +49,22 @@ say = [
 ]
 
 [[scene]]
+id = "warm_pool"
+
+[scene.nodes.a]
+say = [["Una pozza tiepida tra le conchiglie. L'acqua fuma appena."]]
+choices = [
+  { text = "Riposa un momento." },
+  { text = "Prosegui." },
+]
+
+[scene.nodes.again]
+say = [["L'acqua è ancora tiepida."]]
+
+[scene.nodes.rest]
+say = [["Se bolle, esco."]]
+
+[[scene]]
 id = "mossy_boulder"
 
 [scene.nodes.a]

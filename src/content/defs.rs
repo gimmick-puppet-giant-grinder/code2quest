@@ -1484,6 +1484,9 @@ pub struct MapFile {
     /// `{ map = "...", at = [x, y] }` in another map (a room upstairs). None: where it slept.
     #[serde(default)]
     pub inn_return: Option<InnReturn>,
+    /// The morning after a paid night finds the party at `inn_return`, not where it paid.
+    #[serde(default)]
+    pub inn_wakes_there: bool,
     /// The palette its scenery is drawn with: `assets/palettes/<biome>.toml`. None: the base.
     #[serde(default)]
     pub biome: Option<String>,
@@ -1509,8 +1512,19 @@ pub struct Zone {
     /// Its encounter table, whose `backdrop` the battles here use. None: no battles here.
     #[serde(default)]
     pub encounters: Option<String>,
+    /// Another table in its place once the story has come so far.
+    #[serde(default)]
+    pub after: Option<ZoneAfter>,
     /// The rectangles it covers, each `[x0, y0, x1, y1]` with both corners inside.
     pub area: Vec<[i32; 4]>,
+}
+
+/// The battles of a zone from the moment every condition of `when` holds.
+#[derive(Clone, Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct ZoneAfter {
+    pub when: Vec<String>,
+    pub encounters: String,
 }
 
 impl Zone {
@@ -1792,7 +1806,11 @@ pub struct CompanionDef {
 pub struct Objective {
     pub id: String,
     pub text: String,
-    /// flag:X, defeat:ENEMY, item:ITEM, talk:NPC, visit:MAP
+    /// What it says instead while these conditions hold: the first whose conditions do.
+    #[serde(default)]
+    pub text_when: Vec<TextWhen>,
+    /// flag:X, flags:X|Y|Z (as many of them as `count`), defeat:ENEMY, item:ITEM, talk:NPC,
+    /// visit:MAP, recruit:COMPANION
     pub done: String,
     #[serde(default = "one_u32")]
     pub count: u32,
@@ -1828,6 +1846,14 @@ pub struct QuestDef {
     pub objectives: Vec<Objective>,
     #[serde(default)]
     pub reward: Reward,
+    /// It starts by itself, once, when these hold and the party is free on the map: something
+    /// picked up or understood, and not a person asking. Empty: only `quest:start` starts it.
+    #[serde(default)]
+    pub starts_when: Vec<String>,
+    /// Nobody asks for it, so the journal does not say who it is from. `giver` is who it ends
+    /// with, and who is grateful.
+    #[serde(default)]
+    pub found: bool,
     #[serde(default)]
     pub fail_when: Vec<String>,
     /// Game days after acceptance before it expires (0 = never).

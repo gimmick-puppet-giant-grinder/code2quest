@@ -14,7 +14,6 @@ text = ["Libri di conti. In mezzo ce n'è uno di favole, ed è il più consumato
 text = ["Da quassù si vede tutta Thornwick. In basso, sul vetro, c'è il segno di tre nasi."]
 
 [[signs]]
-text = ["Quattro sedie, una sull'altra. Sono uguali a quella che sta da sola al tavolo grande."]
 
 [[chests]]
 id = "aldren_study_long_chest"

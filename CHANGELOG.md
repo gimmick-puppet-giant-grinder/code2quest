@@ -31,6 +31,16 @@ What changed in each version, as a player sees it.
 - **The seven days.** They are named after seven sisters now, and the school has a poster of them.
 - **Birds and broken things.** Gulls and crows really fly, and the pieces of a broken crate or barrel stay on the ground.
 - **Light and shade.** Buildings no longer throw a dark strip in front of their walls, the lighthouse's windows follow the hour on every floor, and the title's sea no longer splits as the camera comes down.
+- **Chapter one.** The story of Thornwick is a chapter of its own now, with its ending on the road east. The Eternal Codex is chapter two. On the third morning Nilo runs to meet you at the gate.
+- **Four side quests.** For C., Seven Shells, Post from the Sea and The Good Pot. They start as you find things and talk to people, and none of them can be missed or run out. The Goblin Warren opens as soon as the Keeper is beaten.
+- **The grotto.** The way to the Keeper is longer, with two chests off the path. The warm pool before his door heals the party, raises whoever fell, and is where you wake after a defeat.
+- **After the Keeper.** The creatures round Thornwick come in groups. The she-wolf and her cubs come home to the old mill, and once his family's four shells are home Aldren's chairs go back to his table.
+- **Reedholm.** Three houses open: the Heron's Rest, Old Aldous's and Tobb's. Ysmay, Rennick and Tobb have their own look, Mira has something to say in the city, and there are things to read in the keep. The shops ask half as much, and Halvard sells weapons at about 300 gold, a new ice axe among them. After a paid night at the Heron's Rest you wake by the inn's door.
+- **The ruins' hill.** The meadow under the ruins north of the Vale rolls like a hill, and the path climbs it by two flights of old stone steps. The ruins are larger, and battles there are fought in the open.
+- **Nightfall.** The sky behind a battle darkens little by little in the evening and clears the same way before dawn. Meadows are a dark green by night, and the beach has a scene of its own under the moon.
+- **Larger text and rooms.** Letters are larger in every common window, and small rooms fill more of the screen. When the side panel would take more than a quarter of the width it starts closed: V opens it.
+- **Coins and the pouch.** A chest with coins stays shut until you have a pouch, and tells you where to look for one.
+- **Small things.** The puddles on the paths look like water, and the list of saves shows the number of a chapter that has no name yet.
 - **Your saves.** Games from 0.1.3.1 go on where you left them. Starting a new game replaces your autosave only when the new hero is on the map, so you can look at the hero screens and go back.
 
 ## 0.1.3.1 (2026-12-26)

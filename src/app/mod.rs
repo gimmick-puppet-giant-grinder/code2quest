@@ -1067,6 +1067,7 @@ impl App {
         }
         self.with_top(|m, app| m.tick(app));
         self.open_chapter();
+        self.start_quests();
         self.world_step();
         self.ai.poll(self.ctx.store.as_ref());
         // A note that arrives during a story frame waits for the scene to end.
@@ -1232,6 +1233,25 @@ impl App {
                 o.title.clone(),
                 o.lines.clone(),
             )));
+        }
+    }
+
+    /// Take on the quests nobody asks for, once the party is back on the map and free: after the
+    /// scene or the chest that brought them, or as a game that already had them is loaded.
+    fn start_quests(&mut self) {
+        let free = matches!(self.stack.last(), Some(Mode::Explore)) && !self.closing();
+        if !free || self.chapter_due() {
+            return;
+        }
+        let content = &self.ctx.content;
+        let Some(s) = self.session.as_mut() else {
+            return;
+        };
+        let still = s.walk.is_none() && s.lid.is_none() && s.rising.is_none() && !s.opening;
+        if still && s.g.start_due_quests(content) {
+            let notes = s.take_notes();
+            self.stack
+                .push(Mode::Talk(Box::new(talk::Talk::notes(notes))));
         }
     }
 

@@ -5,6 +5,8 @@
   grotto_face    64x16, the front of its walls: raw rock crusted with shells.
   shells_w ...   the crust along the walls seen from above, on the side that meets the floor.
   grotto_pool    128x64, three frames, the water that gives light: the sea-teal of the runes.
+  warm_pool      20x26, four frames, a small basin in the rock full of clear water, a little
+                 steam over it and shells around: pale blue, no light of its own.
   shell_niche    112x24, a shelf cut in the face with twenty-three shells in a row, from the
                  smallest to the largest; the fourth has been set down out of its place.
   shell_niche_set  the same row with the fourth put back.
@@ -18,7 +20,7 @@ the wall is on: they all face in, as if to listen.
 import math
 import random
 
-from common import BAYER, fbm, frame_text, grid, sprite_text
+from common import BAYER, fbm, frame_text, grid, sprite_text, stamp
 
 OUT = 'assets/sprites/tiles/grotto.sprite'
 
@@ -214,6 +216,51 @@ def pool(f):
     return g
 
 
+# ---------- the warm pool ----------
+WARM = [                                                            # the basin, its water in B c C
+    '.....222222222......',
+    '...2233443333322....',
+    '..23441111111333222.',
+    '.2341BBBBBBBB1111332',
+    '.241BcccccccccccB132',
+    '2341ccCCCCcccccccB12',
+    '231cccccccccCCCccc12',
+    '231ccccCCcccccccc132',
+    '2331ccccccccCCcc1332',
+    '.23311cccccccc11332.',
+    '..2333111111113322..',
+    '....2223333332222...',
+    '.......222222.......',
+]
+FALLEN = {'fan': ['.WW.', 'fefe', 'WfWf', '.ee.'], 'small': ['.S.', 'qSq', '.M.'], 'whelk': ['f..', 'xf.', '.xz']}
+STEAM = [                                                           # wisps: x, y above the water, key
+    [(8, 13, '5'), (9, 12, '5'), (9, 11, '4'), (12, 9, '4'), (12, 8, '4'), (7, 5, '3')],
+    [(8, 11, '5'), (8, 10, '4'), (12, 12, '5'), (13, 11, '4'), (9, 6, '4'), (12, 5, '3')],
+    [(12, 13, '5'), (12, 11, '5'), (11, 10, '4'), (8, 8, '4'), (8, 7, '4'), (10, 3, '3')],
+    [(8, 13, '5'), (11, 12, '5'), (11, 8, '4'), (12, 7, '4'), (8, 9, '4'), (8, 4, '3')],
+]
+
+
+def warm_pool(f):
+    """A hollow in the rock full of clear warm water, a few shells lying on its rim, a breath of
+    steam that rises and thins. Never the green of the lit pool."""
+    g = grid(20, 26)
+    stamp(g, 0, 13, WARM)
+    for x, y in ((6 + f, 18), (7 + f, 18), (13 - f % 2, 20)):       # glints that drift
+        g[y][x] = 'W'
+    for kind, x, y in (('fan', 1, 21), ('small', 15, 22), ('whelk', 16, 14), ('small', 6, 23)):
+        for i, r in enumerate(FALLEN[kind]):                        # the shade under it first
+            for j, k in enumerate(r):
+                if k != '.' and y + i + 1 < 26 and x + j + 1 < 20:
+                    g[y + i + 1][x + j + 1] = '1'
+        stamp(g, x, y, FALLEN[kind])
+    for x, y, k in STEAM[f]:
+        g[y][x] = k
+        if y > 8:
+            g[y][x + 1] = k
+    return g
+
+
 # ---------- the niche ----------
 # Twenty-three widths, never going down. The one Mira moves is the twentieth in size: in its
 # orange, and three times as wide as its neighbours, it is plainly wrong as the fourth.
@@ -350,6 +397,8 @@ def sprites():
         sprite_text('shell_niche_set', 112, 24, [('base', niche(True))], 'The same, the fourth put back.'),
         sprite_text('stone_door_ajar', 48, 32, [('base', door_in_wall())], 'A door of dressed stone, ajar.'),
     ]
+    blocks.append(sprite_text('warm_pool', 20, 26, [(f'f{i}', warm_pool(i)) for i in range(4)],
+                              'A basin in the rock, clear warm water, a little steam, shells around.'))
     for v in range(2):
         blocks.append(sprite_text('shell_glint' + ('_b' if v else ''), 16, 16, [('base', glint(v))],
                                   "A fallen shell with the water's light in it."))

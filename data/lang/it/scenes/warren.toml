@@ -102,6 +102,18 @@ say = [
   ],
 ]
 
+[scene.nodes.pot]
+say = [["La corona rotola giù dal trono e si ferma contro il tuo stivale."]]
+
+[scene.nodes.pot_hero]
+say = [["È una pentola."]]
+
+[[scene]]
+id = "king_pot"
+
+[scene.nodes.a]
+say = [["È una pentola."]]
+
 [[scene]]
 id = "ilka_brooch"
 

@@ -352,6 +352,7 @@ def reedholm():
         # the armoury of the keep
         'reedguard_blade': blade(Canvas(N, N), 11, BLUED, ('V', 'Q'), 'e', 'V'),
         'boatwright_axe': bearded_axe(),
+        'ice_axe': ice_axe(),
         'heron_spear': done(shafted((11, 4, 1, 14), ('x', 'e'),
                                     ['.....5', '....54', '...543', '..543.', '.443..', '4W....', '45....'], 9, 0)),
         'keep_maul': maul(),
@@ -404,6 +405,24 @@ def bearded_axe():
         return '5' if t > 4.9 else '4' if t > 2.2 else '3'
     across(c, 10.5, 4.5, head)
     c.rows(10, 3, ['nU'])                                          # the haft's top through the eye
+    return done(c)
+
+
+def ice_axe():
+    """The lake-cutter's axe: a long narrow blade with a straight edge, rimed white, a spike behind it
+    to pick the holes, red cord round the end of the haft."""
+    c = Canvas(N, N)
+    shaft(c, 2, 14, 11, 3, ('x', 'e'))
+
+    def head(t, u):
+        if 0.4 < t < 5.6 and abs(u) < 1.2 + 0.42 * t:                   # the blade
+            return 'W' if t > 4.6 else 'C' if t > 3.5 else '4' if u > 0 else '3'
+        if -5.2 < t <= 0.4 and abs(u) < 1.5 * (1 + t / 5.6):            # the spike
+            return '4' if u > 0 else '3'
+        return None
+    across(c, 9.5, 5.5, head)
+    for x, y in ((3, 13), (5, 11)):
+        c.put(x, y, 'R'); c.put(x + 1, y, 'r')
     return done(c)
 
 
@@ -724,6 +743,10 @@ def thornwick():
         'guard_cap': art('...GGGGG...', '..GhhGGGg..', '.GhGGGGGGg.', '.GhGGGGGGg.', '.GGGGYGGgg.', '.gggYLYggg.',
                          '.GGGGYGGgg.', '..222222222', '...22222222'),
         # keepsakes
+        # the pot Skarrow wears for a crown: its edge cut into points, a ring on each side, a dent
+        'golden_pot': art('..Y..L..Y..y..', '..YLuLWuYYuy..', '..YLLLWLYYyy..', '..YLLWWLYYyy..', 'YYYLLWLLYyyyYy',
+                          'Y.YLLWLLyuyy.y', 'YYYLLWLYuuyyYy', '..YLLLLLYyyy..', '..YLLLLYYyyu..', '...YYLLYYyy...',
+                          '....yyyyuu....'),
         'gullrak_feather': art('.........cB', '.......ccBB', '......cCBBb', '.....cCcBb.', '....cCcBBb.', '...cCcBBb..',
                                '...cCcBb...', '..cCBBb....', '..cBbb.....', '..5........', '.5.........'),
         'boingoar_thorn': art('SS..........', '.nSS........', '..nnS.......', '..knnS......', '...knnS.....', '...kUnnS....',

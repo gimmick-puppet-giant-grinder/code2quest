@@ -50,8 +50,9 @@ Bozza del 2026-12-19. Ogni nome si traduce una volta sola, qui, e poi si usa sem
 ## Storia e mondo
 | Inglese | Italiano | Nota |
 |---|---|---|
-| The Eternal Codex (capitolo 1) | Il Codice Eterno | |
-| End of Chapter One | Fine del capitolo uno | |
+| Where Three Can Eat (capitolo 1) | Dove mangiano in tre | come dice Ommelda: "dove mangiano in due mangiano in tre" |
+| The Eternal Codex (capitolo 2) | Il Codice Eterno | |
+| End of Chapter One, Two | Fine del capitolo uno, due | |
 | First Runes | Prime Rune | |
 | First Codex Leaf | Primo Foglio del Codice | |
 | The Crossing (era The Rune Surge) | La Traversata | |
@@ -406,6 +407,7 @@ Bozza del 2026-12-19. Ogni nome si traduce una volta sola, qui, e poi si usa sem
 | the King's Still | la Quiete del Re | la tacca d'oro sul palo |
 | Year of the Flood | Anno della Piena | |
 | the Heron's Rest | il Riposo dell'Airone | la locanda |
+| Old Aldous's House, Tobb's House | La casa del vecchio Aldous, La casa di Tobb | |
 | the shore path | il sentiero della riva | |
 | sluice A, B, C / the levers | la chiusa A, B, C / le leve | |
 | the north pool's race / the north race, the race | il canale del laghetto nord / il canale nord | mai solo "il canale": è quello della foce, con la chiusa A |
@@ -413,7 +415,9 @@ Bozza del 2026-12-19. Ogni nome si traduce una volta sola, qui, e poi si usa sem
 | the old quay | il vecchio molo | |
 | the Drowned Shrine | il Santuario Sommerso | |
 | King Bertil's Ledger | Registro di re Bertil | |
-| Mirrorwake | Scia di specchio | la lancia del re |
+| Mirrorwake | Acquaferma | la lancia del re |
+| Stillwater Staff | Bastone del lago | per non confondersi con Acquaferma |
+| Ice Axe | Ascia da ghiaccio | |
 | lake steel, lake-ash | acciaio di lago, frassino di lago | |
 | Saffa, Ilvo | invariati | i due mercanti ambulanti |
 | Saffa's Pack, Ilvo's Fireside Forge | La bisaccia di Saffa, La fucina da campo di Ilvo | |

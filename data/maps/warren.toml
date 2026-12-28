@@ -89,11 +89,6 @@ id = "warren_niche"
 at = [12, 14]
 gold = 60
 
-[[chests]]
-id = "warren_sting"
-at = [31, 9]
-item = "stingblade"
-
 [[triggers]]
 id = "ilka_cell"
 at = [[6, 12]]

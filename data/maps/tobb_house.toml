@@ -1,0 +1,65 @@
+# Tobb's house, by the south street. He has not come home from his sluices for weeks: the hearth is
+# out, the bed is made, and the door is open.
+
+id = "tobb_house"
+name = "Tobb's House"
+kind = "interior"
+region = "Thornwick Vale"
+place = "reedholm"
+music = "town"
+exit = { at = [0, 0], to = "reedholm", pos = [14, 34] }
+
+grid = '''
+##########
+##o#&#w#o#
+#k.....B.#
+#k.....b.#
+#..hN..d.#
+#...M....#
+#0.....r.#
+####_#####
+'''
+
+[legend]
+"#" = "wall_wood"
+"&" = "hearth_cold"
+"." = "floor_wood"
+"0" = "barrel"
+"B" = "bed_head"
+"M" = "table_long_s"
+"N" = "table_long_n"
+"_" = "rug"
+"b" = "bed"
+"d" = "dresser_low"
+"h" = "chair_side_r"
+"k" = "bookshelf"
+"o" = "window_lake_pots"
+"r" = "net_rack"
+"w" = "wall_painting"
+
+# The windows at night.
+[[patches]]
+at = [2, 1]
+tile = "window_lake_pots_night"
+when = ["time:night"]
+
+[[patches]]
+at = [8, 1]
+tile = "window_lake_pots_night"
+when = ["time:night"]
+
+[[signs]]
+at = [4, 1]
+text = ["Out for a good while. In the pot is something that used to be soup."]
+
+[[signs]]
+at = [1, 2]
+text = ["Notebooks on the lake, one for each year. The last one stops at the night of the green light."]
+
+[[signs]]
+at = [1, 3]
+text = ["Notebooks on the lake, one for each year. The last one stops at the night of the green light."]
+
+[[signs]]
+at = [7, 4]
+text = ["Three spare keys. Two of them say 'A' and 'B'. The third says 'the other one'."]

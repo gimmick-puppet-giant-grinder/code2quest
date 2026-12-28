@@ -1906,10 +1906,15 @@ impl Menu {
             let mut lines = vec![
                 Line::styled(q.title.clone(), t.title().fg(color)),
                 Line::styled(kind, t.text().fg(color)),
-                Line::styled(trf("From {giver}", &[("giver", &giver)]), t.dim()),
-                Line::styled(q.description.clone(), t.text()),
-                Line::from(""),
             ];
+            if !q.found {
+                lines.push(Line::styled(
+                    trf("From {giver}", &[("giver", &giver)]),
+                    t.dim(),
+                ));
+            }
+            lines.push(Line::styled(q.description.clone(), t.text()));
+            lines.push(Line::from(""));
             for o in &q.objectives {
                 let done = s.g.objective_done(id, &o.id, content);
                 let have = s.g.objective_progress(id, &o.id, content);
@@ -1927,7 +1932,10 @@ impl Menu {
                 lines.push(Line::from(vec![
                     Span::styled(format!("{mark} "), if done { t.good() } else { t.accent() }),
                     Span::styled(
-                        format!("{}{count}{opt}", o.text),
+                        format!(
+                            "{}{count}{opt}",
+                            s.g.text_now(&o.text, &o.text_when, content)
+                        ),
                         if done { t.dim() } else { t.text() },
                     ),
                 ]));
@@ -2478,13 +2486,12 @@ impl Menu {
         let right_w = 26;
         let room = usize::from(r.width.saturating_sub(10 + 3 + right_w + 2));
         buf.set_stringn(x + 3, top + 1, &i.location, room, on(TEXT, bg));
+        let number = trf("Chapter {n}", &[("n", &i.chapter.to_string())]);
+        // The chapter after the last one written has a number and no name yet.
         let chapter = match app.ctx.content.chapter(i.chapter) {
-            Some(c) if i.chapter > 0 => format!(
-                "{} · {}",
-                trf("Chapter {n}", &[("n", &i.chapter.to_string())]),
-                c.name
-            ),
-            _ => tr("Prologue").to_string(),
+            _ if i.chapter == 0 => tr("Prologue").to_string(),
+            Some(c) => format!("{number} · {}", c.name),
+            None => number,
         };
         buf.set_stringn(x, top + 2, &chapter, room + 3, on(DIM, bg));
         let rx = r.right().saturating_sub(right_w);

@@ -1,0 +1,12 @@
+# Italiano, sopra data/scenes/thornwick_homes.toml. Solo id e testi: il resto viene dal file inglese.
+[[scene]]
+id = "aldren_table"
+
+[scene.nodes.a]
+say = [["Lunghissimo. Le sedie sono cinque."]]
+
+[[scene]]
+id = "aldren_stack"
+
+[scene.nodes.a]
+say = [["Quattro sedie, una sull'altra. Sono uguali a quella che sta da sola al tavolo grande."]]

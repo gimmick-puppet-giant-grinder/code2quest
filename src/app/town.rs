@@ -137,15 +137,22 @@ impl Prompt {
                     return Flow::Close;
                 };
                 let here = &s.field.map_id;
-                let at = match &content.map(here).def.inn_return {
+                let inn = &content.map(here).def;
+                let wake = inn.inn_wakes_there;
+                let at = match &inn.inn_return {
                     Some(r) => r.place(here),
                     None => (here.clone(), s.g.x, s.g.y),
                 };
-                let msg = s.g.rest(price, at, content);
+                let msg = s.g.rest(price, at.clone(), content);
                 let ok = msg.is_ok();
                 s.field.refresh(&s.g, content);
                 let line = msg.unwrap_or_else(|e| e);
                 if ok {
+                    // Morning by the bed, out of black, with everyone gathered there.
+                    if wake {
+                        app.warp(&at.0, at.1, at.2);
+                        app.fade_in(super::FADE_IN_FRAMES);
+                    }
                     app.autosave(true);
                 }
                 // Two companions in the party talk over supper.

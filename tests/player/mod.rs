@@ -311,12 +311,14 @@ pub fn use_at(app: &mut App, t: (i32, i32)) {
     face_and_use(app, t);
     lid_up(app);
     settle(app);
+    lid_up(app);
 }
 
-/// Wait for the lid of a chest on its way up, if there is one: the chest opens after it.
+/// Wait for the lid of a chest on its way up or down, if there is one. What is said over an open
+/// chest holds the lid where it is.
 fn lid_up(app: &mut App) {
     for _ in 0..60 {
-        if app.session.as_ref().is_none_or(|s| s.lid.is_none()) {
+        if top(app) != "explore" || app.session.as_ref().is_none_or(|s| s.lid.is_none()) {
             return;
         }
         app.tick();

@@ -8,10 +8,12 @@
   wall_saw                    a saw with a handle at each end, hung on two pegs.
   blackboard                  a school slate in an oak frame, chalk on its ledge.
   wall_portrait               a man standing far over on the left, the rest of the canvas empty.
+  painting_heron              a heron on one leg, a hat drawn on it afterwards in red chalk.
+  drawing_duck                a child's drawing pinned up: an old man, two children, a huge duck.
   oars_{l,r}                  four oars on a rail against the back wall, 16x40 each.
   table_cups_{l,r}            a low table two cells long, a used mug by each chair, 16x24 each.
 
-The three wall pieces are 16x24 overlays on the low row, like wall_painting in rooms.py.
+The five wall pieces are 16x24 overlays on the low row, like wall_painting in rooms.py.
 Standard library only."""
 import cottage
 import topdown
@@ -166,6 +168,53 @@ def wall_portrait():
     return ink(g)
 
 
+def painting_heron():
+    """A painting in an oak frame, 16x24: a heron on one leg at the edge of the reeds, the other leg
+    tucked up. Somebody else has put a hat on it, a few strokes of red chalk."""
+    g = grid(16, 24)
+    rect(g, 1, 2, 14, 16, 'U')
+    rect(g, 1, 2, 14, 2, 'n'); rect(g, 1, 2, 1, 16, 'n')
+    rows_at(g, 2, 3, [
+        'CCCRRRCCCCCC',
+        'CCCRCRCCCCCC',
+        'CCRRRRRCCCCI',
+        'YYY4K3CCCCCI',
+        'CCCCC3CCCCGI',
+        'CCCCC3CCCCGI',
+        'CCCC43CCCCGI',
+        'CCCC433322GI',
+        'ICCCC433221G',
+        'IGCCCC332CCG',
+        'IGCCCC11CCCG',
+        'IGcccc1ccccG',
+        'BBBBB11BBBBB'])
+    rect(g, 1, 17, 14, 17, 'u')                                       # its shadow on the plaster
+    return ink(g)
+
+
+def drawing_duck():
+    """A sheet of paper pinned to the wall, 16x24, a child's drawing in crayon: an old man, two
+    children, and a duck bigger than all of them; a line of writing underneath."""
+    g = grid(16, 24)
+    rows_at(g, 1, 3, [
+        'WWWWWWWRWWWWWW',
+        'WWWWWWWWYYYWWW',
+        'WWWWWWWYYYYYWW',
+        'WWWWWWWYYKYYOO',
+        'WWWWWWWYYYYYWW',
+        'W4WWWWWWYYYWWW',
+        'WSWWWWYWYYYYWW',
+        'W4WWWWYYYyYYYW',
+        'GGGUWUYYyyYYYW',
+        'WGWSWSWYYYYYWW',
+        'WGWRWBWWOWOWWW',
+        'W2WRWBWWOWOWWW',
+        'WWWWWWWWWWWWWW',
+        'WW22W222W2W22w',
+        'wwwwwwwwwwwww.'])
+    return ink(g)
+
+
 def sprites():
     out = []
 
@@ -194,4 +243,6 @@ def sprites():
     one('wall_saw', wall_saw(), 'A saw for two, a handle at each end, on two pegs.')
     one('blackboard', blackboard(), 'A blackboard in an oak frame, chalk on its ledge.')
     one('wall_portrait', wall_portrait(), 'A portrait: a man far over on the left, the rest of the canvas empty.')
+    one('painting_heron', painting_heron(), 'A painting: a heron on one leg, a hat added in red chalk.')
+    one('drawing_duck', drawing_duck(), "A child's drawing, pinned up: an old man, two children, a huge duck.")
     return out + cottage.sprites()
