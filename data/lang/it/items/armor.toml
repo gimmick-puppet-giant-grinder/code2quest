@@ -40,6 +40,11 @@ name = "Cappuccio di lana"
 description = "Un cappuccio caldo. C'è chi dice che porti fortuna; di sicuro tiene lontana la pioggia."
 
 [[item]]
+id = "lighthouse_cap"
+name = "Berretto del faro"
+description = "Dentro c'è cucito il tuo nome. Ti sta giusto."
+
+[[item]]
 id = "leather_cap"
 name = "Berretto di cuoio"
 description = "Un berretto di cuoio indurito."

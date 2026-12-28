@@ -9,20 +9,20 @@ say = [["Alt. Forestieri, proprio ora che la rocca è in lutto?"]]
 say = [
   [
     "Basta, Rennick. Guardali. Sono venuti dal sentiero della riva, non in barca. Quel sentiero non lo usa più nessuno.",
-    "Sono Ysmay. La notte del fascio verde la luce è scesa sulla rocca, e al mattino mio padre era morto. Non aveva un segno addosso.",
-    "Hai l'aria di chi quella luce l'ha già vista.",
+    "Sono Ysmay. Una notte una luce verde è scesa sulla rocca. Al mattino mio padre era morto, e non aveva un segno addosso.",
+    "Tu non hai abbassato gli occhi. Di solito lo fanno tutti. Hai perso qualcuno?",
   ],
 ]
 choices = [
-  { text = "L'ho vista. Si è presa tutta la mia famiglia." },
-  { text = "Solo da lontano." },
+  { text = "Tutta la mia famiglia. In una notte sola." },
+  { text = "Non ne voglio parlare." },
   { text = "Siamo solo di passaggio." },
 ]
 
 [scene.nodes.shared]
 say = [
   [
-    "Allora quella luce ha tolto qualcuno a me e a te.",
+    "In una notte sola. Allora non devo spiegarti niente.",
     "Rennick, sono miei ospiti. Sali alla rocca quando vuoi. Vorrei sentire tutto, quando te la sentirai di raccontarlo.",
   ],
 ]
@@ -30,7 +30,7 @@ say = [
 [scene.nodes.guarded]
 say = [
   [
-    "Anche da lontano, è più di quanto la maggior parte di noi abbia mai visto.",
+    "Allora non te lo chiedo. A me lo chiedono tutti, e non serve.",
     "Allora resta un po'. Se sai renderti utile a Reedholm, imparerò a conoscerti.",
   ],
 ]

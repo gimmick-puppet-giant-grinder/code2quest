@@ -381,7 +381,7 @@ Bozza del 2026-12-19. Ogni nome si traduce una volta sola, qui, e poi si usa sem
 | Dame Helka, Dame Osla | Dama Helka, Dama Osla | |
 | Steward of the keep (Arvo) | Intendente della rocca | chi tiene la casa e le chiavi; non "castellano", che comanda il castello |
 | Old Aldous | Vecchio Aldous | |
-| the night of the green light | la notte del fascio verde | l'evento di Reedholm; vedi le scelte fissate, punto 6 |
+| the night of the green light | la notte della luce verde | l'evento di Reedholm; vedi le scelte fissate, punto 6 |
 | the King's Still | la Quiete del Re | la tacca d'oro sul palo |
 | Year of the Flood | Anno della Piena | |
 | the Heron's Rest | il Riposo dell'Airone | la locanda |
@@ -407,4 +407,4 @@ Bozza del 2026-12-19. Ogni nome si traduce una volta sola, qui, e poi si usa sem
 3. **HP/MP**: PV e PM.
 4. **Classi**: al maschile come etichetta (Guerriero, Ladro...), senza forme doppie.
 5. **Boss e mostri rari con nome** (scelta del 2026-12-19): un nome proprio uguale nelle due lingue più un epiteto tradotto. In battaglia compare solo il nome proprio; il titolo intero sta nel bestiario, nel codex, nelle missioni e nei dialoghi.
-6. **La luce verde** (2026-12-23): il fenomeno è "luce verde" (Saltmere, il prologo, "quella luce"); l'evento di Reedholm, "the night of the green light", è "la notte del fascio verde".
+6. **La luce verde** (2026-12-27): si dice "luce verde" ovunque; l'evento di Reedholm, "the night of the green light", è "la notte della luce verde".

@@ -86,6 +86,17 @@ class = "cloth"
 defense = 1
 bonus = { luk = 1 }
 
+# Mum was sewing it for the first night the hero would light the lamp. Not for sale.
+[[item]]
+id = "lighthouse_cap"
+name = "Lighthouse Cap"
+kind = "armor"
+description = "Your name is sewn inside. It fits you just right."
+slot = "head"
+class = "cloth"
+defense = 2
+bonus = { wis = 1 }
+
 [[item]]
 id = "leather_cap"
 name = "Leather Cap"

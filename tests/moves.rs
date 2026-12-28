@@ -377,7 +377,7 @@ fn a_shut_way_speaks_once_while_the_key_is_down() {
     let mut app = village();
     // Grandpa's door, before the others are found.
     let shut = |app: &mut App| {
-        put(app, "lighthouse_gran", (7, 3));
+        put(app, "lighthouse_gran", (6, 2));
         let g = game(app);
         g.flags.extend(["massacre".into(), "door_seen".into()]);
         g.flags.remove("saw_family");
@@ -385,21 +385,21 @@ fn a_shut_way_speaks_once_while_the_key_is_down() {
         s.field.refresh(&s.g, &app.ctx.content);
     };
     shut(&mut app);
-    down(&mut app, Dir::Up);
+    down(&mut app, Dir::Right);
     for _ in 0..2 {
         ticks(&mut app, 2);
         assert_eq!(top(&app), "talk", "it says why");
         settle(&mut app);
         ticks(&mut app, 60);
         assert_eq!(top(&app), "explore", "once");
-        assert_eq!(pos(&app), (7, 3));
+        assert_eq!(pos(&app), (6, 2));
         // Let go and pressed again, it speaks again.
-        up(&mut app, Dir::Up);
-        down(&mut app, Dir::Up);
+        up(&mut app, Dir::Right);
+        down(&mut app, Dir::Right);
     }
     settle(&mut app);
     // Another way, pressed after, works at once.
-    down(&mut app, Dir::Left);
+    down(&mut app, Dir::Down);
     assert!(walking(&app));
 }
 
@@ -450,7 +450,7 @@ fn beside(app: &App, at: (i32, i32), avoid: &[(i32, i32)]) -> Option<((i32, i32)
         (g.x, g.y) = from;
         (s.field.walkable(from.0, from.1, c, &g)
             && !avoid.contains(&from)
-            && matches!(s.field.step(&g, d, c), Step::Moved))
+            && matches!(s.field.step(&g, d, c), Step::Moved | Step::Warp(..)))
         .then_some((from, d))
     })
 }
@@ -473,8 +473,20 @@ fn a_scene_walked_into_plays_once_while_the_key_is_down() {
             app.stack.truncate(1);
             app.queue.clear();
             app.session = Some(code2quest::app::Session::new(real.clone(), &c));
+            // A scene that waits for the party to arrive is walked into from the map before.
+            let ways = c.maps.iter().flat_map(|(from, m)| {
+                let ways = m.def.warps.iter();
+                ways.map(move |w| (from, w))
+            });
+            let mut ways = ways.filter(|(_, w)| w.to == *map && t.at.contains(&w.pos));
+            let (start, cells) = if t.on_arrive {
+                let (from, w) = ways.next().expect("a way in");
+                (from, vec![w.at])
+            } else {
+                (map, t.at.clone())
+            };
             // Away from it: ground under the party keeps its patches.
-            put(&mut app, map, (0, 0));
+            put(&mut app, start, (0, 0));
             let g = game(&mut app);
             g.flags.insert("first_battle_seen".into());
             // Nilo is well again only once the Keeper is down, and the Drownway dry.
@@ -485,9 +497,9 @@ fn a_scene_walked_into_plays_once_while_the_key_is_down() {
             let s = app.session.as_mut().unwrap();
             s.field.refresh(&s.g, &c);
             let all: Vec<_> = m.def.triggers.iter().flat_map(|t| t.at.clone()).collect();
-            let onto = |avoid| t.at.iter().find_map(|at| beside(&app, *at, avoid));
+            let onto = |avoid| cells.iter().find_map(|at| beside(&app, *at, avoid));
             let (from, d) = onto(&all)
-                .or_else(|| onto(&t.at))
+                .or_else(|| onto(&cells))
                 .or_else(|| onto(&[]))
                 .unwrap_or_else(|| panic!("{name}: no way onto it"));
             (game(&mut app).x, game(&mut app).y) = from;
@@ -535,13 +547,9 @@ fn a_scene_walked_into_plays_once_while_the_key_is_down() {
     }
 }
 
-/// The ways out that lead straight, in the same direction, to another way out: the key goes on
+/// The way out that leads straight, in the same direction, to another way out: the key goes on
 /// through it to a third map, and never back.
-const ON_TO_A_THIRD: [&str; 3] = [
-    "archive_1 (7, 10) Down: archive_1 > archive_gate > vale",
-    "lighthouse_attic (8, 3) Right: lighthouse_attic > lighthouse_gran > lighthouse_parents",
-    "lighthouse_attic (8, 4) Right: lighthouse_attic > lighthouse_gran > lighthouse_parents",
-];
+const ON_TO_A_THIRD: [&str; 1] = ["archive_1 (7, 10) Down: archive_1 > archive_gate > vale"];
 
 /// Passages whose cell is ground only after a point of the story, besides their conditions:
 /// the grotto's mouth at the ebb, and Grandpa's door once it is broken.

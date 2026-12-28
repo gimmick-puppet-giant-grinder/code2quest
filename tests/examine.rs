@@ -40,6 +40,22 @@ when = ["flag:never_set"]
 scene = "test_shelf"
 "#;
 
+/// A text for every bookshelf, which say nothing in the game: for the ones that hide a chest.
+const SHELF: &str = r#"
+[tiles.bookshelf]
+text = ["Almanacs, and a herbal with a pressed flower in it."]
+"#;
+
+/// Two lamps of the village, one is left as it is, the other has a
+/// sign of its own.
+const LAMP: (i32, i32) = (35, 34);
+const SIGNED_LAMP: (i32, i32) = (54, 34);
+const LAMP_SIGN: &str = r#"
+[[signs]]
+at = [54, 34]
+text = ["This one has a sign."]
+"#;
+
 /// The real content, with `extra` appended to the files it names.
 fn assets(extra: &[(&str, &str)]) -> Assets {
     let base = Assets::embedded();
@@ -67,7 +83,12 @@ fn app() -> App {
 }
 
 fn app_in(lang: Lang) -> App {
-    let a = assets(&[(MAP, SIGNS), ("data/scenes/test.toml", SCENE)]);
+    let a = assets(&[
+        (MAP, SIGNS),
+        ("data/maps/thornwick.toml", LAMP_SIGN),
+        ("data/scenes/test.toml", SCENE),
+        ("data/examine.toml", SHELF),
+    ]);
     let art = Art::load(&a).expect("art loads");
     let content = Content::load_lang(&a, &art, lang).expect("content loads");
     let keys = Keymap::parse(Keymap::default_text()).unwrap();
@@ -191,41 +212,91 @@ fn check_refuses_signs_that_cannot_work() {
     load(&[(MAP, SIGNS), ("data/scenes/test.toml", SCENE)]).expect("valid signs pass");
 }
 
-/// The start of the first line written for bookshelves, as the content gives it (the
+/// The start of the first line written for a kind of tile, as the content gives it (the
 /// text box may wrap the rest).
-fn shelf_line(app: &App) -> String {
-    let lines = app.ctx.content.examine.get("bookshelf");
+fn kind_line(app: &App, tile: &str) -> String {
+    let lines = app.ctx.content.examine.get(tile);
     let first = lines
         .and_then(|l| l.first())
-        .expect("bookshelves have a text");
+        .unwrap_or_else(|| panic!("{tile} has a text"));
     first.chars().take(20).collect()
 }
 
+fn shelf_line(app: &App) -> String {
+    kind_line(app, "bookshelf")
+}
+
+/// Stand in the village just below `at`, facing it.
+fn face_lamp(app: &mut App, at: (i32, i32)) {
+    app.warp("thornwick", at.0, at.1 + 1);
+    let s = app.session.as_mut().unwrap();
+    s.banner = None;
+    s.g.facing = Dir::Up;
+    let tile = s.field.tile(at.0, at.1).unwrap();
+    assert_eq!(app.ctx.content.tile(tile).id, "lamp", "{at:?}");
+}
+
 #[test]
-fn a_shelf_with_no_sign_says_what_its_kind_says() {
+fn a_lamp_with_no_sign_says_what_its_kind_says() {
     for lang in [Lang::En, Lang::It] {
         let mut app = app_in(lang);
-        let want = shelf_line(&app);
-        // (3, 1) is a plain bookshelf; (6, 1) has a sign, which comes first.
-        face_shelf(&mut app, 3);
+        let want = kind_line(&app, "lamp");
+        face_lamp(&mut app, LAMP);
         app.press(Act::Confirm);
-        assert_eq!(top(&app), "talk", "{lang:?}: the shelf answers");
+        assert_eq!(top(&app), "talk", "{lang:?}: the lamp answers");
         let text = screen_text(&mut app);
         assert!(text.contains(&want), "{lang:?}: {want:?} in {text}");
         close_talk(&mut app);
 
-        face_shelf(&mut app, 6);
+        face_lamp(&mut app, SIGNED_LAMP);
         app.press(Act::Confirm);
         let text = screen_text(&mut app);
+        assert!(text.contains("This one has a sign."), "{lang:?}: {text}");
         assert!(!text.contains(&want), "{lang:?}: the sign comes first");
         close_talk(&mut app);
     }
-    let it = app_in(Lang::It);
     assert_ne!(
-        shelf_line(&app()),
-        shelf_line(&it),
+        kind_line(&app(), "lamp"),
+        kind_line(&app_in(Lang::It), "lamp"),
         "the Italian is its own"
     );
+}
+
+/// Only what tells something or serves to play speaks for being of its kind: no trees, rocks,
+/// fences, water, crates or shelves.
+#[test]
+fn few_kinds_of_tile_have_a_text() {
+    let want = [
+        "anvil",
+        "glowstones",
+        "grotto_face",
+        "lamp",
+        "lamp_grass",
+        "lever_down",
+        "lever_up",
+        "mill_sluice_closed",
+        "mill_sluice_open",
+        "ow_mill",
+        "ow_ruins",
+        "ow_signpost",
+        "ow_tower",
+        "rune_pillar",
+        "rune_plate",
+        "rune_stone_a",
+        "rune_stone_b",
+        "scribe_statue",
+        "sign_armor",
+        "sign_inn",
+        "sign_items",
+        "sign_weapons",
+        "statue_l",
+        "statue_r",
+        "washing_l",
+        "washing_r",
+    ];
+    let c = load(&[]).expect("the content loads");
+    let kinds: Vec<&str> = c.examine.keys().map(String::as_str).collect();
+    assert_eq!(kinds, want);
 }
 
 #[test]
@@ -237,8 +308,9 @@ fn a_hidden_chest_once_emptied_is_a_shelf_again() {
     let want = shelf_line(&app);
     face_shelf(&mut app, 2);
     app.press(Act::Confirm);
+    let page = app.ctx.content.item("tidewright_page_5").name.clone();
     let text = screen_text(&mut app);
-    assert!(text.contains("tucked away"), "{text}");
+    assert!(text.contains(&page), "{text}");
     close_talk(&mut app);
     app.press(Act::Confirm);
     let text = screen_text(&mut app);
@@ -254,7 +326,8 @@ fn a_shelf_hides_nothing_until_its_condition_holds() {
     app.press(Act::Confirm);
     let text = screen_text(&mut app);
     assert!(text.contains(&want), "only what the shelf says: {text}");
-    assert!(!text.contains("tucked away"), "{text}");
+    let page = app.ctx.content.item("tidewright_page_5").name.clone();
+    assert!(!text.contains(&page), "{text}");
     close_talk(&mut app);
     let g = &app.session.as_ref().unwrap().g;
     assert!(!g.chests.contains("hal_bookshelf"), "nothing opened");

@@ -679,6 +679,7 @@ fn read_slot(conn: &Connection, slot: i64) -> Result<Option<GameState>, SaveErro
         world,
         pending: Vec::new(),
         messages: Vec::new(),
+        received: Vec::new(),
     }))
 }
 

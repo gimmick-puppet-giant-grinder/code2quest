@@ -16,7 +16,7 @@ say = [["Cinque tazze. Noi siamo in quattro: la quinta è quella del nonno."]]
 id = "crockery"
 
 [scene.nodes.a]
-say = [["Le tazze sono tutte rotte."]]
+say = [["Le tazze sono rotte. Tutte e cinque."]]
 
 [[scene]]
 id = "covered_body"
@@ -31,10 +31,10 @@ id = "hearth"
 say = [["Il fuoco è spento. Non era mai successo."]]
 
 [scene.nodes.for_whom]
-say = [["Il fuoco è spento. Potrei riaccenderlo, ma per chi?"]]
+say = [["Il fuoco si è spento. Stamattina IGNIS non l'ha rifatto nessuno."]]
 
 [scene.nodes.fire]
-say = [["Il fuoco non si spegne mai. È la prima cosa che mi hanno insegnato."]]
+say = [["Nella cenere c'è il segno di IGNIS. La nonna lo rifà tutte le mattine, e il fuoco non si spegne mai."]]
 
 [[scene]]
 id = "plant"
@@ -43,7 +43,7 @@ id = "plant"
 say = [["Qualcuno dovrebbe annaffiarla."]]
 
 [scene.nodes.day]
-say = [["La pianta della mamma. Le parla. Dice che risponde più di papà."]]
+say = [["La pianta della mamma. Lei ci parla. Dice che le dà più retta di papà."]]
 
 [[scene]]
 id = "gran_bed"
@@ -58,7 +58,7 @@ say = [["Le coperte sono per terra. Si è alzata di corsa."]]
 say = [["La nonna dorme già. O fa finta, per dare il buon esempio."]]
 
 [scene.nodes.day]
-say = [["Il letto della nonna. Rifatto così bene che mette soggezione."]]
+say = [["Il letto della nonna. Neanche una piega. Guai a sedersi sopra."]]
 
 [[scene]]
 id = "gran_chest"
@@ -82,7 +82,7 @@ say = [["Il cuscino della mamma è finito sul pavimento."]]
 say = [["Papà russa. La mamma si è messa il cuscino sulla testa."]]
 
 [scene.nodes.day]
-say = [["I letti di mamma e papà. Quello di papà scricchiola anche quando è vuoto."]]
+say = [["I letti di mamma e papà. Quello di papà scricchiola solo a guardarlo."]]
 
 [[scene]]
 id = "parents_chest"
@@ -91,16 +91,16 @@ id = "parents_chest"
 say = [["Lo stivale destro di papà."]]
 
 [scene.nodes.day]
-say = [["Uno stivale destro, tutto solo."]]
+say = [["Uno stivale destro. Il sinistro non c'è."]]
 
 [[scene]]
 id = "well"
 
 [scene.nodes.morning]
-say = [["Da piccolo ci gridavo dentro il mio nome. Adesso non ne ho voglia."]]
+say = [["Da piccolo ci gridavo dentro il mio nome. Adesso non ho voglia di sentire l'eco."]]
 
 [scene.nodes.again]
-say = [["Mi rispondeva sempre in ritardo."]]
+say = [["L'eco ci metteva sempre un po' a rispondere."]]
 
 [scene.nodes.first]
 say = [["Dal fondo sale aria fredda. Da piccolo ci gridavo dentro il mio nome."]]
@@ -109,7 +109,7 @@ say = [["Dal fondo sale aria fredda. Da piccolo ci gridavo dentro il mio nome."]
 id = "washing"
 
 [scene.nodes.morning]
-say = [["Le camicie sono rimaste stese. Quattro, in fila."]]
+say = [["Nessuno ha ritirato i panni. Quattro camicie, una per ciascuno."]]
 
 [scene.nodes.day]
 say = [["Camicie stese al vento salato. Non saranno mai asciutte del tutto."]]
@@ -118,10 +118,10 @@ say = [["Camicie stese al vento salato. Non saranno mai asciutte del tutto."]]
 id = "garden"
 
 [scene.nodes.morning]
-say = [["Oggi dovevo dare una mano alla nonna, qui."]]
+say = [["Oggi dovevo aiutare la nonna, qui."]]
 
 [scene.nodes.day]
-say = [["L'orto della nonna. Rape, cipolle e una fila di qualcosa che nemmeno lei si ricorda di aver piantato."]]
+say = [["L'orto della nonna. Rape, cipolle e una fila di non so che cosa. Non lo sa neanche lei."]]
 
 [[scene]]
 id = "bench"
@@ -130,7 +130,7 @@ id = "bench"
 say = [["Il mare è uguale a ieri."]]
 
 [scene.nodes.day]
-say = [["Da qui si vede il mare da tutte le parti. È uguale da tutte le parti."]]
+say = [["Da qui si vede il mare tutto intorno. Non passa mai nessuno."]]
 
 [[scene]]
 id = "jetty_gap"
@@ -139,7 +139,7 @@ id = "jetty_gap"
 say = [["Papà diceva che un giorno l'avrebbe aggiustato."]]
 
 [scene.nodes.day]
-say = [["Qui manca un pezzo di pontile. Di là c'è soltanto un altro pezzo di pontile."]]
+say = [["Qui mancano delle assi. Papà dice che le rimette la settimana prossima. Lo dice tutte le settimane."]]
 
 [[scene]]
 id = "crab_boot"
@@ -157,7 +157,7 @@ id = "crab_sideways"
 say = [["Un granchio."]]
 
 [scene.nodes.day]
-say = [["Un granchio. Mi guarda di lato. Fa tutto di lato."]]
+say = [["Un granchio. Se ne va di lato, come se non mi avesse visto."]]
 
 [[scene]]
 id = "crab_barefoot"
@@ -180,43 +180,16 @@ id = "grandpa_desk"
 [scene.nodes.a]
 say = [
   [
-    "La polvere è stata smossa solo qui. Qualcuno ha guardato tra le carte del nonno.",
+    "C'è polvere dappertutto, tranne che qui. Qualcuno ha frugato tra le carte del nonno.",
     "C'è una mappa del mare, disegnata a mano. A est, in fondo, c'è una costa.",
   ],
 ]
 
 [[scene]]
-id = "plates"
+id = "compass_wall"
 
-[scene.nodes.a]
-say = [["I piatti sono ancora al loro posto."]]
+[scene.nodes.morning]
+say = [["L'ago non gira più."]]
 
-[[scene]]
-id = "reading_chair"
-
-[scene.nodes.a]
-say = [["La poltrona vicino ai libri. Non c'è seduto nessuno."]]
-
-[[scene]]
-id = "fish_basket"
-
-[scene.nodes.a]
-say = [["Il pesce di ieri."]]
-
-[[scene]]
-id = "my_fish"
-
-[scene.nodes.a]
-say = [["Il pesce che avevo preso. Non l'ho più portato in cucina."]]
-
-[[scene]]
-id = "mending_chair"
-
-[scene.nodes.a]
-say = [["La poltrona della mamma. L'ago è ancora infilato nella stoffa."]]
-
-[[scene]]
-id = "socks"
-
-[scene.nodes.a]
-say = [["I calzini sono ancora da rammendare."]]
+[scene.nodes.day]
+say = [["La bussola rotta del nonno. L'ago gira a vuoto e non si decide mai."]]

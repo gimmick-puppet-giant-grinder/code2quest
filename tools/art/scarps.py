@@ -33,12 +33,14 @@ On the row under the level (the face; blocks):
                turns into it.
   s_in_w, s_in_e   a face whose west (east) neighbour is the level, reaching further south: it
                meets that level's side; on the west, in that side's shade.
-  stairs       steps cut into the face, walkable; stairs_l, stairs_r the same two cells wide.
+  stairs       steps cut into the face, walkable; stairs_l, stairs_r the same two cells wide,
+               stairs_m between them for more (rock).
   s_low, s_low_w, s_low_e, s_low_in_w, s_low_in_e   (earth, rock) the row under a face where the
                level drops two or more: the face goes on down to its foot there, two rows high.
 
 Under the face:
   scarp_shade, scarp_shade_sand   the shade a face casts on the row under it, on grass or sand.
+  scarp_shade_w, scarp_shade_w_sand   the same under a face's west end, from the face's first pixel.
   scarp_shade_e  no longer placed: the engine draws the shade of a side wall (old maps may keep it).
   scarp_surf     (tools/art/coast.py) on the water under a face that stands in the sea.
 
@@ -671,14 +673,15 @@ def shade_e(sand=False):
     return g
 
 
-def shade(sand=False):
+def shade(sand=False, x0=0):
     """The shadow a face casts on the ground under it: two rows deep against its foot, two of
-    dither, transparent below. On grass, or lighter on sand."""
+    dither, transparent below. On grass, or lighter on sand. From column x0, where the face starts:
+    the light comes from the left."""
     g = grid(16, 16)
     rows = ((1.0, 'i', 'i'), (1.0, 'i', 'I'), (0.55, 'I', 'I'), (0.25, 'I', 'I')) if not sand else \
         ((1.0, 'X', 'e'), (1.0, 'e', 'e'), (0.55, 'e', 'e'), (0.25, 'e', 'e'))
     for y, (p, a, b) in enumerate(rows):
-        for x in range(16):
+        for x in range(x0, 16):
             if bayer(x, y) < p:
                 g[y][x] = a if bayer(x + 1, y + 2) < p * 0.6 else b
     return g
@@ -723,6 +726,8 @@ def pieces(skin):
         (s + 'stairs_l', [('base', stairs(skin, 'l'))], 'Steps two cells wide: the left one.'),
         (s + 'stairs_r', [('base', stairs(skin, 'r'))], 'Steps two cells wide: the right one.'),
     ]
+    if skin == 'rock':
+        out.append((s + 'stairs_m', [('base', stairs(skin, ''))], 'Steps three cells wide or more: between the left one and the right one.'))
     return out
 
 
@@ -730,6 +735,8 @@ def sprites():
     blocks = [sprite_text('scarp_shade', 16, 16, [('base', shade())],
                           'The shade a face casts on the grass of the row under it: a floor, walkable (tools/art/scarps.py).'),
               sprite_text('scarp_shade_sand', 16, 16, [('base', shade(True))], 'The same on sand, lighter.'),
+              sprite_text('scarp_shade_w', 16, 16, [('base', shade(x0=3))], "Under a face's west end: it starts where the face does."),
+              sprite_text('scarp_shade_w_sand', 16, 16, [('base', shade(True, 3))], 'The same on sand, lighter.'),
               sprite_text('scarp_shade_e', 16, 16, [('base', shade_e())], 'The shade an east side casts on the grass east of it: a floor, walkable.'),
               sprite_text('scarp_shade_e_sand', 16, 16, [('base', shade_e(True))], 'The same on sand, lighter.')]
     for skin in SKINS:

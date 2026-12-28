@@ -196,15 +196,15 @@ frame base
 ................................KKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKK22222233355555..fffffffRrffffffffffffffffffffffffffffEfffffffffffffffEfffffffffffffffffffffffffffffffffff
 ................................KKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKK2222224455555..fffmfmmmfRrffffEfffffffffffffff4444444444444444444444444444444444444444ffffffffffffffffffff
 ................................KKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKK2222224455355..ffffm4mbbbmRrfffffffffffff44444444444llmllllmllllmllllmllllmllllmllll44444444444ffffEffffffff
-................................KKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKK222234445555..ffffmmb4bbbbmRrfffffffff444444444lllmllllmllllmllllmllllmllllml................4444444fffffffff
-................................KKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKK2222224455555.ffRrfECCb4bbb4mRrfffff444444mllllmllllmllllmllllmllllmllllmllllml................llmll444444fffff
-................................KKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKK222224445555..fffRrfmCCb4b44bmRr44444lmllllmllllmllllmllllmllllmllllmllllmllllmll..............lllmllllmlll44444
-................................KKKKKKKKKKKKKKKKKKKKKKKKKKKKKKK22222445553..fffffRrmCCC444bbbmRr44llllmllllmllllmllllmllllmllllmllllmllllmllllmll..............lllmllllmllllml44
-................................KKKKKKKKKKKKKKKKKKKKKKKKKKKKK222223435555.ffEffffRrmC44b4bbbbmRrlmllllmllllmllllmllllmllllmllllmllllmllllmllllmll..............lllmllllmllllmlll
-................................KKKKKKKKKKKKKKKKKKKKKKKKKKKK22222445555..fffffffERrm4bbb4bbbbmRrlmllllmllllmllllmllllmllllmllllmllllmllllmllllmll..............lllmllllmllllmlll
-................................KKKKKKKKKKKKKKKKKKKKKKKKKKK22222345555.fEfEffffffRrmbbbb4bbbmmRllmllllmllllmllllmllllmllllmllllmllllmllllmllllmll..............lllmllllmllllmlll
-................................KKKKKKKKKKKKKKKKKKKKKKKKKK22222335553.fffffffffffRrmbbbb4bmm555llmllllmllllmllllmlllmmmmmmmmmmmmmmmmmmmmmmmmmmmmm..............lllmllllmllllmlll
-................................KKKKKKKKKKKKKKKKKKKKKKKKK2222345555..fEfEfffEff44Rrmbbbmmm55333llmllllmllllmmmmmmmmm...........................................mmmmmmllmllllmlll
+................................KKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKK222234445555..ffffmmb4bbbbmRrfffffffff444444444lllmllllmllllmllllmllllmllllmllllmllllmllllm444444444fffffffff
+................................KKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKK2222224455555.ffRrfECCb4bbb4mRrfffff444444mllllmllllmllllmllllmllllmllllmllllmllllmllllmllllmllllmll444444fffff
+................................KKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKK222224445555..fffRrfmCCb4b44bmRr44444lmllllmllllmllllmllllmllllmllllmllllmllllmllllmllllmllllmllllmllllmlll44444
+................................KKKKKKKKKKKKKKKKKKKKKKKKKKKKKKK22222445553..fffffRrmCCC444bbbmRr44llllmllllmllllmllllmllllmllllmllllmllllmllllmllllmllllmllllmllllmllllmllllml44
+................................KKKKKKKKKKKKKKKKKKKKKKKKKKKKK222223435555.ffEffffRrmC44b4bbbbmRrlmllllmllllmllllmllllmllllmllllmllllmllllmllllmllllmllllmllllmllllmllllmllllmlll
+................................KKKKKKKKKKKKKKKKKKKKKKKKKKKK22222445555..fffffffERrm4bbb4bbbbmRrlmllllmllllmllllmllllmllllmllllmllllmllllmllllmllllmllllmllllmllllmllllmllllmlll
+................................KKKKKKKKKKKKKKKKKKKKKKKKKKK22222345555.fEfEffffffRrmbbbb4bbbmmRllmllllmllllmllllmllllmllllmllllmllllmllllmllllmllllmllllmllllmllllmllllmllllmlll
+................................KKKKKKKKKKKKKKKKKKKKKKKKKK22222335553.fffffffffffRrmbbbb4bmm555llmllllmllllmllllmlllmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmlmllllmllllmllllmlll
+................................KKKKKKKKKKKKKKKKKKKKKKKKK2222345555..fEfEfffEff44Rrmbbbmmm55333llmllllmllllmmmmmmmmm........................................mmmmmmmmmllmllllmlll
 ................................KKKKKKKKKKKKKKKKKKKKKKK22222445555.EfEffffffff4llRrmbmm55533mllllmlllmmmmmm..........................................................mmmmmmlmlll
 ................................KKKKKKKKKKKKKKKKKKKKKK22222445555.EfEfEfEfEf44lllRrmm55333llmlllmmmmm......................................................................mmmmm
 ................................KKKKKKKKKKKKKKKKKKKKK22222445553.EfEfffff444lmlllRr5533mllllmmmm................................................................................
@@ -233,22 +233,22 @@ KKKKKKKKK22224555xxxxmmm........................................................
 KKKKKKKK222244555xxxmxm..................................................................................................................................................................mmm4EE555332222KKKKKKKK
 KKKKKKKK22244355xxxmxm....................................................................................................................................................................mmmEE.55544322KKKKKKKK
 KKKKKKK222244555xxxxm......................................................................................................................................................................mmmEE555442222KKKKKKK
-KKKKKKK22233555xxxxm........................................................................................................................................................................mmmE.55544222KKKKKKK
-KKKKKK222233555xxxmx.........................................................................................................................................................................mmmE555442322KKKKKK
-KKKKKK22324555xxxmx...........................................................................................................................................................................mmE.55542222KKKKKK
-KKKKK222244555xxmx.............................................................................................................................................................................mmE555442222KKKKK
-KKKKK22223555xxxx...............................................................................................................................................................................mE.55542232KKKKK
-KKKKK22243355xxm.x..............................................................................................................................................................................mmE55544222KKKKK
-KKKK22224455xxm.x................................................................................................................................................................................mE.55442222KKKK
-KKKK22224555xxxx..................................................................................................................................................................................mE55542223KKKK
-KKKK22244555Em....................................................................................................................................................................................mE35533222KKKK
-KKK22324455.m......................................................................................................................................................................................m.55332222KKK
-KKK22224555Em......................................................................................................................................................................................mE55542222KKK
-KKK22244555m........................................................................................................................................................................................m53543222KKK
-KK222233555m........................................................................................................................................................................................m555442222KK
+KKKKKKK22233555.............................................................................................................................................................................mmmE.55544222KKKKKKK
+KKKKKK222233555..............................................................................................................................................................................mmmE555442322KKKKKK
+KKKKKK22324555................................................................................................................................................................................mmE.55542222KKKKKK
+KKKKK222244555.................................................................................................................................................................................mmE555442222KKKKK
+KKKKK22223555...................................................................................................................................................................................mE.55542232KKKKK
+KKKKK22243355...................................................................................................................................................................................mmE55544222KKKKK
+KKKK22224455.....................................................................................................................................................................................mE.55442222KKKK
+KKKK22224555......................................................................................................................................................................................mE55542223KKKK
+KKKK22244555......................................................................................................................................................................................mE35533222KKKK
+KKK22324455........................................................................................................................................................................................m.55332222KKK
+KKK22224555........................................................................................................................................................................................mE55542222KKK
+KKK22244555.........................................................................................................................................................................................m53543222KKK
+KK222233555.........................................................................................................................................................................................m555442222KK
 KK22223355............................................................................................................................................................................................55442222KK
-KK22223555E..........................................................................................................................................................................................E55332222KK
-KK22223553m..........................................................................................................................................................................................m55532222KK
+KK22223555...........................................................................................................................................................................................E55332222KK
+KK2222355............................................................................................................................................................................................m55532222KK
 KK32244555............................................................................................................................................................................................55544222KK
 KK22244555............................................................................................................................................................................................55543222KK
 K22224355..............................................................................................................................................................................................55442222K
@@ -897,25 +897,25 @@ frame base
 .........K121344424444443344454544545435344345433444K444unnnuUUUuUUUyuuu222K233223232322222222121111111121223333331111K.........
 ..........K23333424444444434444445454444534344443345K444unnnuUUUuUUUquuu222K22222322222232222221211111222123333311111K..........
 ..........K12133324444444445345444454444454544543434K555unnnuUUUuUUUquuu333K22222223332222222222111112222123333111111K..........
-...........K1211334444424444343545444435445455544443K555unnnuUUUuUUUquuu333K4332223232223222222221121222223333111111K...........
+...........K1211334444424444343545444435445455544443K555unnnuUUUuUUUquuu333K4332223232223222222221121222223333111111KG..........
 ............K223131344424444333535554535545545545453K555unnnuUUUuUUUquuu333K232322322322222222221222122222331111111K............
 ............K112311333424444333334333534455445545343K5551131113111311131333K322322233322322111122222122223111111111K............
-.............K11231133344444424444444543455544444454K555unnnuUUUuUUUquuu333K22223223222211111221222211112111111111K.............
+.............K11231133344444424444444543455544444454K555unnnuUUUuUUUquuu333K22223223222211111221222211112111111111Kh............
 ..............KK121311333344424444444433344444445344K555unnnuUUUuUUUquuu333K322322223322212222212222112111111111KK..............
-................K12333133331424444444444244344354353K444unnnuUUUuUUUquuu222K23323222322222222221222211111111111K................
-.................K1133311131333444424444444444244534K444unnnuUUUuUUUquuu222K2222222222222212222222211111111111K.................
-..................KK11233311333333324444444444244444K444unnnuUUUuUUUquuu222K22212222222222122222221111111111KK..................
-.........KKKKKKKKKKKKK113331111333331333333333244444455555555555555555555555222122222221121222222111111111KKKKKKKKKKKKK.........
-........K55535555555555111233331111313333333334444442444444444444444443333332222222222222212211111111111133323333333333K........
-........K44434444444444434113233333111133333313333342422222222222222222222222222212222222111111111111133333323333333333K........
-........K44434444444444434441112133313311111313333333344444444444444443333322222212211111211111111113333333323333333333K........
-........K44434444444444434444441111232333333111111133314444444444444443333222111111122222111111113333333333323333333333K........
-........K44434444444444434444444444111122123212333211112222222222222222222111222212222111111133323333333333323333333333K........
-........K33333333333333333333333333333311111222232123212444444444444443332222122222111111222222222222222222222222222222K........
-........K22212222222222212222222222212222222111111122222444444444444443332222111111111111111111111111111111111111111111K........
-........K22212222222222212222222222212222222222212211111122222222222222211111111111111111111111111111111111111111111111K........
-........K22222222212222222222212222222222212222222222212222222221111111111111111111111111111111111111111111111111111111K........
-.........KKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKK.........
+..............hGK12333133331424444444444244344354353K444unnnuUUUuUUUquuu222K23323222322222222221222211111111111KhG..............
+................hK1133311131333444424444444444244534K444unnnuUUUuUUUquuu222K2222222222222212222222211111111111K.................
+.................GKK11233311333333324444444444244444K444unnnuUUUuUUUquuu222K22212222222222122222221111111111KKh.................
+....................KK113331111333331333333333244444455555555555555555555555222122222221121222222111111111KK.h..................
+....................h.K1112333311113133333333344444424444444444444444433333322222222222222122111111111111KhG....................
+......................hKKK1132333331111333333133333424222222222222222222222222222122222221111111111111KKK.......................
+.......................h..KK111213331331111131333333334444444444444444333332222221221111121111111111KK.G........................
+..........................h.KKK111123233333311111113331444444444444444333322211111112222211111111KKKhG..........................
+............................h.hKKKK1111221232123332111122222222222222222221112222122221111111KKKK.hh............................
+...............................hhGhKKKK11111222232123212444444444444443332222122222111111KKKK...................................
+...................................G...KKKKK1111111222224444444444444433322221111111KKKKKhGGG...................................
+.......................................GG.h.KKKKKKK11111122222222222222211111KKKKKKKG.hh........................................
+............................................G.Gh.h.KKKKKKKKKKKKKKKKKKKKKKKKKK.Gh.h..............................................
+...................................................G....h..hGGh..hG...G.Gh..G...................................................
 frame n0
 ................................................................................................................................
 ................................................................K...............................................................
@@ -1154,25 +1154,25 @@ frame n0
 .........K121344424444443344454544545435344345433444K444unnnuUUUuUUUyuuu222K233223232322222222121111111121223333331111K.........
 ..........K23333424444444434444445454444534344443345K444unnnuUUUuUUUquuu222K22222322222232222221211111222123333311111K..........
 ..........K12133324444444445345444454444454544543434K555unnnuUUUuUUUquuu333K22222223332222222222111112222123333111111K..........
-...........K1211334444424444343545444435445455544443K555unnnuUUUuUUUquuu333K4332223232223222222221121222223333111111K...........
+...........K1211334444424444343545444435445455544443K555unnnuUUUuUUUquuu333K4332223232223222222221121222223333111111KG..........
 ............K223131344424444333535554535545545545453K555unnnuUUUuUUUquuu333K232322322322222222221222122222331111111K............
 ............K112311333424444333334333534455445545343K5551131113111311131333K322322233322322111122222122223111111111K............
-.............K11231133344444424444444543455544444454K555unnnuUUUuUUUquuu333K22223223222211111221222211112111111111K.............
+.............K11231133344444424444444543455544444454K555unnnuUUUuUUUquuu333K22223223222211111221222211112111111111Kh............
 ..............KK121311333344424444444433344444445344K555unnnuUUUuUUUquuu333K322322223322212222212222112111111111KK..............
-................K12333133331424444444444244344354353K444unnnuUUUuUUUquuu222K23323222322222222221222211111111111K................
-.................K1133311131333444424444444444244534K444unnnuUUUuUUUquuu222K2222222222222212222222211111111111K.................
-..................KK11233311333333324444444444244444K444unnnuUUUuUUUquuu222K22212222222222122222221111111111KK..................
-.........KKKKKKKKKKKKK113331111333331333333333244444455555555555555555555555222122222221121222222111111111KKKKKKKKKKKKK.........
-........K55535555555555111233331111313333333334444442444444444444444443333332222222222222212211111111111133323333333333K........
-........K44434444444444434113233333111133333313333342422222222222222222222222222212222222111111111111133333323333333333K........
-........K44434444444444434441112133313311111313333333344444444444444443333322222212211111211111111113333333323333333333K........
-........K44434444444444434444441111232333333111111133314444444444444443333222111111122222111111113333333333323333333333K........
-........K44434444444444434444444444111122123212333211112222222222222222222111222212222111111133323333333333323333333333K........
-........K33333333333333333333333333333311111222232123212444444444444443332222122222111111222222222222222222222222222222K........
-........K22212222222222212222222222212222222111111122222444444444444443332222111111111111111111111111111111111111111111K........
-........K22212222222222212222222222212222222222212211111122222222222222211111111111111111111111111111111111111111111111K........
-........K22222222212222222222212222222222212222222222212222222221111111111111111111111111111111111111111111111111111111K........
-.........KKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKK.........
+..............hGK12333133331424444444444244344354353K444unnnuUUUuUUUquuu222K23323222322222222221222211111111111KhG..............
+................hK1133311131333444424444444444244534K444unnnuUUUuUUUquuu222K2222222222222212222222211111111111K.................
+.................GKK11233311333333324444444444244444K444unnnuUUUuUUUquuu222K22212222222222122222221111111111KKh.................
+....................KK113331111333331333333333244444455555555555555555555555222122222221121222222111111111KK.h..................
+....................h.K1112333311113133333333344444424444444444444444433333322222222222222122111111111111KhG....................
+......................hKKK1132333331111333333133333424222222222222222222222222222122222221111111111111KKK.......................
+.......................h..KK111213331331111131333333334444444444444444333332222221221111121111111111KK.G........................
+..........................h.KKK111123233333311111113331444444444444444333322211111112222211111111KKKhG..........................
+............................h.hKKKK1111221232123332111122222222222222222221112222122221111111KKKK.hh............................
+...............................hhGhKKKK11111222232123212444444444444443332222122222111111KKKK...................................
+...................................G...KKKKK1111111222224444444444444433322221111111KKKKKhGGG...................................
+.......................................GG.h.KKKKKKK11111122222222222222211111KKKKKKKG.hh........................................
+............................................G.Gh.h.KKKKKKKKKKKKKKKKKKKKKKKKKK.Gh.h..............................................
+...................................................G....h..hGGh..hG...G.Gh..G...................................................
 
 # The boat under its tarp, a third of it (48x24).
 sprite boat_tarp_l
@@ -1452,64 +1452,6 @@ uUUuUUuUKKUUuUUu
 uUUuUUuUKKUUuUUu
 uUUuUUuUKKUUuUUu
 uUUuUUuUKKUUuUUu
-
-# The grandfather's door, locked.
-sprite door_gramps
-size 16 24
-frame base
-nnnnnnnnnnnnUUUU
-uuuuuuuuuuuuuuuu
-.mmmmmmmmmmmmmm.
-.mnnUuUUUuUuuum.
-.mnnUuUUUuUuuum.
-.mnnUuUUUuUuuum.
-.mnnUuUUUuUuuum.
-.m222222222222m.
-.mnnUuUUUuUuuum.
-.mnnUuUUUuUuuum.
-.mnnUuUUUuUuuum.
-.mnnUuUUUu44uum.
-.mnnUuUUUu4muum.
-.mnnUuUUUu44uum.
-.mnnUuUUUuUuuum.
-.mnnUuUUUuUuuum.
-.mnnUuUUUuUuuum.
-.m222222222222m.
-.mnnUuUUUuUuuum.
-.mnnUuUUUuUuuum.
-.mnnUuUUUuUuuum.
-.mnnUuUUUuUuuum.
-.mnnUuUUUuUuuum.
-.mnnUuUUUuUuuum.
-
-# The grandfather's door, broken in.
-sprite door_gramps_broken
-size 16 24
-frame base
-nnnnnnnnnnnnUUUU
-uuuuuuuuuuuuuuuu
-.mmmmmmmmmmmmmm.
-.mnnUuKKKKUuuum.
-.mnnUKKKKuUuuum.
-.mnnUuUUKKKKuum.
-.mnnUuUKKKKuuum.
-.m2222KKKKK222m.
-.mnnUuKKKKUuuum.
-.mnnUKKKKuUuuum.
-.mnnUuUUKKKnUum.
-.mnnUuUKKKKnUum.
-.mnnUuKKKKKnUum.
-.mnnKKKKKKKnUum.
-.mnnKKKKKKKunUm.
-.mnnUuKKKKKKnUm.
-.mnnUKKKKKKKnUm.
-.m222KKKKKKKnUm.
-.mnnKKKKKKKKunU.
-.mnnKKKKKKKuunU.
-.mnnUuKKKKKKunU.
-.mnnUKKKKKKKunU.
-.mnnUKnKKKKKuun.
-.mnnUuUUUnUunum.
 
 # A tall oak wardrobe, shut.
 sprite wardrobe
@@ -2428,64 +2370,6 @@ XXXXXzzXzzzXXXXX
 XXXXXzzXXXXXXXXX
 zzzzzzzzzzzzzzzz
 
-# The low partition inside the lighthouse.
-sprite lh_part_v
-size 16 24
-frame base
-...mXXnnnmUUUm..
-...mXXnnnmUUUm..
-...mXXnnnmUUUm..
-...mXXnnnmUUUm..
-...mXXnnnmUUUm..
-...mXXnnnmuuum..
-...mXXnnnmUUUm..
-...mXXnnnmUUUm..
-...mXXnnnmUUUm..
-...mXXnnnmUUUm..
-...mXXnnnmUUUm..
-...mXXnnnmuuum..
-...mXXnnnmUUUm..
-...mXXnnnmUUUm..
-...mXXnnnmUUUm..
-...mXXnnnmUUUm..
-...mXXnnnmUUUm..
-...mXXnnnmuuum..
-...mXXnnnmUUUm..
-...mXXnnnmUUUm..
-...mXXnnnmUUUm..
-...mXXnnnmUUUm..
-...mXXnnnmUUUm..
-...mXXnnnmuuum..
-
-# The low partition inside the lighthouse.
-sprite lh_part_v_s
-size 16 24
-frame base
-...mXXnnnmUUUm..
-...mXXnnnmUUUm..
-...mXXnnnmUUUm..
-...mXXnnnmUUUm..
-...mXXnnnmUUUm..
-...mXXnnnmuuum..
-...mXXnnnmUUUm..
-...mXXnnnmUUUm..
-...mXXnnnmUUUm..
-...mXXnnnmUUUm..
-...mXXnnnmUUUm..
-...mmmmmmmuuum..
-...mnUUUUUuuum..
-...mnUUUUUuuum..
-...mnUUUUUuuum..
-...mnUUUUUuuum..
-...mnUUUUUuuum..
-...mnUUUUUuuum..
-...mnUUUUUuuum..
-...mnUUUUUuuum..
-...mnUUUUUuuum..
-...mnUUUUUuuum..
-...muuuuuuuuum..
-...mmmmmmmmmmm..
-
 # The lighthouse, parents floor: the back of the round wall, rows 0-2, up to column 8 (tools/art/saltmere.py).
 sprite lh_parents_top
 size 176 48
@@ -2921,60 +2805,152 @@ frame base
 ...............................................................................mmuuuuuuuuu.555442222KKKKKKKKKKKK
 .................................................................................muuuuuuuuu555542222KKKKKKKKKKKK
 
-# A wall across the room, in the lighthouse.
-sprite lh_wall_sleep
+# The low partition inside the lighthouse.
+sprite lh_part_v
 size 16 24
 frame base
-mmmmmmmmmmmmmmmm
-5555555555555555
-4444444444444444
-4444444444444444
-4444444444444444
-3333333333333333
-mmmmmmmmmmmmmmmm
-EEEEEEEEEEEEEEEE
-fffffffffffEffff
-ffffffffffffffEf
-fffffffffffffEff
-ffffffffEEffffff
-ffffffffffffffff
-ffffffffffffffff
-4444444444444444
-mllllmllllmllllm
-mllllmllllmllllm
-mllllmllllmllllm
-mllllmllllmllllm
-mllllmllllmllllm
-mllllmllllmllllm
-mmmmmmmmmmmmmmmm
-mmmmmmmmmmmmmmmm
-mmmmmmmmmmmmmmmm
+...mXXnnnmUUUm..
+...mXXnnnmUUUm..
+...mXXnnnmUUUm..
+...mXXnnnmUUUm..
+...mXXnnnmUUUm..
+...mXXnnnmuuum..
+...mXXnnnmUUUm..
+...mXXnnnmUUUm..
+...mXXnnnmUUUm..
+...mXXnnnmUUUm..
+...mXXnnnmUUUm..
+...mXXnnnmuuum..
+...mXXnnnmUUUm..
+...mXXnnnmUUUm..
+...mXXnnnmUUUm..
+...mXXnnnmUUUm..
+...mXXnnnmUUUm..
+...mXXnnnmuuum..
+...mXXnnnmUUUm..
+...mXXnnnmUUUm..
+...mXXnnnmUUUm..
+...mXXnnnmUUUm..
+...mXXnnnmUUUm..
+...mXXnnnmuuum..
 
-# A wall across the room, in the lighthouse.
-sprite lh_wall_sleep_e
+# The low partition inside the lighthouse.
+sprite lh_part_v_s
 size 16 24
 frame base
-mmmmmmmmmmmmmmmm
-555555555555555m
-444444444444444m
-444444444444444m
-444444444444444m
-333333333333333m
-mmmmmmmmmmmmmmmm
-EEEEEEEEEEEEEEEm
-fffffffffffEfffm
-ffffffffffffffEm
-fffffffffffffEfm
-ffffffffEEfffffm
-fffffffffffffffm
-fffffffffffffffm
-444444444444444m
-mllllmllllmllllm
-mllllmllllmllllm
-mllllmllllmllllm
-mllllmllllmllllm
-mllllmllllmllllm
-mllllmllllmllllm
-mmmmmmmmmmmmmmmm
-mmmmmmmmmmmmmmmm
-mmmmmmmmmmmmmmmm
+...mXXnnnmUUUm..
+...mXXnnnmUUUm..
+...mXXnnnmUUUm..
+...mXXnnnmUUUm..
+...mXXnnnmUUUm..
+...mXXnnnmuuum..
+...mXXnnnmUUUm..
+...mXXnnnmUUUm..
+...mXXnnnmUUUm..
+...mXXnnnmUUUm..
+...mXXnnnmUUUm..
+...mmmmmmmuuum..
+...mnUUUUUuuum..
+...mnUUUUUuuum..
+...mnUUUUUuuum..
+...mnUUUUUuuum..
+...mnUUUUUuuum..
+...mnUUUUUuuum..
+...mnUUUUUuuum..
+...mnUUUUUuuum..
+...mnUUUUUuuum..
+...mnUUUUUuuum..
+...muuuuuuuuum..
+...mmmmmmmmmmm..
+
+# The wall by Gran's bed, starting from the round wall.
+sprite lh_wall_bed
+size 64 24
+frame base
+.......mmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmm........
+.......555555555555555555555555555555555555555555555555m........
+......4444444444444444444444444444444444444444444444444m........
+......4444444444444444444444444444444444444444444444444m........
+.....44444444444444444444444444444444444444444444444444m........
+.....33333333333333333333333333333333333333333333333333m........
+....mmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmm........
+....mEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEm........
+....mfffffffffffffffffffffffffffffffffffffEffffffffffffm........
+...mffEffffffffffffffffffffffffffffffffffffffffffffffffm........
+...mEffffffffffffffffffffffffffffffffffffffffffffffffffm........
+...mffffffffEffffffffffffffffffffffffffffffffffffffffffm........
+...mffffffffffffffEfEfffffffffffEffffffffffffffffffEfffm........
+..mffffffffEffffffffffffffffffffffffffffffEffffffffffffm........
+..mffffffffffEfffffffffffffffffffEffffffffffffEffffffffm........
+.mfffffffffffffEffffffffEffffffEffffffffffffffEffffffffm........
+..mfffffEfffffffffffffffffEfffffffffffffffffffffffffEffm........
+..mffffffffffffffffffffffffffffffffffffffEfffffffffffffm........
+.mffffffffffffffffffffffffffffffffffEffffffffffffffffffm........
+.mfffffffffffffffffffffffffEffEfffEffffffffffffffffffffm........
+.mffffffffffffffffffffffffffEffffffEEfEffffffffffffffffm........
+.mfffffffEfEfffffffffffffffffffEffffffffffffffffEffffffm........
+.mEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEm........
+.mmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmm........
+
+# The red armchair from the side, its back on the left.
+sprite armchair_side_r
+size 16 16
+frame base
+................
+..mmmmm.........
+.mUqqqUm........
+.mqRRRRrm.......
+.mqRRRRrmmmmmm..
+.mqRRRRrqqqqqNm.
+.mqRRRRrrrrrrrm.
+.mqRRRRrNqqNNNm.
+.mNRRRRrNNNNNNm.
+.mqqqqqqqqqqqNNm
+.mqRRRRRRRRRRNrm
+.mNRRRRRRRRRRrrm
+.mUUUUUUUUUUUuum
+..mUmmmmmmmmmum.
+..mum.......mum.
+...m.........m..
+
+# The rug of the reading corner, half of it.
+sprite lh_rug_book_l
+size 16 16
+frame base
+................
+..uuuuuuuuuuuuuu
+WwutYYttYYttYYtt
+..utYYttYYttYYtt
+WwuYttYYttYYttYY
+..uYttuuuuuuuuuu
+WwutYYuttttttttt
+..utYYuttttttttY
+WwuYttuttYYttttt
+..uYttuttttttttt
+WwutYYuuuuuuuuuu
+..utYYttYYttYYtt
+WwuYttYYttYYttYY
+..uYttYYttYYttYY
+Wwuuuuuuuuuuuuuu
+................
+
+# The rug of the reading corner, half of it.
+sprite lh_rug_book_r
+size 16 16
+frame base
+................
+uuuuuuuuuuuuuu..
+YYttYYttYYttYuwW
+YYttYYttYYttYu..
+ttYYttYYttYYtuwW
+uuuuuuuuuuYYtu..
+tttttttttuttYuwW
+YttttttttuttYu..
+tttttYYttuYYtuwW
+tttttttttuYYtu..
+uuuuuuuuuuttYuwW
+YYttYYttYYttYu..
+ttYYttYYttYYtuwW
+ttYYttYYttYYtu..
+uuuuuuuuuuuuuuwW
+................

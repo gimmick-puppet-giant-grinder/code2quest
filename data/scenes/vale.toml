@@ -33,7 +33,7 @@ choices = [
 
 [scene.nodes.rest]
 say = [
-  ["You splash your face and sit a while in the quiet. Everyone gets up feeling whole."],
+  ["You splash your face and sit down for a moment. When you get up, nothing hurts any more."],
   ["Someone has left a handful of barley at the base of the lantern. You rest, and the ache goes out of your legs."],
 ]
 

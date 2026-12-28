@@ -4,7 +4,7 @@
 use super::kit::cap;
 use super::{App, Card, CardKind, Flow, Mode, Walk, menu, talk::Talk};
 use crate::field::{Step, found_flag, secret_flag};
-use crate::game::Dir;
+use crate::game::{Dir, Note};
 use crate::input::{Act, Keymap, display};
 use crate::key::{KeyEvent, KeyEventKind};
 use crate::lang::{tr, trf};
@@ -370,7 +370,8 @@ fn after_step(app: &mut App, then: Option<(String, i32, i32)>, from: (i32, i32))
         .triggers
         .iter()
         .find(|t| {
-            t.at.contains(&here)
+            !t.on_arrive
+                && t.at.contains(&here)
                 && (t.repeat || !s.g.flags.contains(&trigger_flag(&map, &t.id)))
                 && s.g.check_all(&t.when, content)
         })
@@ -407,6 +408,44 @@ fn after_step(app: &mut App, then: Option<(String, i32, i32)>, from: (i32, i32))
     app.autosave(false);
 }
 
+/// The party has come onto its cell through a passage, or its game has just been opened here
+/// (`loaded`): a scene that waits for it starts before anything of the map is seen.
+pub fn arrived(app: &mut App, loaded: bool) {
+    let content = &app.ctx.content;
+    let Some(s) = app.session.as_mut() else {
+        return;
+    };
+    let map = s.field.map_id.clone();
+    let here = (s.g.x, s.g.y);
+    let trig = content.map(&map).def.triggers.iter().find(|t| {
+        t.on_arrive
+            && (loaded || t.at.contains(&here))
+            && (t.repeat || !s.g.flags.contains(&trigger_flag(&map, &t.id)))
+            && s.g.check_all(&t.when, content)
+    });
+    let Some(t) = trig.cloned() else {
+        return;
+    };
+    // Left in the middle, the game opens with the scene again.
+    let before = (t.save_before || content.scene_walks(&t.scene)).then(|| s.g.clone());
+    if !t.repeat {
+        s.g.flags.insert(trigger_flag(&map, &t.id));
+    }
+    spend(app);
+    app.open_talk(|app| {
+        let mut talk = match before {
+            Some(was) => Talk::scene_from(app, &t.scene, was),
+            None => Talk::scene(app, &t.scene),
+        };
+        if loaded {
+            talk.open_at_once(app);
+        } else {
+            talk.open_in_the_dark(app);
+        }
+        Some(talk)
+    });
+}
+
 /// Read a sign: something to examine plays its scene while its condition holds, and is
 /// otherwise read like any sign (or, with nothing written, gives no answer at all).
 fn read_sign(app: &mut App, sign: &crate::content::Sign) {
@@ -435,23 +474,23 @@ fn read_sign(app: &mut App, sign: &crate::content::Sign) {
 fn break_open(app: &mut App, chest: &crate::field::FieldChest) {
     let content = &app.ctx.content;
     let s = app.session.as_mut().unwrap();
-    let mut lines = vec![match chest.breaks {
+    let mut lines = vec![Note::Line(match chest.breaks {
         Some(crate::content::Breaks::Barrel) => tr("The barrel breaks.").to_string(),
         _ => tr("The crate breaks.").to_string(),
-    }];
+    })];
     let empty = chest.item.is_none() && chest.gold == 0;
     if empty && chest.scene.is_none() {
-        lines.push(tr("There's nothing inside.").into());
+        lines.push(Note::Line(tr("There's nothing inside.").into()));
     }
     let mut reqs =
         s.g.open_chest(&chest.id, chest.item.as_deref(), chest.gold, content)
             .unwrap_or_default();
     s.field.chests.retain(|c| c.id != chest.id);
     s.g.update_quests(content);
-    lines.extend(s.take_messages());
+    lines.extend(s.take_notes());
     reqs.extend(chest.scene.clone().map(crate::game::Request::Scene));
     app.run_requests(reqs);
-    app.show_lines(lines);
+    app.show_notes(lines);
 }
 
 pub fn trigger_flag(map: &str, id: &str) -> String {
@@ -539,21 +578,20 @@ fn interact(app: &mut App) {
             return;
         }
         let mut lines = Vec::new();
-        if chest.hidden {
-            lines.push(tr("You find something tucked away here!").to_string());
-        } else {
-            lines.push(tr("You open the chest.").to_string());
+        // What glinted was seen already: only what it was is shown.
+        if !chest.hidden {
+            lines.push(Note::Line(tr("You open the chest.").into()));
         }
         if chest.item.is_none() && chest.gold == 0 {
-            lines.push(tr("It's empty.").into());
+            lines.push(Note::Line(tr("It's empty.").into()));
         }
         let reqs =
             s.g.open_chest(&chest.id, chest.item.as_deref(), chest.gold, content)
                 .unwrap_or_default();
         s.g.update_quests(content);
-        lines.extend(s.take_messages());
+        lines.extend(s.take_notes());
         app.run_requests(reqs);
-        app.show_lines(lines);
+        app.show_notes(lines);
         return;
     }
 
