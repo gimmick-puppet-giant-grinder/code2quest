@@ -42,7 +42,9 @@ fn every_hidden_thing_can_be_taken_from_beside_it() {
         }
     }
     drop(app);
-    assert!(hidden.len() >= 8, "only {} hidden things", hidden.len());
+    // The sea chest by the hero's bed is in plain sight, and is not counted here: tests/play.rs
+    // opens it with every other chest on the island.
+    assert!(hidden.len() >= 7, "only {} hidden things", hidden.len());
 
     let mut lost = Vec::new();
     for (map, chest) in hidden {
