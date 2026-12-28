@@ -10585,6 +10585,28 @@ tall = true
 layer = "structure"
 autotile = "overlay"
 
+[[tile]]
+id = "painting_heron"
+sprite = "painting_heron"
+walk = false
+encounter = 0.0
+glyph = "#"
+color = "plaster-2"
+tall = true
+layer = "structure"
+autotile = "overlay"
+
+[[tile]]
+id = "drawing_duck"
+sprite = "drawing_duck"
+walk = false
+encounter = 0.0
+glyph = "#"
+color = "plaster-2"
+tall = true
+layer = "structure"
+autotile = "overlay"
+
 # What people look at in those homes, from tools/art/cottage.py.
 [[tile]]
 id = "shelf_shells_l"
