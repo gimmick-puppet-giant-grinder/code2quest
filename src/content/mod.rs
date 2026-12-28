@@ -1527,6 +1527,33 @@ impl Content {
             if m.def.generator.is_some() && !m.def.zones.is_empty() {
                 err(format!("map {id}: a generated floor has no zones"));
             }
+            // What is wrong with the rectangles of `what`, a part of this map.
+            let bad_area = |what: &str, area: &[[i32; 4]]| -> Vec<String> {
+                if area.is_empty() {
+                    return vec![format!("map {id}: {what} covers nothing")];
+                }
+                area.iter()
+                    .filter(|&&[x0, y0, x1, y1]| {
+                        x0 > x1 || y0 > y1 || !in_bounds((x0, y0)) || !in_bounds((x1, y1))
+                    })
+                    .map(|[x0, y0, x1, y1]| {
+                        format!(
+                            "map {id}: {what}: [{x0}, {y0}, {x1}, {y1}] is not a rectangle \
+                             inside the map, top-left corner first"
+                        )
+                    })
+                    .collect()
+            };
+            if m.def.generator.is_some() && !m.def.sand_scenes.is_empty() {
+                err(format!("map {id}: a generated floor has no sand scenes"));
+            }
+            for s in &m.def.sand_scenes {
+                let what = format!("sand scene {}", s.backdrop);
+                if art.sprite(&s.backdrop).is_none() {
+                    err(format!("map {id}: {what}: no such backdrop sprite"));
+                }
+                bad_area(&what, &s.area).into_iter().for_each(&mut err);
+            }
             let mut zone_ids = BTreeSet::new();
             for z in &m.def.zones {
                 if !zone_ids.insert(&z.id) {
@@ -1543,18 +1570,9 @@ impl Content {
                         z.id
                     ));
                 }
-                if z.area.is_empty() {
-                    err(format!("map {id}: zone {} covers nothing", z.id));
-                }
-                for &[x0, y0, x1, y1] in &z.area {
-                    if x0 > x1 || y0 > y1 || !in_bounds((x0, y0)) || !in_bounds((x1, y1)) {
-                        err(format!(
-                            "map {id}: zone {}: [{x0}, {y0}, {x1}, {y1}] is not a rectangle \
-                             inside the map, top-left corner first",
-                            z.id
-                        ));
-                    }
-                }
+                bad_area(&format!("zone {}", z.id), &z.area)
+                    .into_iter()
+                    .for_each(&mut err);
             }
             if m.def.generator.is_some() && !(m.def.levers.is_empty() && m.def.secrets.is_empty()) {
                 err(format!(

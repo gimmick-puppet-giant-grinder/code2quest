@@ -1495,6 +1495,9 @@ pub struct MapFile {
     /// earlier one; outside every zone the map's `encounters` hold.
     #[serde(default)]
     pub zones: Vec<Zone>,
+    /// Where the sand is no beach: the scene its battles take instead of the coast's.
+    #[serde(default)]
+    pub sand_scenes: Vec<SandScene>,
 }
 
 /// A named part of a map: a meadow, a marsh, the foot of the hills.
@@ -1512,10 +1515,30 @@ pub struct Zone {
 
 impl Zone {
     pub fn contains(&self, x: i32, y: i32) -> bool {
-        self.area
-            .iter()
-            .any(|&[x0, y0, x1, y1]| (x0..=x1).contains(&x) && (y0..=y1).contains(&y))
+        within(&self.area, x, y)
     }
+}
+
+/// The scene of the battles on the sand of a place from which no sea is seen. Any other ground
+/// there keeps its own.
+#[derive(Clone, Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct SandScene {
+    pub backdrop: String,
+    /// Rectangles as in [`Zone::area`].
+    pub area: Vec<[i32; 4]>,
+}
+
+impl SandScene {
+    pub fn contains(&self, x: i32, y: i32) -> bool {
+        within(&self.area, x, y)
+    }
+}
+
+/// Whether a tile is in one of the rectangles, each `[x0, y0, x1, y1]`.
+fn within(area: &[[i32; 4]], x: i32, y: i32) -> bool {
+    area.iter()
+        .any(|&[x0, y0, x1, y1]| (x0..=x1).contains(&x) && (y0..=y1).contains(&y))
 }
 
 #[derive(Clone, Debug, Deserialize)]
