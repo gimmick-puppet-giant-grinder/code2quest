@@ -2790,6 +2790,44 @@ mod tests {
     }
 
     #[test]
+    fn no_scene_repeats_a_column_at_the_edge_of_a_window() {
+        let (mut app, _) = battle(&["gnawer"], 12);
+        let mut again = Vec::new();
+        for size in WINDOWS {
+            let v = window(&mut app, size);
+            let art = &app.ctx.art;
+            let scenes = (art.sprites.sprites.values()).filter(|s| s.name.starts_with("bs_"));
+            let mut seen = 0;
+            for scene in scenes {
+                seen += 1;
+                let name = &scene.name;
+                assert_eq!(
+                    (scene.width as i32, scene.height as i32),
+                    (STAGE_W, STAGE_H),
+                    "{name}"
+                );
+                let frame = scene.frame_or_first("base");
+                // A column of the canvas, as the scene is laid on it.
+                let col = |x: i32| -> Vec<Rgb> {
+                    (0..v.h)
+                        .map(|y| {
+                            let k = scene.pixel(frame, (x - v.ox) as usize, (y - v.oy) as usize);
+                            art.palette.colors[k.expect("a scene has no holes") as usize]
+                        })
+                        .collect()
+                };
+                for x in (0..8).chain(v.w - 9..v.w - 1) {
+                    if col(x) == col(x + 1) {
+                        again.push(format!("{name} at {size:?}: column {}", x - v.ox));
+                    }
+                }
+            }
+            assert!(seen >= 19, "only {seen} scenes");
+        }
+        assert!(again.is_empty(), "{}", again.join("\n"));
+    }
+
+    #[test]
     fn a_battle_has_the_light_and_the_ground_of_where_it_starts() {
         let (mut app, _) = battle(&["gnawer"], 12);
         let zones = app.ctx.content.map("vale").def.zones.clone();
