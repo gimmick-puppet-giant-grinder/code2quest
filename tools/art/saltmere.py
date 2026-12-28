@@ -1219,29 +1219,76 @@ def partition(kind):
 BED_X, BED_Y = 8, 56                                                  # where the wall by Gran's bed lies on the floor's pixels
 
 
-PATCHES = (                                                           # on the wall by the bed: middle, half width and height, depth
-    (10, 12, 5, 2.6, .5), (19, 17, 6.5, 2.4, .6), (28.4, 11.6, 7, 2.1, .46), (34, 19, 7, 2.2, .66),
-    (43.3, 13.6, 6.5, 2.2, .5), (48, 19, 5, 2.2, .6), (24, 21, 5, 1.8, .55))
+# Old plaster on the wall by the bed: where it has come off (left column, top row, shape), and the cracks,
+# each a line of points, the second ones thin. Rows and columns are the sprite's.
+FALLEN = (
+    (1, 13, ('.##...........',
+             '.####.........',
+             '.#####........',
+             '.######.......',
+             '.#####........',
+             '.########.....',
+             '.##########...',
+             '.#########....',
+             '.############.',
+             '.############.')),
+    (33, 16, ('.........###...',
+              '....#..#######.',
+              '...###########.',
+              '..############.',
+              '.##############',
+              '###############',
+              '###############')),
+    (21, 8, ('############',
+             '.###########',
+             '....#######.',
+             '.......###..')),
+)
+CRACKS = (((7, 15), (10, 13), (11, 11), (14, 10), (15, 8)), ((43, 15), (42, 13), (45, 11), (45, 9), (47, 8)),
+          ((29, 11), (30, 14), (28, 16), (29, 19)))
+THIN = (((11, 12), (14, 13), (16, 15)), ((45, 11), (49, 12), (51, 14)), ((28, 16), (25, 17), (24, 19)))
 
 
-def plaster(x, y, x0, x1):
-    """The plaster of the wall by the bed at (x, y), between x0 and x1: its own colour, and two darker
-    tones in soft uneven patches."""
-    v = max(0, .3 - (y - 8) * .15) + max(0, (y - 17) * .07)           # a little under the top, more towards the floor
-    v += max(0, .85 - (x - x0) * .13) + max(0, .4 - (x1 - 1 - x) * .2)   # most by the round wall
-    for cx, cy, w, h, deep in PATCHES:
-        d = math.hypot((x - cx + (y - cy) * .7) / w, (y - cy) / h)
-        v += deep * max(0, 1.45 - d - .3 * math.sin(x * .9 + cx) * math.cos(y * 1.3 + cy))
-    v += (speck(x, y, 31) - .5) * .12
-    return 'x' if v > .86 else 'E' if v > .42 else 'f'
+def line(points):
+    """The pixels of a broken line through `points`."""
+    out = []
+    for (x0, y0), (x1, y1) in zip(points, points[1:]):
+        n = max(abs(x1 - x0), abs(y1 - y0))
+        out += [(round(x0 + (x1 - x0) * k / n), round(y0 + (y1 - y0) * k / n)) for k in range(n + 1)]
+    return out
+
+
+def ruin(g):
+    """The age of the wall by the bed, on its face: cracks, and the stones where the plaster has come
+    off, in the shade of its broken edge above and with a light on the one below."""
+    face = {(x, y) for y in range(7, 23) for x in range(1, 55) if g[y][x] in 'fE'}
+
+    def put_on(x, y, c):
+        if (x, y) in face:
+            g[y][x] = c
+    for x, y in (p for points in THIN for p in line(points)):
+        put_on(x, y, '3')
+    for x, y in (p for points in CRACKS for p in line(points)):
+        put_on(x, y, '2')
+    for x0, y0, shape in FALLEN:
+        hole = {(x0 + x, y0 + y) for y, r in enumerate(shape) for x, c in enumerate(r) if c == '#'}
+        for x, y in hole:
+            put_on(x + 1, y, 'x')
+        for x, y in hole:
+            put_on(x, y + 1, 'x')
+        for x, y in hole:
+            course, k = divmod(y - 7, 4)
+            joint = k == 3 or (x + course * 3) % 7 == 0
+            c = '2' if joint else '4' if k == 0 else '3'
+            put_on(x, y, '2' if (x, y - 1) not in hole and y > 8 else c)
 
 
 def bed_wall():
     """The wall by Gran's bed, 64x24, standing on cell (2, 4) of her room and reaching from the round
     wall to the end of cell 3. Its left end is cut along the light rim of the round wall, so the two
     meet with no gap: the smooth grey top runs into the rim, and an ink line closes the corner below
-    it. Under the top the face is all the room's plaster, down to its foot on the floor, shaded like the
-    round wall's: darker by the round wall and towards the floor, in soft uneven patches."""
+    it. Under the top the face is all the room's plaster, down to its foot on the floor, old and damaged
+    (`ruin`)."""
     f = FLOORS['sleep']
     whole = ring('sleep')
     g = grid(64, 24)
@@ -1254,8 +1301,9 @@ def bed_wall():
             elif y < 6:
                 c = '5' if y == 1 else '3' if y == 5 else '4'
             else:                                                     # a line of shade under the top, one at the foot
-                c = f['shade'] if y in (7, 22) else plaster(x, y, rim, end)
+                c = f['shade'] if y in (7, 22) else f['upper']
             g[y][x] = c
+    ruin(g)
     return g
 
 
