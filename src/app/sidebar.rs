@@ -14,7 +14,7 @@ use super::kit::{
     AMBER, CARD, CARD_HI, EDGE, LINE, bar, cap, coffin_icon, hp_color, in_the_coffin, key_cap,
     member_face, on, style, wrap,
 };
-use super::view::{current_goal, quest_icon, sky};
+use super::view::{current_goal, quest_color, quest_icon, sky};
 use super::{App, Session};
 use crate::game::DayPhase;
 use crate::input::Act;
@@ -22,7 +22,7 @@ use crate::lang::{tr, trf};
 use crate::render::png::{CH, CW};
 use crate::render::{Canvas, Rgb};
 use crate::ui::icons::Icon;
-use crate::ui::{DIM, GOLD, GREEN, INK, LEMON, PANEL, RED, RUNE, SKY, TEXT};
+use crate::ui::{DIM, GOLD, GREEN, INK, LEMON, PANEL, RED, SKY, TEXT};
 use ratatui::buffer::Buffer;
 use ratatui::layout::Rect;
 use ratatui::widgets::{Block, BorderType, Borders, Widget};
@@ -348,11 +348,11 @@ pub fn draw(app: &App, s: &Session, buf: &mut Buffer, area: Rect) {
     if let (Some(goal), Some(lines)) = (&goal, &goal_lines)
         && y < bottom
     {
-        // A main quest's title is gold; a side quest's keeps the colour it had.
-        let (heading, fg) = if goal.main {
-            (tr("Main quest"), GOLD)
+        let fg = quest_color(goal.main);
+        let heading = if goal.main {
+            tr("Main quest")
         } else {
-            (tr("Side quest"), RUNE)
+            tr("Side quest")
         };
         let icon = quest_icon(goal.main);
         title(buf, y, heading);

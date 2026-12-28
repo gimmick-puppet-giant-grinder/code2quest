@@ -641,6 +641,7 @@ fn interact(app: &mut App) {
     // A lever: pulled, it sets its flag; pushed back, it clears it.
     if let Some(lever) = s.field.lever_at(content, fx, fy) {
         let on = s.g.flags.contains(&lever.flag);
+        let mut told = Vec::new();
         let lines = if on && lever.once {
             vec![tr("The lever will not move back.").to_string()]
         } else if !s.g.check_all(&lever.when, content) {
@@ -651,7 +652,7 @@ fn interact(app: &mut App) {
             }
         } else {
             let text = if on { &lever.text_off } else { &lever.text };
-            let mut lines = if !text.is_empty() {
+            let lines = if !text.is_empty() {
                 text.clone()
             } else if on {
                 vec![tr("You push the lever back.").to_string()]
@@ -665,10 +666,11 @@ fn interact(app: &mut App) {
             }
             s.g.update_quests(content);
             s.field.refresh(&s.g, content);
-            lines.extend(s.take_messages());
+            told = s.take_notes();
             lines
         };
-        app.show_lines(lines);
+        let lines = lines.into_iter().map(Note::Line).chain(told).collect();
+        app.show_notes(lines);
         return;
     }
 
@@ -677,7 +679,7 @@ fn interact(app: &mut App) {
         && s.g.check_all(&secret.when, content)
         && s.g.flags.insert(found_flag(&s.field.map_id, &secret.id))
     {
-        let mut lines = if secret.text.is_empty() {
+        let lines = if secret.text.is_empty() {
             vec![
                 tr("The cracked stone gives way under your hand.").to_string(),
                 tr("A narrow passage opens in the wall!").to_string(),
@@ -687,8 +689,9 @@ fn interact(app: &mut App) {
         };
         s.g.update_quests(content);
         s.field.refresh(&s.g, content);
-        lines.extend(s.take_messages());
-        app.show_lines(lines);
+        let told = s.take_notes();
+        let lines = lines.into_iter().map(Note::Line).chain(told).collect();
+        app.show_notes(lines);
         return;
     }
 

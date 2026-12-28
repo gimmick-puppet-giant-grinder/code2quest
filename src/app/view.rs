@@ -9,8 +9,8 @@ use crate::game::{Character, DayPhase, Dir};
 use crate::lang::{tr, trf};
 use crate::render::Light;
 use crate::render::{Art, Canvas, DrawOpts, Rgb, Sky, Sprite};
-use crate::ui::INK;
 use crate::ui::icons::Icon;
+use crate::ui::{GOLD, INK, RUNE};
 use ratatui::buffer::Buffer;
 use ratatui::layout::Rect;
 use ratatui::text::{Line, Span};
@@ -635,6 +635,11 @@ pub fn map_canvas(app: &App, s: &Session, area: Rect) -> Canvas {
 /// A star for a main quest, a scroll for a side quest, in the panel and the journal alike.
 pub fn quest_icon(main: bool) -> Icon {
     if main { Icon::Star } else { Icon::Scroll }
+}
+
+/// Its colour everywhere: gold for a main quest, sea green for a side quest.
+pub fn quest_color(main: bool) -> Rgb {
+    if main { GOLD } else { RUNE }
 }
 
 /// The quest the panel beside the map shows, and what to do next in it.
