@@ -12562,3 +12562,326 @@ glyph = "h"
 color = "tan"
 layer = "object"
 wall_shadow = true
+
+# The slopes of the hill under the ruins, one ground for each window of 8 x 8 cells of the Vale (tools/art/hills.py).
+[[tile]]
+id = "grass_hill_b0"
+sprite = "grass_hill_b0"
+walk = true
+encounter = 1.0
+glyph = "."
+color = "foliage-3"
+layer = "ground"
+terrain = "grass"
+priority = 4
+blend = true
+edge = "I"
+decals = [["tuft_a", 0.35], ["tuft_b", 0.25], ["clover", 0.12], ["flowers_white", 0.08], ["pebbles_a", 0.05]]
+
+[[tile]]
+id = "grass_hill_c0"
+sprite = "grass_hill_c0"
+walk = true
+encounter = 1.0
+glyph = "."
+color = "foliage-3"
+layer = "ground"
+terrain = "grass"
+priority = 4
+blend = true
+edge = "I"
+decals = [["tuft_a", 0.35], ["tuft_b", 0.25], ["clover", 0.12], ["flowers_white", 0.08], ["pebbles_a", 0.05]]
+
+[[tile]]
+id = "grass_hill_d0"
+sprite = "grass_hill_d0"
+walk = true
+encounter = 1.0
+glyph = "."
+color = "foliage-3"
+layer = "ground"
+terrain = "grass"
+priority = 4
+blend = true
+edge = "I"
+decals = [["tuft_a", 0.35], ["tuft_b", 0.25], ["clover", 0.12], ["flowers_white", 0.08], ["pebbles_a", 0.05]]
+
+[[tile]]
+id = "grass_hill_e0"
+sprite = "grass_hill_e0"
+walk = true
+encounter = 1.0
+glyph = "."
+color = "foliage-3"
+layer = "ground"
+terrain = "grass"
+priority = 4
+blend = true
+edge = "I"
+decals = [["tuft_a", 0.35], ["tuft_b", 0.25], ["clover", 0.12], ["flowers_white", 0.08], ["pebbles_a", 0.05]]
+
+[[tile]]
+id = "grass_hill_f0"
+sprite = "grass_hill_f0"
+walk = true
+encounter = 1.0
+glyph = "."
+color = "foliage-3"
+layer = "ground"
+terrain = "grass"
+priority = 4
+blend = true
+edge = "I"
+decals = [["tuft_a", 0.35], ["tuft_b", 0.25], ["clover", 0.12], ["flowers_white", 0.08], ["pebbles_a", 0.05]]
+
+[[tile]]
+id = "grass_hill_b1"
+sprite = "grass_hill_b1"
+walk = true
+encounter = 1.0
+glyph = "."
+color = "foliage-3"
+layer = "ground"
+terrain = "grass"
+priority = 4
+blend = true
+edge = "I"
+decals = [["tuft_a", 0.35], ["tuft_b", 0.25], ["clover", 0.12], ["flowers_white", 0.08], ["pebbles_a", 0.05]]
+
+[[tile]]
+id = "grass_hill_c1"
+sprite = "grass_hill_c1"
+walk = true
+encounter = 1.0
+glyph = "."
+color = "foliage-3"
+layer = "ground"
+terrain = "grass"
+priority = 4
+blend = true
+edge = "I"
+decals = [["tuft_a", 0.35], ["tuft_b", 0.25], ["clover", 0.12], ["flowers_white", 0.08], ["pebbles_a", 0.05]]
+
+[[tile]]
+id = "grass_hill_d1"
+sprite = "grass_hill_d1"
+walk = true
+encounter = 1.0
+glyph = "."
+color = "foliage-3"
+layer = "ground"
+terrain = "grass"
+priority = 4
+blend = true
+edge = "I"
+decals = [["tuft_a", 0.35], ["tuft_b", 0.25], ["clover", 0.12], ["flowers_white", 0.08], ["pebbles_a", 0.05]]
+
+[[tile]]
+id = "grass_hill_e1"
+sprite = "grass_hill_e1"
+walk = true
+encounter = 1.0
+glyph = "."
+color = "foliage-3"
+layer = "ground"
+terrain = "grass"
+priority = 4
+blend = true
+edge = "I"
+decals = [["tuft_a", 0.35], ["tuft_b", 0.25], ["clover", 0.12], ["flowers_white", 0.08], ["pebbles_a", 0.05]]
+
+[[tile]]
+id = "grass_hill_f1"
+sprite = "grass_hill_f1"
+walk = true
+encounter = 1.0
+glyph = "."
+color = "foliage-3"
+layer = "ground"
+terrain = "grass"
+priority = 4
+blend = true
+edge = "I"
+decals = [["tuft_a", 0.35], ["tuft_b", 0.25], ["clover", 0.12], ["flowers_white", 0.08], ["pebbles_a", 0.05]]
+
+[[tile]]
+id = "grass_hill_a2"
+sprite = "grass_hill_a2"
+walk = true
+encounter = 1.0
+glyph = "."
+color = "foliage-3"
+layer = "ground"
+terrain = "grass"
+priority = 4
+blend = true
+edge = "I"
+decals = [["tuft_a", 0.35], ["tuft_b", 0.25], ["clover", 0.12], ["flowers_white", 0.08], ["pebbles_a", 0.05]]
+
+[[tile]]
+id = "grass_hill_b2"
+sprite = "grass_hill_b2"
+walk = true
+encounter = 1.0
+glyph = "."
+color = "foliage-3"
+layer = "ground"
+terrain = "grass"
+priority = 4
+blend = true
+edge = "I"
+decals = [["tuft_a", 0.35], ["tuft_b", 0.25], ["clover", 0.12], ["flowers_white", 0.08], ["pebbles_a", 0.05]]
+
+[[tile]]
+id = "grass_hill_c2"
+sprite = "grass_hill_c2"
+walk = true
+encounter = 1.0
+glyph = "."
+color = "foliage-3"
+layer = "ground"
+terrain = "grass"
+priority = 4
+blend = true
+edge = "I"
+decals = [["tuft_a", 0.35], ["tuft_b", 0.25], ["clover", 0.12], ["flowers_white", 0.08], ["pebbles_a", 0.05]]
+
+[[tile]]
+id = "grass_hill_d2"
+sprite = "grass_hill_d2"
+walk = true
+encounter = 1.0
+glyph = "."
+color = "foliage-3"
+layer = "ground"
+terrain = "grass"
+priority = 4
+blend = true
+edge = "I"
+decals = [["tuft_a", 0.35], ["tuft_b", 0.25], ["clover", 0.12], ["flowers_white", 0.08], ["pebbles_a", 0.05]]
+
+[[tile]]
+id = "grass_hill_e2"
+sprite = "grass_hill_e2"
+walk = true
+encounter = 1.0
+glyph = "."
+color = "foliage-3"
+layer = "ground"
+terrain = "grass"
+priority = 4
+blend = true
+edge = "I"
+decals = [["tuft_a", 0.35], ["tuft_b", 0.25], ["clover", 0.12], ["flowers_white", 0.08], ["pebbles_a", 0.05]]
+
+[[tile]]
+id = "grass_hill_f2"
+sprite = "grass_hill_f2"
+walk = true
+encounter = 1.0
+glyph = "."
+color = "foliage-3"
+layer = "ground"
+terrain = "grass"
+priority = 4
+blend = true
+edge = "I"
+decals = [["tuft_a", 0.35], ["tuft_b", 0.25], ["clover", 0.12], ["flowers_white", 0.08], ["pebbles_a", 0.05]]
+
+[[tile]]
+id = "grass_hill_b3"
+sprite = "grass_hill_b3"
+walk = true
+encounter = 1.0
+glyph = "."
+color = "foliage-3"
+layer = "ground"
+terrain = "grass"
+priority = 4
+blend = true
+edge = "I"
+decals = [["tuft_a", 0.35], ["tuft_b", 0.25], ["clover", 0.12], ["flowers_white", 0.08], ["pebbles_a", 0.05]]
+
+[[tile]]
+id = "grass_hill_c3"
+sprite = "grass_hill_c3"
+walk = true
+encounter = 1.0
+glyph = "."
+color = "foliage-3"
+layer = "ground"
+terrain = "grass"
+priority = 4
+blend = true
+edge = "I"
+decals = [["tuft_a", 0.35], ["tuft_b", 0.25], ["clover", 0.12], ["flowers_white", 0.08], ["pebbles_a", 0.05]]
+
+[[tile]]
+id = "grass_hill_d3"
+sprite = "grass_hill_d3"
+walk = true
+encounter = 1.0
+glyph = "."
+color = "foliage-3"
+layer = "ground"
+terrain = "grass"
+priority = 4
+blend = true
+edge = "I"
+decals = [["tuft_a", 0.35], ["tuft_b", 0.25], ["clover", 0.12], ["flowers_white", 0.08], ["pebbles_a", 0.05]]
+
+[[tile]]
+id = "grass_hill_e3"
+sprite = "grass_hill_e3"
+walk = true
+encounter = 1.0
+glyph = "."
+color = "foliage-3"
+layer = "ground"
+terrain = "grass"
+priority = 4
+blend = true
+edge = "I"
+decals = [["tuft_a", 0.35], ["tuft_b", 0.25], ["clover", 0.12], ["flowers_white", 0.08], ["pebbles_a", 0.05]]
+
+[[tile]]
+id = "grass_hill_d4"
+sprite = "grass_hill_d4"
+walk = true
+encounter = 1.0
+glyph = "."
+color = "foliage-3"
+layer = "ground"
+terrain = "grass"
+priority = 4
+blend = true
+edge = "I"
+decals = [["tuft_a", 0.35], ["tuft_b", 0.25], ["clover", 0.12], ["flowers_white", 0.08], ["pebbles_a", 0.05]]
+
+[[tile]]
+id = "path_hill_c1"
+sprite = "path_hill_c1"
+walk = true
+encounter = 0.6
+glyph = ":"
+color = "soil-2"
+layer = "ground"
+terrain = "path"
+priority = 3
+blend = true
+edge = "z"
+decals = [["pebbles_a", 0.25], ["pebbles_b", 0.15], ["leaf", 0.06], ["puddle", 0.04]]
+
+[[tile]]
+id = "path_hill_c2"
+sprite = "path_hill_c2"
+walk = true
+encounter = 0.6
+glyph = ":"
+color = "soil-2"
+layer = "ground"
+terrain = "path"
+priority = 3
+blend = true
+edge = "z"
+decals = [["pebbles_a", 0.25], ["pebbles_b", 0.15], ["leaf", 0.06], ["puddle", 0.04]]
