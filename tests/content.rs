@@ -1057,7 +1057,13 @@ fn tobbs_levers_follow_the_kings_ledger() {
     }
     assert_eq!(still, [BTreeSet::from(["sluice_a", "sluice_c"])]);
     // Each result sets the level it names and clears the others.
-    let acts = |node: &str| -> Vec<String> { c.npcs["tobb"].nodes[node].actions.clone() };
+    // They come with his words, in the node after the narrator's.
+    let acts = |node: &str| -> Vec<String> {
+        let nodes = &c.npcs["tobb"].nodes;
+        let told = &nodes[node];
+        let his = &nodes[told.go.as_ref().unwrap()];
+        told.actions.iter().chain(&his.actions).cloned().collect()
+    };
     assert!(acts("run_still").contains(&"set:lake_kings_still".to_string()));
     assert!(acts("run_one").contains(&"set:lake_one_mark".to_string()));
     assert!(acts("run_up").contains(&"set:reedholm_square_flooded:1d".to_string()));

@@ -257,3 +257,79 @@ fn enter_closes_a_dialogue_opened_over_a_shop_the_inn_or_the_baths() {
         );
     }
 }
+
+/// What the narrator says of someone is not said by them: nobody's own line has their name
+/// followed by what they do ("Tobb: Tobb hauls the first lever over").
+#[test]
+fn nobody_in_reedholm_tells_what_they_do_by_their_own_name() {
+    use code2quest::assets::Assets;
+    use code2quest::content::Content;
+    use code2quest::lang::Lang;
+    use code2quest::render::Art;
+    let a = Assets::embedded();
+    let art = Art::load(&a).unwrap();
+    for lang in [Lang::En, Lang::It] {
+        let c = Content::load_lang(&a, &art, lang).unwrap();
+        let mut narrated = 0;
+        let people = c.npcs.values();
+        for n in people.filter(|n| n.faction.as_deref() == Some("reedholm")) {
+            let acts = |line: &str| {
+                line.match_indices(&n.name).any(|(i, name)| {
+                    let mut after = line[i + name.len()..].chars();
+                    after.next() == Some(' ') && after.next().is_some_and(char::is_lowercase)
+                })
+            };
+            for (id, node) in &n.nodes {
+                let told = node.say.iter().flatten().any(|l| acts(l));
+                let own = node.speaker.as_deref().is_none_or(|s| s == n.id);
+                assert!(!(told && own), "{lang:?}: {} says {id} of themselves", n.id);
+                narrated += usize::from(told);
+            }
+        }
+        assert!(narrated >= 6, "{lang:?}: the levers are told: {narrated}");
+    }
+}
+
+/// Tobb answers the variation the narrator told, never the other one.
+#[test]
+fn a_speech_shared_by_two_keeps_its_variations_together() {
+    use code2quest::app::talk::Talk;
+    let mut app = demo::village(Ctx::boot(None).expect("content loads"));
+    let tobb = app.ctx.content.npcs["tobb"].clone();
+    let s = app.session.as_mut().unwrap();
+    for f in ["reedholm_sluices", "tobb_shown"] {
+        s.g.flags.insert(f.into());
+    }
+    let mut seen = std::collections::BTreeSet::new();
+    for _ in 0..40 {
+        let t = Talk::npc(&mut app, "tobb").expect("he talks");
+        app.stack.push(Mode::Talk(Box::new(t)));
+        let mut said = Vec::new();
+        // To the question, then the last lever but one: let the water go.
+        for _ in 0..40 {
+            for _ in 0..200 {
+                app.tick();
+            }
+            let Some(Mode::Talk(t)) = app.stack.last() else {
+                break;
+            };
+            said.push(t.page());
+            let asks = tobb.nodes["levers"].say.iter().flatten();
+            if asks.clone().any(|l| *l == t.page()) {
+                for _ in 0..3 {
+                    app.press(Act::Down);
+                }
+            }
+            app.press(Act::Confirm);
+        }
+        let told = &tobb.nodes["run_held"].say;
+        let his = &tobb.nodes["run_held_tobb"].say;
+        let i = (0..told.len())
+            .find(|i| said.contains(&told[*i][0]))
+            .unwrap_or_else(|| panic!("the water never went: {said:?}"));
+        assert!(said.contains(&his[i][0]), "{said:?}");
+        assert!(!said.contains(&his[1 - i][0]), "{said:?}");
+        seen.insert(i);
+    }
+    assert_eq!(seen.len(), 2, "both are told in turn");
+}
