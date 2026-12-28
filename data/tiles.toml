@@ -12322,25 +12322,81 @@ layer = "object"
 ground = "carpet_teal_w"
 
 [[tile]]
-id = "cushion_floor_teal"
-sprite = "cushion_floor"
+id = "cushions_n_teal"
+sprite = "cushions_n"
 walk = true
 encounter = 0.0
 glyph = "o"
 color = "gold"
 layer = "object"
+shadow = false
+ground = "carpet_teal_n"
+
+[[tile]]
+id = "cushions_ne_teal"
+sprite = "cushions_ne"
+walk = true
+encounter = 0.0
+glyph = "o"
+color = "gold"
+layer = "object"
+shadow = false
+ground = "carpet_teal_ne"
+
+[[tile]]
+id = "cushions_c_teal"
+sprite = "cushions_c"
+walk = true
+encounter = 0.0
+glyph = "o"
+color = "gold"
+layer = "object"
+shadow = false
 ground = "carpet_teal_c"
 
 [[tile]]
-id = "nightstand_teal"
-sprite = "nightstand"
-walk = false
+id = "cushions_e_teal"
+sprite = "cushions_e"
+walk = true
 encounter = 0.0
-glyph = "n"
-color = "oak"
+glyph = "o"
+color = "gold"
 layer = "object"
+shadow = false
 ground = "carpet_teal_e"
 
+[[tile]]
+id = "cushions_sw_teal"
+sprite = "cushions_sw"
+walk = true
+encounter = 0.0
+glyph = "o"
+color = "gold"
+layer = "object"
+shadow = false
+ground = "carpet_teal_sw"
+
+[[tile]]
+id = "cushions_s_teal"
+sprite = "cushions_s"
+walk = true
+encounter = 0.0
+glyph = "o"
+color = "gold"
+layer = "object"
+shadow = false
+ground = "carpet_teal_s"
+
+[[tile]]
+id = "cushions_se_teal"
+sprite = "cushions_se"
+walk = true
+encounter = 0.0
+glyph = "o"
+color = "gold"
+layer = "object"
+shadow = false
+ground = "carpet_teal_se"
 
 [[tile]]
 id = "books_pile_a"

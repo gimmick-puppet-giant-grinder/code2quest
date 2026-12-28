@@ -12,10 +12,10 @@ grid = '''
 #################
 #w#o#####MN##o###
 #lm..GLBt.aXVW.P#
-#.........Adef..#
-#S123...C...C..s#
-#SHuT.pDEg..Kk..#
-#.789..rR......Q#
+#T........Adef..#
+#.1hi...C...C..s#
+#SHxy.pDEg..Kk..#
+#Sjvz..rR......Q#
 #P.q......c..p..#
 #################
 '''
@@ -42,14 +42,15 @@ grid = '''
 "e" = "stair_down_m_s"
 "f" = "stair_down_e_s"
 "1" = "carpet_teal_nw"
-"2" = "carpet_teal_n"
-"3" = "carpet_teal_ne"
-"7" = "carpet_teal_sw"
-"8" = "carpet_teal_s"
-"9" = "carpet_teal_se"
 "H" = "armchair_side_l_teal"
-"u" = "cushion_floor_teal"
-"T" = "nightstand_teal"
+"h" = "cushions_n_teal"
+"i" = "cushions_ne_teal"
+"x" = "cushions_c_teal"
+"y" = "cushions_e_teal"
+"j" = "cushions_sw_teal"
+"v" = "cushions_s_teal"
+"z" = "cushions_se_teal"
+"T" = "nightstand"
 "S" = "side_shelf_l"
 "s" = "side_shelf_r"
 "C" = "chair"

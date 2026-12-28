@@ -6,9 +6,11 @@
   shelf_ledgers       a shelf of account books against the back wall, 16x32, all of one size.
   globe               a globe on its foot, 16x24.
   armchair_side_l     the red armchair of the lighthouse turned the other way, its back on the right.
-  cushion_floor       a square cushion to sit on, on the floor: it is walked over.
+  cushions_*          four cushions thrown about on the rug, cut into the cells they lie on: they are walked over.
 
 Standard library only."""
+import math
+
 from common import grid, sprite_text
 from furnish import cells, on_wall
 from rooms import ink, put, rect, rows_at
@@ -71,23 +73,66 @@ def armchair_side_l():
     return [r[::-1] for r in armchair_side()]
 
 
-def cushion_floor():
-    """Square, ochre and plump, a button in the middle, a tassel at each corner."""
-    g = grid(16, 16)
-    for y, (a, b) in enumerate(((2, 13),) * 9, 4):
-        rect(g, a, y, b, y, 'Y')
-    rect(g, 3, 3, 12, 3, 'L'); rect(g, 4, 4, 9, 4, 'L'); rect(g, 2, 5, 3, 7, 'L')
-    rect(g, 4, 12, 13, 12, 'y'); rect(g, 3, 13, 12, 13, 'y'); rect(g, 13, 7, 13, 11, 'y')
-    rect(g, 7, 7, 8, 8, 'y'); put(g, 7, 7, 'R')
-    for x, y in ((1, 3), (14, 3), (1, 13), (14, 13)):
-        put(g, x, y, 'R')
-    return ink(g)
+# On the rug, 48x48: the middle, half a side, the turn in degrees, square or round, its colours (light, face,
+# shade, piping), and whether it is striped. The later ones lie on the earlier.
+CUSHIONS = [(25.0, 8.0, 6.6, 17, True, 'LYyR', False), (38.3, 20.5, 6.4, -38, True, 'oRrO', False),
+            (22.0, 37.0, 6.4, 0, False, 'vPpY', False), (33.5, 37.6, 6.2, 58, True, 'W54R', True)]
+RUG = ('nw', 'n', 'ne', 'w', 'c', 'e', 'sw', 's', 'se')
+
+
+def cushions():
+    """The cushions as they fell: none straight, none in the middle, one leaning on another."""
+    g = grid(48, 48)
+    for cx, cy, h, turn, square, (light, face, shade, trim), striped in CUSHIONS:
+        a = math.radians(turn)
+
+        def where(x, y):
+            """How far (x, y) is from the middle, 1 at the rim, and where it is along the cushion."""
+            dx, dy = x - cx, (y - cy) / .86                            # seen a little from the front
+            u, v = dx * math.cos(a) + dy * math.sin(a), dy * math.cos(a) - dx * math.sin(a)
+            if not square:
+                return math.hypot(u, v) / h, u, v
+            big, small = max(abs(u), abs(v)), min(abs(u), abs(v))
+            return big / (h - .9 * (1 - (small / h) ** 2)), u, v      # the corners drawn out
+        mine = grid(48, 48)
+        for y in range(48):
+            for x in range(48):
+                r, u, v = where(x, y)
+                low = where(x, y - 2)[0] <= 1
+                if r <= 1:
+                    c = light if (x - cx) + (y - cy) < -4 and r > .35 else shade if (x - cx) + (y - cy) > 6 else face
+                    if striped and int(u + 20) % 4 == 0:
+                        c = trim
+                    if square and min(abs(u), abs(v)) > h - 1.9:
+                        c = trim                                       # a tassel at each corner
+                    put(mine, x, y, c)
+                elif low:
+                    put(mine, x, y, shade)                             # its side, underneath
+        if not striped:
+            put(mine, round(cx), round(cy), trim); put(mine, round(cx) + 1, round(cy), shade)
+        mine = ink(mine)
+        for y in range(48):
+            for x in range(48):
+                put(g, x, y, mine[y][x])
+    return g
+
+
+def cushion_cells():
+    """[(piece of the rug, its 16x16 drawing)], where a cushion lies."""
+    g = cushions()
+    out = []
+    for k, name in enumerate(RUG):
+        x, y = k % 3 * 16, k // 3 * 16
+        part = [r[x:x + 16] for r in g[y:y + 16]]
+        if any(c != '.' for r in part for c in r):
+            out.append((name, part))
+    return out
 
 
 def sprites():
     out = [(OUT, sprite_text(name, 16, len(g), [('base', g)], 'A desk with letters begun and given up.'))
            for name, g in cells(desk_study(), [('desk_study_l', 'desk_study_r')])]
-    return out + [(OUT, sprite_text('shelf_ledgers', 16, 32, [('base', shelf_ledgers())], 'Account books.')),
+    return (out + [(OUT, sprite_text('shelf_ledgers', 16, 32, [('base', shelf_ledgers())], 'Account books.')),
                   (OUT, sprite_text('globe', 16, 24, [('base', globe())], 'A globe on its foot.')),
-                  (OUT, sprite_text('armchair_side_l', 16, 16, [('base', armchair_side_l())], 'The red armchair, its back on the right.')),
-                  (OUT, sprite_text('cushion_floor', 16, 16, [('base', cushion_floor())], 'A cushion to sit on.'))]
+                  (OUT, sprite_text('armchair_side_l', 16, 16, [('base', armchair_side_l())], 'The red armchair, its back on the right.'))]
+            + [(OUT, sprite_text('cushions_' + n, 16, 16, [('base', g)], 'Cushions on the rug.')) for n, g in cushion_cells()])

@@ -3,13 +3,13 @@ sprite the two moments between: lid1 the lid just off the box, lid2 half way up.
 good. The box never moves: from its rim down every frame is the closed chest, pixel for pixel.
 
   chest_open                             the strongbox of the dungeons and the woods
-  blanket_chest_open                     the painted chest, a folded blanket in it
+  blanket_chest_open                     the painted chest, a plain cloth in it
   long_chest_l_open + long_chest_r_open  the long chest, two cells, folded linen in it
   sea_chest_open                         the sea chest: nets, corks and two caps
 
 Standard library only."""
 from common import sprite_text
-from rooms import blanket_chest, ink, put, rect, rows_at
+from rooms import blanket_chest, chest_inside, ink, put, rect, rows_at
 from saltmere import sea_chest
 import topdown
 
@@ -52,8 +52,7 @@ def blanket(frame):
         rect(g, 1, 2, 14, 4, 'h'); rect(g, 1, 5, 14, 5, 'H'); rect(g, 1, 6, 14, 6, 'g')
         band = range(2, 7)
     else:
-        rect(g, 1, 3, 14, 8, 'K')
-        rect(g, 2, 5, 13, 6, 'C'); rect(g, 2, 7, 13, 7, 'c')           # the blanket
+        chest_inside(g, 4)
         rect(g, 1, 1, 14, 1, 'H'); rect(g, 1, 2, 14, 2, 'g'); rect(g, 1, 3, 14, 3, 'u')
         band = range(1, 3)
     for y in band:

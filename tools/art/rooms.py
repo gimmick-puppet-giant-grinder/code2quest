@@ -7,7 +7,7 @@ stone for the forge.
   furniture that opens (closed and _open, for loot in drawers and cupboards):
     dresser        16x24  a chest of drawers; open, the top drawer pulled out, a cloth and a purse in it
     sideboard      16x24  a low cupboard with plates on its rack; open, the doors wide, jars and bread
-    blanket_chest  16x16  a painted chest for a wall or a bed's foot; open, the lid up, a folded blanket
+    blanket_chest  16x16  a painted chest for a wall or a bed's foot; open, the lid up, a plain cloth inside
   the tavern       bar_taps (a counter piece with two brass taps), keg_rack, stool
   the Warmwell     bath_bench, bath_bench_side_l/_r_top over _bottom (in profile, two cells), wash_basin, cubbies
   benches          bench_side_l + bench_side_r: the wooden bench in profile, for the side of a table
@@ -147,10 +147,20 @@ def sideboard(open_=False):
     return ink(g)
 
 
+def chest_inside(g, top):
+    """What one sees over the rim of the painted chest from row `top` down: its dark boards, and at the
+    bottom an unbleached cloth, whatever it covers."""
+    rect(g, 1, top, 14, 8, 'K')
+    rect(g, 2, top, 13, 5, 'u')
+    for x in (5, 10):
+        rect(g, x, top, x, 5, 'K')                                    # the seams between the boards
+    rect(g, 2, 6, 13, 7, 'z'); rect(g, 3, 6, 8, 6, 'X'); put(g, 11, 6, 'X'); put(g, 9, 7, 'u')
+
+
 def blanket_chest(open_=False):
     """A painted chest seen from above at three quarters: its green lid deep, with two iron bands
-    across it, a short front with the lock and a painted flower. Open, we look down into it, at a
-    folded blanket, the lid standing up behind."""
+    across it, a short front with the lock and a painted flower. Open, we look down into its dark
+    wood, a plain cloth at the bottom, the lid standing up behind."""
     g = grid(16, 16)
     box(g, 1, 14, 3, 6, 7, top='h', front='G', side='g', lip='H')
     for x in range(1, 15):                                            # the iron band at the lid's edge
@@ -162,9 +172,7 @@ def blanket_chest(open_=False):
     if open_:
         rect(g, 1, 0, 14, 2, 'u')                                     # the lid raised behind: dark oak inside
         rect(g, 2, 1, 13, 1, 'U')
-        rect(g, 1, 3, 14, 8, 'K')                                     # the chest open, seen from above
-        rect(g, 2, 4, 13, 7, 'C')                                     # a folded blanket, cream
-        rect(g, 2, 6, 13, 6, 'c'); rect(g, 2, 7, 13, 7, 'c')
+        chest_inside(g, 3)
     return ink(g)
 
 
