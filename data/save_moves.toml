@@ -185,6 +185,12 @@ map = "warren_hall"
 from = [19, 2, 19, 2]
 to = [19, 3]
 
+# The warm pool fills a corner of the sea cave's last room.
+[[move]]
+map = "grotto"
+from = [25, 4, 25, 4]
+to = [25, 5]
+
 # Layout 9: the first maps redrawn for 0.1.3.2, on the site before the rest.
 
 # Twinda and Twondo's kitchen: the table and its chairs stand in the middle.
