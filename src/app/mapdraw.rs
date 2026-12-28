@@ -18,7 +18,6 @@ use crate::render::sprite::Frame;
 use crate::render::{Art, Canvas, DrawOpts, Look, Palette, Rgb, Sprite};
 use crate::ui::INK;
 use std::cell::{Cell, OnceCell};
-use std::collections::HashSet;
 
 pub const TILE: i32 = crate::field::TILE;
 /// A quarter of a cell: the ground is painted in squares this wide.
@@ -1631,7 +1630,7 @@ impl<'a> Painter<'a> {
                 }
             }
         }
-        self.building_shadows(win, cam_x, cam_y, &mut shade);
+        self.building_shadows(win, cam_x, cam_y, (width, height), &mut shade);
         self.scarp_shades(win, cam_x, cam_y, &mut shade);
         for (i, _) in mask.iter().enumerate().filter(|(_, m)| **m) {
             let (x, y) = ((i % c.width) as i32, (i / c.width) as i32);
@@ -1974,7 +1973,7 @@ impl<'a> Painter<'a> {
     /// Outdoors none of it lies under the sprite's own foot, column by column, not even where a
     /// part of the front stands nearer than the rest.
     /// In a village it does not fall on the ground just before another building's front either
-    /// (`LIT_FRONT`).
+    /// (`LIT_FRONT`). `size` is the canvas: nothing outside it is worked out.
     /// A shadow does not fall on water (tiles with `water`): the sea beside a tall lighthouse
     /// stays its own colour, by day and at night.
     fn building_shadows(
@@ -1982,6 +1981,7 @@ impl<'a> Painter<'a> {
         win: (i32, i32, i32, i32),
         cam_x: i32,
         cam_y: i32,
+        size: (usize, usize),
         shade: &mut impl FnMut(i32, i32),
     ) {
         if !self.kinds.iter().any(|k| k.def.wall_shadow) {
@@ -1989,9 +1989,14 @@ impl<'a> Painter<'a> {
         }
         let (x0, y0, x1, y1) = win;
         let (below, side) = self.reach();
+        let (width, height) = size;
+        let on_canvas = |x: i32, y: i32| -> Option<usize> {
+            let (x, y) = (usize::try_from(x).ok()?, usize::try_from(y).ok()?);
+            (x < width && y < height).then_some(y * width + x)
+        };
         let mut casters = Vec::new();
-        // The ground just before each building of a village, in canvas pixels.
-        let mut lit = HashSet::new();
+        // The ground just before each building of a village, a flag to a pixel of the canvas.
+        let mut lit = vec![false; width * height];
         for ty in (y0 - 1)..=(y1 + below) {
             for tx in (x0 - 1 - side)..=(x1 + side) {
                 let Some(idx) = self.tile(tx, ty) else {
@@ -2020,7 +2025,11 @@ impl<'a> Painter<'a> {
                     for (x, f) in foot.iter().enumerate() {
                         let Some(f) = f else { continue };
                         let ground = top + *f as i32 + 1;
-                        lit.extend((ground..ground + LIT_FRONT).map(|y| (left + x as i32, y)));
+                        for y in ground..ground + LIT_FRONT {
+                            if let Some(at) = on_canvas(left + x as i32, y) {
+                                lit[at] = true;
+                            }
+                        }
                     }
                 }
                 casters.push((sp, frame, left, top, foot));
@@ -2038,8 +2047,11 @@ impl<'a> Painter<'a> {
                         continue;
                     }
                     let (px, py) = (left + sx + x as i32, top + sy + y as i32);
+                    let Some(at) = on_canvas(px, py) else {
+                        continue;
+                    };
                     let cell = ((px + cam_x).div_euclid(TILE), (py + cam_y).div_euclid(TILE));
-                    if !lit.contains(&(px, py)) && !self.water(cell.0, cell.1) {
+                    if !lit[at] && !self.water(cell.0, cell.1) {
                         shade(px, py);
                     }
                 }
