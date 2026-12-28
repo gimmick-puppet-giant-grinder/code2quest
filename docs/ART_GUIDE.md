@@ -60,8 +60,9 @@ order and the pauses; each animal starts at its own point, so no two move in ste
 An animal whose tile has `moves` (the hen, the cat, the dog, the gull, the crow, the crab and the
 `sheep` in `wilds.sprite`) also needs `walk_down_0 walk_down_1`, `walk_up_*`, `walk_left_*` and
 `walk_right_*` (the crab, which scuttles, only left and right), `react_0` to `react_2` for when the
-hero comes up, and, if it `flies`, `fly_0 fly_1`. `cargo run -- --check` names any frame that is
-missing. `tools/art/walkers.py` draws them.
+hero comes up, and, if it `flies`, `fly_0` to `fly_3`: wings up, wings level, wings down, and the
+glide with the wings held out. A beat of the wings is 0, 1, 2, 1; between beats the bird rests on 3.
+`cargo run -- --check` asks for the walking frames, `react_*`, `fly_0` and `fly_1`. `tools/art/walkers.py` draws them.
 
 To see a biome, add `--biome ID` to any `c2q-art` command.
 
