@@ -743,6 +743,10 @@ def thornwick():
         'guard_cap': art('...GGGGG...', '..GhhGGGg..', '.GhGGGGGGg.', '.GhGGGGGGg.', '.GGGGYGGgg.', '.gggYLYggg.',
                          '.GGGGYGGgg.', '..222222222', '...22222222'),
         # keepsakes
+        # the pot Skarrow wears for a crown: its edge cut into points, a ring on each side, a dent
+        'golden_pot': art('..Y..L..Y..y..', '..YLuLWuYYuy..', '..YLLLWLYYyy..', '..YLLWWLYYyy..', 'YYYLLWLLYyyyYy',
+                          'Y.YLLWLLyuyy.y', 'YYYLLWLYuuyyYy', '..YLLLLLYyyy..', '..YLLLLYYyyu..', '...YYLLYYyy...',
+                          '....yyyyuu....'),
         'gullrak_feather': art('.........cB', '.......ccBB', '......cCBBb', '.....cCcBb.', '....cCcBBb.', '...cCcBBb..',
                                '...cCcBb...', '..cCBBb....', '..cBbb.....', '..5........', '.5.........'),
         'boingoar_thorn': art('SS..........', '.nSS........', '..nnS.......', '..knnS......', '...knnS.....', '...kUnnS....',
