@@ -312,8 +312,8 @@ blocked = "The entrance is flooded. There's no way through."
 at = [80, 148]
 to = "warren"
 pos = [14, 19]
-# Shut until Thornwick's trouble is over.
-when = ["flag:thornwick_done"]
+# Shut until the Keeper is beaten: the tracks of Skrimpa's pot lead here on the same day.
+when = ["flag:keeper_down"]
 blocked = "The entrance has caved in. There's no way through."
 
 [[warps]]
@@ -395,7 +395,7 @@ text = ["The old watchtower. Half the stairs are gone and reedjabs nest at the t
 # The board by the Warren. While the way in is caved in, it does not send anyone there.
 [[signs]]
 at = [81, 147]
-when = ["!flag:thornwick_done"]
+when = ["!flag:keeper_down"]
 scene = "warren_board"
 text = ["A board nailed to the post, the letters burned in with a hot iron:", "GOBLINS BELOW. THEIR KING KEEPS THE DEEP HALL AND HITS HARD. GO IN AFTER A GOOD REST, WITH HERBS. THROWN OUT? THE HILLS WILL GIVE YOU THE STRENGTH YOU LACK."]
 
