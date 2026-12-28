@@ -6,7 +6,7 @@ cut by the edges in the bottom corners. The foreground is part of the picture.
 
 Sprites bs_<name> in assets/sprites/ui/scenes.sprite, frame `base`:
   vale, night (the vale at night), hills, hills_night, marsh, marsh_night, pasture,
-  pasture_night, forest, ruins (the archive), warren, grotto (the shell grotto), and the boss arenas mudscrap_king,
+  pasture_night, forest, ruins (the archive), warren, grotto (the shell grotto), coast (the beach), and the boss arenas mudscrap_king,
   archive_warden, rootmother, greymane, weirmaw.
   howlgrima is the old mill on the river, the arena of its boss, by day.
 Light is warm from the top left; shadows are cold. Standard library only."""
@@ -1633,6 +1633,191 @@ def grotto():
     return overlay(g, f)
 
 
+COAST_SEA = 58            # the sea's horizon in the coast scene
+
+
+def sea_edge(x):
+    """The row where the waves reach on the beach, in long scallops."""
+    return 88 + 3.2 * math.sin(x / 31 + 0.6) + 2.0 * math.sin(x / 13 + 2) + (x - W / 2) * 0.016
+
+
+def sea_stack(g, cx, by, w, h, seed):
+    """A rock standing in the sea, seen side on: broad at the foot, its head cut slantwise, the left
+    side lit, seams across it, a dark wet band and foam where the water breaks on it."""
+    n = PNoise(64, 5, seed)
+    for y in range(by - h, by + 1):
+        k = (y - (by - h)) / h
+        half = w * (0.52 + 0.48 * k ** 1.4)
+        lean = (1 - k) * w * 0.22
+        x0, x1 = cx - half + lean + (n(3, y) - 0.5) * 3, cx + half + lean + (n(40, y) - 0.5) * 3
+        for x in range(int(x0), int(x1) + 1):
+            if not (0 <= x < W) or y < by - h + (x - x0) / max(1, x1 - x0) * h * 0.2:
+                continue
+            u = (x - x0) / max(1, x1 - x0)
+            v = 0.95 - u * 1.0 + (n(x, y * 2) - 0.5) * 0.7
+            c = ramp_pick(v, x, y, [0.2, 0.48, 0.82], '1234', 0.06)
+            if (y + int(n(x, 9) * 3)) % 6 == 0 and u > 0.12:
+                c = '1' if u > 0.55 else '2'                         # the seams of the bed
+            if y > by - 3:
+                c = 'm' if u > 0.35 else '1'
+            if x == int(x1) or (x == int(x0) and k > 0.75):
+                c = 'm'
+            g[y][x] = c
+    for x in range(int(cx - w * 1.35), int(cx + w * 1.35) + 1):       # the foam round its foot
+        if 0 <= x < W:
+            d = abs(x - cx) / (w * 1.35)
+            y = by + int(1.8 * math.sqrt(max(0, 1 - d * d)))
+            if speck(x // 2, y, seed + 3) < 0.82:
+                g[y][x] = 'W'
+            if speck(x // 3, y, seed + 4) < 0.4:
+                g[y + 1][x] = 'D'
+
+
+def marram(g, x, by, size, seed):
+    """A tuft of beach grass: thin blades bent by the wind from the sea."""
+    r = random.Random(seed)
+    shadow(g, x + size * 0.4, by, size * 0.8, max(1.2, size * 0.14))
+    for k in range(int(size * 1.3)):
+        x0, hgt, bend = x + r.uniform(-size * 0.35, size * 0.35), r.uniform(0.5, 1) * size, r.uniform(-0.1, 0.75)
+        key = r.choice('iIIjh')
+        for i in range(int(hgt)):
+            t = i / hgt
+            xx, yy = int(round(x0 + bend * hgt * t * t + (x0 - x) * t * 0.7)), by - i
+            if 0 <= xx < W and 0 <= yy < H:
+                g[yy][xx] = 'J' if t > 0.75 and key != 'i' else key
+
+
+def coast():
+    """The beach: the open sea with stacks standing in it, a headland far off, the surf running up
+    the wet sand, and dry sand with its ripples, trodden in the middle where the fight is. Shells,
+    a drift log and beach grass; near, two dark rocks with weed on them."""
+    g = grid(W, H, SKY)
+    noise = PNoise(W * 2, 40, 141)
+    fine = PNoise(W * 2, 9, 142)
+    head = lambda x: COAST_SEA - max(0.0, 15 * (1 - (x / 118) ** 2.2)) - noise(x, 0) * 3 * (x < 112)
+    for x in range(0, 116):                                          # the headland, grass over pale cliffs
+        top = int(head(x))
+        for y in range(top, COAST_SEA):
+            k = (y - top) / max(1, COAST_SEA - top)
+            g[y][x] = 'j' if y == top else 'I' if k < 0.36 + (fine(x, 3) - 0.5) * 0.4 else \
+                ramp_pick(0.75 - k * 0.4 + (fine(x * 1.4, y * 0.3) - 0.5) * 0.9, x, y, [0.35, 0.65], '4C5', 0.08)
+    for y in range(COAST_SEA, H):                                    # the sea, deep far off, green near the sand
+        for x in range(W):
+            e = sea_edge(x)
+            if y >= e:
+                continue
+            k = (y - COAST_SEA) / (e - COAST_SEA)
+            g[y][x] = ramp_pick(k + (noise(x, y * 5) - 0.5) * 0.3, x, y, [0.2, 0.55, 0.88], 'BAdD', 0.12)
+            if y == COAST_SEA:
+                g[y][x] = 'D' if speck(x // 3, y, 143) < 0.6 else 'C'
+    r = random.Random(144)
+    for _ in range(150):                                             # wavelets, longer the nearer they are
+        x, y = r.randrange(W), r.randrange(COAST_SEA + 2, 86)
+        k = (y - COAST_SEA) / 30
+        for i in range(int(2 + k * 11 * r.random())):
+            if x + i < W and y < sea_edge(x + i) - 4:
+                g[y][x + i] = 'W' if r.random() < 0.12 + k * 0.1 else 'D' if k > 0.35 else 'C'
+    for back, wide, hole in ((13, 1.2, 0.5), (6.5, 1.8, 0.3)):       # two rollers coming in
+        for x in range(W):
+            m = noise(x * 1.2 + back * 31, back) - hole
+            if m > 0:
+                y = int(sea_edge(x) * 0.999 - back + 1.3 * math.sin(x / 9 + back))
+                for i in range(1 + int(wide * min(1, m * 5))):
+                    g[y + i][x] = 'W'
+                g[y + 1 + int(wide * min(1, m * 5))][x] = 'd'
+    def bare(x, y):
+        wx, wz = world(x, y)
+        ex, ez = world(W / 2, 114)
+        return 1 - math.hypot((wx - ex) / 44, (wz - ez) / 28) + (bf.PN_EDGE(wx * 0.6 + 91, wz * 0.6) - 0.5) * 0.7
+    for x in range(W):                                               # the sand
+        e = sea_edge(x)
+        for y in range(int(math.ceil(e)), H):
+            d, t = y - e, depth(y)
+            wx, wz = world(x, y)
+            v = bf.PN_SOIL(wx, wz) * 0.6 + bf.PN_LUSH(wx, wz) * 0.4 - max(0.0, t - 0.5) * 0.55
+            c = ramp_pick(v, x, y, [0.12, 0.36, 0.6], 'zXZE', 0.07)
+            rip = math.sin(wz * 1.5 + bf.PN_EDGE(wx * 0.5, wz * 0.5) * 16)    # the ripples of the wind
+            if rip > 0.93 and t < 0.75 and bf.PN_LUSH(wx + 40, wz) > 0.5 and t > 0.12:
+                c = {'E': 'Z', 'Z': 'X', 'X': 'z', 'z': 'U'}[c]
+            b = bare(x, y)
+            if b > 0.12:                                             # trodden, darker, no ripples
+                c = ramp_pick(bf.PN_SOIL(wx, wz) - (b > 0.5) * 0.05, x, y, [0.36, 0.62], 'zXZ', 0.06)
+            elif b > 0 and bayer(x, y) < b / 0.12:
+                c = 'X'
+            wet = 10 + 3 * math.sin(x / 19)
+            if d < wet and b < 0.12:                                 # wet, holding the light of the sky
+                c = 'X' if bayer(x, y) < 1.3 - d / wet else c
+                if d < 5 and speck(x // 5, y, 145) < 0.3:
+                    c = 'x'
+            if d < 1.6:
+                c = 'W'
+            elif d < 2.8:
+                c = '5' if speck(x // 2, y, 146) < 0.5 else 'z'
+            g[y][x] = c
+    for x in range(W):                                               # the tide line: weed and broken shell
+        y = int(sea_edge(x + 40) + 14 + 2 * math.sin(x / 23))
+        if bare(x, y) < 0 and speck(x // 2, 5, 147) < 0.34:
+            g[y][x] = r.choice('uizW')
+    for cx, by, w, h, seed in ((292, 72, 9, 17, 151), (318, 76, 15, 31, 152), (344, 73, 7, 12, 153), (196, 66, 5, 7, 154)):
+        sea_stack(g, cx, by, w, h, seed)
+    for _ in range(330):                                             # grains and little stones
+        x, y = r.randrange(W), r.randrange(104, H - 4)
+        if g[y][x] in 'XZEz':
+            put(g, x, y, [r.choice('zXw')] if r.random() < 0.8 or depth(y) < 0.4 else ['wx', '.z'])
+    things = []
+    for x, by, rad, i in ((52, 112, 3.6, 1), (118, 150, 5, 0), (330, 156, 6, 2), (276, 98, 3, 0), (356, 116, 4, 1), (84, 176, 5.5, 2)):
+        things.append((by, lambda g, a=(x, by, rad, i): (
+            shadow(g, a[0] + a[2] * .5, a[1], a[2] * 1.4, 1.8),
+            wall_shell(g, a[0], a[1] - a[2] * .8, a[2], SHELL_KEYS[a[3]], 'whelk' if a[3] % 2 else 'fan'))))
+    things.append((132, lambda g: driftwood(g, 28, 134, 44)))
+    things.append((150, lambda g: stones(g, ((312, 126, 1), (322, 130, 0), (96, 104, 0), (258, 168, 0)))))
+    for x, by, size, seed in ((372, 104, 9, 161), (358, 106, 7, 162), (8, 106, 9, 163), (20, 110, 7, 164), (374, 138, 13, 165), (6, 150, 14, 166)):
+        things.append((by, lambda g, a=(x, by, size, seed): marram(g, *a)))
+    draw_sorted(g, things)
+    f = grid(W, H)
+    boulder_front(f, ((-6, 160, 44), (44, 184, 30), (18, 192, 26), (78, 203, 16)))
+    boulder_front(f, ((388, 156, 46), (344, 186, 26), (366, 194, 26), (322, 205, 14)))
+    for y in range(H - 60, H):                                       # weed and barnacles on the near rocks
+        for x in range(W):
+            if f[y][x] != '.':
+                if fine(x, y) > 0.6 and f[y - 1][x] != '.':
+                    f[y][x] = 'g' if speck(x, y, 171) < 0.55 else 'i' if f[y][x] in '21' else 'K'
+                elif speck(x, y, 172) < 0.03 and f[y][x] in '21':
+                    f[y][x] = '4'
+    return overlay(g, f)
+
+
+def boulder_front(g, items):
+    """Dark rocks close to the eye, cut by the picture's edge, back to front: (centre, top row, half
+    width). Rounded, lit on top and to the left, ink where one stands before another."""
+    lump = PNoise(512, 14, 191)
+    fine = PNoise(512, 5, 192)
+    for i, (cx, ty, hw) in enumerate(items):
+        for x in range(max(0, cx - hw), min(W, cx + hw + 1)):
+            u = (x - cx) / hw
+            top = H + 6 - (H + 6 - ty) * (1 - min(1, u * u)) ** 0.42 + (lump(x, i * 9 + ty) - 0.5) * 9
+            for y in range(max(0, int(top)), H):
+                d = y - top
+                v = 0.9 - d / 26 - u * 0.4 + (fine(x, y) - 0.5) * 0.5
+                g[y][x] = 'K' if d < 1 else ramp_pick(v, x, y, [0.12, 0.55, 0.95], 'Km12', 0.07)
+
+
+def driftwood(g, x0, by, n):
+    """A bleached trunk the sea has left: bent, grey, a broken branch up, half sunk in the sand."""
+    shadow(g, x0 + n * 0.55, by + 1, n * 0.55, 2.4)
+    for k in range(n):
+        y0 = by - 2 - int(2.5 * math.sin(k / n * 3.0))
+        thick = 5 - int(k / n * 3)
+        for j in range(thick):
+            c = '5' if j == 0 else '4' if j < thick - 2 else '3' if j < thick - 1 else '1'
+            if 0 < j < thick - 1 and speck((x0 + k) // 4, j, 181) < 0.25:
+                c = '2'
+            g[y0 - thick + j + 1][x0 + k] = c
+    for i in range(9):
+        x, y = x0 + int(n * 0.62) + i // 2, by - 6 - i
+        g[y][x] = '5'; g[y][x + 1] = '3' if i < 7 else '.' if g[y][x + 1] == '.' else g[y][x + 1]
+
+
 def vale():
     return overlay(bf.ground(), bf.front(0))
 
@@ -1691,6 +1876,7 @@ SCENES = {
     'ruins': archive,
     'warren': warren,
     'grotto': grotto,
+    'coast': with_sky(coast, soft=True),
     'mudscrap_king': lambda: warren(king=True),
     'archive_warden': lambda: archive(warden=True),
     'rootmother': rootmother,
