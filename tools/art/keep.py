@@ -865,13 +865,15 @@ def keep_cot():
     foot, its end hanging unevenly over the foot rail. 16x32: keep_cot_head is the north
     cell, keep_cot the south one."""
     g = grid(16, 32)
-    for y in range(4, 30):                                              # the side rails
+    top = 4                                                             # low, and never over a sleeper's head
+    for y in range(top + 1, 30):                                        # the side rails
         put(g, 1, y, 'U'); put(g, 14, y, 'u')
-    rect(g, 1, 3, 14, 3, 'U'); rect(g, 1, 3, 2, 3, 'n')                 # the head rail, a single low board
-    for y in range(4, 13):                                              # the canvas, at the head
+    rect(g, 1, top, 14, top, 'U'); rect(g, 1, top, 2, top, 'n')         # the head: a single low board
+    rect(g, 1, top + 1, 14, top + 1, 'm')                               # its shadow, dark against the pillow
+    for y in range(top + 2, 13):                                        # the canvas, at the head
         for x in range(2, 14):
             g[y][x] = 'x'
-    rows_at(g, 3, 5, ['.WWWWWWWW.', 'WWWWwWWWWw', 'WWwWWWWWwx', '.xwwwwwwx.'])  # the pillow, dented
+    rows_at(g, 2, top + 2, ['x5WWWWWWWW5x', 'WWWWWWWWWWWW', 'WWWWWWWWWWW5', 'x5555555555x'])  # the pillow, across the bed
     for x in range(2, 14):
         g[12][x] = 'X'                                                  # the canvas's fold
     for dy, r in enumerate(SHEET):
