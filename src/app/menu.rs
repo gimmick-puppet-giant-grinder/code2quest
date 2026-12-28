@@ -1126,12 +1126,13 @@ impl Menu {
             );
             mark_down(app, buf, (band.x + 5, y), c, bg);
             // Only what raises them has anything to add up.
-            if !c.alive() && !(here && gain > 0) {
+            let adds = here && gain > 0;
+            if !c.alive() && !adds {
                 buf.set_string(band.x + 5, y + 1, in_the_coffin(), on(DIM, bg));
                 y += 3;
                 continue;
             }
-            if here && gain > 0 {
+            if adds {
                 let g = format!("+{gain}");
                 buf.set_string(band.right() - 1 - g.len() as u16, y, &g, on(GREEN, bg));
             }
@@ -1156,7 +1157,6 @@ impl Menu {
     /// The party as tabs along the top of the page, a portrait and the name and class on
     /// each, the shown member lit. Returns the page under them.
     fn party_tabs(&self, app: &App, buf: &mut Buffer, area: Rect) -> Rect {
-        let content = &app.ctx.content;
         let s = app.session.as_ref().unwrap();
         let mut x = area.x;
         for (k, c) in s.g.party.iter().enumerate() {
@@ -1732,7 +1732,6 @@ impl Menu {
 
     fn draw_formation(&self, app: &App, buf: &mut Buffer, area: Rect) {
         let t = &app.ctx.theme;
-        let content = &app.ctx.content;
         let s = app.session.as_ref().unwrap();
         let order = formation_order(&s.g);
         let rows: Vec<(String, String, bool)> = order
