@@ -11,10 +11,10 @@ exit = { at = [0, 0], to = "reedholm", pos = [14, 34] }
 
 grid = '''
 ##########
-##o#&#w#o#
-#k.....B.#
-#k.....b.#
-#..hN..d.#
+#lo#&#w#o#
+#....d.B.#
+#......b.#
+#..hN....#
 #...M....#
 #0.....r.#
 ####_#####
@@ -32,7 +32,7 @@ grid = '''
 "b" = "bed"
 "d" = "dresser_low"
 "h" = "chair_side_r"
-"k" = "bookshelf"
+"l" = "shelf_books"
 "o" = "window_lake_pots"
 "r" = "net_rack"
 "w" = "wall_painting"
@@ -53,13 +53,9 @@ at = [4, 1]
 text = ["Out for a good while. In the pot is something that used to be soup."]
 
 [[signs]]
-at = [1, 2]
+at = [1, 1]
 text = ["Notebooks on the lake, one for each year. The last one stops at the night of the green light."]
 
 [[signs]]
-at = [1, 3]
-text = ["Notebooks on the lake, one for each year. The last one stops at the night of the green light."]
-
-[[signs]]
-at = [7, 4]
+at = [5, 2]
 text = ["Three spare keys. Two of them say 'A' and 'B'. The third says 'the other one'."]

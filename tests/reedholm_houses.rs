@@ -226,7 +226,7 @@ fn everything_written_in_the_three_houses_can_be_read() {
             count += 1;
         }
     }
-    assert_eq!(count, 9);
+    assert_eq!(count, 8);
 }
 
 #[test]
