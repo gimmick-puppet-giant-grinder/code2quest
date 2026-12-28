@@ -18,13 +18,14 @@ What changed in each version, as a player sees it.
 - **Thornwick's rooms.** Windows and chimneys are drawn anew, four homes have colours of their own, and the empty house has a wall between the kitchen and the bedroom.
 - **What blocks the way.** Indoors, what stops you now shows it. You can walk over the small stools, and read a table over its chair.
 - **Hidden on the Coast.** Two things you could see and not take can be taken now.
-- **When someone falls.** Whoever is left at 0 HP after a battle no longer walks beside you: a coffin follows the party until they are raised. If everyone falls, you wake where you last rested.
+- **When someone falls.** Whoever is left at 0 HP after a battle no longer walks beside you: a coffin follows the party until they are raised. The Kindling Feather, which raises them, costs much less. If everyone falls, you wake where you last rested.
 - **Rest on the road.** Wayside shrines open when you ask, from any side, and there is a second one by the east bridge.
-- **The road to Reedholm.** It has its own creatures now, and the first meadows have three new ones: Crabboot, Snorehay and Toadbrella.
+- **More battles.** Creatures come out more often in the first meadows, in Thornwick's fields and on the Vale, and the first ones are worth more experience. Three are new: Crabboot, Snorehay and Toadbrella.
+- **The road to Reedholm.** It has its own creatures now.
 - **Battles.** Each one is set in the place and at the hour where it starts, on the beach too, and fills every window without repeating its edges. The turn order shows everyone once, and descriptions are read whole.
 - **Quests.** Main and side quests differ everywhere by colour, sign and word.
 - **The bag.** Nothing is used up before you choose "Use", and what is no help at that moment says why. Shells that look alike share one row and are listened to in turn.
-- **New things to find and buy.** Twenty-one new items in Thornwick's shops, among the first creatures and in a few crates and barrels.
+- **New things to find and buy.** Twenty-one new items in Thornwick's shops, among the first creatures, and in a few chests, crates and barrels.
 - **Chests.** Chests lift their lids, and the ones that stay shut say why.
 - **Thornwick.** You can enter it from every side on the Vale. The wolves of the old mill are there to be seen before the fight. Aldren's house has its study upstairs.
 - **The seven days.** They are named after seven sisters now, and the school has a poster of them.

@@ -507,6 +507,11 @@ name = "The Drownway"
 encounters = "east_road"
 area = [[166, 88, 212, 99], [205, 90, 222, 99], [218, 66, 236, 99]]
 
+# West of the pond on the road to the Hollow no sea is seen from the sand.
+[[sand_scenes]]
+backdrop = "bs_forest"
+area = [[132, 144, 134, 150], [135, 143, 135, 143]]
+
 # The story's places. The mill: Howlgrima and her pack, near it, until they are beaten.
 # A save made in the middle of this scene, or of "leaving", keeps the game from before.
 [[triggers]]

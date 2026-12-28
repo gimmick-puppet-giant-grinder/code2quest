@@ -2034,13 +2034,14 @@ fn night_scene(day: &str) -> String {
     }
 }
 
-/// The scene of the ground at `at` outdoors, whatever the zone: a wood or a beach. None on any
-/// other ground, where the zone's holds, and under a roof.
-fn underfoot(
-    content: &crate::content::Content,
+/// The scene of the ground at `at` outdoors, whatever the zone: a wood or a beach, or what the
+/// map says of sand that is no beach. None on any other ground, where the zone's holds, and
+/// under a roof.
+fn underfoot<'c>(
+    content: &'c crate::content::Content,
     field: &crate::field::Field,
     at: (i32, i32),
-) -> Option<&'static str> {
+) -> Option<&'c str> {
     if !field.open_sky() {
         return None;
     }
@@ -2051,7 +2052,7 @@ fn underfoot(
     if ground.forest.is_some() || ground.id == "forest_floor" {
         Some("bs_forest")
     } else if ground.id == "sand" || ground.id.starts_with("sand_") || ground.id == "dune_grass" {
-        Some("bs_coast")
+        Some(field.sand_scene(content, at.0, at.1).unwrap_or("bs_coast"))
     } else {
         None
     }
@@ -2911,6 +2912,57 @@ mod tests {
                     &map_look.scene.colors
                 };
                 assert_eq!(&b.look.scene.colors, colours, "{told}");
+            }
+        }
+    }
+
+    #[test]
+    fn sand_with_no_sea_in_sight_has_the_scene_of_the_wood() {
+        // West of the pond on the road to the Hollow.
+        let rows = [
+            (143, 135..=135),
+            (144, 134..=134),
+            (145, 133..=134),
+            (146, 133..=134),
+            (147, 132..=134),
+            (148, 132..=134),
+            (149, 133..=134),
+            (150, 134..=134),
+        ];
+        let inland: Vec<(i32, i32)> = (rows.into_iter())
+            .flat_map(|(y, xs)| xs.map(move |x| (x, y)))
+            .collect();
+        assert_eq!(inland.len(), 15);
+        let (mut app, _) = battle(&["gnawer"], 12);
+        // The same maps, saying nothing of their sand.
+        let mut plain = app.ctx.content.clone();
+        for m in plain.maps.values_mut() {
+            m.def.sand_scenes.clear();
+        }
+        for (map, want) in [("vale", &inland[..]), ("coast", &[][..])] {
+            app.warp(map, 5, 5);
+            let f = &app.session.as_ref().unwrap().field;
+            let (mut changed, mut beach) = (Vec::new(), 0);
+            for (x, y) in (0..f.height).flat_map(|y| (0..f.width).map(move |x| (x, y))) {
+                let before = underfoot(&plain, f, (x, y));
+                let now = underfoot(&app.ctx.content, f, (x, y));
+                if now == before {
+                    beach += usize::from(now == Some("bs_coast"));
+                } else {
+                    assert_eq!((before, now), (Some("bs_coast"), Some("bs_forest")));
+                    changed.push((x, y));
+                }
+            }
+            assert_eq!(changed, want, "{map}");
+            assert!(beach > 0, "{map}: the rest of the sand is a beach");
+        }
+        for (x, y) in inland {
+            for (hour, light) in [(12, Hour::Day), (0, Hour::Night)] {
+                app.warp("vale", x, y);
+                app.session.as_mut().unwrap().g.time = GameTime((24 + hour) * 60);
+                let b = BattleUi::new(&mut app, &["gnawer".into()], None, None).unwrap();
+                assert_eq!(b.backdrop(), "bs_forest", "({x}, {y}) at {hour}:00");
+                assert_eq!(b.sky().from, light);
             }
         }
     }

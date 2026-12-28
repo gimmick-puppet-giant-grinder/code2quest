@@ -1429,6 +1429,16 @@ impl Field {
         }
     }
 
+    /// The scene of a battle on the sand at a tile where it is no beach, on a drawn map.
+    pub fn sand_scene<'c>(&self, content: &'c Content, x: i32, y: i32) -> Option<&'c str> {
+        if self.floor.is_some() {
+            return None;
+        }
+        let scenes = &content.map(&self.map_id).def.sand_scenes;
+        let here = scenes.iter().find(|s| s.contains(x, y))?;
+        Some(&here.backdrop)
+    }
+
     /// The encounter table at a tile: its zone's, or the map's.
     pub fn table<'c>(&self, content: &'c Content, x: i32, y: i32) -> Option<&'c EncounterTable> {
         let id = match self.zone(content, x, y) {

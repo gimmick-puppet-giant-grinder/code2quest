@@ -266,6 +266,30 @@ area = []
 }
 
 #[test]
+fn the_scenes_of_the_sand_are_checked() {
+    let bad = r#"
+
+[[sand_scenes]]
+backdrop = "bs_nowhere"
+area = [[0, 0, 3, 3]]
+
+[[sand_scenes]]
+backdrop = "bs_forest"
+area = [[250, 186, 256, 191]]
+"#;
+    let (_, c) = load(bad);
+    let errs = c.unwrap_err();
+    assert_eq!(
+        errs,
+        [
+            "map vale: sand scene bs_nowhere: no such backdrop sprite",
+            "map vale: sand scene bs_forest: [250, 186, 256, 191] is not a rectangle inside \
+             the map, top-left corner first",
+        ]
+    );
+}
+
+#[test]
 fn a_zone_name_can_be_translated() {
     let a = files(&[
         ("data/maps/vale.toml", zones((1, 1))),
