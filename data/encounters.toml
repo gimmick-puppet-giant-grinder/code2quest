@@ -179,6 +179,7 @@ groups = [
 id = "east_road"
 steps = 16
 backdrop = "bs_vale"
+moves_by_weight = ["stiltwader"]
 groups = [
   { enemies = ["stiltwader"], weight = 3 },
   { enemies = ["stiltwader", "copperbeak"], weight = 2 },
