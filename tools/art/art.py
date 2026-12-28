@@ -59,6 +59,7 @@ import terrain
 import thornwick
 import trades
 import wilds
+import wolves
 import yard
 
 GROUPS = {'terrain': terrain, 'objects': objects, 'people': people, 'monsters': monsters, 'bosses': bosses,
@@ -66,7 +67,7 @@ GROUPS = {'terrain': terrain, 'objects': objects, 'people': people, 'monsters': 
           'banners': banners, 'scenes': scenes, 'bridges': bridges, 'buildings': buildings, 'houses': houses,
           'saltmere': saltmere, 'shed': shed, 'scarps': scarps, 'vale': vale, 'coast': coast, 'story': story,
           'rooms': rooms, 'emotes': emotes, 'hiding': hiding, 'rare': rare,
-          'beasts': beasts, 'foes': foes, 'nomads': nomads, 'reedholm': reedholm, 'keep': keep, 'bushes': bushes, 'canals': canals,
+          'beasts': beasts, 'foes': foes, 'nomads': nomads, 'wolves': wolves, 'reedholm': reedholm, 'keep': keep, 'bushes': bushes, 'canals': canals,
           'homes': homes, 'grotto': grotto, 'lair': lair, 'ebb': ebb,
           'trades': trades, 'parlour': parlour, 'village': village, 'yard': yard, 'school': school, 'barn': barn, 'tavern': tavern}
 

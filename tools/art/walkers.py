@@ -10,7 +10,7 @@ after the poses they keep on the spot (f0..) and asleep (n0..):
   react_0 react_1 react_2   the hen flaps, the cat sits and swishes its tail, the dog jumps,
                             the gull and the crow take off, the crab raises its claws, the
                             sheep starts as it bleats
-  fly_0 fly_1               the gull and the crow in the air, wings up and down
+  fly_0 .. fly_3            the gull and the crow in the air: wings up, level, down, and gliding
 
 16x16 like the rest of animals.sprite, outlined in line ink (m). Each side view is drawn
 once and turned for the other side. Standard library only."""
@@ -289,29 +289,90 @@ GULL_BACK = [
 ]
 GULL_UP_0 = GULL_BACK + [".....mY..mY.....", "....mYY..mYY...."]
 GULL_UP_1 = bob(GULL_BACK, ["......mY.mY.....", ".....mYY.mYY...."])
-GULL_FLY = [                                    # facing east, wings up, wings down
-    lift([E, E, E, E, E, E,
-          "..m.....mmm.....",
-          ".mlm...mWWWm....",
-          ".mllm..mWmWYYm..",
-          "..mllmmmWWWmm...",
-          "...ml44WWWWm....",
-          "....m4WWWW4m....",
-          "...mmmWWW4m.....",
-          "....mmm44m......",
-          E, E], 3),
-    lift([E, E, E, E, E, E,
-          "........mmm.....",
-          ".......mWWWm....",
-          ".......mWmWYYm..",
-          "...mmmmmWWWmm...",
-          "..m4WWWWWWWm....",
-          ".mWWWWWW4mm.....",
-          "..mmll4lm.......",
-          "....mllm........",
-          "....mlm.........",
-          E], 3),
+# In the air, facing east: wings up, level, down, and held out for a glide. `e` is the eye. A beat
+# is up, level, down, level; the crow takes the same drawing in its own colours, facing west.
+FLYING = [
+    [
+     E,
+     "...mm...........",
+     "...mlm..........",
+     "...mllm.........",
+     "....mllm..mmm...",
+     "....m4llmmWWWm..",
+     ".....m4llWWeWYYm",
+     "..mmmm4lWWWWmm..",
+     ".m44WWWWWWWm....",
+     "..mmWWWWW4m.....",
+     "....mmmmmm......",
+     E,
+     E,
+     E,
+     E,
+     E,
+    ],
+    [
+     E,
+     E,
+     E,
+     E,
+     E,
+     "..........mmm...",
+     ".........mWWWm..",
+     "..mmmmmmmWWeWYYm",
+     ".mlllllllWWWmm..",
+     "..mm44llWWWm....",
+     "...mmWWWW4m.....",
+     "....mmmmmm......",
+     E,
+     E,
+     E,
+     E,
+    ],
+    [
+     E,
+     E,
+     E,
+     E,
+     E,
+     "..........mmm...",
+     ".........mWWWm..",
+     "..mmmmmmmWWeWYYm",
+     ".m44WWWWWWWWmm..",
+     "..mmWl4lWWWm....",
+     "....mll4l4m.....",
+     "....mlllmm......",
+     "...mlllm........",
+     "...mllm.........",
+     "...mmm..........",
+     E,
+    ],
+    [
+     E,
+     E,
+     E,
+     E,
+     "mm........mmm...",
+     "mlmmm....mWWWm..",
+     ".mlllmmmmWWeWYYm",
+     "..mmllllllWWmm..",
+     ".mm4444llWWm....",
+     "m44WWWWWW4m.....",
+     ".mmmmmmmmm......",
+     E,
+     E,
+     E,
+     E,
+     E,
+    ],
 ]
+
+
+def flying(eye, keys):
+    """FLYING with the bird's own eye and colours."""
+    return [[''.join(eye if c == 'e' else keys.get(c, c) for c in r) for r in rows] for rows in FLYING]
+
+
+GULL_FLY = flying('m', {})
 GULL_WINGS_UP = [                               # standing, wings up, about to go
     E, E, E, E, E, E,
     "..m.....mmm.....",
@@ -325,7 +386,7 @@ GULL_WINGS_UP = [                               # standing, wings up, about to g
     ".......mYm......",
     "......mYYm......",
 ]
-GULL_TAKEOFF = [GULL_WINGS_UP, GULL_FLY[0], GULL_FLY[1]]
+GULL_TAKEOFF = [GULL_WINGS_UP, GULL_FLY[0], GULL_FLY[2]]
 
 
 # ---- the crow: black, a grey beak, hops ------------------------------------------------------
@@ -371,31 +432,8 @@ CROW_BACK = [
 ]
 CROW_UP_0 = CROW_BACK + [".....mm11mm.....", "......m22m......"]
 CROW_UP_1 = lift(CROW_BACK + [".....mm11mm.....", E], 2)
-CROW_FLY = [                                    # facing west, wings up, wings down
-    lift([E, E, E, E, E,
-          "..........mm....",
-          ".....mmm.m1lm...",
-          "....m1111m1lm...",
-          "..mm14111m1m....",
-          ".m33m11111mm....",
-          "..mmm111111lmm..",
-          "....m1111111llm.",
-          ".....m11111llm..",
-          "......mm1mmmmm..",
-          E, E], 2),
-    lift([E, E, E, E, E, E,
-          ".....mmm........",
-          "....m1111m......",
-          "..mm14111m......",
-          ".m33m11111mm....",
-          "..mmm111111lmm..",
-          "....m1111111llm.",
-          "....mm11lmmmmm..",
-          "....m1lm........",
-          ".....mm.........",
-          E], 2),
-]
-CROW_REACT = [CROW_LEFT_1, CROW_FLY[0], CROW_FLY[1]]
+CROW_FLY = [mirror(rows) for rows in flying('4', {'W': '1', '4': '1', 'Y': '3'})]
+CROW_REACT = [CROW_LEFT_1, CROW_FLY[0], CROW_FLY[2]]
 
 
 # ---- the crab: red, sideways only -----------------------------------------------------------
