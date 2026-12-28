@@ -60,7 +60,7 @@ id = "reedholm_armoury"
 name = "The Keep Armoury"
 keeper = "halvard"
 greeting = "The king's guard is armed from these racks. Choose well, and quietly."
-items = ["reedguard_blade", "boatwright_axe", "heron_spear", "keep_maul", "stillwater_staff", "gutting_knife", "reed_longbow", "tideiron_knuckles", "lakeguard_mail", "eelskin_coat", "mistweave_robe", "lakeguard_helm", "keep_shield"]
+items = ["reedguard_blade", "boatwright_axe", "heron_spear", "keep_maul", "stillwater_staff", "gutting_knife", "reed_longbow", "tideiron_knuckles", "militia_saber", "ice_axe", "thorn_spear", "flanged_mace", "rune_rod", "yew_bow", "iron_knuckles", "lakeguard_mail", "eelskin_coat", "mistweave_robe", "lakeguard_helm", "keep_shield"]
 
 [[shop]]
 id = "reedholm_boatwright"

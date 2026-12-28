@@ -424,6 +424,7 @@ say = [["Porto la gente in giro per il lago, quando c'è gente. All'isola no, pe
 id = "nib"
 name = "Nib"
 species = "Umano"
+schedule = [{ activity = "dorme" }]
 occupation = "Bambino della città"
 knows = ["Tutti i bambini di Reedholm conoscono la canzone del molo addormentato."]
 
@@ -436,6 +437,9 @@ say = [
   ],
 ]
 
+[npc.nodes.song_mira]
+say = [["Mio fratello ne sa di peggiori."]]
+
 [npc.nodes.flooded]
 say = [["La piazza è diventata un lago! Ree ci è caduta dentro. Apposta."]]
 
@@ -443,6 +447,7 @@ say = [["La piazza è diventata un lago! Ree ci è caduta dentro. Apposta."]]
 id = "ree"
 name = "Ree"
 species = "Umana"
+schedule = [{ activity = "dorme" }]
 occupation = "Bambina della città"
 knows = ["Suo nonno dice che il molo sotto il lago si sveglia quando l'acqua scende."]
 
@@ -459,6 +464,7 @@ say = [["Il molo si è svegliato! L'avevo detto a Nib. Non c'entravano niente le
 id = "aldous"
 name = "Vecchio Aldous"
 species = "Umano"
+schedule = [{ activity = "dorme" }]
 occupation = "L'uomo più vecchio di Reedholm"
 knows = ["Dove ora c'è il lago sorgeva un villaggio, prima che una piena di primavera se lo portasse via."]
 
