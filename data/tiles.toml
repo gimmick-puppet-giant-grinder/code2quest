@@ -3158,7 +3158,7 @@ shadow = false
 [[tile]]
 id = "glint"
 sprite = "glint"
-walk = false
+walk = true
 encounter = 0.0
 glyph = "*"
 color = "gold"
@@ -3168,7 +3168,7 @@ shadow = false
 [[tile]]
 id = "glint_faint"
 sprite = "glint_faint"
-walk = false
+walk = true
 encounter = 0.0
 glyph = "*"
 color = "bronze"

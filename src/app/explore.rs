@@ -488,7 +488,7 @@ fn read_sign(app: &mut App, sign: &crate::content::Sign) {
 }
 
 /// Break a crate or barrel: it says so, gives what it held (or says it held nothing, or
-/// plays its scene instead) and is gone from the map for good.
+/// plays its scene instead) and only its pieces are left, for good.
 fn break_open(app: &mut App, chest: &crate::field::FieldChest) {
     let content = &app.ctx.content;
     let s = app.session.as_mut().unwrap();
@@ -512,6 +512,7 @@ fn break_open(app: &mut App, chest: &crate::field::FieldChest) {
         s.g.open_chest(&chest.id, chest.item.as_deref(), chest.gold, content)
             .unwrap_or_default();
     s.field.chests.retain(|c| c.id != chest.id);
+    s.field.pieces.extend(chest.breaks.map(|b| (chest.at, b)));
     s.g.update_quests(content);
     lines.extend(s.take_notes());
     reqs.extend(chest.scene.clone().map(crate::game::Request::Scene));
@@ -523,7 +524,56 @@ pub fn trigger_flag(map: &str, id: &str) -> String {
     format!("trigger:{map}:{id}")
 }
 
-/// Confirm on the map: whatever is in front of the party.
+/// The sign or the chest at a cell, if there is one: read it, or open it.
+fn read_or_open(app: &mut App, at: (i32, i32)) -> bool {
+    let content = &app.ctx.content;
+    let s = app.session.as_mut().unwrap();
+    // Signs. The cell an animal started from says nothing once it has walked off: its sign
+    // went with it. Nor do the pieces of what was broken.
+    let map = content.map(&s.field.map_id);
+    let broken = s.field.pieces.iter().any(|(cell, _)| *cell == at);
+    if let Some(sign) = (map.def.signs.iter())
+        .find(|x| x.at == at && !broken)
+        .cloned()
+    {
+        if !s.field.animals.iter().any(|a| a.start == at) {
+            read_sign(app, &sign);
+        }
+        return true;
+    }
+
+    // Chests. Once found, a hidden one is just what it was hidden in.
+    if let Some(chest) = s
+        .field
+        .chest_at(at.0, at.1)
+        .filter(|c| !(c.hidden && s.g.chests.contains(&c.id)))
+        .cloned()
+    {
+        if s.g.chests.contains(&chest.id) {
+            app.show_lines(vec![tr("The chest is empty.").into()]);
+            return true;
+        }
+        let mut lines = Vec::new();
+        // What glinted was seen already: only what it was is shown.
+        if !chest.hidden {
+            lines.push(Note::Line(tr("You open the chest.").into()));
+        }
+        if chest.item.is_none() && chest.gold == 0 {
+            lines.push(Note::Line(tr("It's empty.").into()));
+        }
+        let reqs =
+            s.g.open_chest(&chest.id, chest.item.as_deref(), chest.gold, content)
+                .unwrap_or_default();
+        s.g.update_quests(content);
+        lines.extend(s.take_notes());
+        app.run_requests(reqs);
+        app.show_notes(lines);
+        return true;
+    }
+    false
+}
+
+/// Confirm on the map: whatever is in front of the party, else what glints under the hero.
 fn interact(app: &mut App) {
     let content = &app.ctx.content;
     let s = app.session.as_mut().unwrap();
@@ -582,44 +632,11 @@ fn interact(app: &mut App) {
         return;
     }
 
-    // Signs. The cell an animal started from says nothing once it has walked off: its sign
-    // went with it.
-    let map = content.map(&s.field.map_id);
-    if let Some(sign) = map.def.signs.iter().find(|x| x.at == (fx, fy)).cloned() {
-        if !s.field.animals.iter().any(|a| a.start == (fx, fy)) {
-            read_sign(app, &sign);
-        }
+    if read_or_open(app, (fx, fy)) {
         return;
     }
-
-    // Chests. Once found, a hidden one is just what it was hidden in.
-    if let Some(chest) = s
-        .field
-        .chest_at(fx, fy)
-        .filter(|c| !(c.hidden && s.g.chests.contains(&c.id)))
-        .cloned()
-    {
-        if s.g.chests.contains(&chest.id) {
-            app.show_lines(vec![tr("The chest is empty.").into()]);
-            return;
-        }
-        let mut lines = Vec::new();
-        // What glinted was seen already: only what it was is shown.
-        if !chest.hidden {
-            lines.push(Note::Line(tr("You open the chest.").into()));
-        }
-        if chest.item.is_none() && chest.gold == 0 {
-            lines.push(Note::Line(tr("It's empty.").into()));
-        }
-        let reqs =
-            s.g.open_chest(&chest.id, chest.item.as_deref(), chest.gold, content)
-                .unwrap_or_default();
-        s.g.update_quests(content);
-        lines.extend(s.take_notes());
-        app.run_requests(reqs);
-        app.show_notes(lines);
-        return;
-    }
+    let content = &app.ctx.content;
+    let s = app.session.as_mut().unwrap();
 
     // A lever: pulled, it sets its flag; pushed back, it clears it.
     if let Some(lever) = s.field.lever_at(content, fx, fy) {
@@ -697,5 +714,12 @@ fn interact(app: &mut App) {
         .and_then(|t| content.examine.get(&content.tile(t).id))
     {
         app.show_lines(lines.clone());
+        return;
+    }
+
+    // Nothing in front: what glints under the hero is picked up from where they stand.
+    let under = (s.g.x, s.g.y);
+    if s.field.glints(under, &s.g, content) {
+        read_or_open(app, under);
     }
 }

@@ -229,15 +229,22 @@ pub struct FieldChest {
     pub scene: Option<String>,
 }
 
-/// The looks that only mark something lying on the ground: gone once it is taken.
-const GLINTS: [&str; 2] = ["glint", "glint_faint"];
+/// The tiles that mark something small on the ground: gone once it is taken.
+fn is_glint(tile: &str) -> bool {
+    matches!(tile, "glint" | "glint_faint")
+}
 
 impl FieldChest {
-    /// Whether it is drawn, and so stands in the way. A hidden one without a look never is:
-    /// what it is hidden in stays as it was. A glint is until it is taken, the rest always.
+    /// Something lying on the ground, walked over and picked up from beside it or from on top.
+    fn glint(&self) -> bool {
+        self.look.as_deref().is_some_and(is_glint)
+    }
+
+    /// Whether it is drawn. A hidden one without a look never is: what it is hidden in stays
+    /// as it was. A glint is until it is taken, the rest always.
     pub fn shown(&self, opened: bool) -> bool {
-        match self.look.as_deref() {
-            Some(look) => !(opened && self.look_open.is_none() && GLINTS.contains(&look)),
+        match self.look {
+            Some(_) => !(opened && self.look_open.is_none() && self.glint()),
             None => !self.hidden,
         }
     }
@@ -262,6 +269,8 @@ pub struct Field {
     pub npcs: Vec<NpcInst>,
     pub animals: Vec<Animal>,
     pub chests: Vec<FieldChest>,
+    /// Where a crate or barrel was broken: its pieces, walked over.
+    pub pieces: Vec<((i32, i32), crate::content::Breaks)>,
     pub floor: Option<Floor>,
     pub encounters: Option<String>,
     pub dark: bool,
@@ -333,6 +342,7 @@ impl Field {
             npcs: Vec::new(),
             animals: Vec::new(),
             chests: Vec::new(),
+            pieces: Vec::new(),
             floor,
             encounters: m.def.encounters.clone(),
             dark: m.def.dark,
@@ -698,11 +708,15 @@ impl Field {
             }
         }
         self.npcs = npcs;
+        self.pieces = (m.def.chests.iter())
+            .filter(|c| g.chests.contains(&c.id))
+            .filter_map(|c| c.breaks.map(|b| (c.at, b)))
+            .collect();
         let mut chests: Vec<FieldChest> = m
             .def
             .chests
             .iter()
-            // A crate or barrel once broken is gone, and a chest whose conditions fail is
+            // A crate or barrel once broken is only pieces, and a chest whose conditions fail is
             // not there.
             .filter(|c| c.breaks.is_none() || !g.chests.contains(&c.id))
             .filter(|c| g.check_all(&c.when, content))
@@ -1221,12 +1235,21 @@ impl Field {
         (at.0 >= 0 && at.1 >= 0 && at.0 < self.width && at.1 < self.height).then(|| self.index(at))
     }
 
-    /// Nobody and no visible chest stands at (`x`, `y`).
+    /// Whether something small catches the light at a cell, lying there to be picked up: on the
+    /// map itself, or as the look of a chest not yet found.
+    pub fn glints(&self, at: (i32, i32), g: &GameState, content: &Content) -> bool {
+        let tile = self.tile(at.0, at.1);
+        let chest = self.chest_at(at.0, at.1);
+        tile.is_some_and(|t| is_glint(&content.tile(t).id))
+            || chest.is_some_and(|c| c.glint() && !g.chests.contains(&c.id))
+    }
+
+    /// Nobody and no visible chest stands at (`x`, `y`). A glint is no obstacle.
     fn free(&self, x: i32, y: i32, g: &GameState) -> bool {
         self.npc_at(x, y).is_none()
             && self
                 .chest_at(x, y)
-                .is_none_or(|c| !c.shown(g.chests.contains(&c.id)))
+                .is_none_or(|c| c.glint() || !c.shown(g.chests.contains(&c.id)))
     }
 
     pub fn up_stairs(&self) -> Option<(i32, i32)> {
