@@ -611,8 +611,12 @@ impl Card {
             CardKind::Defeat => {
                 let content = &app.ctx.content;
                 if let Some(s) = app.session.as_mut() {
-                    // The scene the battle was in is over: what is saved is the waking.
-                    s.scene_save = None;
+                    // The scene the battle was in is over: what is saved is the waking. It never
+                    // came to its end, so a trigger that plays it once can play it again.
+                    if let Some(was) = s.scene_save.take() {
+                        let done = |f: &String| was.flags.contains(f);
+                        s.g.flags.retain(|f| !f.starts_with("trigger:") || done(f));
+                    }
                     let line = s.g.wake_after_defeat(content);
                     s.field = Field::enter(&s.g.map, &s.g, content);
                     s.walk = None;
