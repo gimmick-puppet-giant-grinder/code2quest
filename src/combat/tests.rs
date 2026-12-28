@@ -1018,3 +1018,145 @@ fn a_form_by_health_and_one_for_when_it_is_alone_do_not_wait_for_each_other() {
     assert_eq!(b.units[1].sprite, "blob_0.5");
     assert_eq!(b.units[1].phases.len(), 1, "the other still waits");
 }
+
+/// Three heroes against `def`, which is unit 3.
+fn against(content: &Content, def: &EnemyDef, seed: u64) -> Battle {
+    let one = Unit::from_character(&hero(content), content, &BTreeSet::new());
+    Battle::new(vec![one; 3], &[def], Rng::new(seed))
+}
+
+#[test]
+fn every_other_enemy_chooses_as_before_with_the_same_dice() {
+    let assets = Assets::embedded();
+    let c = Content::load(&assets, &Art::load(&assets).unwrap()).unwrap();
+    // The choice as it was before the weights could draw the move.
+    let before = |b: &mut Battle, actor: usize| {
+        let (all, _) = ai::candidates(b, actor, &c);
+        let mut best = (f64::MIN, Command::Attack(b.living(Side::Party)[0]));
+        for (score, cmd) in all {
+            let noisy = score * (0.8 + 0.4 * b.rng.unit());
+            if noisy > best.0 {
+                best = (noisy, cmd);
+            }
+        }
+        best.1
+    };
+    let mut seen = 0;
+    for def in c.enemies.values() {
+        if def.moves_by_weight {
+            let id = def.id.as_str();
+            assert!(["crabboot", "snorehay", "toadbrella"].contains(&id), "{id}");
+            continue;
+        }
+        seen += 1;
+        for seed in 0..40 {
+            let mut b = against(&c, def, seed);
+            // Whole, hurt and nearly down, with something to snatch or nothing.
+            b.units[3].hp = (b.units[3].max_hp * [4, 2, 1][seed as usize % 3] / 4).max(1);
+            b.units[1].hp = (b.units[1].max_hp / 3).max(1);
+            b.purse = 50 * (seed as u32 % 2);
+            let mut old = b.rng.clone();
+            for _ in 0..5 {
+                std::mem::swap(&mut b.rng, &mut old);
+                let want = before(&mut b, 3);
+                std::mem::swap(&mut b.rng, &mut old);
+                assert_eq!(ai::choose(&mut b, 3, &c), want, "{} at {seed}", def.id);
+                assert_eq!(b.rng, old, "{}: as many dice as before", def.id);
+            }
+        }
+    }
+    assert!(seen > 0);
+}
+
+/// A monster that attacks, or sleeps through its turn and says so.
+fn snorer(c: &mut Content, says: &str, attack: f64, sleep: f64) -> EnemyDef {
+    let mut snore = c.skill("mend").clone();
+    snore.id = "snore".into();
+    snore.kind = SkillKind::Cure;
+    snore.target = Target::SelfOnly;
+    snore.runes.clear();
+    snore.mp = 0;
+    snore.verb = Some(says.into());
+    c.skills.insert(snore.id.clone(), snore);
+    let mut def = c.enemy("blob").clone();
+    def.name = "Snorehay".into();
+    def.moves_by_weight = true;
+    def.actions = [("attack", attack), ("snore", sleep)]
+        .map(|(skill, weight)| EnemyAction {
+            skill: skill.into(),
+            weight,
+        })
+        .into();
+    def
+}
+
+#[test]
+fn moves_drawn_by_weight_come_as_often_as_the_weights_say() {
+    const TURNS: usize = 4000;
+    let (mut c, _) = fixture();
+    for (attack, sleep) in [(3.0, 1.0), (3.0, 2.0)] {
+        let mut def = snorer(&mut c, "{user} snores.", attack, sleep);
+        let asleep = |def: &EnemyDef| {
+            let mut b = against(&c, def, 11);
+            (0..TURNS)
+                .filter(|_| matches!(ai::choose(&mut b, 3, &c), Command::Skill(..)))
+                .count()
+        };
+        let n = asleep(&def);
+        assert_eq!(n, asleep(&def), "the same seed, the same moves");
+        let (share, want) = (n as f64 / TURNS as f64, sleep / (attack + sleep));
+        assert!((share - want).abs() < 0.03, "{share} for {want}");
+        // Without the field the best move wins every time.
+        def.moves_by_weight = false;
+        assert_eq!(asleep(&def), 0);
+    }
+}
+
+#[test]
+fn a_move_it_cannot_make_is_never_drawn() {
+    let (mut c, _) = fixture();
+    let mut def = snorer(&mut c, "{user} snores.", 1.0, 1.0);
+    // Nobody is hurt, so there is nothing to mend.
+    def.actions[1].skill = "mend".into();
+    def.mp = 99;
+    let mut b = against(&c, &def, 5);
+    for _ in 0..200 {
+        assert!(matches!(ai::choose(&mut b, 3, &c), Command::Attack(_)));
+    }
+}
+
+#[test]
+fn asleep_it_loses_its_turn_and_says_so() {
+    let (mut c, _) = fixture();
+    for (verb, line) in [
+        ("{user} snores.", "Snorehay snores."),
+        ("{user} russa.", "Snorehay russa."),
+    ] {
+        let def = snorer(&mut c, verb, 3.0, 2.0);
+        let mut b = against(&c, &def, 2);
+        let (mut slept, mut awake) = (0, 0);
+        for _ in 0..60 {
+            for i in 0..3 {
+                b.units[i].hp = b.units[i].max_hp;
+            }
+            let all = [0, 1, 2].map(|i| (i, Command::Defend));
+            let ev = b.resolve_round(&all, &c, &mut BTreeMap::new());
+            let acts: Vec<&str> = (ev.iter())
+                .filter_map(|e| match e {
+                    Ev::Act { actor: 3, text, .. } => Some(text.as_str()),
+                    _ => None,
+                })
+                .collect();
+            assert_eq!(acts.len(), 1, "{ev:?}");
+            let hit = |e: &Ev| matches!(e, Ev::Damage { .. } | Ev::Miss { .. });
+            if acts == [line] {
+                slept += 1;
+                assert!(!ev.iter().any(hit), "{ev:?}");
+            } else {
+                awake += 1;
+                assert!(ev.iter().any(hit), "{ev:?}");
+            }
+        }
+        assert!(slept > 0 && awake > 0, "{slept} asleep, {awake} awake");
+    }
+}
