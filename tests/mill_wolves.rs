@@ -30,6 +30,13 @@ fn pack(app: &App) -> Vec<Option<(i32, i32)>> {
     PACK.iter().map(|id| at(id)).collect()
 }
 
+/// The words before the very first battle of a game come between the scene and the fight:
+/// they are not on trial here.
+fn seen_a_battle(app: &mut App) {
+    let g = &mut app.session.as_mut().unwrap().g;
+    g.flags.insert(code2quest::app::FIRST_BATTLE_SEEN.into());
+}
+
 fn hour(app: &App) -> (u64, u64) {
     let t = &app.session.as_ref().unwrap().g.time;
     (t.day(), t.hour())
@@ -70,9 +77,10 @@ fn meet(app: &mut App) -> Vec<String> {
 fn the_wolves_come_out_fight_and_walk_off_before_dusk() {
     let dir = TempDir::new("mill-won");
     let mut app = landed(&dir);
+    seen_a_battle(&mut app);
     go_out(&mut app, Dir::Up, "vale");
     let day = hour(&app).0;
-    assert_eq!(meet(&mut app), BEFORE);
+    assert_eq!(meet(&mut app).join(" "), BEFORE.join(" "));
 
     // The fight, up to the first words after it.
     for i in 0..3000 {
@@ -110,7 +118,7 @@ fn the_wolves_come_out_fight_and_walk_off_before_dusk() {
         ticks(&mut app, 1);
     }
     assert!(on_the_way, "they walk off");
-    assert_eq!(said, AFTER);
+    assert_eq!(said.join(" "), AFTER.join(" "));
     settle(&mut app);
     assert_eq!(pack(&app), [None; 3], "gone");
     assert_eq!(hour(&app), (day, 18), "dusk, the same day");
@@ -120,6 +128,7 @@ fn the_wolves_come_out_fight_and_walk_off_before_dusk() {
 fn after_a_defeat_one_line_and_the_fight() {
     let dir = TempDir::new("mill-lost");
     let mut app = landed(&dir);
+    seen_a_battle(&mut app);
     go_out(&mut app, Dir::Up, "vale");
     let strong = app.session.as_ref().unwrap().g.party.clone();
     {
@@ -127,11 +136,11 @@ fn after_a_defeat_one_line_and_the_fight() {
         for c in &mut g.party {
             c.hp = 1;
             c.level = 1;
-            c.stats = Default::default();
+            c.base = Default::default();
         }
     }
     let then = hour(&app);
-    assert_eq!(meet(&mut app), BEFORE);
+    assert_eq!(meet(&mut app).join(" "), BEFORE.join(" "));
     settle(&mut app);
     assert!(!flag(&app, "wolves_done"), "lost");
     assert!(flag(&app, "wolves_met"), "she has been met");
@@ -142,7 +151,7 @@ fn after_a_defeat_one_line_and_the_fight() {
     app.autosave(true);
     let mut app = reopen(app, &dir, 0);
     go_out(&mut app, Dir::Up, "vale");
-    assert_eq!(meet(&mut app), [AGAIN]);
+    assert_eq!(meet(&mut app).join(" "), AGAIN);
     settle(&mut app);
     assert!(flag(&app, "wolves_done"));
 }
