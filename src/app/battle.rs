@@ -2000,12 +2000,14 @@ fn defeat() -> Flow {
 
 /// "Gullrak takes 5 damage.", in the words the amount asks for.
 fn hurt(name: &str, amount: i32) -> String {
-    let line = match amount {
-        0 => "{name} is unhurt.",
-        1 => "{name} takes 1 damage.",
-        _ => "{name} takes {amount} damage.",
-    };
-    trf(line, &[("name", name), ("amount", &amount.to_string())])
+    match amount {
+        0 => trf("{name} is unhurt.", &[("name", name)]),
+        1 => trf("{name} takes 1 damage.", &[("name", name)]),
+        _ => trf(
+            "{name} takes {amount} damage.",
+            &[("name", name), ("amount", &amount.to_string())],
+        ),
+    }
 }
 
 fn join_names(names: &[String]) -> String {
@@ -2121,10 +2123,18 @@ mod tests {
 
     #[test]
     fn battles_take_their_scene_and_bosses_their_arena() {
-        let (_, b) = battle(&["gnawer"], 12);
-        assert_eq!(b.backdrop(), "bs_vale");
-        let (_, b) = battle(&["gnawer"], 23);
-        assert_eq!(b.backdrop(), "bs_night");
+        // In the open the night has its own scene; under a roof the light is always the same.
+        for (map, at, hour, want) in [
+            ("vale", (77, 60), 12, "bs_vale"),
+            ("vale", (77, 60), 23, "bs_night"),
+            ("lighthouse_upstairs", (5, 3), 12, "bs_vale"),
+            ("lighthouse_upstairs", (5, 3), 23, "bs_vale"),
+        ] {
+            let (mut app, _) = battle(&["gnawer"], hour);
+            app.warp(map, at.0, at.1);
+            let b = BattleUi::new(&mut app, &["gnawer".into()], None, None).unwrap();
+            assert_eq!(b.backdrop(), want, "{map} at {hour}:00");
+        }
         // Every boss fights in its arena, which wins over any scene asked for, by night as by
         // day.
         let (app, _) = battle(&["gnawer"], 12);
