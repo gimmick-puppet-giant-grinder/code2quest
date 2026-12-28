@@ -5,9 +5,9 @@
 use super::kit::big_text;
 use super::{App, Flow};
 use crate::content::{Choice, Node, Prelude, script};
-use crate::game::GameState;
+use crate::game::{GameState, Note, Received};
 use crate::input::Act;
-use crate::render::{Art, Canvas, Rgb, story};
+use crate::render::{Canvas, Rgb, story};
 use crate::ui;
 use ratatui::buffer::Buffer;
 use ratatui::layout::Rect;
@@ -49,6 +49,8 @@ impl Stage {
 #[derive(Clone, Debug)]
 enum Beat {
     Line(Option<Speaker>, String),
+    /// The window of something received.
+    Got(Received),
     /// The node whose lines follow is shown this way.
     Stage(Stage),
     /// A node's actions, or a choice's; quiet ones show no messages of their own.
@@ -65,6 +67,20 @@ enum Beat {
     Light,
     /// Another scene takes this one's place, from the frame on screen.
     Swap(String),
+}
+
+/// Whether an action asks the player to make a part of the hero.
+fn makes_hero(action: &str) -> bool {
+    matches!(script::parse_action(action), Ok(script::Action::Create(_)))
+}
+
+impl From<Note> for Beat {
+    fn from(n: Note) -> Beat {
+        match n {
+            Note::Line(l) => Beat::Line(None, l),
+            Note::Got(what) => Beat::Got(what),
+        }
+    }
 }
 
 /// What the talk waits on before it goes on; the keys do nothing meanwhile.
@@ -201,6 +217,8 @@ pub struct Talk {
     /// The line on screen, whole, and where in it (a byte offset) the step on screen
     /// starts: a box that changes width makes its steps again from there.
     line: Option<(Option<Speaker>, String)>,
+    /// Something received, in its window until Confirm.
+    got: Option<Received>,
     from: usize,
     /// Characters on a line of the box, as it was last drawn: the line's steps are made to
     /// fill it.
@@ -236,6 +254,7 @@ impl Talk {
             src,
             beats: VecDeque::new(),
             line: None,
+            got: None,
             from: 0,
             cols: Cell::new(PAGE_CHARS),
             shown: 0,
@@ -256,8 +275,13 @@ impl Talk {
 
     /// Narrator lines (messages, signs).
     pub fn lines(lines: Vec<String>) -> Talk {
+        Talk::notes(lines.into_iter().map(Note::Line).collect())
+    }
+
+    /// Narrator lines and the windows of things received.
+    pub fn notes(notes: Vec<Note>) -> Talk {
         let mut t = Talk::empty(Src::Plain);
-        t.beats = lines.into_iter().map(|l| Beat::Line(None, l)).collect();
+        t.beats = notes.into_iter().map(Beat::from).collect();
         t.next_line();
         t
     }
@@ -478,6 +502,14 @@ impl Talk {
         }
     }
 
+    /// The screen is black already, between two maps: a first frame comes out of that black.
+    pub fn open_in_the_dark(&mut self, app: &mut App) {
+        while matches!(self.pause, Some(Pause::Dark(_))) {
+            self.go_on(app);
+            app.drop_fade_in();
+        }
+    }
+
     /// Play the scene's prelude first, if it has one: a new game opening with it.
     pub fn open_with_prelude(&mut self, app: &App) {
         if let Src::Scene(id) = &self.src {
@@ -648,6 +680,12 @@ impl Talk {
             self.show(s, &l);
             return true;
         }
+        if let Some(Beat::Got(_)) = self.beats.front()
+            && let Some(Beat::Got(what)) = self.beats.pop_front()
+        {
+            self.got = Some(what);
+            return true;
+        }
         false
     }
 
@@ -705,10 +743,15 @@ impl Talk {
     /// Run beats until a line or choice needs the player, or the talk ends.
     fn advance(&mut self, app: &mut App) {
         self.line = None;
+        self.got = None;
         while let Some(beat) = self.beats.pop_front() {
             match beat {
                 Beat::Line(s, l) => {
                     self.show(s, &l);
+                    return;
+                }
+                Beat::Got(what) => {
+                    self.got = Some(what);
                     return;
                 }
                 Beat::Stage(stage) => {
@@ -733,6 +776,18 @@ impl Talk {
                     app.scene_over(std::mem::take(&mut self.guarded));
                     self.enter_scene(app, &id);
                 }
+                // The hero's making has the screen to itself: the frame goes dark before it
+                // and comes back after.
+                Beat::Actions(actions, quiet)
+                    if self.stage.frame.is_some()
+                        && app.ctx.settings.effects
+                        && !self.dark
+                        && actions.iter().any(|a| makes_hero(a)) =>
+                {
+                    self.beats.push_front(Beat::Light);
+                    self.beats.push_front(Beat::Actions(actions, quiet));
+                    self.beats.push_front(Beat::Dark);
+                }
                 Beat::Actions(mut actions, quiet) => {
                     let next = self.takes_over(&actions);
                     if next.is_some() {
@@ -745,12 +800,17 @@ impl Talk {
                     let reqs = s.g.apply_all(&actions, content);
                     s.g.update_quests(content);
                     s.field.refresh(&s.g, content);
-                    // Kept in the log either way.
-                    let msgs = s.take_messages();
+                    // Quiet ones are only kept in the log.
+                    let notes = if quiet {
+                        s.take_messages();
+                        Vec::new()
+                    } else {
+                        s.take_notes()
+                    };
                     // In the dark they wait for the picture to come back.
                     let at = usize::from(matches!(self.beats.front(), Some(Beat::Light)));
-                    for m in msgs.into_iter().rev().filter(|_| !quiet) {
-                        self.beats.insert(at, Beat::Line(None, m));
+                    for n in notes.into_iter().rev() {
+                        self.beats.insert(at, Beat::from(n));
                     }
                     if let Some(id) = next {
                         self.beats.push_back(Beat::Swap(id));
@@ -894,8 +954,16 @@ impl Talk {
         self.stage.frame.as_deref()
     }
 
-    /// The step on screen, its lines joined with spaces.
+    /// What is in its window now, if something was received.
+    pub fn got(&self) -> Option<&Received> {
+        self.got.as_ref()
+    }
+
+    /// The step on screen, its lines joined with spaces, or the name of what was received.
     pub fn page(&self) -> String {
+        if let Some(what) = &self.got {
+            return what.title.clone();
+        }
         self.step_text(self.cols.get()).replace('\n', " ")
     }
 
@@ -912,6 +980,7 @@ impl Talk {
     fn finished(&self) -> bool {
         self.pause.is_none()
             && self.line.is_none()
+            && self.got.is_none()
             && self.choices.is_empty()
             && self.beats.is_empty()
             && !self.resume
@@ -981,6 +1050,12 @@ impl Talk {
         // counts for the next line.
         if self.pause.is_some() {
             return Flow::Stay;
+        }
+        if self.got.is_some() {
+            if act == Some(Act::Confirm) {
+                self.advance(app);
+            }
+            return self.close_if_done(app);
         }
         if !self.choices.is_empty() && self.shown >= self.line_len() {
             match act {
@@ -1114,10 +1189,17 @@ impl Talk {
             && let Some(def) = app.ctx.art.story.as_ref().and_then(|s| s.frame(frame))
         {
             self.draw_stage(app, buf, area, def);
+            if let Some(what) = &self.got {
+                super::received::draw(app, buf, what);
+            }
             return;
         }
         // The box is closed while the screen goes dark and comes back.
         if self.darkness(app).is_some() {
+            return;
+        }
+        if let Some(what) = &self.got {
+            super::received::draw(app, buf, what);
             return;
         }
         let t = &app.ctx.theme;
@@ -1208,14 +1290,15 @@ impl Talk {
     /// The prelude: black with its lines near the top, then the scene coming out of black
     /// without its words. A click anywhere goes straight to the scene, as a key does.
     fn draw_prelude(&self, app: &App, buf: &mut Buffer, area: Rect, o: &Opening) {
-        app.hits.borrow_mut().push((area, Act::Confirm));
+        app.hits
+            .borrow_mut()
+            .push((area, super::Click::Key(Act::Confirm)));
         let frame = self.stage.frame.as_ref();
         let def = frame.and_then(|f| app.ctx.art.story.as_ref()?.frame(f));
         if !o.dark() {
             match def {
                 Some(def) => {
-                    let (zoom, mut c, _) =
-                        self.stage_canvas(app, area, def, 0, |_| BOX_Y, BOX_DARK);
+                    let (zoom, mut c, _) = self.stage_canvas(app, area, def, BOX_DARK);
                     c.tint(ui::INK, o.darkness());
                     app.surface.paint_at(buf, area, zoom, &c);
                 }
@@ -1301,49 +1384,13 @@ impl Talk {
         }
     }
 
-    /// Paint the frame on screen as the stage of this scene, with the band of the scene's
-    /// words, darkened by `dark`, for a window drawn over it (the hero's making). The stage is
-    /// lifted if need be so that what stands down to its row `stand` shows above the band,
-    /// which never moves. None if the scene shows no frame now.
-    pub fn paint_stage(
-        &self,
-        app: &App,
-        buf: &mut Buffer,
-        area: Rect,
-        stand: Option<i32>,
-        dark: f32,
-    ) -> Option<Backdrop> {
-        let id = self.stage.frame.as_ref()?;
-        let frame = app.ctx.art.story.as_ref()?.frame(id)?;
-        // A band over figures standing down to row `stand` of the stage lifts it, the sky cut
-        // at the top, so they stay clear of the band with a row of air.
-        let (zoom, size) = app.surface.cover(area, story::STAGE_H as u32);
-        let still = Fit::new(app, area, zoom, size);
-        let air = (still.cell.1 + still.zoom - 1) / still.zoom;
-        let lift = stand.map_or(0, |y| (y + air - BOX_Y).max(0));
-        let (zoom, c, fit) = self.stage_canvas(app, area, frame, lift, |_| BOX_Y + lift, dark);
-        app.surface.paint_at(buf, area, zoom, &c);
-        // The whole rows from the band's top to the bottom of the screen.
-        let top = still
-            .cells(0, BOX_Y, story::STAGE_W, story::STAGE_H - BOX_Y)
-            .y;
-        let band = Rect::new(area.x, top, area.width, area.bottom() - top);
-        Some(Backdrop {
-            canvas: c,
-            fit,
-            band,
-        })
-    }
-
-    /// The frame drawn for `area` with the stage `lift` rows higher than centred, the one
-    /// before dissolving out of it, and the stage from `band_y` down darkened by `dark`.
+    /// The frame drawn for `area`, the one before dissolving out of it, and the band along
+    /// the bottom darkened by `dark`.
     fn stage_canvas(
         &self,
         app: &App,
         area: Rect,
         frame: &story::Frame,
-        lift: i32,
-        band_y: impl FnOnce(&Fit) -> i32,
         dark: f32,
     ) -> (u32, Canvas, Fit) {
         let art = &app.ctx.art;
@@ -1351,7 +1398,11 @@ impl Talk {
         let (zoom, (w, h)) = app.surface.cover(area, story::STAGE_H as u32);
         let (w, h) = (w.max(1), h.max(1));
         let ms = |since: u64| app.frame.saturating_sub(since) * 1000 / super::FPS;
-        let draw = |f: &story::Frame, t: u64| lifted(art, f, (w, h), lift, t, still);
+        let draw = |f: &story::Frame, t: u64| {
+            let mut c = Canvas::new(w as usize, h as usize, ui::INK);
+            f.draw(art, &mut c, t, still);
+            c
+        };
         let mut c = draw(frame, ms(self.since));
         let into = app.frame.saturating_sub(self.since);
         if let Some((id, since)) = &self.before
@@ -1364,10 +1415,9 @@ impl Talk {
                 *p = q.lerp(*p, k);
             }
         }
-        let mut fit = Fit::new(app, area, zoom, (w, h));
-        fit.sy = lifted_top(h, lift);
+        let fit = Fit::new(app, area, zoom, (w, h));
         // The band, from its top on the stage to the bottom of the screen.
-        let top = (fit.sy + band_y(&fit)).max(0) as usize;
+        let top = (fit.sy + BOX_Y).max(0) as usize;
         for p in c.pixels.iter_mut().skip(top * c.width) {
             *p = p.lerp(Rgb(0, 0, 0), dark);
         }
@@ -1382,11 +1432,13 @@ impl Talk {
         let art = &app.ctx.art;
         // In a fade the frame is alone: the band, the words and the caption are not there.
         let fading = self.darkness(app).is_some();
-        let band = if fading { 0.0 } else { BOX_DARK };
-        let (zoom, c, fit) = self.stage_canvas(app, area, frame, 0, |_| BOX_Y, band);
+        // Nor under something received, which has a window of its own.
+        let bare = fading || self.got.is_some();
+        let band = if bare { 0.0 } else { BOX_DARK };
+        let (zoom, c, fit) = self.stage_canvas(app, area, frame, band);
         let speaking = self.line.as_ref().and_then(|(s, _)| s.as_ref());
         app.surface.paint_at(buf, area, zoom, &c);
-        if fading {
+        if bare {
             return;
         }
 
@@ -1469,26 +1521,6 @@ impl Talk {
     }
 }
 
-/// A story frame painted on screen as a scene's stage, to write on.
-pub struct Backdrop {
-    canvas: Canvas,
-    fit: Fit,
-    band: Rect,
-}
-
-impl Backdrop {
-    /// The whole rows of cells of the band along the bottom of the screen.
-    pub fn band(&self) -> Rect {
-        self.band
-    }
-
-    /// What the stage shows under the cells of `rect`, at the font's resolution, to draw
-    /// words on and paint with `paint_fine`.
-    pub fn under(&self, rect: Rect) -> Canvas {
-        self.fit.backdrop(&self.canvas, rect)
-    }
-}
-
 /// Ticks a new frame takes to dissolve in from the one before.
 const DISSOLVE: u64 = 15;
 /// The band under the words: from this row of the stage down, darkened this much.
@@ -1500,45 +1532,6 @@ const TEXT_X: i32 = 64;
 /// The caption's band on the stage.
 const CAPTION_Y: i32 = 80;
 const CAPTION_H: i32 = 48;
-
-/// `frame` on a canvas of `w` x `h` with the stage `lift` rows higher than centred: drawn
-/// on a canvas taller by twice that and cut at the top. Below the stage, if it shows, the
-/// colour of its last row on average goes on down.
-fn lifted(
-    art: &Art,
-    frame: &story::Frame,
-    (w, h): (i32, i32),
-    lift: i32,
-    t: u64,
-    still: bool,
-) -> Canvas {
-    let (w, h, cut) = (w as usize, h as usize, 2 * lift.max(0) as usize);
-    let mut c = Canvas::new(w, h + cut, ui::INK);
-    frame.draw(art, &mut c, t, still);
-    c.pixels.drain(..cut * w);
-    c.height = h;
-    let end = lifted_top(h as i32, lift) + story::STAGE_H;
-    if lift > 0 && end > 0 && (end as usize) < h {
-        let end = end as usize;
-        let last = &c.pixels[(end - 1) * w..end * w];
-        let sum = last.iter().fold([0usize; 3], |[r, g, b], p| {
-            [
-                r + usize::from(p.0),
-                g + usize::from(p.1),
-                b + usize::from(p.2),
-            ]
-        });
-        let [r, g, b] = sum.map(|v| (v / w) as u8);
-        c.pixels[end * w..].fill(Rgb(r, g, b));
-    }
-    c
-}
-
-/// The stage's top row on a canvas `h` tall drawn by `lifted` (as `Frame::draw` centres it).
-fn lifted_top(h: i32, lift: i32) -> i32 {
-    let cut = 2 * lift.max(0);
-    (h + cut - story::STAGE_H) / 2 - cut
-}
 
 /// Where the stage lies on the screen, for a canvas painted over `area` at `zoom`, centred:
 /// the stage's top left on the canvas, and the canvas's top left in device pixels from the
@@ -1561,7 +1554,7 @@ impl Fit {
         Fit {
             zoom,
             sx: (w - story::STAGE_W) / 2,
-            sy: lifted_top(h, 0),
+            sy: (h - story::STAGE_H) / 2,
             ox: (i32::from(area.width) * cw - w * zoom) / 2,
             oy: (i32::from(area.height) * ch - h * zoom) / 2,
             cell: (cw, ch),

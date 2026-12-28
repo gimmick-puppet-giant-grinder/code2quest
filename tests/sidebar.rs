@@ -1,7 +1,7 @@
 //! The side panel: its buttons answer a click as their keys do, a click anywhere else does
 //! nothing, and on every screen size it keeps the party and the buttons whole.
 
-use code2quest::app::{App, Ctx, Mode, demo};
+use code2quest::app::{App, Click, Ctx, Mode, demo};
 use code2quest::input::Act;
 use ratatui::layout::Rect;
 
@@ -11,7 +11,11 @@ fn village() -> App {
 
 fn hits(app: &App, w: u16, h: u16) -> Vec<(Rect, Act)> {
     demo::render(app, w, h);
-    app.hits.borrow().clone()
+    let key = |(r, c): &(Rect, Click)| match c {
+        Click::Key(a) => (*r, *a),
+        Click::Pick(_) => panic!("the panel has only keys"),
+    };
+    app.hits.borrow().iter().map(key).collect()
 }
 
 fn text(app: &App, w: u16, h: u16) -> String {

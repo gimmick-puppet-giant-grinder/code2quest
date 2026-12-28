@@ -10,13 +10,17 @@ pub mod aisettings;
 pub mod banner;
 pub mod battle;
 pub mod controls;
+pub mod create;
 pub mod demo;
 pub mod explore;
 pub mod follow;
+pub mod guide;
 mod kit;
 pub mod mapdraw;
 pub mod menu;
 pub mod night;
+pub mod options;
+pub mod received;
 pub mod settings;
 mod sidebar;
 pub mod talk;
@@ -27,7 +31,7 @@ pub mod view;
 use crate::content::Content;
 use crate::content::script::Spot;
 use crate::field::Field;
-use crate::game::{Dir, GameState, Request};
+use crate::game::{Dir, GameState, Note, Request};
 use crate::input::{Act, Keymap, is_force_quit};
 use crate::key::KeyEvent;
 use crate::lang::{self, Lang, tr, trf};
@@ -371,14 +375,36 @@ impl Session {
 
     /// Move the new game messages into the history and return them.
     pub fn take_messages(&mut self) -> Vec<String> {
+        self.g.received.clear();
         let msgs = std::mem::take(&mut self.g.messages);
         for m in &msgs {
-            self.log.push_back(m.clone());
-            if self.log.len() > 60 {
-                self.log.pop_front();
-            }
+            self.keep(m);
         }
         msgs
+    }
+
+    /// The new game messages to show, with a window in place of each line that says
+    /// something was received. The other lines go into the history.
+    pub fn take_notes(&mut self) -> Vec<Note> {
+        let mut received = std::mem::take(&mut self.g.received).into_iter().peekable();
+        let msgs = std::mem::take(&mut self.g.messages);
+        msgs.into_iter()
+            .enumerate()
+            .map(|(i, m)| match received.next_if(|(at, _)| *at == i) {
+                Some((_, what)) => Note::Got(what),
+                None => {
+                    self.keep(&m);
+                    Note::Line(m)
+                }
+            })
+            .collect()
+    }
+
+    fn keep(&mut self, line: &str) {
+        self.log.push_back(line.to_string());
+        if self.log.len() > 60 {
+            self.log.pop_front();
+        }
     }
 
     pub fn location(&self) -> String {
@@ -401,6 +427,15 @@ pub struct Pending {
     pub backdrop: Option<String>,
 }
 
+/// What a click on a place does.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Click {
+    /// The same as this key.
+    Key(Act),
+    /// Picks this among the choices of the screen on top, which numbers them itself.
+    Pick(usize),
+}
+
 /// What a mode wants after handling a key or a tick.
 pub enum Flow {
     Stay,
@@ -419,23 +454,20 @@ pub enum Mode {
     Prompt(town::Prompt),
     Battle(Box<battle::BattleUi>),
     Card(Card),
-    Settings(menu::SettingsUi),
+    Settings(Box<options::SettingsUi>),
     AiSettings(aisettings::AiSettings),
-    Controls(Box<controls::Controls>),
 }
 
 impl Mode {
     /// Full-screen modes hide everything below them.
     fn opaque(&self) -> bool {
         match self {
-            Mode::Title(_) | Mode::Explore | Mode::Battle(_) => true,
-            Mode::Create(c) => !c.in_story(),
+            Mode::Title(_) | Mode::Create(_) | Mode::Explore | Mode::Battle(_) => true,
             Mode::Card(c) => c.kind.full_screen(),
             Mode::Talk(t) => t.full_screen(),
             Mode::Slots(s) => s.full_screen,
             Mode::Settings(s) => s.full_screen,
             Mode::AiSettings(s) => s.full_screen,
-            Mode::Controls(c) => c.full_screen,
             _ => false,
         }
     }
@@ -459,10 +491,17 @@ impl Mode {
             Mode::Shop(s) => s.key(app, act),
             Mode::Prompt(p) => p.key(app, act),
             Mode::Battle(b) => b.key(app, act),
-            Mode::Card(c) => c.key(app, act),
-            Mode::Settings(s) => s.key(app, act),
+            Mode::Card(c) => c.key(app, act, key),
+            Mode::Settings(s) => s.key(app, act, key),
             Mode::AiSettings(s) => s.key(app, act, key),
-            Mode::Controls(c) => c.key(app, act, key),
+        }
+    }
+
+    fn pick(&mut self, app: &mut App, what: usize) -> Flow {
+        match self {
+            Mode::Create(c) => c.pick(app, what),
+            Mode::Settings(s) => s.pick(app, what),
+            _ => Flow::Stay,
         }
     }
 
@@ -501,7 +540,6 @@ impl Mode {
             Mode::Card(c) => c.draw(app, buf, area),
             Mode::Settings(s) => s.draw(app, buf, area),
             Mode::AiSettings(s) => s.draw(app, buf, area),
-            Mode::Controls(c) => c.draw(app, buf, area),
         }
     }
 }
@@ -511,7 +549,7 @@ pub enum CardKind {
     /// Small window over the current screen.
     Notice,
     Help,
-    /// The keys to play, once, when a new game first reaches the map.
+    /// How to play, when the hero of a new game can move for the first time (see `guide`).
     Guide,
     Defeat,
     ChapterEnd,
@@ -546,8 +584,14 @@ impl Card {
         }
     }
 
-    fn key(&mut self, app: &mut App, act: Option<Act>) -> Flow {
+    fn key(&mut self, app: &mut App, act: Option<Act>, key: &KeyEvent) -> Flow {
         if !matches!(act, Some(Act::Confirm | Act::Cancel)) || self.age < 10 {
+            return Flow::Stay;
+        }
+        // A key still down from before the card came up only repeats: it takes a new press.
+        if self.kind == CardKind::Guide
+            && (self.age < guide::HOLD || key.kind == crate::key::KeyEventKind::Repeat)
+        {
             return Flow::Stay;
         }
         match self.kind {
@@ -598,11 +642,11 @@ impl Card {
                 }
                 Flow::Close
             }
-            // Read once: it does not come back, in this game or the next.
+            // Read: it does not come back in this game.
             CardKind::Guide => {
-                let mut s = app.ctx.settings.clone();
-                s.guide_seen = true;
-                app.set_settings(s);
+                if let Some(s) = app.session.as_mut() {
+                    s.g.flags.remove(guide::GUIDE_DUE);
+                }
                 Flow::Close
             }
             _ => Flow::Close,
@@ -610,6 +654,9 @@ impl Card {
     }
 
     fn draw(&self, app: &App, buf: &mut Buffer, area: Rect) {
+        if self.kind == CardKind::Guide {
+            return guide::draw_card(app, buf);
+        }
         let t = &app.ctx.theme;
         let (w, h) = if self.kind.full_screen() {
             (
@@ -752,7 +799,7 @@ pub struct App {
     /// Where pixel art goes: images under the text grid.
     pub surface: crate::render::surface::Surface,
     /// What can be clicked on the screen last drawn, and the action a click there presses.
-    pub hits: std::cell::RefCell<Vec<(Rect, Act)>>,
+    pub hits: std::cell::RefCell<Vec<(Rect, Click)>>,
     /// What the page should do next, online; it takes it when it reads it.
     pub page_ask: Option<PageAsk>,
     /// A scene change (another map, a battle, the map after it) fading through black.
@@ -900,14 +947,19 @@ impl App {
     /// A click on cell (`x`, `y`): whatever can be clicked there on the screen last drawn
     /// does what its key does. Anywhere else a click does nothing.
     pub fn click(&mut self, x: u16, y: u16) {
-        let act = self
+        let click = self
             .hits
             .borrow()
             .iter()
             .find(|(r, _)| r.contains((x, y).into()))
-            .map(|(_, a)| *a);
-        if let Some(a) = act {
-            self.press(a);
+            .map(|(_, c)| *c);
+        match click {
+            Some(Click::Key(a)) => self.press(a),
+            Some(Click::Pick(i)) => {
+                self.ctx.enter_lang();
+                self.with_top(|m, app| m.pick(app, i));
+            }
+            None => {}
         }
     }
 
@@ -994,7 +1046,7 @@ impl App {
             .iter()
             .rev()
             .find(|m| m.opaque())
-            .is_some_and(|m| matches!(m, Mode::Talk(_)))
+            .is_some_and(|m| matches!(m, Mode::Talk(_) | Mode::Create(_)))
     }
 
     fn with_top(&mut self, f: impl FnOnce(&mut Mode, &mut App) -> Flow) {
@@ -1036,6 +1088,7 @@ impl App {
         if self.stack.is_empty() {
             self.quit = true;
         }
+        self.open_guide();
     }
 
     pub fn draw(&self, f: &mut Frame) {
@@ -1323,6 +1376,7 @@ impl App {
             tracing::warn!("loaded game moved: {note}");
         }
         g.catch_up_chapters(&self.ctx.content);
+        g.catch_up_keepsakes(&self.ctx.content);
         g.wear_class_sprite(&self.ctx.content);
         self.ai.summaries.clear();
         self.ai.tales.clear();
@@ -1351,6 +1405,8 @@ impl App {
                 t.open_at_once(app);
                 Some(t)
             });
+        } else {
+            explore::arrived(self, true);
         }
     }
 
@@ -1440,6 +1496,13 @@ impl App {
                         }
                     }
                 }
+                Request::Turn(npc, dir) => {
+                    if let Some(s) = self.session.as_mut()
+                        && !s.field.turn(&npc, dir)
+                    {
+                        tracing::warn!("turn:{npc}: they are not on {}", s.field.map_id);
+                    }
+                }
                 Request::EndChapter(n) => {
                     // `--check` makes sure the chapter exists.
                     if let Some(ch) = self.ctx.content.chapter(n) {
@@ -1512,7 +1575,12 @@ impl App {
             return;
         };
         match cut {
-            Cut::Warp(m, x, y) => self.warp(&m, x, y),
+            Cut::Warp(m, x, y) => {
+                self.warp(&m, x, y);
+                explore::arrived(self, false);
+                let opened = std::mem::take(&mut self.queue);
+                self.stack.extend(opened);
+            }
             Cut::Battle(b) => {
                 self.stack.push(Mode::Battle(b));
                 self.fade_in(BATTLE_FADE_IN_FRAMES);
@@ -1630,6 +1698,7 @@ impl App {
             self.fade_out(FADE_OUT_FRAMES, Cut::Warp(map.to_string(), x, y));
         } else {
             self.warp(map, x, y);
+            explore::arrived(self, false);
         }
     }
 
@@ -1751,9 +1820,14 @@ impl App {
 
     /// Text effects of an action list run from the map (chests, signs).
     pub fn show_lines(&mut self, lines: Vec<String>) {
-        if !lines.is_empty() {
+        self.show_notes(lines.into_iter().map(Note::Line).collect());
+    }
+
+    /// Lines to read and windows of things received, one after the other.
+    pub fn show_notes(&mut self, notes: Vec<Note>) {
+        if !notes.is_empty() {
             self.queue
-                .push(Mode::Talk(Box::new(talk::Talk::lines(lines))));
+                .push(Mode::Talk(Box::new(talk::Talk::notes(notes))));
         }
     }
 }

@@ -14,11 +14,11 @@ talk = [
 ]
 
 [scene.nodes.first]
-say = [["I've only just arrived. I have to stop letting fear get the better of me and stop thinking about going back."]]
+say = [["Grandpa's boat. It held up better than I did."]]
 do = ["set:seen_coast_boat_1"]
 
 [scene.nodes.again]
-say = [["If I went back, I'd find nothing but silence."]]
+say = [["I could go back. But who to?"]]
 
 # The big wreck.
 [[scene]]
@@ -29,7 +29,7 @@ talk = [
 ]
 
 [scene.nodes.first]
-say = [["These remains look very old. Who knows how long they've been here."]]
+say = [["It was a big ship. Now it's a house for crabs."]]
 do = ["set:seen_coast_wreck_1"]
 
 [scene.nodes.again]
@@ -41,7 +41,7 @@ id = "coast_wreck_nest"
 start = "a"
 
 [scene.nodes.a]
-say = [["There's a nest at the top of the mast."]]
+say = [["There's a nest at the top of the mast. Somebody's made themselves at home here."]]
 
 [[scene]]
 id = "coast_wreck_overturned"
@@ -60,12 +60,12 @@ talk = [
 
 [scene.nodes.first]
 speaker = "hero"
-say = [["A shell. It's smooth, cold... But it's not like the ones on the island."]]
+say = [["A shell. I'd never seen one like it on the island."]]
 do = ["give:shell_1:1", "set:shell_1_taken"]
 
 [scene.nodes.next]
 speaker = "hero"
-say = [["Another one. No two are alike."]]
+say = [["And another one. They're all different."]]
 do = ["give:shell_1:1", "set:shell_1_taken"]
 
 [[scene]]
@@ -77,12 +77,12 @@ talk = [
 
 [scene.nodes.first]
 speaker = "hero"
-say = [["A shell. It's smooth, cold... But it's not like the ones on the island."]]
+say = [["A shell. I'd never seen one like it on the island."]]
 do = ["give:shell_2:1", "set:shell_2_taken"]
 
 [scene.nodes.next]
 speaker = "hero"
-say = [["Another one. No two are alike."]]
+say = [["And another one. They're all different."]]
 do = ["give:shell_2:1", "set:shell_2_taken"]
 
 [[scene]]
@@ -94,12 +94,12 @@ talk = [
 
 [scene.nodes.first]
 speaker = "hero"
-say = [["A shell. It's smooth, cold... But it's not like the ones on the island."]]
+say = [["A shell. I'd never seen one like it on the island."]]
 do = ["give:shell_3:1", "set:shell_3_taken"]
 
 [scene.nodes.next]
 speaker = "hero"
-say = [["Another one. No two are alike."]]
+say = [["And another one. They're all different."]]
 do = ["give:shell_3:1", "set:shell_3_taken"]
 
 [[scene]]
@@ -111,12 +111,12 @@ talk = [
 
 [scene.nodes.first]
 speaker = "hero"
-say = [["A shell. It's smooth, cold... But it's not like the ones on the island."]]
+say = [["A shell. I'd never seen one like it on the island."]]
 do = ["give:shell_4:1", "set:shell_4_taken"]
 
 [scene.nodes.next]
 speaker = "hero"
-say = [["Another one. No two are alike."]]
+say = [["And another one. They're all different."]]
 do = ["give:shell_4:1", "set:shell_4_taken"]
 
 [[scene]]
@@ -128,12 +128,12 @@ talk = [
 
 [scene.nodes.first]
 speaker = "hero"
-say = [["A shell. It's smooth, cold... But it's not like the ones on the island."]]
+say = [["A shell. I'd never seen one like it on the island."]]
 do = ["give:shell_5:1", "set:shell_5_taken"]
 
 [scene.nodes.next]
 speaker = "hero"
-say = [["Another one. No two are alike."]]
+say = [["And another one. They're all different."]]
 do = ["give:shell_5:1", "set:shell_5_taken"]
 
 [[scene]]
@@ -145,12 +145,12 @@ talk = [
 
 [scene.nodes.first]
 speaker = "hero"
-say = [["A shell. It's smooth, cold... But it's not like the ones on the island."]]
+say = [["A shell. I'd never seen one like it on the island."]]
 do = ["give:shell_6:1", "set:shell_6_taken"]
 
 [scene.nodes.next]
 speaker = "hero"
-say = [["Another one. No two are alike."]]
+say = [["And another one. They're all different."]]
 do = ["give:shell_6:1", "set:shell_6_taken"]
 
 [[scene]]
@@ -162,12 +162,12 @@ talk = [
 
 [scene.nodes.first]
 speaker = "hero"
-say = [["A shell. It's smooth, cold... But it's not like the ones on the island."]]
+say = [["A shell. I'd never seen one like it on the island."]]
 do = ["give:shell_7:1", "set:shell_7_taken"]
 
 [scene.nodes.next]
 speaker = "hero"
-say = [["Another one. No two are alike."]]
+say = [["And another one. They're all different."]]
 do = ["give:shell_7:1", "set:shell_7_taken"]
 
 # Using a shell: the sea on day 1, from the night on the voice of whoever it was.
@@ -331,7 +331,7 @@ go = "b"
 
 [scene.nodes.b]
 speaker = "hero"
-say = [["I can't make out a single letter. And yet somebody wanted to be read."]]
+say = [["You can't make out a word. But it mattered to somebody that it was read."]]
 
 # Leaving the coast the first time.
 [[scene]]
@@ -389,17 +389,17 @@ go = "c"
 
 [scene.nodes.c]
 speaker = "hero"
-say = [["That light...!"]]
+say = [["Not a sound. Like that morning."]]
 go = "d"
 
 [scene.nodes.d]
 speaker = "hero"
-say = [["No. Not again."]]
+say = [["No. Not another time."]]
 go = "e"
 
 [scene.nodes.e]
 speaker = "hero"
-say = [["Burpina's swearing in the kitchen. She's alive."]]
+say = [["...Burpina's swearing in the kitchen. They're all right."]]
 
 # --- The whistle -------------------------------------------------------------------------------
 
@@ -934,12 +934,12 @@ go = "meet_15"
 
 [scene.nodes.meet_15]
 speaker = "hero"
-say = [["The green light. It was the same."]]
+say = [["The compass points to you."]]
 go = "meet_16"
 
 [scene.nodes.meet_16]
 speaker = "keeper"
-say = [["The light, maybe. Not the hand. I don't leave bodies: it's a waste."]]
+say = [["It points to the light, not the hand. I don't leave bodies: it's a waste."]]
 go = "meet_17"
 
 [scene.nodes.meet_17]
@@ -1110,12 +1110,12 @@ go = "meet_15"
 
 [scene.nodes.meet_15]
 speaker = "hero"
-say = [["The green light. It was the same."]]
+say = [["The compass points to you."]]
 go = "meet_16"
 
 [scene.nodes.meet_16]
 speaker = "keeper"
-say = [["The light, maybe. Not the hand. I don't leave bodies: it's a waste."]]
+say = [["It points to the light, not the hand. I don't leave bodies: it's a waste."]]
 go = "meet_17"
 
 [scene.nodes.meet_17]
@@ -1304,12 +1304,12 @@ talk = [
 
 [scene.nodes.first]
 speaker = ""
-say = [["A majestic statue towers over the square. Its face is hidden by a hood, and it holds a big open book in its hands."]]
+say = [["A statue as tall as a house. A hood covers its face, and there's an open book in its hands."]]
 do = ["set:seen_statue_1"]
 
 [scene.nodes.again]
 speaker = ""
-say = [["The stone is ancient, and yet there isn't a single crack in it. Nothing says who it is, or who carved it."]]
+say = [["The stone is very old, and there isn't a crack in it. Nothing says who it is."]]
 
 # The well: low water on day 1, gone from the wolves to the Keeper, back on day 3.
 [[scene]]

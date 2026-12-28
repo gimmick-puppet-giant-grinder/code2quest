@@ -100,19 +100,15 @@ impl Attr {
             Attr::Luk => tr("Luck"),
         }
     }
-    /// What the attribute does, in the words of the formulas behind it.
-    pub fn about(self) -> &'static str {
+    /// What the attribute does, in a few words beside its number.
+    pub fn brief(self) -> &'static str {
         match self {
-            Attr::Str => tr("Strength: how hard your weapon blows land."),
-            Attr::Dex => tr(
-                "Dexterity: who acts first, who hits and who dodges. It also helps when running away.",
-            ),
-            Attr::Con => tr("Constitution: more HP, and less harm from blows."),
-            Attr::Int => tr("Intelligence: the force of your spells, and more MP."),
-            Attr::Wis => tr("Wisdom: stronger healing, less harm from enemy spells, and more MP."),
-            Attr::Luk => tr(
-                "Luck: more critical hits, and a better chance to shake off poison, sleep and the like.",
-            ),
+            Attr::Str => tr("Harder blows with weapons"),
+            Attr::Dex => tr("Act sooner, hit and dodge more"),
+            Attr::Con => tr("More HP, less harm from blows"),
+            Attr::Int => tr("Stronger spells, more MP"),
+            Attr::Wis => tr("Stronger healing, less harm from spells"),
+            Attr::Luk => tr("More critical hits, resist poison and sleep"),
         }
     }
 }
@@ -188,10 +184,6 @@ pub struct ClassDef {
     /// The hero's sprite in this class; `hero` when not set.
     #[serde(default)]
     pub sprite: Option<String>,
-    /// The hero's hair in this class until the player picks their own: the id of a `hair`
-    /// entry in appearance.toml. The first hair option when not set.
-    #[serde(default)]
-    pub hair: Option<String>,
 }
 
 /// The hero's sprite for a class without one of its own.
@@ -1329,6 +1321,11 @@ pub struct Trigger {
     /// again: until it ends, saving writes the game as it was a step before.
     #[serde(default)]
     pub save_before: bool,
+    /// Plays when the party arrives on the cell through a passage, before the map comes out
+    /// of black, and not by walking onto it. A game opened on this map with the scene still
+    /// to come opens with it, wherever the party stands.
+    #[serde(default)]
+    pub on_arrive: bool,
 }
 
 /// A tile changed by a flag: secret passages, opened doors.

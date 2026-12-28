@@ -806,6 +806,12 @@ fn in_somebodys_place(c: &Content, v: &Version, only: &[&str]) -> (usize, Vec<St
         }
         let mut seen = BTreeSet::new();
         for g in states(c, id, &stood, &game) {
+            // The game opens with a scene that puts the party in its place, from any cell:
+            // tests/morning_kitchen.rs plays it.
+            let mut opens = c.maps[id].def.triggers.iter().filter(|t| t.on_arrive);
+            if opens.any(|t| g.check_all(&t.when, c)) {
+                continue;
+            }
             let f = Field::enter(id, &g, c);
             let then = taken_then(&stood, id, &g, c);
             let people: Vec<Cell> = f.npcs.iter().map(|n| (n.x, n.y)).collect();

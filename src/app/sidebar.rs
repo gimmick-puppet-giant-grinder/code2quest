@@ -398,7 +398,7 @@ pub fn draw(app: &App, s: &Session, buf: &mut Buffer, area: Rect) {
                 );
                 r
             };
-            hits.push((r, act));
+            hits.push((r, super::Click::Key(act)));
         }
     }
 

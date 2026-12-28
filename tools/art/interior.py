@@ -414,6 +414,8 @@ def sprites():
     for part, g in CARPET.items():
         out.append((TOWN, sprite_text(f'carpet_{part}', 16, 16, [('base', g)])))
     import furnish                                               # it draws with rooms.py, which imports this file
+    turns = [(f'f{k}', [''.join(r) for r in furnish.compass_wall(k)]) for k in range(8)]
+    out.append((TOWN, sprite_text('compass_wall', 16, 20, turns)))
     for name, w, h, rows in furnish.pieces():                     # at the scale of the people
         out.append((TOWN, sprite_text(name, w, h, [('base', [''.join(r) for r in rows])])))
     return out

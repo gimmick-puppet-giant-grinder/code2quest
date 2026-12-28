@@ -36,6 +36,13 @@ type Excused = [(&'static str, &'static str, (i32, i32), &'static str)];
 
 const EXCUSED: &Excused = &[
     (
+        "lighthouse_gran",
+        "sign",
+        (1, 5),
+        "the head of Gran's bed, with her chest beside it; the same words are read from the foot \
+         of the bed, at (1, 6)",
+    ),
+    (
         "chapel",
         "the map",
         (0, 0),

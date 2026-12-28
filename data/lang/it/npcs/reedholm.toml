@@ -6,7 +6,7 @@ species = "Umana"
 schedule = [{ activity = "dorme" }]
 occupation = "Principessa di Reedholm, in lutto"
 knows = [
-  "Suo padre, il re Bertil, è morto la notte del fascio verde, senza un segno addosso.",
+  "Suo padre, il re Bertil, è morto la notte della luce verde, senza un segno addosso.",
   "La stessa notte la pietra della corona si è spenta.",
   "Nelle ultime settimane il re scendeva al lago ogni sera, all'imbrunire.",
 ]
@@ -14,7 +14,7 @@ knows = [
 [npc.nodes.first]
 say = [
   [
-    "Sono Ysmay. Mio padre era il re, qui, fino alla notte del fascio verde.",
+    "Sono Ysmay. Mio padre era il re, qui, fino alla notte della luce verde.",
     "Perdonami se non sorrido. Rennick farà in modo che nessuno ti disturbi finché resti.",
   ],
 ]
@@ -23,7 +23,7 @@ say = [
 say = [
   ["La rocca sembra troppo grande senza di lui. Gli bastava parlare per riempire una stanza."],
   ["Nelle ultime settimane scendeva al lago ogni sera. Sempre all'imbrunire, mai di giorno. Non gli ho mai chiesto perché. Vorrei averlo fatto."],
-  ["Tu hai perso la tua famiglia per quella luce, e io mio padre. Qualunque cosa cercasse, non ha ancora smesso di cercarla."],
+  ["Tu la tua famiglia, io mio padre. Se è stata la stessa luce, cercava qualcosa. E non credo che l'abbia trovata."],
 ]
 
 [npc.nodes.guarded]
@@ -245,7 +245,7 @@ say = [
 [npc.nodes.doubt]
 say = [
   [
-    "La principessa dice che devo giudicarti io. E va bene. Non ho lasciato queste chiuse dalla notte del fascio verde, e non ho più mangiato un pasto caldo.",
+    "La principessa dice che devo giudicarti io. E va bene. Non ho lasciato queste chiuse dalla notte della luce verde, e non ho più mangiato un pasto caldo.",
     "Hollis, al Riposo dell'Airone, fa un pasticcio d'anguilla. Portamene uno, e poi parliamo di leve.",
   ],
 ]
@@ -373,11 +373,11 @@ id = "dagny"
 name = "Dagny"
 species = "Umana"
 occupation = "Pescatrice"
-knows = ["Dalla notte del fascio verde i persici stanno nell'acqua profonda."]
+knows = ["Dalla notte della luce verde i persici stanno nell'acqua profonda."]
 
 [npc.nodes.first]
 say = [
-  ["Dalla notte del fascio verde i persici stanno giù nel profondo. Come se si nascondessero da qualcosa."],
+  ["Dalla notte della luce verde i persici stanno giù nel profondo. Come se si nascondessero da qualcosa."],
   ["Vedi il palo vicino al pontile? Ci sono tre tacche. L'acqua arriva proprio a quella in alto. Mio padre dice che non è mai stata così alta."],
 ]
 
@@ -470,7 +470,7 @@ knows = ["Ormai i persici abboccano solo in fondo alle passerelle, dove l'acqua 
 [npc.nodes.first]
 say = [
   ["Piano, che me li spaventi. Ormai abboccano solo qui in fondo, dove è profondo."],
-  ["Per tre giorni dopo la notte del fascio verde non ho preso niente. Poi sono tornati, ma solo in fondo alle passerelle."],
+  ["Per tre giorni dopo la notte della luce verde non ho preso niente. Poi sono tornati, ma solo in fondo alle passerelle."],
 ]
 
 [[npc]]
@@ -563,7 +563,7 @@ occupation = "Serva della rocca"
 schedule = [{ activity = "dorme" }]
 
 [npc.nodes.first]
-say = [["Piatti al salone, boccali alle guardie, e niente alla sala del re. Lì dentro non mangia più nessuno dalla notte del fascio verde."]]
+say = [["Piatti al salone, boccali alle guardie, e niente alla sala del re. Lì dentro non mangia più nessuno dalla notte della luce verde."]]
 
 [[npc]]
 id = "sigrun"

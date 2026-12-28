@@ -986,15 +986,6 @@ impl Content {
                     err(format!("class {}: unknown starting gear {g}", cl.id));
                 }
             }
-            if let Some(h) = &cl.hair {
-                match self.appearances.iter().find(|a| a.id == *h) {
-                    None => err(format!("class {}: unknown hair {h}", cl.id)),
-                    Some(a) if a.part != "hair" => {
-                        err(format!("class {}: {h} is not a hair colour", cl.id))
-                    }
-                    Some(_) => {}
-                }
-            }
         }
         for s in self.skills.values() {
             for r in &s.runes {
@@ -2581,7 +2572,7 @@ impl Content {
             A::EndEvent(e) if !self.world_events.iter().any(|w| w.id == e) => {
                 Err(format!("unknown event {e}"))
             }
-            A::Appear(n, ..) | A::Walk(n, _) if !self.npcs.contains_key(&n) => {
+            A::Appear(n, ..) | A::Walk(n, _) | A::Turn(n, _) if !self.npcs.contains_key(&n) => {
                 Err(format!("unknown npc {n}"))
             }
             A::Trust(n, _) | A::Remember(n, _)

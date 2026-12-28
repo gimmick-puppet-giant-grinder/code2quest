@@ -3,46 +3,46 @@
 id = "warrior"
 name = "Guerriero"
 role = "Prima linea"
-description = "Coraggio ostinato. Colpisce più forte e resiste più a lungo, con armature pesanti e qualsiasi lama o asta. Niente rune: solo forza e qualche trucco imparato a caro prezzo."
+description = "Ha coraggio e testa dura. Colpisce forte, resiste a lungo e sa usare armature pesanti, lame e aste. Le rune di casa le sa anche lui, ma si fida di più delle braccia e di qualche trucco imparato a caro prezzo."
 
 [[class]]
 id = "mage"
 name = "Mago"
 role = "Tessitore di rune"
-description = "Una mente curiosa. Impara più rune di chiunque e le trasforma in fuoco, acqua, vento e di peggio. Gli incantesimi più forti, e la pelle più sottile."
+description = "Ha una mente curiosa. Impara più rune di chiunque altro, le trasforma in fuoco, acqua e vento e lancia gli incantesimi più potenti, ma sopporta male i colpi."
 
 [[class]]
 id = "priest"
 name = "Guaritore"
 role = "Mano che risana"
-description = "Un cuore premuroso. Con la Saggezza più alta cura e protegge il gruppo con le rune della vita e della luce, e quando serve impugna la mazza."
+description = "Ha la Saggezza più alta di tutti. Cura e protegge il gruppo con le rune della vita e della luce e, quando serve, combatte con la mazza."
 
 [[class]]
 id = "thief"
 name = "Ladro"
 role = "Mani svelte"
-description = "Mani svelte e passo leggero. Nessuno è più rapido: spesso agisce prima di tutti, ruba ai nemici, colpisce due volte e addormenta con un ago."
+description = "Ha mani svelte e passo leggero. Spesso agisce prima di tutti, ruba ai nemici, colpisce due volte e può addormentarli con un ago."
 
 [[class]]
 id = "merchant"
 name = "Mercante"
 role = "Amico della fortuna"
-description = "L'occhio per l'affare. Ha più fortuna di tutti e se la cava in ogni cosa: più colpi critici, gettoni lanciati così forte da ignorare l'armatura e un gruppo che si muove più svelto."
+description = "Ha più fortuna di chiunque e se la cava in tutto. Mette a segno più colpi critici, lancia gettoni che ignorano l'armatura e rende più svelto tutto il gruppo."
 
 [[class]]
 id = "martial_artist"
 name = "Lottatore"
 role = "Combattente a mani nude"
-description = "Un'energia che non sta ferma. Combatte a mani nude con due o tre colpi per turno, raccoglie le forze in un respiro e può stordire un nemico. Solo armature leggere."
+description = "Ha un'energia che non si esaurisce mai. Combatte a mani nude, sa dare due o tre colpi in un turno, raccoglie le forze con un respiro e può stordire un nemico. Porta solo armature leggere."
 
 [[class]]
 id = "ranger"
 name = "Ramingo"
 role = "Arciere ed esploratore"
-description = "A suo agio nella natura. Con l'arco sbaglia di rado, avvelena con le frecce, fa piovere dardi su tutti i nemici e conosce un po' di magia del vento, della terra e della vita."
+description = "Conosce bene la natura e con l'arco sbaglia di rado. Può avvelenare i nemici con le frecce, colpirli tutti insieme con una pioggia di dardi e usare un po' di magia del vento, della terra e della vita."
 
 [[class]]
 id = "paladin"
 name = "Paladino"
 role = "Scudo dei fedeli"
-description = "Un giuramento di difesa. Si prende i colpi destinati agli amici, stordisce con lo scudo, indossa acciaio pesante e cura con le rune della luce e della vita."
+description = "Ha giurato di difendere i suoi compagni. Prende i colpi al posto loro, può stordire i nemici con lo scudo, indossa armature pesanti e cura con le rune della luce e della vita."

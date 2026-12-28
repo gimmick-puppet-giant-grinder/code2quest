@@ -2064,8 +2064,9 @@ fn there_are_no_coins_until_the_mainland() {
 
 /// Before the hero comes down to the kitchen the morning after (`saw_family`), nothing on the
 /// island shows or says that the family is dead. The picture of that morning belongs to the
-/// discovery alone, the three lie on the floor only from then on, and what they "say" lying
-/// there is never reached while they are up and about.
+/// discovery alone, which starts as the hero comes off the stairs; the three lie on the floor
+/// from the night on, and what they "say" lying there is never reached while they are up and
+/// about.
 #[test]
 fn nothing_tells_of_the_family_before_the_kitchen() {
     let data = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("data");
@@ -2123,13 +2124,15 @@ fn nothing_tells_of_the_family_before_the_kitchen() {
                     has(&w, "flag:massacre") && has(&w, "!flag:saw_family"),
                     "{w:?}"
                 );
+                let arrive = t.get("on_arrive").and_then(|v| v.as_bool());
+                assert_eq!(arrive, Some(true), "before the kitchen is seen");
                 discovery += 1;
             }
         }
     }
     assert_eq!(discovery, 1, "one way into the discovery");
 
-    // The three on the maps: up and about until bedtime, lying on the floor only once seen.
+    // The three on the maps: up and about until bedtime, lying on the floor the morning after.
     let family = ["gran", "mother", "father"];
     let mut lying = BTreeSet::new();
     for f in files("maps") {
@@ -2140,7 +2143,7 @@ fn nothing_tells_of_the_family_before_the_kitchen() {
             }
             let w = when(&n);
             if n.get("pose").and_then(|v| v.as_str()) == Some("fallen") {
-                assert!(has(&w, "flag:saw_family"), "{npc} lies there unseen: {w:?}");
+                assert!(has(&w, "flag:massacre"), "{npc} lies there early: {w:?}");
                 lying.insert(npc.to_string());
             } else {
                 assert!(

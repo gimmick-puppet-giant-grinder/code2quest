@@ -3,6 +3,7 @@
 //! picture the art gives them, or the one for their kind.
 
 use code2quest::app::menu::{Menu, Page, item_frame, item_icon};
+use code2quest::app::options::Section;
 use code2quest::app::{App, Ctx, Mode, Settings, demo};
 use code2quest::assets::Assets;
 use code2quest::content::{Content, ItemKind};
@@ -44,6 +45,32 @@ fn tab_opens_the_list_and_esc_steps_back_out() {
     assert_eq!(at(&app), (Page::Quit, true));
 }
 
+/// How to play can be read again, one up from the last entry.
+#[test]
+fn how_to_play_is_in_the_menu() {
+    let mut app = village();
+    app.press(Act::Menu);
+    app.press(Act::Up);
+    app.press(Act::Up);
+    assert_eq!(at(&app), (Page::Guide, true));
+    for (w, h) in [(1280, 720), (1366, 640), (1920, 950), (800, 600)] {
+        let (cols, rows, _) = code2quest::web::proto::grid_for(w, h, 100, 0);
+        app.surface.take_layers();
+        let text = demo::text(&demo::render(&app, cols, rows));
+        assert!(text.contains("How to play"), "{w}x{h}\n{text}");
+        let p = code2quest::app::guide::page(&app, false);
+        let whole = app.surface.take_layers().iter().any(|l| {
+            let k = usize::from(l.area.width) * 6 / p.canvas.width;
+            k > 0
+                && l.canvas.width == p.canvas.width * k
+                && l.canvas.height == p.canvas.height * k
+                && l.area.right() <= cols
+                && l.area.bottom() < rows
+        });
+        assert!(whole, "{w}x{h}: the keys, whole");
+    }
+}
+
 #[test]
 fn a_pages_key_opens_it_alone_and_jumps_to_it_on_the_list() {
     let mut app = village();
@@ -58,9 +85,16 @@ fn a_pages_key_opens_it_alone_and_jumps_to_it_on_the_list() {
     assert_eq!(at(&app), (Page::Status, false), "a jump into the page");
     app.press(Act::Cancel);
     assert_eq!(at(&app), (Page::Status, true), "Esc goes back to the list");
-    // A page with nothing to choose keeps the keys on the list.
+    // The keys open over the menu, in the settings at the controls; Esc is back on the list.
     app.press(Act::Help);
+    assert_eq!(at(&app), (Page::Keys, true));
     app.press(Act::Confirm);
+    app.tick();
+    assert!(matches!(
+        app.stack.last(),
+        Some(Mode::Settings(s)) if s.section() == Section::Controls
+    ));
+    app.press(Act::Cancel);
     assert_eq!(at(&app), (Page::Keys, true));
 }
 
@@ -389,19 +423,14 @@ fn enter_on_gear_leaves_its_description_on_the_card_alone() {
     );
 }
 
+/// On a narrow screen a long name goes on in the line under it, whole.
 #[test]
-fn the_world_while_away_says_what_moves_on_and_how_fast() {
-    // The line runs on to a second one in the box, so it is looked for in two parts.
-    for (lang, head, tail) in [
-        (
-            "en",
-            "While the game is closed, a day passes for every 8 hours away, up to this many:",
-            "spread.",
-        ),
+fn the_journeys_names_are_whole_at_every_size() {
+    for (lang, names) in [
+        ("en", ["Gold", "Played", "Runes", "Tidewright's Pages"]),
         (
             "it",
-            "Mentre il gioco è chiuso passa un giorno ogni 8 ore di assenza, fino a questo numero:",
-            "girano.",
+            ["Oro", "Tempo di gioco", "Rune", "Pagine del Leggimaree"],
         ),
     ] {
         let mut ctx = Ctx::boot(None).expect("content loads");
@@ -411,12 +440,22 @@ fn the_world_while_away_says_what_moves_on_and_how_fast() {
         let mut app = demo::village(ctx);
         app.stack
             .push(Mode::Menu(Box::new(Menu::open(&app, Page::Settings))));
-        // Text speed, battle speed, effects, then the world while away.
-        for _ in 0..3 {
-            app.press(Act::Down);
+        for (w, h) in [(1280, 720), (1366, 640), (1920, 950), (800, 600)] {
+            let (cols, rows, _) = code2quest::web::proto::grid_for(w, h, 100, 0);
+            let text = demo::text(&demo::render(&app, cols, rows));
+            // From the box's title down, each word of the names in turn.
+            let title = if lang == "it" { "Viaggio" } else { "Journey" };
+            let mut rest = text
+                .split_once(title)
+                .unwrap_or_else(|| panic!("{lang} {w}x{h}: no {title}\n{text}"))
+                .1;
+            for word in names.iter().flat_map(|n| n.split(' ')) {
+                rest = rest
+                    .split_once(word)
+                    .unwrap_or_else(|| panic!("{lang} {w}x{h}: {word}\n{text}"))
+                    .1;
+            }
         }
-        let text = demo::text(&demo::render(&app, 227, 64));
-        assert!(text.contains(head) && text.contains(tail), "{lang}\n{text}");
     }
 }
 
