@@ -1219,12 +1219,29 @@ def partition(kind):
 BED_X, BED_Y = 8, 56                                                  # where the wall by Gran's bed lies on the floor's pixels
 
 
+PATCHES = (                                                           # on the wall by the bed: middle, half width and height, depth
+    (10, 12, 5, 2.6, .5), (19, 17, 6.5, 2.4, .6), (28.4, 11.6, 7, 2.1, .46), (34, 19, 7, 2.2, .66),
+    (43.3, 13.6, 6.5, 2.2, .5), (48, 19, 5, 2.2, .6), (24, 21, 5, 1.8, .55))
+
+
+def plaster(x, y, x0, x1):
+    """The plaster of the wall by the bed at (x, y), between x0 and x1: its own colour, and two darker
+    tones in soft uneven patches."""
+    v = max(0, .3 - (y - 8) * .15) + max(0, (y - 17) * .07)           # a little under the top, more towards the floor
+    v += max(0, .85 - (x - x0) * .13) + max(0, .4 - (x1 - 1 - x) * .2)   # most by the round wall
+    for cx, cy, w, h, deep in PATCHES:
+        d = math.hypot((x - cx + (y - cy) * .7) / w, (y - cy) / h)
+        v += deep * max(0, 1.45 - d - .3 * math.sin(x * .9 + cx) * math.cos(y * 1.3 + cy))
+    v += (speck(x, y, 31) - .5) * .12
+    return 'x' if v > .86 else 'E' if v > .42 else 'f'
+
+
 def bed_wall():
     """The wall by Gran's bed, 64x24, standing on cell (2, 4) of her room and reaching from the round
     wall to the end of cell 3. Its left end is cut along the light rim of the round wall, so the two
     meet with no gap: the smooth grey top runs into the rim, and an ink line closes the corner below
-    it. Under the top the face is all the room's plaster, down to its foot on the floor, with marks of
-    a darker one scattered over the whole of it."""
+    it. Under the top the face is all the room's plaster, down to its foot on the floor, shaded like the
+    round wall's: darker by the round wall and towards the floor, in soft uneven patches."""
     f = FLOORS['sleep']
     whole = ring('sleep')
     g = grid(64, 24)
@@ -1237,7 +1254,7 @@ def bed_wall():
             elif y < 6:
                 c = '5' if y == 1 else '3' if y == 5 else '4'
             else:                                                     # a line of shade under the top, one at the foot
-                c = f['shade'] if y in (7, 22) or speck(x, y, 11) > .955 else f['upper']
+                c = f['shade'] if y in (7, 22) else plaster(x, y, rim, end)
             g[y][x] = c
     return g
 
