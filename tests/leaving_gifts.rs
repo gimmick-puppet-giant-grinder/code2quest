@@ -14,28 +14,9 @@ const GIFTS: [(&str, &str); 2] = [
     ("grandpa_compass", "compass_taken"),
 ];
 
-/// The game's own data, with the two things put in where it does not have them.
+/// The game's own data: without either of the two things in it, these tests fail.
 fn app() -> App {
-    let mut files: Vec<(String, String)> = Assets::embedded()
-        .under("", "")
-        .map(|(p, t)| (p.to_string(), t.to_string()))
-        .collect();
-    let mut extra = String::new();
-    for (id, _) in GIFTS {
-        let line = format!("id = \"{id}\"");
-        let known = files
-            .iter()
-            .any(|(p, t)| p.starts_with("data/items/") && t.contains(&line));
-        if !known {
-            extra += &format!(
-                "[[item]]\n{line}\nname = \"{id}\"\nkind = \"key\"\ndescription = \"A test.\"\n\n"
-            );
-        }
-    }
-    if !extra.is_empty() {
-        files.push(("data/items/zz_gifts.toml".into(), extra));
-    }
-    let a = Assets::from_files(files);
+    let a = Assets::embedded();
     let art = Art::load(&a).expect("art loads");
     let content = Content::load(&a, &art).unwrap_or_else(|e| panic!("{}", e.join("\n")));
     let keys = Keymap::parse(Keymap::default_text()).unwrap();
