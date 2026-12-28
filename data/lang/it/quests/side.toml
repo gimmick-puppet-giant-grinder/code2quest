@@ -1,5 +1,43 @@
 # Italiano, sopra data/quests/side.toml. Solo id e testi: il resto viene dal file inglese.
 [[quest]]
+id = "for_c"
+title = "Per C."
+description = "Un anello di legno, perso in fondo a un sentiero tra i rovi. Dentro c'è scritto \"Per C.\""
+objectives = [
+  { id = "who", text = "Scopri chi è C." },
+]
+
+[[quest]]
+id = "seven_shells"
+title = "Sette conchiglie"
+description = "Ogni conchiglia chiama qualcuno. Basta ascoltare chi."
+objectives = [
+  { id = "home", text = "Riporta le conchiglie a casa", text_when = [
+    { text = "Riporta le conchiglie a casa. Skrimpa ne ha ancora qualcuna." },
+  ] },
+  { id = "grumbolt", text = "Passa da Grumbolt" },
+]
+
+[[quest]]
+id = "sea_post"
+title = "Posta dal mare"
+description = "Un messaggio in bottiglia, in una lingua che nessuno conosce. Almeno, nessuno che conosci tu."
+objectives = [
+  { id = "reader", text = "Trova qualcuno che legga molto" },
+  { id = "later", text = "Torna da Scribbolo, più avanti" },
+]
+
+[[quest]]
+id = "good_pot"
+title = "La pentola buona"
+description = "A Skrimpa hanno rubato la pentola dorata. Le impronte vanno verso le colline a sud."
+objectives = [
+  { id = "tracks", text = "Segui le impronte fino alle colline a sud" },
+  { id = "pot", text = "Riprendi la pentola" },
+  { id = "back", text = "Riportala a Skrimpa" },
+]
+
+[[quest]]
 id = "tidewright_pages"
 title = "Le pagine del Leggimaree"
 description = "Nell ha conservato per venticinque anni una pagina del diario del Leggimaree. Le altre sono sparse per la Valle. Portagliele tutte e sei."

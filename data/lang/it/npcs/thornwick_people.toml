@@ -594,6 +594,49 @@ choices = [
   { text = "Arrivederci." },
 ]
 
+[npc.nodes.pentola_1]
+say = [["Mi hanno rubato la pentola dorata. Quella buona. Chi è che ruba una pentola?"]]
+
+[npc.nodes.pentola_2]
+say = [["Qualcuno che ha fame."]]
+
+[npc.nodes.pentola_3]
+say = [["Allora rubi quella piena, no? Hanno lasciato delle impronte. Piccole, sporche, dritte verso le colline a sud."]]
+choices = [
+  { text = "Te la riporto." },
+  { text = "Comprane un'altra." },
+]
+
+[npc.nodes.pentola_yes]
+say = [["Vacci riposato. E portati delle erbe. Te le vendo io."]]
+choices = [
+  { text = "Fammi vedere la merce" },
+  { text = "Ricompra" },
+  { text = "Arrivederci." },
+]
+
+[npc.nodes.pentola_no]
+say = [["Io la roba la vendo. Mica la compro."]]
+choices = [
+  { text = "Fammi vedere la merce" },
+  { text = "Ricompra" },
+  { text = "Arrivederci." },
+]
+
+[npc.nodes.pentola_back]
+say = [["La mia pentola! Dov'era?"]]
+
+[npc.nodes.pentola_head]
+say = [["In testa a un goblin."]]
+
+[npc.nodes.pentola_wash]
+say = [["In testa? ...Allora la lavo due volte."]]
+choices = [
+  { text = "Fammi vedere la merce" },
+  { text = "Ricompra" },
+  { text = "Arrivederci." },
+]
+
 [npc.nodes.ricompra_one]
 say = [["La conchiglia? È ancora qui. Trenta monete. Gli affari sono affari."]]
 choices = [
@@ -904,6 +947,21 @@ say = [["Io non ti ho detto come mi chiamo."]]
 
 [npc.nodes.dopo_1_odd]
 say = [["...No? Che strano."]]
+
+[npc.nodes.bottiglia_1]
+say = [["Ho tradotto una parola del tuo foglio."]]
+
+[npc.nodes.bottiglia_2]
+say = [["Una?"]]
+
+[npc.nodes.bottiglia_3]
+say = [["\"Ciao\". Oppure \"pesce\"."]]
+
+[npc.nodes.bottiglia_4]
+say = [["Quindi qualcuno ha scritto \"pesce\" e l'ha buttato in mare."]]
+
+[npc.nodes.bottiglia_5]
+say = [["...Detto così perde un po'."]]
 
 [[npc]]
 id = "choppina"

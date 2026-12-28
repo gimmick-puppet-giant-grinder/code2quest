@@ -538,7 +538,7 @@ do = ["take:shell_6:1", "set:shell_6_home"]
 # All seven shells are home.
 [npc.nodes.charm]
 say = [["I don't know why I'm giving you this. I know I owe it to you."]]
-do = ["give:grumbolt_charm:1", "set:charm_given"]
+do = ["give:grumbolt_charm:1", "set:charm_given", "quest:done:seven_shells"]
 
 # --- Twinda and Twondo, at home -----------------------------------------------------------------
 
@@ -821,6 +821,8 @@ knows = ["Her store is called Too Much for Everything.", "Her stock came in two 
 talk = [
   { when = ["!flag:skrimpa_prima_1"], node = "prima_1" },
   { when = ["flag:keeper_down", "!flag:skrimpa_dopo_1"], node = "dopo_1" },
+  { when = ["flag:keeper_down", "item:golden_pot"], node = "pentola_back" },
+  { when = ["flag:keeper_down", "!quest:good_pot=active", "!quest:good_pot=done", "!down:mira"], node = "pentola_1" },
   { when = ["flag:night_passed", "!flag:keeper_down", "!flag:skrimpa_sparito_1"], node = "sparito_1" },
   { when = ["flag:night_passed", "any:flag:shell_1_sold|flag:shell_2_sold|flag:shell_3_sold|flag:shell_4_sold|flag:shell_5_sold|flag:shell_6_sold|flag:shell_7_sold"], node = "ricompra" },
   { when = ["flag:keeper_down"], node = "dopo_1" },
@@ -969,6 +971,60 @@ go = "dopo_1_like"
 say = [["...I like you."]]
 choices = [
   { text = "Show me your goods.", go = "open" },
+  { text = "Goodbye." },
+]
+
+# Her golden pot, from the second talk of day 3 on. Turned down, she asks again the next time. The
+# store stays open whatever the answer, and with Mira in the coffin she says nothing of it.
+[npc.nodes.pentola_1]
+say = [["Somebody stole my golden pot. The good one. Who steals a pot?"]]
+go = "pentola_2"
+
+[npc.nodes.pentola_2]
+speaker = "mira"
+say = [["Somebody hungry."]]
+go = "pentola_3"
+
+[npc.nodes.pentola_3]
+say = [["Then you steal the full one, don't you? They left tracks. Small, dirty, straight for the hills in the south."]]
+choices = [
+  { text = "I'll bring it back.", go = "pentola_yes" },
+  { text = "Buy another one.", go = "pentola_no" },
+]
+
+[npc.nodes.pentola_yes]
+say = [["Go there rested. And take some herbs. I'll sell you those."]]
+do = ["quest:start:good_pot"]
+choices = [
+  { text = "Show me your goods.", go = "open" },
+  { text = "Buy back", when = ["any:flag:shell_1_sold|flag:shell_2_sold|flag:shell_3_sold|flag:shell_4_sold|flag:shell_5_sold|flag:shell_6_sold|flag:shell_7_sold"], go = "ricompra" },
+  { text = "Goodbye." },
+]
+
+[npc.nodes.pentola_no]
+say = [["I sell things. I don't go and buy them."]]
+choices = [
+  { text = "Show me your goods.", go = "open" },
+  { text = "Buy back", when = ["any:flag:shell_1_sold|flag:shell_2_sold|flag:shell_3_sold|flag:shell_4_sold|flag:shell_5_sold|flag:shell_6_sold|flag:shell_7_sold"], go = "ricompra" },
+  { text = "Goodbye." },
+]
+
+# Brought back, even by a hero she never asked.
+[npc.nodes.pentola_back]
+say = [["My pot! Where was it?"]]
+go = "pentola_head"
+
+[npc.nodes.pentola_head]
+speaker = "hero"
+say = [["On a goblin's head."]]
+go = "pentola_wash"
+
+[npc.nodes.pentola_wash]
+say = [["On its head? ...Then I'm washing it twice."]]
+do = ["take:golden_pot:1", "set:pot_returned", "quest:done:good_pot"]
+choices = [
+  { text = "Show me your goods.", go = "open" },
+  { text = "Buy back", when = ["any:flag:shell_1_sold|flag:shell_2_sold|flag:shell_3_sold|flag:shell_4_sold|flag:shell_5_sold|flag:shell_6_sold|flag:shell_7_sold"], go = "ricompra" },
   { text = "Goodbye." },
 ]
 
@@ -1406,6 +1462,9 @@ faction = "thornwick"
 personality = { courage = 0.3, compassion = 0.4, honesty = 0.7, sociability = 0.3, caution = 0.9, curiosity = 0.8 }
 knows = ["He keeps the register of everyone who lives in Thornwick.", "He blames Skrimpa's cheap ink for everything.", "No book he owns mentions the statue in the square."]
 talk = [
+  { when = ["flag:keeper_down", "!flag:scribbolo_dopo_1"], node = "dopo_1" },
+  { when = ["flag:keeper_down", "item:bottle_message", "!flag:scribbolo_prima_bottiglia"], node = "prima_bottiglia" },
+  { when = ["flag:keeper_down", "item:bottle_message", "!flag:scribbolo_bottiglia"], node = "bottiglia_1" },
   { when = ["flag:keeper_down"], node = "dopo_1" },
   { when = ["flag:night_passed", "!flag:keeper_down"], node = "sparito_1" },
   { when = ["!flag:night_passed", "!flag:scribbolo_prima_1"], node = "prima_1" },
@@ -1449,6 +1508,7 @@ say = [["No, there's no Nilo. But this line is still damp."]]
 
 [npc.nodes.dopo_1]
 say = [["Welcome. I'll put you down among the visitors."]]
+do = ["set:scribbolo_dopo_1"]
 go = "dopo_1_write"
 
 [npc.nodes.dopo_1_write]
@@ -1467,6 +1527,29 @@ go = "dopo_1_odd"
 
 [npc.nodes.dopo_1_odd]
 say = [["...No? How odd."]]
+
+# The message in the bottle, once, after he has seen it. The rest of it stays unread.
+[npc.nodes.bottiglia_1]
+say = [["I've translated one word of your paper."]]
+go = "bottiglia_2"
+
+[npc.nodes.bottiglia_2]
+speaker = "hero"
+say = [["One?"]]
+go = "bottiglia_3"
+
+[npc.nodes.bottiglia_3]
+say = [["\"Hello\". Or \"fish\"."]]
+go = "bottiglia_4"
+
+[npc.nodes.bottiglia_4]
+speaker = "mira"
+say = [["So somebody wrote \"fish\" and threw it into the sea."]]
+go = "bottiglia_5"
+
+[npc.nodes.bottiglia_5]
+say = [["...Put like that, it loses something."]]
+do = ["set:scribbolo_bottiglia", "quest:done:sea_post"]
 
 # --- Choppina, the woodcutter ---------------------------------------------------------------------
 
@@ -1548,7 +1631,7 @@ choices = [
 
 [npc.nodes.anello_keep]
 say = [["Thank you. Take this, I've no more use for it."]]
-do = ["take:wooden_ring:1", "give:oak_bracelet:1"]
+do = ["take:wooden_ring:1", "give:oak_bracelet:1", "set:ring_home", "quest:done:for_c"]
 
 [npc.nodes.anello_back]
 say = [["Good thinking. It'd only get in my way at work."]]
