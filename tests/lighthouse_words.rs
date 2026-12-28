@@ -21,7 +21,7 @@ const FLOORS: [Floor; 5] = [
         "lighthouse",
         (6, 2),
         &[
-            ((10, 3), "bookshelf", "book"),
+            ((10, 3), "lh_bookshelf", "book"),
             ((2, 5), "table_long_n", "table"),
             ((2, 6), "table_long_s", "table"),
             ((3, 5), "chair_side_l", "table"),
@@ -44,7 +44,7 @@ const FLOORS: [Floor; 5] = [
             ((4, 2), "bed_head", "sleep"),
             ((4, 3), "bed", "sleep"),
             ((2, 3), "lh_desk", "My desk. IGNIS"),
-            ((11, 6), "bookshelf", "Stories about the lands"),
+            ((11, 6), "lh_bookshelf", "Stories about the lands"),
         ],
     ),
     (
@@ -65,7 +65,7 @@ const FLOORS: [Floor; 5] = [
             ((1, 5), "bed_head", "gran_bed"),
             ((1, 6), "bed", "gran_bed"),
             ((2, 5), "sea_chest", "gran_chest"),
-            ((4, 2), "bookshelf", "Gran's books"),
+            ((4, 2), "lh_bookshelf", "Gran's books"),
             ((4, 6), "lectern", "Gran's lectern"),
         ],
     ),
