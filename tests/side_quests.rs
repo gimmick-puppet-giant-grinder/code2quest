@@ -326,7 +326,8 @@ fn a_game_that_already_has_everything_starts_each_once() {
 
     // Skarrow was beaten before there was a pot to take: it is still on his throne.
     go_to(&mut app, "warren_hall", (18, 3));
-    use_at(&mut app, signs_for(&app, "king_pot")[0]);
+    let throne = signs_for(&app, "king_pot")[0];
+    use_at(&mut app, throne);
     assert!(has(&app, "golden_pot"));
     app.session.as_mut().unwrap().g.facing = Dir::Up;
     app.press(Act::Confirm);
