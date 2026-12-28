@@ -7,7 +7,8 @@ cut by the edges in the bottom corners. The foreground is part of the picture.
 Sprites bs_<name> in assets/sprites/ui/scenes.sprite, frame `base`:
   vale, night (the vale at night), hills, hills_night, marsh, marsh_night, pasture,
   pasture_night, forest, ruins (the archive), ruins_open and ruins_open_night (the ruins' hill, in the
-  open), warren, grotto (the shell grotto), coast (the beach), and the boss arenas mudscrap_king,
+  open), warren, grotto (the shell grotto), coast and coast_night (the
+  beach), and the boss arenas mudscrap_king,
   archive_warden, rootmother, greymane, weirmaw.
   howlgrima is the old mill on the river, the arena of its boss, by day.
 Light is warm from the top left; shadows are cold. Standard library only."""
@@ -2148,6 +2149,7 @@ SCENES = {
     'warren': warren,
     'grotto': grotto,
     'coast': with_sky(coast, soft=True),
+    'coast_night': lambda: coast_night(),
     'mudscrap_king': lambda: warren(king=True),
     'archive_warden': lambda: archive(warden=True),
     'rootmother': rootmother,
@@ -2155,6 +2157,28 @@ SCENES = {
     'howlgrima': with_sky(howlgrima, soft=True),
     'weirmaw': weirmaw,
 }
+
+
+COAST_NIGHT = dict(NIGHT, B='b', A='b', d='a', D='A', C='2', W='4', E='3', Z='l', X='2', z='1', x='1', e='2', U='1', S='s', s='k', k='u', **{'5': '4'})
+COAST_MOON = (246, 17)
+
+
+def coast_night():
+    """The beach at night, the same picture under the moon: a dark sea whose surf still shows pale,
+    the moon broken on the water below it, the wet sand and the dry a step apart."""
+    g = with_sky(coast, soft=True)(sky=False)
+    sea = {(x, y) for y in range(COAST_SEA, 92) for x in range(W) if g[y][x] in 'BAdD'}
+    relight(g, COAST_NIGHT)
+    bf.sky_night_soft(g, COAST_MOON, 6, bottom=COAST_SEA, where=lambda x, y: g[y][x] == SKY)
+    r = random.Random(174)
+    for y in range(COAST_SEA + 1, 90):                               # the moon's path, wider and looser as it nears
+        k = (y - COAST_SEA) / 32
+        for _ in range(3):
+            x0, n = int(r.gauss(COAST_MOON[0], 2 + k * 9)), r.randint(1, 2 + int(k * 5))
+            for x in range(x0, x0 + n):
+                if (x, y) in sea and r.random() < 0.75 - k * 0.25:
+                    g[y][x] = '5' if abs(x - COAST_MOON[0]) < 3 + k * 5 else '3'
+    return g
 
 
 def night_vale():
