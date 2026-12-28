@@ -1219,24 +1219,12 @@ def partition(kind):
 BED_X, BED_Y = 8, 56                                                  # where the wall by Gran's bed lies on the floor's pixels
 
 
-# The little picture on the wall by the bed: the inn's `wall_painting`, smaller.
-PICTURE = ('mmmmmmmmmmmmmm',
-           'mnnnnnnnnnnnUm',
-           'mnCCCCCCWWCCUm',
-           'mnCCCCCCCCCCUm',
-           'mnccccccccccUm',
-           'mnBBBBBBBBhhUm',
-           'mnBhhhBBhhhhUm',
-           'mnGGGGGGGGGGUm',
-           'muuuuuuuuuuuum',
-           'mmmmmmmmmmmmmm')
-
-
 def bed_face(x, y, rim, end, f):
-    """The face of the wall by the bed at (x, y): the room's plaster, a tone darker by the corner with
-    the round wall, along the foot and a little at the free end, the edge of the shade dithered."""
-    dark = max(6 - (x - rim), (y - 19) * 2, 3 - (end - x), 9 if y == 7 else 0)
-    return f['shade'] if dark > 3 or (dark > 0 and (x + y) % 2) else f['upper']
+    """The face of the wall by the bed at (x, y): the round wall's own plaster, with its grain, dithered
+    into shade by the corner as the round wall is where it turns away."""
+    if y == 7 or x - rim < 3 + bayer(x, y) * 13:
+        return f['shade']
+    return f['shade'] if speck(x + 72, y + 5, 7) > .97 else f['upper']
 
 
 def bed_wall():
@@ -1244,7 +1232,7 @@ def bed_wall():
     wall to the end of cell 3. Its left end is cut along the light rim of the round wall, so the two
     meet with no gap: the smooth grey top runs into the rim, and an ink line closes the corner below
     it. Under the top the face is the
-    room's plaster, softly shaded, with a little picture on it."""
+    round wall's plaster, down to its foot on the floor."""
     f = FLOORS['sleep']
     whole = ring('sleep')
     g = grid(64, 24)
@@ -1259,11 +1247,6 @@ def bed_wall():
             else:
                 c = bed_face(x, y, rim, end, f)
             g[y][x] = c
-    for y, row in enumerate(PICTURE):
-        for x, c in enumerate(row):
-            g[9 + y][29 + x] = c
-    for x in range(30, 43):                                           # its shade on the plaster
-        g[19][x] = 'x'
     return g
 
 
