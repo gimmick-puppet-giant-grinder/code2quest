@@ -79,6 +79,22 @@ groups = [
   { enemies = ["toadbrella"], weight = 2 },
 ]
 
+# The same fields and the shore below them once the Keeper is down: the beasts come in groups,
+# for a hero and Mira at level 5 or 6. Strawjack stays in by night, the other groups do not.
+[[table]]
+id = "thornwick_after"
+steps = 14
+backdrop = "bs_vale"
+groups = [
+  { enemies = ["thornwolf", "copperbeak"], weight = 3 },
+  { enemies = ["boingoar", "boingoar", "boingoar", "boingoar"], weight = 2 },
+  { enemies = ["strawjack", "strawjack", "strawjack"], weight = 2 },
+  { enemies = ["snorehay", "snorehay", "boingoar"], weight = 2 },
+  { enemies = ["toadbrella", "toadbrella", "gloomcap"], weight = 2 },
+  { enemies = ["thornwolf", "strawjack", "strawjack"], weight = 2 },
+  { enemies = ["squawklepto", "squawklepto", "squawklepto"], weight = 1 },
+]
+
 # The grotto under the shore, for the hero and one companion.
 [[table]]
 id = "grotto"

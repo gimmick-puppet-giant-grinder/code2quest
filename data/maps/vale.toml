@@ -477,12 +477,14 @@ grid = '''
 id = "fields"
 name = "Thornwick's fields"
 encounters = "thornwick_fields"
+after = { when = ["flag:keeper_down"], encounters = "thornwick_after" }
 area = [[18, 60, 100, 104]]
 
 [[zones]]
 id = "shore"
 name = "The shore meadows"
 encounters = "thornwick_shore"
+after = { when = ["flag:keeper_down"], encounters = "thornwick_after" }
 area = [[16, 74, 62, 104]]
 
 [[zones]]
