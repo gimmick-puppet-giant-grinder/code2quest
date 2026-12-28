@@ -39,6 +39,9 @@ fn put(app: &mut App, map: &str, cell: (i32, i32), when: &[String]) {
     }
     app.messages();
     toughen(app);
+    // Going to the map the party is on already does not look at the conditions again.
+    let s = app.session.as_mut().unwrap();
+    s.field.refresh(&s.g, &content);
     app.warp(map, cell.0, cell.1);
     ticks(app, 40);
     settle(app);
@@ -88,9 +91,7 @@ fn everything_that_glints_is_picked_up_from_beside_it_and_from_on_top() {
             assert!(shows(&app, *at), "{what}: nothing picks it up by itself");
             let (cell, d) = beside(&app, *at);
             put(&mut app, map, cell, when);
-            let g = &app.session.as_ref().unwrap().g;
-            let state = (&g.map, g.x, g.y, &g.flags, &g.inventory);
-            assert!(shows(&app, *at), "{what}: it glints; {state:?}");
+            assert!(shows(&app, *at), "{what}: it glints");
             if on_top {
                 app.press(act_for(d));
                 ticks(&mut app, 30);
