@@ -11,11 +11,11 @@ exit = { at = [0, 0], to = "reedholm", pos = [14, 34] }
 
 grid = '''
 ##########
-#lo#&#w#o#
-#....d.B.#
-#......b.#
-#..hN....#
-#...M....#
+##o#&#w#o#
+#s...d.B.#
+#..123.b.#
+#..cT6...#
+#..7U9...#
 #0.....r.#
 ####_#####
 '''
@@ -25,16 +25,22 @@ grid = '''
 "&" = "hearth_cold"
 "." = "floor_wood"
 "0" = "barrel"
+"1" = "carpet_nw"
+"2" = "carpet_n"
+"3" = "carpet_ne"
+"6" = "carpet_e"
+"7" = "carpet_sw"
+"9" = "carpet_se"
 "B" = "bed_head"
-"M" = "table_long_s"
-"N" = "table_long_n"
+"T" = "table_long_n_rug_c"
+"U" = "table_long_s_rug_s"
 "_" = "rug"
 "b" = "bed"
+"c" = "chair_side_r_rug"
 "d" = "dresser_low"
-"h" = "chair_side_r"
-"l" = "shelf_books"
 "o" = "window_lake_pots"
 "r" = "net_rack"
+"s" = "shelf_notebooks"
 "w" = "wall_painting"
 
 # The windows at night.
@@ -53,7 +59,7 @@ at = [4, 1]
 text = ["Out for a good while. In the pot is something that used to be soup."]
 
 [[signs]]
-at = [1, 1]
+at = [1, 2]
 text = ["Notebooks on the lake, one for each year. The last one stops at the night of the green light."]
 
 [[signs]]
