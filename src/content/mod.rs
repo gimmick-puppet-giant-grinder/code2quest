@@ -282,6 +282,11 @@ pub struct StartDef {
     /// a won battle brings no gold and says nothing about gold. Empty: always.
     #[serde(default)]
     pub spoils_gold: String,
+    /// The scene shown over an open chest with gold in it, while `spoils_gold` does not hold and
+    /// the party has no gold yet: the lid goes down again and all of it stays inside, for
+    /// another time. Empty: a chest gives its gold to anyone.
+    #[serde(default)]
+    pub chest_gold: String,
     /// The scene shown once, just before the first battle (random or the story's), with the
     /// flag `first_battle_seen`. The battle comes after it, as it was decided. Empty: none.
     #[serde(default)]
@@ -1851,6 +1856,13 @@ impl Content {
                     }
                 }
                 if ch.breaks.is_some() {
+                    // Broken before the pouch, it could not be shut again over its gold.
+                    if ch.gold > 0 && !self.start.chest_gold.is_empty() {
+                        err(format!(
+                            "map {id}: chest {}: one that breaks holds no gold",
+                            ch.id
+                        ));
+                    }
                     // Once broken it is gone: nothing to hide it in, nothing left open.
                     if ch.hidden || ch.look_open.is_some() {
                         err(format!(
@@ -1970,6 +1982,7 @@ impl Content {
             for (field, scene) in [
                 ("first_battle", &self.start.first_battle),
                 ("first_defeat", &self.start.first_defeat),
+                ("chest_gold", &self.start.chest_gold),
             ] {
                 if !scene.is_empty() && !self.scenes.contains_key(scene) {
                     err(format!("start: {field}: unknown scene {scene}"));

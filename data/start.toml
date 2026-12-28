@@ -16,6 +16,8 @@ clock = "!flag:clock_still"
 outfits = "!flag:plain_clothes"
 # Chapter 1: monsters leave gold only once Skrimpa has given the hero a pouch to keep it in.
 spoils_gold = "item:coin_pouch"
+# Until then a chest with gold in it is opened and shut again, with these words.
+chest_gold = "chest_gold"
 # Shown once: before the first battle of the game, and on waking from the first defeat.
 first_battle = "first_battle"
 first_defeat = "first_defeat"

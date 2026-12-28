@@ -1778,6 +1778,15 @@ start = "a"
 speaker = "hero"
 say = [["What... happened? I remember the blow. Then nothing."]]
 
+# --- Gold in a chest before the pouch: data/start.toml ----------------------------------------------
+
+[[scene]]
+id = "chest_gold"
+start = "a"
+
+[scene.nodes.a]
+say = [["Coins! But you have no pouch to carry them in. You leave them there and close the lid. Skrimpa, at the shop in Thornwick, might have one."]]
+
 # --- The tavern's barrels -----------------------------------------------------------------------
 
 # Whichever breaks first has the first words.

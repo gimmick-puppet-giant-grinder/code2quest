@@ -934,6 +934,12 @@ id = "first_defeat"
 say = [["Cosa... è successo? Ricordo il colpo. Poi più niente."]]
 
 [[scene]]
+id = "chest_gold"
+
+[scene.nodes.a]
+say = [["Monete! Ma non hai un borsellino per portarle. Le lasci lì e richiudi. Skrimpa, alla bottega di Thornwick, potrebbe averne uno."]]
+
+[[scene]]
 id = "tavern_barrel"
 
 [scene.nodes.first]

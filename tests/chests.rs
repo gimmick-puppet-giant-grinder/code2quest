@@ -316,6 +316,55 @@ fn the_lid_goes_up_before_the_chest_opens() {
     assert_eq!(read(&mut app), "The chest is empty.");
 }
 
+/// Gold and nothing to carry it in: the lid goes up, stays up while that is said, and goes down
+/// the same way. The chest is as it was, and gives everything the next time it can.
+#[test]
+fn a_chest_with_gold_is_shut_again_without_a_pouch() {
+    let mut app = yard(4, true);
+    let chests = &mut app.session.as_mut().unwrap().field.chests;
+    chests.iter_mut().find(|c| c.id == "given").unwrap().gold = 60;
+    app.session.as_mut().unwrap().g.gold = 0;
+    app.session.as_mut().unwrap().g.take_item("coin_pouch", 1);
+    let (had, shut) = (herbs(&app), colour(&app, (4, 1)));
+    for _ in 0..2 {
+        app.press(Act::Confirm);
+        let mut seen = vec![shut];
+        let mut said = String::new();
+        for n in 0.. {
+            assert!(n < 1000, "the lid never comes down");
+            let now = colour(&app, (4, 1));
+            if seen.last() != Some(&now) {
+                seen.push(now);
+            }
+            if matches!(app.stack.last(), Some(Mode::Talk(_))) {
+                ticks(&mut app, 60);
+                assert_eq!(colour(&app, (4, 1)), now, "up while it is said");
+                said += &demo::said(&app);
+                app.press(Act::Confirm);
+            } else if app.session.as_ref().unwrap().lid.is_none() {
+                break;
+            } else {
+                app.press(Act::Down);
+            }
+            app.tick();
+        }
+        assert!(said.starts_with("Coins! But you have no pouch"), "{said}");
+        assert_eq!(seen.len(), 7, "shut, twice on the way, open, and back");
+        let back: Vec<_> = seen.iter().rev().copied().collect();
+        assert_eq!(seen, back);
+        let g = &app.session.as_ref().unwrap().g;
+        assert_eq!((g.x, g.y), (4, 2), "nobody walked off meanwhile");
+        assert!(!open(&app, "given"));
+        assert_eq!((herbs(&app), g.gold), (had, 0), "nothing taken");
+    }
+    let g = &mut app.session.as_mut().unwrap().g;
+    g.add_item("coin_pouch", 1);
+    confirm(&mut app);
+    assert!(open(&app, "given"));
+    assert_eq!(herbs(&app), had + 1);
+    assert_eq!(app.session.as_ref().unwrap().g.gold, 60);
+}
+
 #[test]
 fn a_game_left_while_the_lid_goes_up_finds_the_chest_shut() {
     let mut app = yard(4, true);

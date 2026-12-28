@@ -495,6 +495,12 @@ impl GameState {
         c.is_empty() || self.check(c, content)
     }
 
+    /// Whether the party can take gold out of a chest. A game that already has some keeps taking
+    /// it, whatever it carries it in.
+    pub fn takes_chest_gold(&self, content: &Content) -> bool {
+        content.start.chest_gold.is_empty() || self.gold > 0 || self.spoils_gold(content)
+    }
+
     /// The start's `outfits` condition: whether the hero wears their class's clothes yet.
     pub fn outfits_on(&self, content: &Content) -> bool {
         let c = &content.start.outfits;
