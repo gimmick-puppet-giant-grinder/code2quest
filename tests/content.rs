@@ -3773,6 +3773,8 @@ fn road_to_the_mill() {
 fn road_to_reedholm() {
     // From Thornwick to Reedholm by the road, for the hero and Mira at the same level, with a
     // rest before the bridge. At least 90 in 100 should make it at level 6, and 65 at level 5.
+    // Not there yet: most classes still fall short of both, nearly always to a Stiltwader. This
+    // only prints the numbers, it does not hold them to the target.
     let c = content();
     let runs = 100;
     for level in 4..=7 {
