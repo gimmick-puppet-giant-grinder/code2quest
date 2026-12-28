@@ -96,6 +96,8 @@ pub enum Action {
     Warp(String, i32, i32),
     /// Where the party wakes after a defeat, until they next rest at an inn.
     Respawn(String, i32, i32),
+    /// `respawn:here`: the same, on the cell the party stands on now.
+    RespawnHere,
     Scene(String),
     Reputation(i32),
     Trust(String, f32),
@@ -313,6 +315,7 @@ pub fn parse_action(text: &str) -> Result<Action, String> {
             arg(2)?.parse().map_err(|_| bad())?,
             arg(3)?.parse().map_err(|_| bad())?,
         ),
+        "respawn" if parts[1..] == ["here"] => Action::RespawnHere,
         "respawn" => Action::Respawn(
             arg(1)?,
             arg(2)?.parse().map_err(|_| bad())?,

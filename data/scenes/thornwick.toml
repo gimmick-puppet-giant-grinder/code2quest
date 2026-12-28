@@ -384,7 +384,7 @@ go = "b"
 # Quiet: no message from heal. The hero wakes beside his bed upstairs.
 [scene.nodes.b]
 quiet = true
-do = ["heal", "set:night_passed", "wake:8", "respawn:coast:15:33", "warp:inn_upstairs:3:3"]
+do = ["heal", "set:night_passed", "wake:8", "respawn:inn_upstairs:3:3", "warp:inn_upstairs:3:3"]
 go = "c"
 
 [scene.nodes.c]

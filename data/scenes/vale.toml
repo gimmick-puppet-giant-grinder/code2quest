@@ -27,7 +27,7 @@ start = "a"
 [scene.nodes.a]
 say = [["A little wayside shrine: a stone lantern carved with VITA, and a bowl of clean rainwater."]]
 choices = [
-  { text = "Rest a moment.", go = "rest", do = ["heal"] },
+  { text = "Rest a moment.", go = "rest", do = ["heal", "respawn:here"] },
   { text = "Move on.", go = "leave" },
 ]
 

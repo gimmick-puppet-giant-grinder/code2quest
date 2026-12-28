@@ -796,6 +796,7 @@ impl GameState {
             }
             Action::Warp(m, x, y) => return Some(Request::Warp(m.clone(), *x, *y)),
             Action::Respawn(m, x, y) => self.last_inn = (m.clone(), *x, *y),
+            Action::RespawnHere => self.last_inn = (self.map.clone(), self.x, self.y),
             Action::Scene(s) => return Some(Request::Scene(s.clone())),
             Action::Reputation(n) => self.world.reputation += n,
             Action::Trust(npc, d) => self.world.adjust_trust(npc, *d),
