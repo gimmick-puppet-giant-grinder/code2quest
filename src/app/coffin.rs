@@ -27,7 +27,11 @@ pub fn ribbon(id: &str, recolor: &[(char, char)]) -> char {
         // The light shade of the tunic, the one that stands out on the wood.
         _ => {
             let tunic = recolor.iter().find(|(from, _)| *from == 'c');
-            tunic.map_or('c', |(_, to)| *to)
+            match tunic.map_or('c', |(_, to)| *to) {
+                // The brown one's is the wood's own.
+                'n' => 'L',
+                key => key,
+            }
         }
     }
 }
