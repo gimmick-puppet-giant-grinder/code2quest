@@ -737,7 +737,7 @@ fn a_move_names_the_frame_shown_while_it_is_made() {
     // An enemy that only sleeps, a move that heals nothing.
     let load = |art: &str, pose: &str| {
         let snore = format!(
-            "\n[[skill]]\nid = \"zz_snore\"\nname = \"Snore\"\nkind = \"cure\"\ntarget = \"self\"\n\
+            "\n[[skill]]\nid = \"zz_snore\"\nname = \"Snore\"\nkind = \"cure\"\ntarget = \"self_only\"\n\
              description = \"A test.\"\nverb = \"{{user}} snores.\"\npose = \"{pose}\"\n"
         );
         let one = enemy(

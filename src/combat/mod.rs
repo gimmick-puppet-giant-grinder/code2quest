@@ -272,13 +272,13 @@ impl Cmd {
 
     /// What is said when `unit` forgets it.
     fn forgotten(self, unit: &str) -> String {
-        let line = match self {
-            Cmd::Fight => "{unit} can't remember how to attack.",
-            Cmd::Skills => "{unit} can't remember a single skill.",
-            Cmd::Items => "{unit} can't remember where the bag went.",
-            Cmd::Defend => "{unit} can't remember how to defend.",
-        };
-        trf(line, &[("unit", unit)])
+        let who = &[("unit", unit)];
+        match self {
+            Cmd::Fight => trf("{unit} can't remember how to attack.", who),
+            Cmd::Skills => trf("{unit} can't remember a single skill.", who),
+            Cmd::Items => trf("{unit} can't remember where the bag went.", who),
+            Cmd::Defend => trf("{unit} can't remember how to defend.", who),
+        }
     }
 }
 
