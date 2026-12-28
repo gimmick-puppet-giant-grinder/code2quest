@@ -282,6 +282,11 @@ pub struct StartDef {
     /// a won battle brings no gold and says nothing about gold. Empty: always.
     #[serde(default)]
     pub spoils_gold: String,
+    /// The scene shown over an open chest with gold in it, while `spoils_gold` does not hold and
+    /// the party has no gold yet: the lid goes down again and all of it stays inside, for
+    /// another time. Empty: a chest gives its gold to anyone.
+    #[serde(default)]
+    pub chest_gold: String,
     /// The scene shown once, just before the first battle (random or the story's), with the
     /// flag `first_battle_seen`. The battle comes after it, as it was decided. Empty: none.
     #[serde(default)]
@@ -1402,8 +1407,13 @@ impl Content {
         }
         for q in self.quests.values() {
             for o in &q.objectives {
-                if let Err(e) = self.check_objective(&o.done) {
+                if let Err(e) = self.check_objective(&o.done, o.count) {
                     err(format!("quest {}: {e}", q.id));
+                }
+                for c in o.text_when.iter().flat_map(|t| &t.when) {
+                    if let Err(e) = self.check_cond(c) {
+                        err(format!("quest {}: text_when: {e}", q.id));
+                    }
                 }
             }
             for i in &q.reward.items {
@@ -1416,7 +1426,7 @@ impl Content {
                     err(format!("quest {}: {e}", q.id));
                 }
             }
-            for w in &q.fail_when {
+            for w in q.fail_when.iter().chain(&q.starts_when) {
                 if let Err(e) = self.check_cond(w) {
                     err(format!("quest {}: {e}", q.id));
                 }
@@ -1976,6 +1986,7 @@ impl Content {
             for (field, scene) in [
                 ("first_battle", &self.start.first_battle),
                 ("first_defeat", &self.start.first_defeat),
+                ("chest_gold", &self.start.chest_gold),
             ] {
                 if !scene.is_empty() && !self.scenes.contains_key(scene) {
                     err(format!("start: {field}: unknown scene {scene}"));
@@ -2734,12 +2745,21 @@ impl Content {
         }
     }
 
-    fn check_objective(&self, text: &str) -> Result<(), String> {
+    fn check_objective(&self, text: &str, count: u32) -> Result<(), String> {
         let (kind, id) = text
             .split_once(':')
             .ok_or_else(|| format!("bad objective {text:?}"))?;
         let ok = match kind {
             "flag" => true,
+            "flags" => {
+                let n = id.split('|').filter(|f| !f.is_empty()).count();
+                if n < count as usize {
+                    return Err(format!(
+                        "objective {text:?} lists {n} flags and wants {count}"
+                    ));
+                }
+                true
+            }
             "defeat" => self.enemies.contains_key(id),
             "item" => self.items.contains_key(id),
             "talk" => self.npcs.contains_key(id),

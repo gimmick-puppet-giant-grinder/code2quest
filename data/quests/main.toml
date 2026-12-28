@@ -53,7 +53,8 @@ objectives = [
 ]
 
 # It must not start on waking: the "New quest" line would give Nilo away. It starts whenever the
-# hero asks after Nilo or a child on day 2, or looks at his empty spot, and closes with Nilo.
+# hero asks after Nilo or a child on day 2, or looks at his empty spot, and closes at the gate,
+# once Nilo has been seen again.
 [[quest]]
 id = "where_is_nilo"
 title = "Where's Nilo?"
@@ -65,6 +66,7 @@ objectives = [
   { id = "whistle", text = "Use the whistle in town", done = "recruit:mira" },
   { id = "where", text = "Find out where he went", done = "flag:grotto_known" },
   { id = "back", text = "Bring him back", done = "flag:keeper_down" },
+  { id = "met", text = "Go back to Nilo", done = "flag:nilo_met_after" },
 ]
 reward = { xp = 60 }
 untold = true

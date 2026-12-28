@@ -7,19 +7,39 @@
 # first time the save is played after it is added. Chapter 1 has no opening: start.toml
 # opens the game.
 #
-# For now only the Sunken Archive ends chapter 1 this way, and it is shut. Thornwick's story ends
-# without a card (`thornwick_done`): the road east opens and the game goes on.
+# Chapter 1 is Thornwick: it ends on the road east, past the Drownway (scene `leaving`). Chapter 2
+# has no opening, so after the card the party goes on walking from where it stood. It ends in the
+# Sunken Archive, which is shut for now.
 #
-# `done_when` lists conditions that mean the chapter is already over. It is only for saves
-# made before chapters were tracked, which load as chapter 1.
+# `done_when` lists conditions that mean the chapter is already over. They are checked when a
+# game is loaded, and move it on without a card: saves made while the Archive ended chapter 1
+# have Thornwick's story behind them, or the first Codex Leaf in the bag, and still count 1 or 2.
 
 [[chapter]]
 number = 1
+name = "Where Three Can Eat"
+done_when = ["any:flag:thornwick_done|flag:leaf_taken"]
+
+[chapter.ending]
+title = "End of Chapter One"
+lines = [
+  "Where Three Can Eat",
+  "",
+  "In Thornwick the sea is back where it belongs.",
+  "Nilo tells everyone about the twelve wolves.",
+  "Ommelda still lays the table for one too many.",
+  "",
+  "And on the road east there's someone who doesn't forget,",
+  "with a compass in his pocket that has stopped spinning.",
+]
+
+[[chapter]]
+number = 2
 name = "The Eternal Codex"
 done_when = ["flag:leaf_taken"]
 
 [chapter.ending]
-title = "End of Chapter One"
+title = "End of Chapter Two"
 lines = [
   "The First Codex Leaf is yours.",
   "",

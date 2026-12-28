@@ -72,7 +72,13 @@ fn on_the_third_day_mira_sees_nilo_first() {
     assert!(said.contains(LINE), "at the Drownway: {said}");
     assert!(!flag(&app, "thornwick_done"));
     enter(&mut app, "thornwick");
+    let said = read_trigger(&mut app, "mira_wants_nilo_gate");
+    assert!(said.contains(LINE), "at the gate: {said}");
+    assert_eq!(map_id(&app), "thornwick", "not out of the gate");
 
+    // Nilo meets whoever walks in from the gate. A game saved in the square has not met him.
+    app.warp("thornwick", 45, 50);
+    settle(&mut app);
     let doors: Vec<(String, (i32, i32), Vec<String>)> = {
         let warps = &app.ctx.content.map("thornwick").def.warps;
         warps
@@ -93,11 +99,8 @@ fn on_the_third_day_mira_sees_nilo_first() {
             assert!(g.check_all(when, &app.ctx.content), "{to} is open");
         }
     }
-    let said = read_trigger(&mut app, "mira_wants_nilo_gate");
-    assert!(said.contains(LINE), "at the gate: {said}");
-    assert_eq!(map_id(&app), "thornwick", "not out of the gate");
-
-    talk_to(&mut app, "nilo");
+    assert!(!flag(&app, "nilo_met_after"));
+    set_off(&mut app, "nilo_runs");
     assert!(flag(&app, "nilo_met_after"));
     for to in WAITING {
         enter(&mut app, to);

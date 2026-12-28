@@ -83,6 +83,17 @@ id = "warren_sting"
 at = [19, 2]
 item = "stingblade"
 
+# Skarrow's crown on his throne of sacks, for a hero who had beaten him before it could be taken.
+[[signs]]
+at = [18, 2]
+scene = "king_pot"
+when = ["flag:king_down", "!flag:pot_taken"]
+
+[[patches]]
+at = [18, 2]
+tile = "glint"
+when = ["flag:king_down", "!flag:pot_taken"]
+
 [[triggers]]
 id = "king"
 at = [[15, 10], [16, 10]]

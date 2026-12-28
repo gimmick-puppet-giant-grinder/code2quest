@@ -1,9 +1,25 @@
 # Italiano, sopra data/chapters.toml. Solo id e testi: il resto viene dal file inglese.
 [[chapter]]
-name = "Il Codice Eterno"
+name = "Dove mangiano in tre"
 
 [chapter.ending]
 title = "Fine del capitolo uno"
+lines = [
+  "Dove mangiano in tre",
+  "",
+  "A Thornwick il mare è tornato al suo posto.",
+  "Nilo racconta a tutti dei dodici lupi.",
+  "Ommelda apparecchia ancora per uno di troppo.",
+  "",
+  "E sulla strada a est c'è uno che non dimentica,",
+  "con una bussola in tasca che non gira più.",
+]
+
+[[chapter]]
+name = "Il Codice Eterno"
+
+[chapter.ending]
+title = "Fine del capitolo due"
 lines = [
   "Il Primo Foglio del Codice è tuo.",
   "",

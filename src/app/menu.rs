@@ -1882,10 +1882,15 @@ impl Menu {
             let mut lines = vec![
                 Line::styled(q.title.clone(), t.title().fg(color)),
                 Line::styled(kind, t.text().fg(color)),
-                Line::styled(trf("From {giver}", &[("giver", &giver)]), t.dim()),
-                Line::styled(q.description.clone(), t.text()),
-                Line::from(""),
             ];
+            if !q.found {
+                lines.push(Line::styled(
+                    trf("From {giver}", &[("giver", &giver)]),
+                    t.dim(),
+                ));
+            }
+            lines.push(Line::styled(q.description.clone(), t.text()));
+            lines.push(Line::from(""));
             for o in &q.objectives {
                 let done = s.g.objective_done(id, &o.id, content);
                 let have = s.g.objective_progress(id, &o.id, content);
@@ -1903,7 +1908,10 @@ impl Menu {
                 lines.push(Line::from(vec![
                     Span::styled(format!("{mark} "), if done { t.good() } else { t.accent() }),
                     Span::styled(
-                        format!("{}{count}{opt}", o.text),
+                        format!(
+                            "{}{count}{opt}",
+                            s.g.text_now(&o.text, &o.text_when, content)
+                        ),
                         if done { t.dim() } else { t.text() },
                     ),
                 ]));

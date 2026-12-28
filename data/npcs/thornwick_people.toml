@@ -126,7 +126,6 @@ faction = "thornwick"
 personality = { courage = 0.8, compassion = 0.8, honesty = 0.9, sociability = 1.0, caution = 0.1, curiosity = 1.0 }
 knows = ["Some shells talk, if you put your ear to them.", "The sea is huge: nobody has ever sailed all the way round it."]
 talk = [
-  { when = ["flag:keeper_down", "!flag:nilo_met_after"], node = "nilo_after" },
   { when = ["flag:keeper_down"], node = "dopo_2" },
   { when = ["flag:wolves_done", "!flag:night_passed", "!flag:nilo_prima_1"], node = "prima_1" },
   { when = ["flag:wolves_done", "!flag:night_passed", "!flag:nilo_promise"], node = "sera_1" },
@@ -244,83 +243,7 @@ do = ["set:nilo_sera_promessa"]
 [npc.nodes.sera_2]
 say = [["See you tomorrow, then!"]]
 
-# Day 3, back in the square: the hero brings Mira, and Nilo does not know her.
-[npc.nodes.nilo_after]
-speaker = "mira"
-say = [["Nilo!"]]
-go = "after_hug"
-
-[npc.nodes.after_hug]
-speaker = ""
-say = [["She hugs him. He stays still, his arms at his sides."]]
-go = "after_who"
-
-[npc.nodes.after_who]
-say = [["And who's she?"]]
-go = "after_hero"
-
-[npc.nodes.after_hero]
-speaker = "hero"
-say = [["Nilo, she's..."]]
-go = "after_nobody"
-
-[npc.nodes.after_nobody]
-speaker = "mira"
-say = [["Nobody. Sorry. I took you for someone else."]]
-go = "after_sad"
-
-[npc.nodes.after_sad]
-say = [["Never mind. Are you sad?"]]
-go = "after_sleepy"
-
-[npc.nodes.after_sleepy]
-speaker = "mira"
-say = [["I'm sleepy."]]
-go = "after_eat"
-
-[npc.nodes.after_eat]
-say = [["When I'm sad I eat. But nobody at home cooks well."]]
-go = "after_garlic"
-
-[npc.nodes.after_garlic]
-speaker = "mira"
-say = [["You can learn. The secret is not to burn the garlic."]]
-go = "after_whistle"
-
-[npc.nodes.after_whistle]
-say = [["Here. I was making another one, it isn't finished. If you get lost, blow it and I'll come and get you."]]
-do = ["give:whistle_raw:1"]
-go = "after_friends"
-
-[npc.nodes.after_friends]
-say = [["Now we're friends. That's the rule."]]
-go = "after_wolves"
-
-[npc.nodes.after_wolves]
-say = [["And the wolves?! How many were there?"]]
-choices = [
-  { text = "Twelve.", go = "after_twelve" },
-  { text = "Three.", go = "after_three" },
-]
-
-[npc.nodes.after_twelve]
-say = [["I KNEW IT!"]]
-go = "after_road"
-
-[npc.nodes.after_three]
-say = [["...Let's say twelve."]]
-go = "after_road"
-
-[npc.nodes.after_road]
-speaker = "mira"
-say = [["That stone bastard took something of mine. You're following a broken compass, I'm following him. For a while it's the same road."]]
-go = "after_east"
-
-[npc.nodes.after_east]
-speaker = "mira"
-say = [["The sea's back where it belongs. Let's go and look at the road east."]]
-do = ["set:nilo_met_after", "quest:done:where_is_nilo"]
-
+# Day 3, back in the square once he has run to meet the hero (scene `nilo_runs`).
 [npc.nodes.dopo_2]
 say = [["Twelve wolves! I'm telling everyone!"]]
 
@@ -615,7 +538,7 @@ do = ["take:shell_6:1", "set:shell_6_home"]
 # All seven shells are home.
 [npc.nodes.charm]
 say = [["I don't know why I'm giving you this. I know I owe it to you."]]
-do = ["give:grumbolt_charm:1", "set:charm_given"]
+do = ["give:grumbolt_charm:1", "set:charm_given", "quest:done:seven_shells"]
 
 # --- Twinda and Twondo, at home -----------------------------------------------------------------
 
@@ -898,6 +821,8 @@ knows = ["Her store is called Too Much for Everything.", "Her stock came in two 
 talk = [
   { when = ["!flag:skrimpa_prima_1"], node = "prima_1" },
   { when = ["flag:keeper_down", "!flag:skrimpa_dopo_1"], node = "dopo_1" },
+  { when = ["flag:keeper_down", "item:golden_pot"], node = "pentola_back" },
+  { when = ["flag:keeper_down", "!quest:good_pot=active", "!quest:good_pot=done", "!down:mira"], node = "pentola_1" },
   { when = ["flag:night_passed", "!flag:keeper_down", "!flag:skrimpa_sparito_1"], node = "sparito_1" },
   { when = ["flag:night_passed", "any:flag:shell_1_sold|flag:shell_2_sold|flag:shell_3_sold|flag:shell_4_sold|flag:shell_5_sold|flag:shell_6_sold|flag:shell_7_sold"], node = "ricompra" },
   { when = ["flag:keeper_down"], node = "dopo_1" },
@@ -1046,6 +971,60 @@ go = "dopo_1_like"
 say = [["...I like you."]]
 choices = [
   { text = "Show me your goods.", go = "open" },
+  { text = "Goodbye." },
+]
+
+# Her golden pot, from the second talk of day 3 on. Turned down, she asks again the next time. The
+# store stays open whatever the answer, and with Mira in the coffin she says nothing of it.
+[npc.nodes.pentola_1]
+say = [["Somebody stole my golden pot. The good one. Who steals a pot?"]]
+go = "pentola_2"
+
+[npc.nodes.pentola_2]
+speaker = "mira"
+say = [["Somebody hungry."]]
+go = "pentola_3"
+
+[npc.nodes.pentola_3]
+say = [["Then you steal the full one, don't you? They left tracks. Small, dirty, straight for the hills in the south."]]
+choices = [
+  { text = "I'll bring it back.", go = "pentola_yes" },
+  { text = "Buy another one.", go = "pentola_no" },
+]
+
+[npc.nodes.pentola_yes]
+say = [["Go there rested. And take some herbs. I'll sell you those."]]
+do = ["quest:start:good_pot"]
+choices = [
+  { text = "Show me your goods.", go = "open" },
+  { text = "Buy back", when = ["any:flag:shell_1_sold|flag:shell_2_sold|flag:shell_3_sold|flag:shell_4_sold|flag:shell_5_sold|flag:shell_6_sold|flag:shell_7_sold"], go = "ricompra" },
+  { text = "Goodbye." },
+]
+
+[npc.nodes.pentola_no]
+say = [["I sell things. I don't go and buy them."]]
+choices = [
+  { text = "Show me your goods.", go = "open" },
+  { text = "Buy back", when = ["any:flag:shell_1_sold|flag:shell_2_sold|flag:shell_3_sold|flag:shell_4_sold|flag:shell_5_sold|flag:shell_6_sold|flag:shell_7_sold"], go = "ricompra" },
+  { text = "Goodbye." },
+]
+
+# Brought back, even by a hero she never asked.
+[npc.nodes.pentola_back]
+say = [["My pot! Where was it?"]]
+go = "pentola_head"
+
+[npc.nodes.pentola_head]
+speaker = "hero"
+say = [["On a goblin's head."]]
+go = "pentola_wash"
+
+[npc.nodes.pentola_wash]
+say = [["On its head? ...Then I'm washing it twice."]]
+do = ["take:golden_pot:1", "set:pot_returned", "quest:done:good_pot"]
+choices = [
+  { text = "Show me your goods.", go = "open" },
+  { text = "Buy back", when = ["any:flag:shell_1_sold|flag:shell_2_sold|flag:shell_3_sold|flag:shell_4_sold|flag:shell_5_sold|flag:shell_6_sold|flag:shell_7_sold"], go = "ricompra" },
   { text = "Goodbye." },
 ]
 
@@ -1489,6 +1468,9 @@ faction = "thornwick"
 personality = { courage = 0.3, compassion = 0.4, honesty = 0.7, sociability = 0.3, caution = 0.9, curiosity = 0.8 }
 knows = ["He keeps the register of everyone who lives in Thornwick.", "He blames Skrimpa's cheap ink for everything.", "No book he owns mentions the statue in the square."]
 talk = [
+  { when = ["flag:keeper_down", "!flag:scribbolo_dopo_1"], node = "dopo_1" },
+  { when = ["flag:keeper_down", "item:bottle_message", "!flag:scribbolo_prima_bottiglia"], node = "prima_bottiglia" },
+  { when = ["flag:keeper_down", "item:bottle_message", "!flag:scribbolo_bottiglia"], node = "bottiglia_1" },
   { when = ["flag:keeper_down"], node = "dopo_1" },
   { when = ["flag:night_passed", "!flag:keeper_down"], node = "sparito_1" },
   { when = ["!flag:night_passed", "!flag:scribbolo_prima_1"], node = "prima_1" },
@@ -1532,6 +1514,7 @@ say = [["No, there's no Nilo. But this line is still damp."]]
 
 [npc.nodes.dopo_1]
 say = [["Welcome. I'll put you down among the visitors."]]
+do = ["set:scribbolo_dopo_1"]
 go = "dopo_1_write"
 
 [npc.nodes.dopo_1_write]
@@ -1550,6 +1533,29 @@ go = "dopo_1_odd"
 
 [npc.nodes.dopo_1_odd]
 say = [["...No? How odd."]]
+
+# The message in the bottle, once, after he has seen it. The rest of it stays unread.
+[npc.nodes.bottiglia_1]
+say = [["I've translated one word of your paper."]]
+go = "bottiglia_2"
+
+[npc.nodes.bottiglia_2]
+speaker = "hero"
+say = [["One?"]]
+go = "bottiglia_3"
+
+[npc.nodes.bottiglia_3]
+say = [["\"Hello\". Or \"fish\"."]]
+go = "bottiglia_4"
+
+[npc.nodes.bottiglia_4]
+speaker = "mira"
+say = [["So somebody wrote \"fish\" and threw it into the sea."]]
+go = "bottiglia_5"
+
+[npc.nodes.bottiglia_5]
+say = [["...Put like that, it loses something."]]
+do = ["set:scribbolo_bottiglia", "quest:done:sea_post"]
 
 # --- Choppina, the woodcutter ---------------------------------------------------------------------
 
@@ -1631,7 +1637,7 @@ choices = [
 
 [npc.nodes.anello_keep]
 say = [["Thank you. Take this, I've no more use for it."]]
-do = ["take:wooden_ring:1", "give:oak_bracelet:1"]
+do = ["take:wooden_ring:1", "give:oak_bracelet:1", "set:ring_home", "quest:done:for_c"]
 
 [npc.nodes.anello_back]
 say = [["Good thinking. It'd only get in my way at work."]]

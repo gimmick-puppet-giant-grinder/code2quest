@@ -1803,7 +1803,11 @@ pub struct CompanionDef {
 pub struct Objective {
     pub id: String,
     pub text: String,
-    /// flag:X, defeat:ENEMY, item:ITEM, talk:NPC, visit:MAP
+    /// What it says instead while these conditions hold: the first whose conditions do.
+    #[serde(default)]
+    pub text_when: Vec<TextWhen>,
+    /// flag:X, flags:X|Y|Z (as many of them as `count`), defeat:ENEMY, item:ITEM, talk:NPC,
+    /// visit:MAP, recruit:COMPANION
     pub done: String,
     #[serde(default = "one_u32")]
     pub count: u32,
@@ -1839,6 +1843,14 @@ pub struct QuestDef {
     pub objectives: Vec<Objective>,
     #[serde(default)]
     pub reward: Reward,
+    /// It starts by itself, once, when these hold and the party is free on the map: something
+    /// picked up or understood, and not a person asking. Empty: only `quest:start` starts it.
+    #[serde(default)]
+    pub starts_when: Vec<String>,
+    /// Nobody asks for it, so the journal does not say who it is from. `giver` is who it ends
+    /// with, and who is grateful.
+    #[serde(default)]
+    pub found: bool,
     #[serde(default)]
     pub fail_when: Vec<String>,
     /// Game days after acceptance before it expires (0 = never).

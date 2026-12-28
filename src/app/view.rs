@@ -664,10 +664,11 @@ pub fn current_goal(app: &App, s: &Session) -> Option<Goal> {
         .find(|o| !o.optional && !g.objective_done(id, &o.id, content))
         .map(|o| {
             let have = g.objective_progress(id, &o.id, content);
+            let text = g.text_now(&o.text, &o.text_when, content);
             if o.count > 1 {
-                format!("{} ({have}/{})", o.text, o.count)
+                format!("{text} ({have}/{})", o.count)
             } else {
-                o.text.clone()
+                text.to_string()
             }
         })
         .unwrap_or_else(|| {

@@ -252,6 +252,7 @@ fn what_a_companion_speaks_in_waits_for_them() {
         "mira_wants_pouch",
         "mira_wants_nilo_gate",
         "niche_mira",
+        "nilo_runs",
         "lair_enter",
         "shells_sold",
     ] {
@@ -259,7 +260,6 @@ fn what_a_companion_speaks_in_waits_for_them() {
     }
     g.flags.insert("keeper_down".into());
     for (npc, node) in [
-        ("nilo", "nilo_after"),
         ("dozzo", "dopo_1"),
         ("ommelda", "dopo_1"),
         ("scribbolo", "dopo_1"),

@@ -299,7 +299,15 @@ pub fn tick(app: &mut App) -> Flow {
         .tick_animals(&mut s.ui_rng, &player, (s.g.x, s.g.y), night, content);
     if let Some(lid) = s.lid.as_mut() {
         lid.age += 1;
-        if lid.age >= LID_FRAMES * LIDS.len() as u32 {
+        if lid.shuts {
+            if lid.age == LID_UP {
+                leave_gold(app);
+            } else if lid.age > 2 * LID_UP {
+                s.lid = None;
+            }
+            return Flow::Stay;
+        }
+        if lid.age >= LID_UP {
             let id = s.lid.take().map(|l| l.chest);
             if let Some(c) = (s.field.chests.iter().find(|c| Some(&c.id) == id.as_ref())).cloned() {
                 open_chest(app, &c);
@@ -539,18 +547,29 @@ pub fn trigger_flag(map: &str, id: &str) -> String {
 pub const LIDS: [&str; 2] = ["lid1", "lid2"];
 /// How long each of them stays.
 pub const LID_FRAMES: u32 = 5;
+/// How long the lid takes to be up.
+const LID_UP: u32 = LID_FRAMES * LIDS.len() as u32;
 
 /// A chest whose lid is going up. It opens, and gives what it holds, once the lid is up.
 #[derive(Clone, Debug)]
 pub struct Lid {
     pub chest: String,
     age: u32,
+    /// There is gold in it and nothing to carry it in: the lid stays up while that is said,
+    /// then goes down again.
+    pub shuts: bool,
 }
 
 impl Lid {
     /// The frame it is drawn in now.
     pub fn frame(&self) -> &'static str {
-        LIDS[((self.age / LID_FRAMES) as usize).min(LIDS.len() - 1)]
+        match self.age.checked_sub(LID_UP) {
+            Some(0) if self.shuts => "base",
+            Some(down) if self.shuts => {
+                LIDS[LIDS.len() - 1 - (((down - 1) / LID_FRAMES) as usize).min(LIDS.len() - 1)]
+            }
+            _ => LIDS[((self.age / LID_FRAMES) as usize).min(LIDS.len() - 1)],
+        }
     }
 }
 
@@ -566,7 +585,8 @@ fn has_lid(app: &App, chest: &crate::field::FieldChest) -> bool {
         .is_some_and(|sp| LIDS.iter().all(|l| sp.frame(l).is_some()))
 }
 
-/// Confirm on a chest: what it says while locked or once empty, or else its lid goes up.
+/// Confirm on a chest: what it says while locked or once empty, or else its lid goes up. One with
+/// gold the party cannot carry yet is shut again, and is not opened.
 fn use_chest(app: &mut App, chest: &crate::field::FieldChest) {
     let s = app.session.as_mut().unwrap();
     if s.g.chests.contains(&chest.id) {
@@ -589,14 +609,24 @@ fn use_chest(app: &mut App, chest: &crate::field::FieldChest) {
         app.show_lines(chest.blocked.clone());
         return;
     }
+    let shuts = chest.gold > 0 && !s.g.takes_chest_gold(&app.ctx.content);
     if app.ctx.settings.effects && has_lid(app, chest) {
         app.session.as_mut().unwrap().lid = Some(Lid {
             chest: chest.id.clone(),
             age: 0,
+            shuts,
         });
-        return;
+    } else if shuts {
+        leave_gold(app);
+    } else {
+        open_chest(app, chest);
     }
-    open_chest(app, chest);
+}
+
+/// Gold in a chest and nothing to carry it in: the start's `chest_gold` scene says so.
+fn leave_gold(app: &mut App) {
+    let scene = app.ctx.content.start.chest_gold.clone();
+    app.open_talk(|app| Some(Talk::scene(app, &scene)));
 }
 
 /// Open a chest: what it says, then what the party finds in it.
