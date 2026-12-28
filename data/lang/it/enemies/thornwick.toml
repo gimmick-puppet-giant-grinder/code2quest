@@ -14,6 +14,27 @@ habitat = "I campi di Thornwick"
 description = "Un cinghiale coperto di rovi. Attacca rimbalzando, con le spine in avanti."
 
 [[enemy]]
+id = "crabboot"
+name = "Crabboot"
+species = "Bestia"
+habitat = "La riva"
+description = "Un granchio che vive in uno stivale. Non è quello di papà. Ho controllato."
+
+[[enemy]]
+id = "snorehay"
+name = "Snorehay"
+species = "Costrutto"
+habitat = "I campi di Thornwick"
+description = "Un covone che si addormenta a metà di ogni cosa, battaglie comprese."
+
+[[enemy]]
+id = "toadbrella"
+name = "Toadbrella"
+species = "Bestia"
+habitat = "I campi di Thornwick"
+description = "Un rospo che ha paura della pioggia. Si porta l'ombrello, e lo usa anche per picchiare."
+
+[[enemy]]
 id = "nessalt"
 name = "Nessalt"
 species = "Spirito"

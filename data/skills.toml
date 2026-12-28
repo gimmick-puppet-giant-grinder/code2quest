@@ -658,6 +658,14 @@ description = "A bounce that ends on somebody."
 verb = "{user} bounces at {target}!"
 
 [[skill]]
+id = "snore"
+name = "Snore"
+kind = "cure"
+target = "self_only"
+description = "Falls asleep where it stands."
+verb = "{user} snores."
+
+[[skill]]
 id = "salt_throw"
 name = "Salt Throw"
 kind = "inflict"

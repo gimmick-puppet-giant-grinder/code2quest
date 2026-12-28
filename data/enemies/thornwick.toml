@@ -18,7 +18,7 @@ magic = 0
 spirit = 2
 speed = 9
 luck = 8
-xp = 6
+xp = 8
 gold = 6
 weak = ["wind"]
 # It snatches coins while there are any, and flies off with them when it is alone and hurt.
@@ -41,7 +41,7 @@ magic = 0
 spirit = 2
 speed = 5
 luck = 3
-xp = 5
+xp = 8
 gold = 5
 weak = ["fire"]
 behavior = "aggressive"
@@ -50,6 +50,72 @@ drops = [{ item = "herb", chance = 0.15 }, { item = "boingoar_thorn", chance = 0
 species = "Beast"
 habitat = "Thornwick's fields"
 description = "A boar wrapped in brambles. It attacks by bouncing, thorns first."
+
+[[enemy]]
+id = "crabboot"
+name = "Crabboot"
+sprite = "bramblehog"
+level = 1
+hp = 17
+attack = 9
+defense = 8
+magic = 0
+spirit = 2
+speed = 3
+luck = 4
+xp = 8
+gold = 6
+weak = ["fire"]
+behavior = "defensive"
+actions = [{ skill = "attack", weight = 3 }, { skill = "defend", weight = 1 }]
+moves_by_weight = true
+species = "Beast"
+habitat = "The shore"
+description = "A crab that lives in a boot. It isn't Dad's. I checked."
+
+[[enemy]]
+id = "snorehay"
+name = "Snorehay"
+sprite = "strawjack"
+level = 2
+hp = 24
+attack = 12
+defense = 3
+magic = 4
+spirit = 3
+speed = 3
+luck = 4
+xp = 9
+gold = 8
+weak = ["fire"]
+behavior = "opportunistic"
+actions = [{ skill = "attack", weight = 3 }, { skill = "snore", weight = 2 }]
+moves_by_weight = true
+species = "Construct"
+habitat = "Thornwick's fields"
+description = "A haystack that falls asleep halfway through everything, battles included."
+
+[[enemy]]
+id = "toadbrella"
+name = "Toadbrella"
+sprite = "gloomcap"
+level = 2
+hp = 24
+attack = 12
+defense = 6
+magic = 6
+spirit = 5
+speed = 6
+luck = 4
+xp = 10
+gold = 9
+weak = ["fire"]
+behavior = "support"
+actions = [{ skill = "attack", weight = 3 }, { skill = "spore_puff", weight = 1 }]
+moves_by_weight = true
+species = "Beast"
+habitat = "Thornwick's fields"
+description = "A toad that is afraid of the rain. It carries an umbrella, and hits people with it too."
 
 # --- The grotto -----------------------------------------------------------------------------------
 
