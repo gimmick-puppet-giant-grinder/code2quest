@@ -302,9 +302,12 @@ fn few_kinds_of_tile_have_a_text() {
 #[test]
 fn a_hidden_chest_once_emptied_is_a_shelf_again() {
     let mut app = app();
-    // The page is behind the books only once the first chapter is over.
+    // The page is behind the books only for whoever has the quest, which Nell gives.
+    let mut content = app.ctx.content.clone();
+    content.npcs.get_mut("nell").unwrap().parked = false;
+    app.ctx.content = content;
     let s = app.session.as_mut().unwrap();
-    s.g.flags.insert("thornwick_done".into());
+    s.g.start_quest("tidewright_pages", &app.ctx.content);
     let want = shelf_line(&app);
     face_shelf(&mut app, 2);
     app.press(Act::Confirm);
@@ -328,6 +331,14 @@ fn a_shelf_hides_nothing_until_its_condition_holds() {
     assert!(text.contains(&want), "only what the shelf says: {text}");
     let page = app.ctx.content.item("tidewright_page_5").name.clone();
     assert!(!text.contains(&page), "{text}");
+    close_talk(&mut app);
+    // The end of the chapter does not bring it out either.
+    let s = app.session.as_mut().unwrap();
+    s.g.flags.insert("thornwick_done".into());
+    face_shelf(&mut app, 2);
+    app.press(Act::Confirm);
+    let text = screen_text(&mut app);
+    assert!(text.contains(&want) && !text.contains(&page), "{text}");
     close_talk(&mut app);
     let g = &app.session.as_ref().unwrap().g;
     assert!(!g.chests.contains("hal_bookshelf"), "nothing opened");

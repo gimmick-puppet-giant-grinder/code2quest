@@ -70,6 +70,7 @@ item = "lantern_stone"
 id = "warren_page3"
 at = [24, 3]
 item = "tidewright_page_3"
+when = ["quest:tidewright_pages=active"]
 
 [[chests]]
 id = "warren_hoard"

@@ -302,8 +302,8 @@ pos = [49, 2]
 id = "vale_page2"
 at = [36, 23]
 item = "tidewright_page_2"
-# The Tidewright's pages wait until Thornwick's trouble is over.
-when = ["flag:thornwick_done"]
+# The Tidewright's pages are there only for whoever has the quest.
+when = ["quest:tidewright_pages=active"]
 
 [[chests]]
 id = "vale_crate"

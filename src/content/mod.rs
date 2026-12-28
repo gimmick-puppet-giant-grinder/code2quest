@@ -7,6 +7,7 @@
 pub mod anim;
 pub mod defs;
 pub mod formulas;
+mod leftovers;
 pub mod nomads;
 pub mod overlay;
 pub mod script;
@@ -743,6 +744,7 @@ impl Content {
         c.object_size = c.largest_object(art);
         c.warnings = c.appearance_warnings(art);
         c.warnings.extend(c.biome_warnings(art));
+        c.warnings.extend(c.leftover_warnings());
         if errors.is_empty() {
             Ok(c)
         } else {
