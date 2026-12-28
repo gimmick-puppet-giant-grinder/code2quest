@@ -151,6 +151,7 @@ pub struct FieldChest {
     pub id: String,
     pub at: (i32, i32),
     pub item: Option<String>,
+    pub count: u32,
     pub gold: u32,
     pub hidden: bool,
     /// Tiles drawn in place of the chest, closed and opened (see `content::Chest`).
@@ -159,6 +160,13 @@ pub struct FieldChest {
     /// A crate or barrel that breaks (see `content::Chest`), and its scene.
     pub breaks: Option<crate::content::Breaks>,
     pub scene: Option<String>,
+}
+
+impl FieldChest {
+    /// The item inside, and how many of it.
+    pub fn held(&self) -> Option<(&str, u32)> {
+        self.item.as_deref().map(|i| (i, self.count))
+    }
 }
 
 #[derive(Clone, Debug)]
@@ -628,6 +636,7 @@ impl Field {
                 id: c.id.clone(),
                 at: c.at,
                 item: c.item.clone(),
+                count: c.count,
                 gold: c.gold,
                 hidden: c.hidden,
                 look: c
@@ -644,6 +653,7 @@ impl Field {
                 id: c.id.clone(),
                 at: c.at,
                 item: c.item.clone(),
+                count: 1,
                 gold: c.gold,
                 hidden: false,
                 look: None,

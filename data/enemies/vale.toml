@@ -264,7 +264,7 @@ resist = ["earth"]
 behavior = "opportunistic"
 time = "day"
 actions = [{ skill = "attack", weight = 2 }, { skill = "straw_flail", weight = 2 }, { skill = "crow_call", weight = 1 }]
-drops = [{ item = "herb", chance = 0.2 }, { item = "smoke_pouch", chance = 0.05 }]
+drops = [{ item = "herb", chance = 0.2 }, { item = "smoke_pouch", chance = 0.05 }, { item = "scarecrow_button", chance = 0.05 }]
 species = "Construct"
 habitat = "The fields of the Vale, by day"
 diet = "None, though the crow eats well"

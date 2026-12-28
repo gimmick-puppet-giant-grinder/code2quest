@@ -24,7 +24,7 @@ weak = ["wind"]
 # It snatches coins while there are any, and flies off with them when it is alone and hurt.
 behavior = "opportunistic"
 actions = [{ skill = "attack", weight = 3 }, { skill = "peck_flurry", weight = 1 }, { skill = "coin_snatch", weight = 3 }, { skill = "flee", weight = 2 }]
-drops = [{ item = "herb", chance = 0.1 }]
+drops = [{ item = "herb", chance = 0.1 }, { item = "gullrak_feather", chance = 0.04 }]
 species = "Bird"
 habitat = "Thornwick's fields and the shore"
 description = "A blue bird with a taste for coins. It steals them, if you have any."
@@ -46,7 +46,7 @@ gold = 5
 weak = ["fire"]
 behavior = "aggressive"
 actions = [{ skill = "attack", weight = 3 }, { skill = "boing", weight = 1 }]
-drops = [{ item = "herb", chance = 0.15 }]
+drops = [{ item = "herb", chance = 0.15 }, { item = "boingoar_thorn", chance = 0.04 }]
 species = "Beast"
 habitat = "Thornwick's fields"
 description = "A boar wrapped in brambles. It attacks by bouncing, thorns first."
@@ -70,7 +70,7 @@ gold = 9
 weak = ["water"]
 behavior = "opportunistic"
 actions = [{ skill = "attack", weight = 3 }, { skill = "salt_throw", weight = 1 }]
-drops = [{ item = "clear_drops", chance = 0.15 }]
+drops = [{ item = "clear_drops", chance = 0.15 }, { item = "salt_tear", chance = 0.05 }]
 species = "Spirit"
 habitat = "Seashell Cave"
 description = "A little heap of salt in the shape of a person, with no face."
@@ -119,7 +119,7 @@ status_immune = ["sleep", "stun"]
 behavior = "aggressive"
 boss = true
 actions = [{ skill = "attack", weight = 3 }, { skill = "thorn_bite", weight = 1 }, { skill = "pack_howl", weight = 1 }]
-drops = [{ item = "tonic", chance = 1.0 }]
+drops = [{ item = "tonic", chance = 1.0 }, { item = "milk_tooth", chance = 1.0 }]
 species = "Beast"
 habitat = "The old mill, north of Thornwick"
 description = "An enormous she-wolf who weeps as she howls, with two pups."

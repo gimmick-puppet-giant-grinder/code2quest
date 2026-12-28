@@ -113,3 +113,53 @@ description = "Duro come la testa di chi l'ha fatto."
 id = "grumbolt_charm"
 name = "Amuleto di Grumbolt"
 description = "Non sa perché te l'ha dato. Sa che te lo doveva."
+
+[[item]]
+id = "padded_vest"
+name = "Panciotto imbottito"
+description = "Imbottito di lana e di buone intenzioni."
+
+[[item]]
+id = "pot_helm"
+name = "Pentola da testa"
+description = "Protegge bene. In cambio, si sente tutto con l'eco."
+
+[[item]]
+id = "straw_hat"
+name = "Cappello di paglia"
+description = "Porta fortuna, dice Haybetta. Di sicuro porta ombra."
+
+[[item]]
+id = "cupboard_door"
+name = "Sportello"
+description = "Era l'anta di una credenza. Il pomello è rimasto."
+
+[[item]]
+id = "guard_cap"
+name = "Berretto da guardia"
+description = "È quello buono."
+
+[[item]]
+id = "gullrak_feather"
+name = "Piuma di Gullrak"
+description = "Blu da tutti e due i lati. Un po' rubata anche lei."
+
+[[item]]
+id = "boingoar_thorn"
+name = "Spina di Boingoar"
+description = "Ci rimbalza sopra anche la pioggia."
+
+[[item]]
+id = "scarecrow_button"
+name = "Bottone di spaventapasseri"
+description = "Era un occhio. L'altro ti sta ancora cercando."
+
+[[item]]
+id = "salt_tear"
+name = "Lacrima di sale"
+description = "Non si scioglie mai, nemmeno in acqua."
+
+[[item]]
+id = "milk_tooth"
+name = "Dente da latte"
+description = "È di un Wolfetti. L'ha perso mordendoti."

@@ -82,7 +82,11 @@ fn load(yard: &str) -> Result<Content, Vec<String>> {
 
 /// The yard, the party at (`x`, 1) facing east, effects off.
 fn yard(x: i32) -> App {
-    let a = assets(YARD);
+    yard_of(YARD, x)
+}
+
+fn yard_of(yard: &str, x: i32) -> App {
+    let a = assets(yard);
     let art = Art::load(&a).expect("art loads");
     let content = match Content::load(&a, &art) {
         Ok(c) => c,
@@ -192,6 +196,27 @@ fn breakable_chests_are_checked() {
         load(&plain).unwrap_err(),
         ["map yard: chest yard_barrel_2: a scene is only for one that breaks"]
     );
+}
+
+/// One can hold several of its item, given together; `count` needs an item to count.
+#[test]
+fn a_crate_can_hold_more_than_one() {
+    let two = YARD.replace("item = \"herb\"", "item = \"herb\"\ncount = 2");
+    let mut app = yard_of(&two, 2);
+    let herbs = app.session.as_ref().unwrap().g.count("herb");
+    let said = confirm(&mut app).join(" ");
+    assert!(said.contains("x2"), "{said}");
+    assert_eq!(app.session.as_ref().unwrap().g.count("herb"), herbs + 2);
+
+    for bad in [
+        YARD.replace("item = \"herb\"", "item = \"herb\"\ncount = 0"),
+        YARD.replace("item = \"herb\"", "count = 2"),
+    ] {
+        assert_eq!(
+            load(&bad).unwrap_err(),
+            ["map yard: chest yard_crate: count is 1 or more, of an item"]
+        );
+    }
 }
 
 /// A chest with `when` is there only while its conditions hold: neither drawn nor opened

@@ -197,12 +197,19 @@ fn nobody_speaks_of_the_forgotten_first() {
 /// their cell free, and are not back in a game saved and loaded. No others break.
 #[test]
 fn what_breaks_on_the_mainland_breaks_once() {
-    let herb = ["coast_wreck", "coast_barrel_herb", "thornwick_crate"];
-    let empty = ["coast_barrel_1", "coast_barrel_2"];
+    let held = [
+        ("coast_wreck", "herb", 1),
+        ("coast_barrel_herb", "herb", 1),
+        ("coast_barrel_1", "hard_bread", 1),
+        ("coast_barrel_2", "good_stone", 2),
+        ("thornwick_crate", "herb", 1),
+    ];
     let tavern = ["tavern_barrel_1", "tavern_barrel_2"];
     let dir = TempDir::new("rules-breaks");
     let mut app = landed(&dir);
-    let all: BTreeSet<&str> = herb.iter().chain(&empty).chain(&tavern).copied().collect();
+    let all: BTreeSet<&str> = (held.iter().map(|h| h.0))
+        .chain(tavern.iter().copied())
+        .collect();
     let breakable: BTreeSet<String> = app
         .ctx
         .content
@@ -228,18 +235,18 @@ fn what_breaks_on_the_mainland_breaks_once() {
             broken.map(|c| (c.id.clone(), c.at)).collect()
         };
         for (id, at) in &chests {
-            let herbs = app.session.as_ref().unwrap().g.count("herb");
+            let had = app.session.as_ref().unwrap().g.inventory.clone();
             face_and_use(&mut app, *at);
             let said = settle_reading(&mut app, true);
             assert!(said.contains(" breaks."), "{id}: {said}");
             let id = id.as_str();
-            let found = app.session.as_ref().unwrap().g.count("herb") - herbs;
-            assert_eq!(found, u32::from(herb.contains(&id)), "{id}: its herb");
-            assert_eq!(
-                said.contains("There's nothing inside."),
-                empty.contains(&id),
-                "{id}: {said}"
-            );
+            let g = &app.session.as_ref().unwrap().g;
+            let mut now = had;
+            if let Some((_, item, n)) = held.iter().find(|h| h.0 == id) {
+                *now.entry(item.to_string()).or_default() += n;
+            }
+            assert_eq!(g.inventory, now, "{id}: what it held and nothing else");
+            assert!(!said.contains("There's nothing inside."), "{id}: {said}");
             if tavern.contains(&id) {
                 from_the_tavern.push(said);
             }

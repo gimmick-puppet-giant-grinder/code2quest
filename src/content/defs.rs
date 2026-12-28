@@ -1173,6 +1173,9 @@ pub struct Chest {
     pub at: (i32, i32),
     #[serde(default)]
     pub item: Option<String>,
+    /// How many of the item it holds.
+    #[serde(default = "one_item")]
+    pub count: u32,
     #[serde(default)]
     pub gold: u32,
     /// Hidden chests use the tile underneath and only show once found.
@@ -1198,6 +1201,10 @@ pub struct Chest {
     /// that it held nothing.
     #[serde(default)]
     pub scene: Option<String>,
+}
+
+fn one_item() -> u32 {
+    1
 }
 
 /// What a breakable chest is.

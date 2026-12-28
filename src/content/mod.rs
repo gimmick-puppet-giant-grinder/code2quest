@@ -1716,6 +1716,12 @@ impl Content {
                 {
                     err(format!("map {id}: chest {} has unknown item {i}", ch.id));
                 }
+                if ch.count == 0 || (ch.count > 1 && ch.item.is_none()) {
+                    err(format!(
+                        "map {id}: chest {}: count is 1 or more, of an item",
+                        ch.id
+                    ));
+                }
                 for look in [&ch.look, &ch.look_open].into_iter().flatten() {
                     match self.tile_index.get(look) {
                         None => err(format!("map {id}: chest {}: unknown look {look}", ch.id)),

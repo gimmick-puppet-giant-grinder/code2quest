@@ -472,7 +472,7 @@ impl GameState {
     pub fn open_chest(
         &mut self,
         id: &str,
-        item: Option<&str>,
+        item: Option<(&str, u32)>,
         gold: u32,
         content: &Content,
     ) -> Option<Vec<Request>> {
@@ -480,8 +480,8 @@ impl GameState {
             return None;
         }
         let mut actions = Vec::new();
-        if let Some(i) = item {
-            actions.push(format!("give:{i}"));
+        if let Some((i, n)) = item {
+            actions.push(format!("give:{i}:{n}"));
         }
         if gold > 0 {
             actions.push(format!("gold:{gold}"));

@@ -77,7 +77,7 @@ id = "kindling_feather"
 name = "Kindling Feather"
 kind = "consumable"
 description = "A red feather that is warm to the touch. Brings a fallen ally back with some of their health."
-price = 260
+price = 60
 use = { revive = 0.4 }
 
 [[item]]
@@ -114,3 +114,44 @@ kind = "consumable"
 description = "A dark oil from the coast that smells of tar and thunder. Wild things keep their distance for 500 steps."
 price = 90
 use = { repel_steps = 500 }
+
+# Skrimpa's cheaper wares.
+[[item]]
+id = "hard_bread"
+name = "Hard Bread"
+kind = "consumable"
+description = "First you soak it, then you eat it. In that order."
+price = 4
+use = { heal_hp = 15 }
+
+[[item]]
+id = "clam_soup"
+name = "Clam Soup"
+kind = "consumable"
+description = "Burpina sells it outside the tavern too, in a jar. Cures nearly everything, except your breath."
+price = 20
+use = { heal_hp = 50 }
+
+[[item]]
+id = "rock_mint"
+name = "Rock Mint"
+kind = "consumable"
+description = "It grows where the spray reaches. Clears the head and the nose."
+price = 25
+use = { heal_mp = 10 }
+
+[[item]]
+id = "seawater_flask"
+name = "Seawater Flask"
+kind = "consumable"
+description = "Cork it well. What gets out doesn't come back."
+price = 35
+use = { damage = 24, element = "water", battle_only = true }
+
+[[item]]
+id = "good_stone"
+name = "Good Stone"
+kind = "consumable"
+description = "Flat, smooth, just right. Nilo would approve."
+price = 3
+use = { damage = 8, battle_only = true }

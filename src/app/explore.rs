@@ -483,7 +483,7 @@ fn break_open(app: &mut App, chest: &crate::field::FieldChest) {
         lines.push(Note::Line(tr("There's nothing inside.").into()));
     }
     let mut reqs =
-        s.g.open_chest(&chest.id, chest.item.as_deref(), chest.gold, content)
+        s.g.open_chest(&chest.id, chest.held(), chest.gold, content)
             .unwrap_or_default();
     s.field.chests.retain(|c| c.id != chest.id);
     s.g.update_quests(content);
@@ -586,7 +586,7 @@ fn interact(app: &mut App) {
             lines.push(Note::Line(tr("It's empty.").into()));
         }
         let reqs =
-            s.g.open_chest(&chest.id, chest.item.as_deref(), chest.gold, content)
+            s.g.open_chest(&chest.id, chest.held(), chest.gold, content)
                 .unwrap_or_default();
         s.g.update_quests(content);
         lines.extend(s.take_notes());

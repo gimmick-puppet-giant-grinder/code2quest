@@ -88,3 +88,49 @@ fn the_armoury_beats_every_other_shop_in_each_kind_of_gear() {
         );
     }
 }
+
+/// Before the grotto a hero has about 200 gold: whatever the class, one weapon of Grunk's is
+/// better than the one it starts with, and within reach.
+#[test]
+fn grunk_has_a_better_weapon_for_every_class_at_150_gold_or_less() {
+    let c = content();
+    for class in &c.classes {
+        let first = class
+            .starting_gear
+            .iter()
+            .map(|i| &c.items[i])
+            .find(|i| i.kind == ItemKind::Weapon)
+            .expect("a starting weapon");
+        let better = c.shops["grunk_forge"].items.iter().any(|w| {
+            let w = &c.items[w];
+            class.weapons.contains(w.class.as_ref().unwrap())
+                && w.price <= 150
+                && w.attack >= first.attack
+                && w.magic >= first.magic
+                && w.attack + w.magic > first.attack + first.magic
+        });
+        assert!(better, "{}: nothing better than {}", class.id, first.id);
+    }
+}
+
+/// What the first monsters leave behind is worth 30 gold to any shop, and no shop sells it.
+#[test]
+fn the_monsters_charms_sell_for_thirty_gold() {
+    let c = content();
+    let sold: BTreeSet<&str> = (c.shops.values())
+        .flat_map(|s| s.items.iter().map(String::as_str))
+        .collect();
+    for (enemy, charm, chance) in [
+        ("squawklepto", "gullrak_feather", 0.04),
+        ("boingoar", "boingoar_thorn", 0.04),
+        ("strawjack", "scarecrow_button", 0.05),
+        ("nessalt", "salt_tear", 0.05),
+        ("howlgrima", "milk_tooth", 1.0),
+    ] {
+        let paid = f64::from(c.items[charm].price) * c.formulas.sell_ratio;
+        assert_eq!(paid, 30.0, "{charm}");
+        assert!(!sold.contains(charm), "{charm}");
+        let drop = c.enemy(enemy).drops.iter().find(|d| d.item == charm);
+        assert_eq!(drop.expect("it drops it").chance, chance, "{enemy}");
+    }
+}
