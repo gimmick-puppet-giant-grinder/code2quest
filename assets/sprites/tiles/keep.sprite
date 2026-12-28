@@ -3369,10 +3369,10 @@ frame base
 sprite keep_cot_head
 size 16 16
 frame base
+................
+................
 .mmmmmmmmmmmmmm.
 mnnUUUUUUUUUUUUm
-mnuuuuuuuuuuuuum
-mUxxxxxxxxxxxxum
 mUxxxxxxxxxxxxum
 mUxxWWWWWWWWxxum
 mUxWWWWwWWWWwxum
