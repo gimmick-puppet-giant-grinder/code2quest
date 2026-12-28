@@ -1060,12 +1060,13 @@ def sacks():
     return g
 
 
-def basket():
-    """A wicker basket of apples with a loaf on top."""
+def basket(narrow=0.25):
+    """A wicker basket of apples with a loaf on top. The lighthouse's is a little narrower at the
+    foot: `narrow` is how much it loses on each side, a row."""
     g = grid(16, 16)
     for y in range(8, 15):
         for x in range(2, 14):
-            if abs(x - 7.5) <= 5.5 - (y - 8) * 0.25:
+            if abs(x - 7.5) <= 5.5 - (y - 8) * narrow:
                 put(g, x, y, 'Y' if (x + y) % 3 == 0 else 'y' if y > 11 else 'n')
     rect(g, 2, 8, 13, 8, 'Y')
     for x, y in ((4, 6), (7, 6), (10, 7), (5, 7), (9, 6)):
@@ -1273,6 +1274,7 @@ def sprites():
         (OUT, sprite_text('long_chest_r', 16, 16, one(long_chest('r')))),
         (OUT, sprite_text('sacks', 16, 16, one(sacks()))),
         (OUT, sprite_text('basket', 16, 16, one(basket()))),
+        (OUT, sprite_text('lh_basket', 16, 16, one(basket(0.3)))),
         (OUT, sprite_text('hay_l', 16, 24, one([r[:16] for r in hay()]))),
         (OUT, sprite_text('hay_r', 16, 24, one([r[16:] for r in hay()]))),
         (OUT, sprite_text('hay_low', 16, 16, one(hay_low()))),

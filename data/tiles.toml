@@ -12054,3 +12054,45 @@ glyph = "="
 color = "tan"
 layer = "object"
 shadow = false
+
+# The lighthouse keeps its own drawing of four pieces that the other houses have changed.
+[[tile]]
+id = "lh_bookshelf"
+sprite = "bookshelf_full"
+walk = false
+encounter = 0.0
+glyph = "["
+color = "violet"
+layer = "object"
+
+[[tile]]
+id = "lh_shelf_pantry_floor"
+sprite = "shelf_pantry_full"
+walk = false
+encounter = 0.0
+glyph = "["
+color = "tan"
+tall = true
+layer = "object"
+
+[[tile]]
+id = "lh_dresser_tall"
+sprite = "lh_dresser_tall"
+walk = false
+encounter = 0.0
+glyph = "["
+color = "tan"
+tall = true
+layer = "object"
+shadow = false
+wall_shadow = true
+
+[[tile]]
+id = "lh_basket"
+sprite = "lh_basket"
+walk = false
+encounter = 0.0
+glyph = "u"
+color = "tan"
+layer = "object"
+wall_shadow = true
