@@ -1,5 +1,6 @@
-# The lighthouse, third floor: Gran's room. Her bed with the drawers and the sea chest,
-# the armchair by her books, the lectern where she teaches the runes on the carpet. The stairs go
+# The lighthouse, third floor: Gran's room. Her bed and sea chest behind a
+# wall that comes off the round one (a single piece, on 2,4), the armchair and the wool at its foot,
+# the lectern where she teaches the runes on the carpet. The stairs go
 # up as on every floor, and at the top of them is Grandpa's door.
 
 id = "lighthouse_gran"
@@ -13,11 +14,11 @@ grid = '''
 #############
 #############
 ###ARs_SEY###
-##NB....q)(##
-#D......p><P#
+##D.....q)(##
+##|#....p><P#
 #H=..123....#
 #b..L456....#
-##...789...##
+##NB.789...##
 ###.......###
 ######Z######
 '''
@@ -49,6 +50,7 @@ grid = '''
 "7" = "carpet_sw"
 "8" = "carpet_s"
 "9" = "carpet_se"
+"|" = "lh_wall_bed"
 "R" = "bookshelf"
 "N" = "armchair"
 "D" = "dresser_tall"

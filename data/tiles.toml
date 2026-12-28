@@ -2519,6 +2519,42 @@ layer = "object"
 shadow = false
 
 [[tile]]
+id = "lh_part_v"
+sprite = "lh_part_v"
+walk = false
+encounter = 0
+glyph = "|"
+color = "oak"
+layer = "object"
+shadow = false
+ground = "lh_floor_oak"
+
+[[tile]]
+id = "lh_part_v_s"
+sprite = "lh_part_v_s"
+walk = false
+encounter = 0
+glyph = "|"
+color = "oak"
+layer = "object"
+shadow = false
+ground = "lh_floor_oak"
+
+# The wall by Gran's bed, a single piece three cells wide that starts from the round wall: it stands
+# on its middle cell, with `lh_void_pale` on the other two.
+[[tile]]
+id = "lh_wall_bed"
+sprite = "lh_wall_bed"
+walk = false
+encounter = 0
+glyph = "#"
+color = "stone-3"
+layer = "object"
+shadow = false
+wall_shadow = true
+ground = "lh_floor_pale"
+
+[[tile]]
 id = "lh_hearth"
 sprite = "lh_hearth"
 walk = false

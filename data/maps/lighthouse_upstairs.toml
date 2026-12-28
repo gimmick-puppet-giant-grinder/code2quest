@@ -1,5 +1,5 @@
-# The lighthouse, first floor: your room, the desk by the bed, your sea chest at its foot, and what
-# the sea brought in in a corner of its own.
+# The lighthouse, first floor: your room, the desk by the bed, your sea chest at its foot, what the
+# sea brought in in the west corner, and an armchair by your books in the east one.
 
 id = "lighthouse_upstairs"
 name = "The Lighthouse, your room"
@@ -13,10 +13,10 @@ grid = '''
 #############
 ###AH._SEY###
 ##dlb...q)(##
-#...=...p><R#
+#...=...p><.#
 #n..........#
-#....12.....#
-##B..34....##
+#....12....R#
+##B..34...a##
 ###x......###
 ######Z######
 '''
@@ -44,6 +44,7 @@ grid = '''
 "l" = "chair_side_l"
 "B" = "barrel"
 "R" = "bookshelf"
+"a" = "armchair"
 "x" = "crate"
 "1" = "keep_rug_teal_nw"
 "2" = "keep_rug_teal_ne"
@@ -80,7 +81,7 @@ at = [2, 3]
 text = ["My desk. IGNIS, AQUA and VITA, copied out until my hand hurt."]
 
 [[signs]]
-at = [11, 4]
+at = [11, 6]
 text = ["Stories about the lands across the sea. I don't know if they're true."]
 
 # Your own sea chest, by your bed: a herb put by.

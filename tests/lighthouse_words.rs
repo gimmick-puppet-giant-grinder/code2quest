@@ -44,7 +44,7 @@ const FLOORS: [Floor; 5] = [
             ((4, 2), "bed_head", "sleep"),
             ((4, 3), "bed", "sleep"),
             ((2, 3), "lh_desk", "My desk. IGNIS"),
-            ((11, 4), "bookshelf", "Stories about the lands"),
+            ((11, 6), "bookshelf", "Stories about the lands"),
         ],
     ),
     (
@@ -53,7 +53,7 @@ const FLOORS: [Floor; 5] = [
         &[
             ((2, 4), "bed", "parents_bed"),
             ((3, 4), "bed", "parents_bed"),
-            ((4, 4), "sea_chest", "parents_chest"),
+            ((11, 6), "sea_chest", "parents_chest"),
         ],
     ),
     (
@@ -134,7 +134,7 @@ fn confirm_on_the_rest_of_the_furniture_does_nothing() {
             app.session.as_mut().unwrap().g.flags.insert(f.to_string());
         }
         for (map, from, at) in [
-            ("lighthouse", (6, 2), (9, 6)),
+            ("lighthouse", (6, 2), (9, 5)),
             ("lighthouse_upstairs", (8, 4), (2, 7)),
             ("lighthouse_upstairs", (8, 4), (1, 5)),
             ("lighthouse_parents", (8, 4), (2, 7)),

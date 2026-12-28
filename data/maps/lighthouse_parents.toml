@@ -1,5 +1,5 @@
-# The lighthouse, second floor: Mum and Dad's room, the two beds with the sea chest and the
-# basin, Dad's net, and the mending corner to the east.
+# The lighthouse, second floor: Mum and Dad's room, the two beds behind a low partition from the
+# landing, the mending corner by the sea chest to the east.
 
 id = "lighthouse_parents"
 name = "The Lighthouse, Mum and Dad's room"
@@ -12,12 +12,12 @@ grid = '''
 #############
 #############
 ###AD._SEY###
-##HH....q)(##
-#Wbb=...p><T#
+##HHv...q)(##
+#WbbV...p><T#
 #.[]........#
-#.........aN#
-##K.......P##
-###.......###
+#..........=#
+##K......aN##
+###.P.....###
 ######Z######
 '''
 
@@ -43,6 +43,8 @@ grid = '''
 "K" = "net_rack"
 "[" = "keep_rug_study_l"
 "]" = "keep_rug_study_r"
+"v" = "lh_part_v"
+"V" = "lh_part_v_s"
 "D" = "dresser_tall"
 "W" = "wash_basin"
 "T" = "side_shelf_r"
@@ -94,5 +96,5 @@ at = [3, 4]
 scene = "parents_bed"
 
 [[signs]]
-at = [4, 4]
+at = [11, 6]
 scene = "parents_chest"
