@@ -5,7 +5,7 @@
 
 [[table]]
 id = "vale"
-steps = 14
+steps = 10
 backdrop = "bs_vale"
 groups = [
   { enemies = ["bramblehog"], weight = 4 },
@@ -69,12 +69,14 @@ groups = [
 # The fields around Thornwick, where a new hero fights alone. Strawjack is out by day only.
 [[table]]
 id = "thornwick_fields"
-steps = 14
+steps = 10
 backdrop = "bs_vale"
 groups = [
   { enemies = ["boingoar"], weight = 4 },
-  { enemies = ["squawklepto"], weight = 3 },
-  { enemies = ["strawjack"], weight = 3 },
+  { enemies = ["squawklepto"], weight = 2 },
+  { enemies = ["strawjack"], weight = 2 },
+  { enemies = ["snorehay"], weight = 3 },
+  { enemies = ["toadbrella"], weight = 2 },
 ]
 
 # The grotto under the shore, for the hero and one companion.
@@ -89,13 +91,15 @@ groups = [
   { enemies = ["nessalt", "shellvoid"], weight = 1.5 },
 ]
 
-# The shore meadows are quiet, but for a blue bird now and then.
+# The shore meadows, the first a new hero crosses: enough to learn to fight on the way to
+# Thornwick, a little quieter than the fields.
 [[table]]
 id = "thornwick_shore"
-steps = 70
+steps = 18
 backdrop = "bs_vale"
 groups = [
-  { enemies = ["squawklepto"], weight = 1 },
+  { enemies = ["squawklepto"], weight = 3 },
+  { enemies = ["crabboot"], weight = 4 },
 ]
 
 [[table]]

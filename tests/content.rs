@@ -2,19 +2,24 @@
 //! can be finished, and the fights are winnable without being trivial.
 
 use code2quest::assets::Assets;
-use code2quest::combat::{Aim, Battle, Command, Outcome, Side, Unit};
+use code2quest::combat::{Aim, Battle, Command, Ev, Outcome, Side, Unit};
 use code2quest::content::script::{Action, Cond, parse_action, parse_cond};
 use code2quest::content::{Content, SkillKind, Slot, Target};
 use code2quest::field::{Field, Step};
 use code2quest::game::{Character, Dir, GameState, GameTime};
+use code2quest::lang::Lang;
 use code2quest::render::Art;
 use code2quest::rng::Rng;
 use std::collections::{BTreeMap, BTreeSet, VecDeque};
 
 fn content() -> Content {
+    content_in(Lang::En)
+}
+
+fn content_in(lang: Lang) -> Content {
     let assets = Assets::embedded();
     let art = Art::load(&assets).expect("art loads");
-    match Content::load(&assets, &art) {
+    match Content::load_lang(&assets, &art, lang) {
         Ok(c) => c,
         Err(errors) => panic!("{} content errors:\n{}", errors.len(), errors.join("\n")),
     }
@@ -1537,8 +1542,93 @@ fn a_new_hero_of_any_class_beats_each_creature_of_the_fields() {
     }
 }
 
+/// A warrior of level 2 in front of `foe`.
+fn against(c: &Content, foe: &str, seed: u64) -> Battle {
+    let runes = FIRST_RUNES.map(String::from).into();
+    let hero = Unit::from_character(&make(c, "hero", "warrior", None, 2, &[], seed), c, &runes);
+    Battle::new(vec![hero], &[c.enemy(foe)], Rng::derive(seed, "battle"))
+}
+
+/// What the foe says it does in a round where the hero only defends, and the hero's wounds.
+fn foes_round(b: &mut Battle, c: &Content) -> (Vec<String>, i32) {
+    let hero = b.side(Side::Party)[0];
+    b.units[hero].hp = b.units[hero].max_hp;
+    let ev = b.resolve_round(&[(hero, Command::Defend)], c, &mut BTreeMap::new());
+    let acts = ev.into_iter().filter_map(|e| match e {
+        Ev::Act { actor, text, .. } if actor != hero => Some(text),
+        _ => None,
+    });
+    (acts.collect(), b.units[hero].max_hp - b.units[hero].hp)
+}
+
 #[test]
-fn thornwicks_fields_have_their_own_creatures_and_the_shore_a_rare_bird() {
+fn the_new_creatures_use_each_move_as_often_as_its_weight_says() {
+    let c = content();
+    for (foe, words, share) in [
+        ("crabboot", "braces", 0.25),
+        ("snorehay", "snores", 0.4),
+        ("toadbrella", "spores", 0.25),
+    ] {
+        let (mut turns, mut moves) = (0, 0);
+        for s in 0..200 {
+            let mut b = against(&c, foe, s);
+            for _ in 0..10 {
+                let (acts, _) = foes_round(&mut b, &c);
+                turns += acts.len();
+                moves += acts.iter().filter(|t| t.contains(words)).count();
+                b.outcome = None;
+            }
+        }
+        let got = moves as f64 / turns as f64;
+        println!("{foe} {words}: {got:.3} of {turns} turns, {share} by weight");
+        assert!(
+            (got - share).abs() < 0.05,
+            "{foe} {words}: {got:.3}, not {share}"
+        );
+    }
+}
+
+#[test]
+fn a_snoring_haystack_loses_its_turn() {
+    for (lang, words) in [
+        (Lang::En, "Snorehay snores."),
+        (Lang::It, "Snorehay russa."),
+    ] {
+        snores_through(&content_in(lang), words);
+    }
+}
+
+fn snores_through(c: &Content, words: &str) {
+    let mut snores = 0;
+    for s in 0..50 {
+        let mut b = against(c, "snorehay", s);
+        for _ in 0..5 {
+            let (acts, wounds) = foes_round(&mut b, c);
+            if acts == [words] {
+                snores += 1;
+                assert_eq!(wounds, 0, "asleep, it hits nobody");
+            }
+        }
+    }
+    assert!(snores > 50, "it snored {snores} times in 250 rounds");
+}
+
+#[test]
+fn a_hero_of_level_two_beats_each_new_creature_of_the_meadows() {
+    let c = content();
+    let kit = landing_kit(&c);
+    for foe in ["crabboot", "snorehay", "toadbrella"] {
+        for class in &c.classes {
+            let hero = |s| vec![make(&c, "hero", &class.id, None, 2, &[], s)];
+            let rate = win_rate(&c, &FIRST_RUNES, hero, &[foe], &kit, 100);
+            println!("level 2 {} vs {foe}: {:.0}%", class.id, rate * 100.0);
+            assert!(rate >= 0.9, "{} wins {rate} against {foe}", class.id);
+        }
+    }
+}
+
+#[test]
+fn thornwicks_fields_and_the_shore_have_their_own_creatures() {
     let c = content();
     let table = |zone: &str| {
         let z = c.map("vale").def.zones.iter().find(|z| z.id == zone);
@@ -1552,18 +1642,83 @@ fn thornwicks_fields_have_their_own_creatures_and_the_shore_a_rare_bird() {
     };
     assert_eq!(
         foes("fields"),
-        BTreeSet::from(["squawklepto", "boingoar", "strawjack"])
+        BTreeSet::from([
+            "squawklepto",
+            "boingoar",
+            "strawjack",
+            "snorehay",
+            "toadbrella"
+        ])
     );
-    // Strawjack goes home at dusk; the other two are out at any hour, one group each.
+    // Strawjack goes home at dusk; the others are out at any hour, one group each.
     let at_night: Vec<&str> = table("fields")
         .groups
         .iter()
         .filter(|g| g.enemies.iter().all(|e| c.enemy(e).out(true)))
         .flat_map(|g| g.enemies.iter().map(String::as_str))
         .collect();
-    assert_eq!(at_night, ["boingoar", "squawklepto"]);
-    assert_eq!(foes("shore"), BTreeSet::from(["squawklepto"]));
-    assert!(table("shore").steps >= 4 * table("fields").steps, "rare");
+    assert_eq!(
+        at_night,
+        ["boingoar", "squawklepto", "snorehay", "toadbrella"]
+    );
+    assert_eq!(foes("shore"), BTreeSet::from(["squawklepto", "crabboot"]));
+    assert_eq!((table("shore").steps, table("fields").steps), (18, 10));
+}
+
+/// Twenty thousand steps on the plain ground of every zone: the battles come as often as its
+/// table says, and never one right after another.
+#[test]
+fn battles_come_as_often_as_the_tables_say() {
+    let c = content();
+    let hero = make(&c, "hero", "warrior", None, 5, &[], 1);
+    let mut met = BTreeSet::new();
+    for id in c.maps.keys() {
+        let mut g = GameState::new(1, hero.clone(), &c);
+        g.map = id.clone();
+        let field = Field::enter(id, &g, &c);
+        // One cell for each table, where the ground neither helps nor slows the monsters.
+        let mut cells: BTreeMap<&str, (i32, i32)> = BTreeMap::new();
+        for y in 0..field.height {
+            for x in 0..field.width {
+                let plain = field.walkable(x, y, &c, &g)
+                    && field.tile(x, y).is_some_and(|t| c.tile(t).encounter == 1.0);
+                if let (true, Some(t)) = (plain, field.table(&c, x, y)) {
+                    cells.entry(t.id.as_str()).or_insert((x, y));
+                }
+            }
+        }
+        for (table, at) in cells {
+            if !met.insert(table) {
+                continue;
+            }
+            (g.x, g.y) = at;
+            g.encounter_meter = 0.0;
+            let steps = f64::from(c.encounters[table].steps);
+            let (mut battles, mut since, mut closest) = (0, 0, u32::MAX);
+            for _ in 0..20_000 {
+                g.steps += 1;
+                since += 1;
+                if field.roll_encounter(&mut g, &c).is_some() {
+                    battles += 1;
+                    closest = closest.min(since);
+                    since = 0;
+                }
+            }
+            let mean = 20_000.0 / f64::from(battles);
+            println!("{table} ({id}): {mean:.1} steps for {steps}, never under {closest}");
+            assert!(
+                (mean / steps - 1.0).abs() <= 0.15,
+                "{table}: {mean:.1} for {steps}"
+            );
+            assert!(
+                closest >= 3,
+                "{table}: a battle {closest} steps after another"
+            );
+        }
+    }
+    for t in ["thornwick_shore", "thornwick_fields", "vale"] {
+        assert!(met.contains(t), "{t} is walked");
+    }
 }
 
 #[test]
@@ -3223,13 +3378,54 @@ fn route(
     None
 }
 
+/// The way that meets the fewest monsters, which keeps to the road: `route` cuts across the
+/// pastures.
+fn by_road(
+    field: &Field,
+    g: &GameState,
+    c: &Content,
+    from: (i32, i32),
+    to: (i32, i32),
+) -> Vec<(i32, i32)> {
+    let mut best: BTreeMap<(i32, i32), (i64, (i32, i32))> = BTreeMap::from([(from, (0, from))]);
+    let mut open = BTreeSet::from([(0i64, from)]);
+    while let Some((cost, p)) = open.pop_first() {
+        if p == to {
+            break;
+        }
+        for (dx, dy) in [(1, 0), (-1, 0), (0, 1), (0, -1)] {
+            let n = (p.0 + dx, p.1 + dy);
+            if n != to && !field.walkable(n.0, n.1, c, g) {
+                continue;
+            }
+            let Some(t) = field.tile(n.0, n.1) else {
+                continue;
+            };
+            let next = cost + 50 + (c.tile(t).encounter * 1000.0) as i64;
+            if best.get(&n).is_none_or(|b| next < b.0) {
+                if let Some(b) = best.insert(n, (next, p)) {
+                    open.remove(&(b.0, n));
+                }
+                open.insert((next, n));
+            }
+        }
+    }
+    let mut path = vec![to];
+    while *path.last().unwrap() != from {
+        path.push(best.get(path.last().unwrap()).expect("a way").1);
+    }
+    path.pop();
+    path.reverse();
+    path
+}
+
 /// Fight what the map sends while walking `path`, as `cross` does: run from fights that go
 /// badly, tend the party between them. False when the party falls.
 fn walk_through(
     field: &Field,
     g: &mut GameState,
     c: &Content,
-    d: &Dungeon,
+    runes: &[&str],
     path: &[(i32, i32)],
     run: &mut Run,
     s: u64,
@@ -3246,7 +3442,7 @@ fn walk_through(
         let mut inv = std::mem::take(&mut g.inventory);
         let mut b = battle_or_flee(
             c,
-            d.runes,
+            runes,
             &g.party,
             &foes,
             &mut inv,
@@ -3343,7 +3539,7 @@ fn run_dungeon(c: &Content, d: &Dungeon, level: u32, gear: u32, s: u64) -> Run {
                     path
                 }
             };
-            if !walk_through(&field, &mut g, c, d, &path, &mut run, s) {
+            if !walk_through(&field, &mut g, c, d.runes, &path, &mut run, s) {
                 return run;
             }
             at = *path.last().unwrap_or(&at);
@@ -3491,5 +3687,51 @@ fn dungeon_walls() {
                 farm_min += need as f64 / rate;
             }
         }
+    }
+}
+
+/// What a new hero carries on landing.
+fn landing_kit(c: &Content) -> BTreeMap<String, u32> {
+    c.start.items.iter().fold(BTreeMap::new(), |mut m, i| {
+        *m.entry(i.clone()).or_insert(0) += 1;
+        m
+    })
+}
+
+#[test]
+#[ignore = "a report for tuning, slow: cargo test --test content road_to_the_mill -- --ignored --nocapture"]
+fn road_to_the_mill() {
+    // The wolves of the mill are meant for level 3, 36 XP. This prints how much a new hero has
+    // when they get there from the beach by the road, for each class, with a night in Thornwick.
+    let c = content();
+    let runs = 200;
+    for class in &c.classes {
+        let (mut arrived, mut xp, mut least, mut battles) = (0, 0, u64::MAX, 0);
+        for s in 0..runs {
+            let mut g = GameState::new(s, make(&c, "hero", &class.id, None, 1, &[], s), &c);
+            g.inventory = landing_kit(&c);
+            let field = Field::enter("vale", &g, &c);
+            let mut run = Run::default();
+            let made = [((22, 100), (66, 76)), ((66, 77), (77, 60))]
+                .into_iter()
+                .all(|(from, to)| {
+                    let path = by_road(&field, &g, &c, from, to);
+                    let made = walk_through(&field, &mut g, &c, &FIRST_RUNES, &path, &mut run, s);
+                    g.party[0].restore(&c);
+                    made
+                });
+            battles += run.battles;
+            if made {
+                arrived += 1;
+                xp += g.party[0].xp;
+                least = least.min(g.party[0].xp);
+            }
+        }
+        println!(
+            "{}: {arrived} of {runs} arrive, with {:.1} XP on average and {least} at least; {:.1} battles",
+            class.id,
+            xp as f64 / f64::from(arrived.max(1)),
+            f64::from(battles) / runs as f64,
+        );
     }
 }
