@@ -9,7 +9,7 @@ use crate::game::state::counted;
 use crate::game::{Note, Received};
 use crate::input::Act;
 use crate::lang::{tr, trf};
-use crate::render::{Canvas, DrawOpts, Rgb, story};
+use crate::render::{Canvas, DrawOpts, Hour, Look, Rgb, Sky, story};
 use crate::rng::Rng;
 use crate::ui::{self, INK};
 use ratatui::buffer::Buffer;
@@ -72,6 +72,10 @@ pub struct BattleUi {
     b: Battle,
     /// The scene behind the battle, a `bs_*` picture of the whole stage.
     scene: String,
+    /// The light it is fought in, the map's as it began: it holds to the end.
+    sky: Sky,
+    /// The colours of the scene and of those who fight, in that light.
+    look: Look,
     win_flag: Option<String>,
     phase: Phase,
     log: VecDeque<String>,
@@ -120,6 +124,11 @@ impl BattleUi {
         &self.scene
     }
 
+    /// The light it is fought in: the map's as it began.
+    pub fn sky(&self) -> Sky {
+        self.sky
+    }
+
     /// The enemies it began with, by id, and the flag a win sets.
     pub fn foes(&self) -> (Vec<&str>, Option<&str>) {
         let ids = self.b.units.iter().filter(|u| u.side == Side::Enemy);
@@ -157,33 +166,40 @@ impl BattleUi {
         let seed = g.rng.next_u64();
         let mut b = Battle::new(party, &defs, Rng::new(seed));
         b.purse = g.gold;
-        let night = g.time.phase() == crate::game::DayPhase::Night;
-        let table_bd = s
-            .field
-            .table(content, g.x, g.y)
-            .and_then(|t| t.backdrop.clone());
+        let place = (s.field.table(content, g.x, g.y))
+            .and_then(|t| t.backdrop.clone())
+            .unwrap_or_else(|| {
+                match s.field.kind {
+                    crate::content::MapKind::Dungeon => "bs_ruins",
+                    _ => "bs_vale",
+                }
+                .into()
+            });
         let art = &app.ctx.art;
-        // A boss fights in its own arena, `bs_<its sprite>`, by day and by night, whatever
-        // the place; failing that, so does any enemy of the group that has one. Otherwise the
-        // scene asked for, the place's, or a field or a hall.
+        let ground = underfoot(content, &s.field, (g.x, g.y))
+            .filter(|id| art.sprite(id).is_some())
+            .map(String::from);
+        let sky = super::view::sky(s);
+        // A boss fights in its own arena, `bs_<its sprite>`, whatever the place; failing that,
+        // so does any enemy of the group that has one. Otherwise the scene asked for, that of
+        // the ground underfoot where it has one (a wood, a beach), or the place's.
         let arena = defs
             .iter()
             .filter(|d| d.boss)
             .chain(defs.iter().filter(|d| !d.boss))
             .map(|d| format!("bs_{}", d.sprite))
             .find(|id| art.sprite(id).is_some());
-        let scene = match arena {
-            Some(arena) => arena,
-            None => {
-                let day = backdrop.or(table_bd).unwrap_or_else(|| {
-                    match s.field.kind {
-                        crate::content::MapKind::Dungeon => "bs_ruins",
-                        _ => "bs_vale",
-                    }
-                    .into()
-                });
-                if night { night_scene(day, art) } else { day }
+        let day = arena.or(backdrop).or(ground).unwrap_or(place);
+        // Every scene takes the colours of the map's sky, but at night one that is also drawn
+        // by night is shown as it is drawn.
+        let mut look = art.look(None, sky);
+        let drawn = Some(night_scene(&day)).filter(|id| art.sprite(id).is_some());
+        let scene = match drawn {
+            Some(night) if (sky.from, sky.to) == (Hour::Night, Hour::Night) => {
+                look.scene = art.palette.clone();
+                night
             }
+            _ => day,
         };
         let names: Vec<String> = b
             .side(Side::Enemy)
@@ -205,6 +221,8 @@ impl BattleUi {
             gone: vec![false; n],
             b,
             scene,
+            sky,
+            look,
             win_flag,
             phase: Phase::Intro,
             log: VecDeque::new(),
@@ -1358,7 +1376,7 @@ impl BattleUi {
             for y in (0..v.h).filter(|y| (0..sh).contains(&(y - v.oy))) {
                 for x in (0..v.w).filter(|x| (0..sw).contains(&(x - v.ox))) {
                     if let Some(k) = frame.pixels[((y - v.oy) * sw + x - v.ox) as usize] {
-                        c.set(x, y, art.palette.colors[k as usize]);
+                        c.set(x, y, self.look.scene.colors[k as usize]);
                     }
                 }
             }
@@ -1463,7 +1481,7 @@ impl BattleUi {
                     || (u.side == Side::Party && self.shown_hp[i] <= 0),
                 ..Default::default()
             };
-            c.draw(&art.palette, sp, &frame, x, y, opts);
+            c.draw(&self.look.people, sp, &frame, x, y, opts);
             if target == Some(i) {
                 // A ring on the ground round the target, and a marker over its head.
                 ellipse(
@@ -1929,16 +1947,34 @@ fn join_names(names: &[String]) -> String {
     }
 }
 
-/// The scene of a battle at night: `<name>_night` when the art has one. The Vale's own
-/// night is `bs_night`.
-fn night_scene(day: String, art: &crate::render::Art) -> String {
-    let night = format!("{day}_night");
-    if art.sprite(&night).is_some() {
-        night
-    } else if day == "bs_vale" {
-        "bs_night".into()
+/// The name of the scene `day` as drawn by night: `<name>_night`, and for the Vale `bs_night`.
+fn night_scene(day: &str) -> String {
+    match day {
+        "bs_vale" => "bs_night".into(),
+        _ => format!("{day}_night"),
+    }
+}
+
+/// The scene of the ground at `at` outdoors, whatever the zone: a wood or a beach. None on any
+/// other ground, where the zone's holds, and under a roof.
+fn underfoot(
+    content: &crate::content::Content,
+    field: &crate::field::Field,
+    at: (i32, i32),
+) -> Option<&'static str> {
+    if !field.open_sky() {
+        return None;
+    }
+    let tile = content.tile(field.tile(at.0, at.1)?);
+    // Under a bridge's boards or a flower, the ground it says.
+    let on = tile.ground.as_ref().and_then(|g| content.tile_index.get(g));
+    let ground = on.map_or(tile, |&t| content.tile(t));
+    if ground.forest.is_some() || ground.id == "forest_floor" {
+        Some("bs_forest")
+    } else if ground.id == "sand" || ground.id.starts_with("sand_") || ground.id == "dune_grass" {
+        Some("bs_coast")
     } else {
-        day
+        None
     }
 }
 
@@ -2603,6 +2639,116 @@ mod tests {
                     }
                 }
             }
+        }
+    }
+
+    #[test]
+    fn a_battle_has_the_light_and_the_ground_of_where_it_starts() {
+        let (mut app, _) = battle(&["gnawer"], 12);
+        let zones = app.ctx.content.map("vale").def.zones.clone();
+        // A cell of each zone where a battle can start, and one in each place under a roof.
+        let mut spots: Vec<(&str, (i32, i32), String)> = Vec::new();
+        app.warp("vale", 77, 60);
+        {
+            let s = app.session.as_ref().unwrap();
+            let c = &app.ctx.content;
+            for z in &zones {
+                let table = c.encounters[z.encounters.as_ref().unwrap()]
+                    .backdrop
+                    .clone();
+                let cells =
+                    (0..s.field.height).flat_map(|y| (0..s.field.width).map(move |x| (x, y)));
+                let at = cells
+                    .filter(|&(x, y)| s.field.zone(c, x, y).is_some_and(|k| k.id == z.id))
+                    .find(|&(x, y)| {
+                        let t = c.tile(s.field.tile(x, y).unwrap());
+                        t.walk && t.encounter > 0.0 && underfoot(c, &s.field, (x, y)).is_none()
+                    })
+                    .unwrap_or_else(|| panic!("no open ground in {}", z.id));
+                spots.push(("vale", at, table.unwrap()));
+            }
+            // A wood in whatever zone, and the beach.
+            for scene in ["bs_forest", "bs_coast"] {
+                let cells =
+                    (0..s.field.height).flat_map(|y| (0..s.field.width).map(move |x| (x, y)));
+                let at = cells
+                    .filter(|&(x, y)| c.tile(s.field.tile(x, y).unwrap()).walk)
+                    .find(|&(x, y)| underfoot(c, &s.field, (x, y)) == Some(scene))
+                    .unwrap_or_else(|| panic!("no ground for {scene}"));
+                let z = s.field.table(c, at.0, at.1).unwrap();
+                // Until it is drawn a beach keeps the scene of its zone.
+                let known = app.ctx.art.sprite(scene).is_some();
+                let scene = if known {
+                    scene.into()
+                } else {
+                    z.backdrop.clone().unwrap()
+                };
+                spots.push(("vale", at, scene));
+            }
+        }
+        assert_eq!(spots.len(), zones.len() + 2);
+        for (map, scene) in [
+            ("warren", "bs_ruins"),
+            ("archive_1", "bs_ruins"),
+            ("grotto", "bs_grotto"),
+        ] {
+            spots.push((map, (5, 5), scene.into()));
+        }
+        for (map, at, scene) in spots {
+            for (time, hour) in [
+                (5 * 60 + 30, Hour::Dawn),
+                (12 * 60, Hour::Day),
+                (18 * 60 + 30, Hour::Dusk),
+                (0, Hour::Night),
+            ] {
+                app.warp(map, at.0, at.1);
+                let s = app.session.as_mut().unwrap();
+                s.g.time = GameTime(24 * 60 + time);
+                let open = s.field.open_sky();
+                assert_eq!(open, map == "vale");
+                let the_map = super::super::view::sky(s);
+                let b = BattleUi::new(&mut app, &["gnawer".into()], None, None).unwrap();
+                let told = format!("{map} {at:?} at {hour:?}");
+                assert_eq!(b.sky(), the_map, "{told}");
+                let want = if open { hour } else { Hour::Day };
+                assert_eq!((b.sky().from, b.sky().to), (want, want), "{told}");
+                // By night the scene drawn by night, if there is one; otherwise the same
+                // scene in the colours the map takes.
+                let art = &app.ctx.art;
+                let night = night_scene(&scene);
+                let drawn = want == Hour::Night && art.sprite(&night).is_some();
+                assert_eq!(b.backdrop(), if drawn { &night } else { &scene }, "{told}");
+                let map_look = art.look(None, the_map);
+                assert_eq!(b.look.people.colors, map_look.people.colors, "{told}");
+                let colours = if drawn {
+                    &art.palette.colors
+                } else {
+                    &map_look.scene.colors
+                };
+                assert_eq!(&b.look.scene.colors, colours, "{told}");
+            }
+        }
+    }
+
+    #[test]
+    fn the_light_of_a_battle_holds_and_bosses_have_it_too() {
+        // Howlgrima's mill is under the open sky, Skarrow's hall is not.
+        for (map, foe, hour) in [
+            ("vale", "howlgrima", Hour::Dusk),
+            ("warren_hall", "mudscrap_king", Hour::Day),
+        ] {
+            let (mut app, _) = battle(&["gnawer"], 12);
+            app.warp(map, 5, 5);
+            let s = app.session.as_mut().unwrap();
+            s.g.time = GameTime(18 * 60 + 30);
+            let mut b = BattleUi::new(&mut app, &[foe.into()], None, None).unwrap();
+            assert_eq!(b.backdrop(), format!("bs_{foe}"));
+            assert_eq!(b.sky().from, hour);
+            app.session.as_mut().unwrap().g.time = GameTime(23 * 60);
+            for _ in 0..60 {
+                b.tick(&mut app);
+            }
+            assert_eq!(b.sky().from, hour, "as it began");
         }
     }
 
