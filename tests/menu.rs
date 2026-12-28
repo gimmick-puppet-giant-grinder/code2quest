@@ -492,3 +492,30 @@ fn the_journey_counts_the_tidewrights_pages_and_no_other_find() {
     g.add_item("tidewright_page_5", 1);
     assert_eq!(pages(&mut app), "2");
 }
+
+#[test]
+fn whoever_waits_in_reserve_is_said_so_in_the_players_language() {
+    for (lang, here, elsewhere) in [("en", "reserve", "riserva"), ("it", "riserva", "reserve")] {
+        let mut ctx = Ctx::boot(None).expect("content loads");
+        let mut settings = ctx.settings.clone();
+        settings.language = lang.into();
+        ctx.set_settings(settings);
+        let mut app = demo::village(ctx);
+        let g = &app.session.as_ref().unwrap().g;
+        let waiting = g.party.len() - g.active.len();
+        assert!(waiting > 0, "nobody waits in reserve");
+        let names: Vec<String> = g.party.iter().map(|c| c.name.clone()).collect();
+        app.stack
+            .push(Mode::Menu(Box::new(Menu::open(&app, Page::Formation))));
+        let screen = demo::text(&demo::render(&app, 100, 26));
+        // The word alone, on a member's row: the text beside the list ends a sentence with it.
+        let rows = |word: &str| {
+            let of = |n: &&String| {
+                (screen.lines()).any(|l| l.contains(*n) && l.split_whitespace().any(|w| w == word))
+            };
+            names.iter().filter(of).count()
+        };
+        assert_eq!(rows(here), waiting, "{lang}\n{screen}");
+        assert_eq!(rows(elsewhere), 0, "{lang}\n{screen}");
+    }
+}
