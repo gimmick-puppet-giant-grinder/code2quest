@@ -974,8 +974,7 @@ pub struct TileDef {
     #[serde(default)]
     pub shadow: Option<bool>,
     /// Objects (whole buildings): the sprite casts a shadow on the ground, its own shape
-    /// moved right and down (see `mapdraw::BUILDING_SHADOW`), in the colour of the shadows of
-    /// walls.
+    /// moved right (see `mapdraw::building_shadow`), in the colour of the shadows of walls.
     #[serde(default)]
     pub wall_shadow: bool,
     /// Objects: an animal that walks about near its cell instead of standing still.
