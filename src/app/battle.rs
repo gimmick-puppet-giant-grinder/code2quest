@@ -171,15 +171,17 @@ impl BattleUi {
         let seed = g.rng.next_u64();
         let mut b = Battle::new(party, &defs, Rng::new(seed));
         b.purse = g.gold;
-        let place = (s.field.table(content, g.x, g.y))
-            .and_then(|t| t.backdrop.clone())
-            .unwrap_or_else(|| {
-                match s.field.kind {
-                    crate::content::MapKind::Dungeon => "bs_ruins",
-                    _ => "bs_vale",
-                }
-                .into()
-            });
+        let table = s.field.table(content, g.x, g.y);
+        if let Some(t) = table {
+            b.fought_on(t);
+        }
+        let place = table.and_then(|t| t.backdrop.clone()).unwrap_or_else(|| {
+            match s.field.kind {
+                crate::content::MapKind::Dungeon => "bs_ruins",
+                _ => "bs_vale",
+            }
+            .into()
+        });
         let art = &app.ctx.art;
         let ground = underfoot(content, &s.field, (g.x, g.y))
             .filter(|id| art.sprite(id).is_some())
@@ -2119,6 +2121,27 @@ mod tests {
             "what matters is seen: {:?}",
             v.seen()
         );
+    }
+
+    #[test]
+    fn only_the_stiltwader_of_the_road_east_draws_its_moves_by_weight() {
+        let (mut app, _) = battle(&["gnawer"], 12);
+        let foes = ["stiltwader", "stiltwader_rare", "copperbeak"].map(String::from);
+        for (at, table, want) in [
+            ((170, 94), "east_road", vec!["stiltwader"]),
+            ((150, 60), "vale_marsh", vec![]),
+        ] {
+            app.warp("vale", at.0, at.1);
+            let s = app.session.as_ref().unwrap();
+            let here = s.field.table(&app.ctx.content, s.g.x, s.g.y).unwrap();
+            assert_eq!(here.id, table);
+            let ui = BattleUi::new(&mut app, &foes, None, None).unwrap();
+            let drawn: Vec<&str> = (ui.b.units.iter())
+                .filter(|u| u.moves_by_weight)
+                .map(|u| u.id.as_str())
+                .collect();
+            assert_eq!(drawn, want, "{table}");
+        }
     }
 
     #[test]

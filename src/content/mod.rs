@@ -1133,6 +1133,14 @@ impl Content {
                     }
                 }
             }
+            for e in &t.moves_by_weight {
+                if !t.groups.iter().any(|g| g.enemies.contains(e)) {
+                    err(format!(
+                        "encounters {}: moves_by_weight: {e} is in none of its groups",
+                        t.id
+                    ));
+                }
+            }
             if let Some(b) = &t.backdrop
                 && !sprite(b)
             {

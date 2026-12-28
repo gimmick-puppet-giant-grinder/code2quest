@@ -825,6 +825,11 @@ pub struct EncounterTable {
     pub groups: Vec<EncounterGroup>,
     #[serde(default)]
     pub backdrop: Option<String>,
+    /// Enemies of its groups that draw their moves by weight in the battles fought where this
+    /// table holds, as [`EnemyDef::moves_by_weight`] has them do everywhere. By id: a rare form
+    /// goes by its own.
+    #[serde(default)]
+    pub moves_by_weight: Vec<String>,
 }
 
 impl EncounterTable {

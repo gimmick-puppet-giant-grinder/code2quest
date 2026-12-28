@@ -4,7 +4,7 @@
 use code2quest::assets::Assets;
 use code2quest::combat::{Aim, Battle, Command, Ev, Outcome, Side, Unit};
 use code2quest::content::script::{Action, Cond, parse_action, parse_cond};
-use code2quest::content::{Content, SkillKind, Slot, Target};
+use code2quest::content::{Content, EncounterTable, SkillKind, Slot, Target};
 use code2quest::field::{Field, Step};
 use code2quest::game::{Character, Dir, GameState, GameTime};
 use code2quest::lang::Lang;
@@ -1397,7 +1397,7 @@ fn battle(
     inv: &mut BTreeMap<String, u32>,
     seed: u64,
 ) -> Battle {
-    battle_or_flee(c, runes, party, enemies, inv, seed, false)
+    battle_or_flee(c, runes, party, (enemies, None), inv, seed, false)
 }
 
 /// What the party carries in these battles, for the creatures that steal it. A new game starts
@@ -1423,12 +1423,13 @@ fn choose_left(b: &Battle, i: usize, c: &Content, inv: &BTreeMap<String, u32>) -
 }
 
 /// Like `battle`, and with `flee` the party tries to run once things look bad: someone is
-/// down, or the party has less than a third of its HP left.
+/// down, or the party has less than a third of its HP left. `table` is the one that holds where
+/// they fight.
 fn battle_or_flee(
     c: &Content,
     runes: &[&str],
     party: &[Character],
-    enemies: &[&str],
+    (enemies, table): (&[&str], Option<&EncounterTable>),
     inv: &mut BTreeMap<String, u32>,
     seed: u64,
     flee: bool,
@@ -1441,6 +1442,9 @@ fn battle_or_flee(
     let defs: Vec<&code2quest::content::EnemyDef> = enemies.iter().map(|e| c.enemy(e)).collect();
     let mut b = Battle::new(units, &defs, Rng::derive(seed, "battle"));
     b.purse = PURSE;
+    if let Some(t) = table {
+        b.fought_on(t);
+    }
     for _ in 0..80 {
         b.steal_commands();
         let mut cmds: Vec<(usize, Command)> = b
@@ -1592,6 +1596,48 @@ fn the_new_creatures_use_each_move_as_often_as_its_weight_says() {
             "{foe} {words}: {got:.3}, not {share}"
         );
     }
+}
+
+/// On the road to Reedholm the Stiltwader does more than strike: it wraps itself in its wings
+/// and throws mud as often as the weights say. One turn a battle, since it does not wrap itself
+/// twice nor throw mud at someone already blind.
+#[test]
+fn on_the_road_east_a_stiltwader_uses_each_move_as_often_as_its_weight_says() {
+    let c = content();
+    let turns = 2000;
+    let mut said: BTreeMap<&str, u32> = BTreeMap::new();
+    for s in 0..turns {
+        let mut b = against(&c, "stiltwader", s);
+        b.fought_on(&c.encounters["east_road"]);
+        let (acts, _) = foes_round(&mut b, &c);
+        for words in ["from behind its wings", "wraps itself", "flicks marsh mud"] {
+            let n = acts.iter().filter(|t| t.contains(words)).count();
+            *said.entry(words).or_insert(0) += n as u32;
+        }
+    }
+    let all = u64::from(said.values().sum::<u32>());
+    assert_eq!(all, turns, "one move a turn");
+    for (words, share) in [
+        ("from behind its wings", 0.6),
+        ("wraps itself", 0.2),
+        ("flicks marsh mud", 0.2),
+    ] {
+        let got = f64::from(said[words]) / turns as f64;
+        println!("stiltwader {words}: {got:.3}, {share} by weight");
+        assert!((got - share).abs() < 0.05, "{words}: {got:.3}, not {share}");
+    }
+}
+
+/// Only the road east asks it, and only of the Stiltwader. Which enemies draw their moves by
+/// weight everywhere is held in src/combat/tests.rs.
+#[test]
+fn no_other_table_has_moves_drawn_by_weight() {
+    let c = content();
+    let asks: Vec<(&str, &[String])> = (c.encounters.values())
+        .filter(|t| !t.moves_by_weight.is_empty())
+        .map(|t| (t.id.as_str(), t.moves_by_weight.as_slice()))
+        .collect();
+    assert_eq!(asks, [("east_road", &["stiltwader".to_string()][..])]);
 }
 
 #[test]
@@ -2592,7 +2638,7 @@ fn cross(
             c,
             &CHAPTER_RUNES,
             &g.party,
-            foes,
+            (foes.as_slice(), c.encounters.get(table)),
             &mut inv,
             s * 31 + n as u64,
             flee,
@@ -3491,7 +3537,7 @@ fn walk_through(
             c,
             runes,
             &g.party,
-            &foes,
+            (foes.as_slice(), field.table(c, x, y)),
             &mut inv,
             s * 1009 + u64::from(run.battles),
             true,
@@ -3639,7 +3685,7 @@ fn farm_rate(c: &Content, d: &Dungeon, level: u32, s: u64) -> f64 {
             c,
             d.runes,
             &g.party,
-            &foes,
+            (foes.as_slice(), vale.table(c, g.x, g.y)),
             &mut inv,
             s * 4099 + u64::from(run.battles),
             true,
@@ -3788,7 +3834,8 @@ fn road_to_the_mill() {
 fn road_to_reedholm() {
     // From Thornwick to Reedholm by the road, for the hero and Mira at the same level, with a
     // rest before the bridge. At least 90 in 100 should make it at level 6, and 65 at level 5.
-    // Not there yet: most classes still fall short of both, nearly always to a Stiltwader. This
+    // The 90 at level 6 is not reached yet by every class, even now that the Stiltwader of this
+    // road, which wins most of the battles lost here, draws its moves by their weights. This
     // only prints the numbers, it does not hold them to the target.
     let c = content();
     let runs = 100;

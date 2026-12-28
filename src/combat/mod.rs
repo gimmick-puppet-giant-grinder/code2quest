@@ -5,8 +5,8 @@ pub mod adapt;
 pub mod ai;
 
 use crate::content::{
-    Behavior, BuffStat, Content, Drop, Element, EnemyAction, EnemyDef, EnemyPhase, ItemKind,
-    SkillDef, SkillKind, Status, Target,
+    Behavior, BuffStat, Content, Drop, Element, EncounterTable, EnemyAction, EnemyDef, EnemyPhase,
+    ItemKind, SkillDef, SkillKind, Status, Target,
 };
 use crate::game::Character;
 use crate::lang::{tr, trf};
@@ -437,6 +437,16 @@ impl Battle {
         };
         b.roll();
         b
+    }
+
+    /// The battle is fought where `table` holds: the enemies it names draw their moves by
+    /// weight.
+    pub fn fought_on(&mut self, table: &EncounterTable) {
+        for u in &mut self.units {
+            if u.side == Side::Enemy && table.moves_by_weight.contains(&u.id) {
+                u.moves_by_weight = true;
+            }
+        }
     }
 
     pub fn side(&self, side: Side) -> Vec<usize> {
