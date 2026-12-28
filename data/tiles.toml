@@ -312,7 +312,7 @@ shadow = false
 
 [[tile]]
 id = "ow_ruins"
-sprite = "ow_ruins"
+sprite = "ow_ruins_big"
 walk = true
 encounter = 0
 glyph = "R"
