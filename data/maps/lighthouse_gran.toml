@@ -51,13 +51,13 @@ grid = '''
 "8" = "carpet_s"
 "9" = "carpet_se"
 "|" = "lh_wall_bed"
-"R" = "bookshelf"
+"R" = "lh_bookshelf"
 "N" = "armchair"
-"D" = "dresser_tall"
-"s" = "shelf_pantry_floor"
+"D" = "lh_dresser_tall"
+"s" = "lh_shelf_pantry_floor"
 "P" = "plant"
 "L" = "lectern"
-"B" = "basket"
+"B" = "lh_basket"
 
 [[warps]]
 at = [9, 4]

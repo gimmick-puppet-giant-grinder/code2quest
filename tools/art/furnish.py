@@ -280,9 +280,9 @@ def on_wall(g, drop=3):
     return g
 
 
-def dresser_tall(candle=True):
+def dresser_tall(candle=True, drop=3):
     """A chest of three drawers against the back wall, 16x32, a candle in a dish on its top, or
-    nothing."""
+    nothing. The lighthouse has it closer to the wall, with no `drop`."""
     g = grid(16, 32)
     box(g, 1, 13, 4, 5, 14)
     for i in range(3):
@@ -293,7 +293,7 @@ def dresser_tall(candle=True):
         put(g, 6, y + 2, 'Y'); put(g, 7, y + 2, 'Y')
     if candle:
         rows_at(g, 8, 2, ['.L.', '.W.', 'WWW', 'x3x'])
-    return on_wall(g)
+    return on_wall(g, drop)
 
 
 def table_long_broken():
@@ -411,4 +411,5 @@ def pieces():
     out.append(('sideboard_tall', 16, 40, sideboard_tall()))
     out.append(('dresser_tall', 16, 32, dresser_tall()))
     out.append(('dresser_low', 16, 32, dresser_tall(candle=False)))
+    out.append(('lh_dresser_tall', 16, 32, dresser_tall(drop=0)))
     return out
