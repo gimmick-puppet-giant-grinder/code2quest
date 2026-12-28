@@ -126,3 +126,32 @@ muuuuuuuuuuuuuum
 ................
 ................
 ................
+
+# A poster coloured by hand: seven sisters in a row, each with a sun, the sixth in the sea.
+sprite wall_days
+size 16 24
+frame base
+................
+.mmmmmmmmmmmmmm.
+mWRWWWWWWWWWWRWm
+mWWWWWWWWWWWWWWm
+mLOWWLOWWLOWWLOm
+mOOLYOOLYOOLYOOm
+mWWYYWWYYWWYYWWm
+muuWWRRWWUUWWYYm
+mssYYssuussmmssm
+mRRssGGssoossvvm
+mRRBBGGPPoottvvm
+mRRBBGGPPoottvvm
+msWsWsWsWsWsWsWm
+msWsWsWsWsCccCWm
+mWWWWWWWWWccccWm
+mWWWWWWWWWWWWWWm
+mW333W33W333W3Wm
+mwwwwwwwwwwwwwwm
+.mmmmmmmmmmmmmm.
+................
+................
+................
+................
+................

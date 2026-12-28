@@ -11569,6 +11569,17 @@ tall = true
 autotile = "overlay"
 
 [[tile]]
+id = "wall_days"
+sprite = "wall_days"
+walk = false
+encounter = 0.0
+glyph = "#"
+color = "gold"
+layer = "structure"
+tall = true
+autotile = "overlay"
+
+[[tile]]
 id = "hearth_mugs_l"
 sprite = "hearth_mugs_l"
 walk = false

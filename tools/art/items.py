@@ -642,6 +642,112 @@ def nomads():
     }
 
 
+# ---------- Thornwick's shops and pockets: tools for weapons, a pot for a helmet, a day's food ----------
+def billhook():
+    """A farmer's billhook: a short haft and a broad blade with its beak hooked forward."""
+    c = Canvas(N, N)
+    shaft(c, 7, 8, 2, 14)
+    c.rows(5, 1, ['...5555...', '..5544443.', '.55444.344', '.54444..34', '.54443..3.', '.4443.....',
+                  '..433.....', '..33......'])
+    return done(c)
+
+
+def nail_club():
+    """A rough club with far too many nails, all bent."""
+    c = Canvas(N, N)
+    shaft(c, 6, 9, 2, 14)
+    c.rows(6, 2, ['...nnn.', '..nnUUU', '.nnUUUU', 'nnUUUUu', 'nUUUUu.', '.UUuu..'])
+    c.outline('m')
+    for x, y, k in ((7, 2, '5'), (6, 1, '4'), (10, 1, '5'), (11, 0, '4'), (13, 5, '4'), (14, 5, '5'), (14, 4, '5'),
+                    (4, 5, '4'), (5, 5, '5'), (11, 8, '4'), (12, 8, '5'), (12, 9, '4'), (9, 4, '5'), (11, 5, '5'),
+                    (8, 6, '5'), (13, 1, '5'), (13, 2, '4')):
+        c.put(x, y, k)
+    return c
+
+
+def scaling_knife():
+    """An old fish knife: a short blade worn hollow by the whetstone, a plain wooden handle."""
+    c = Canvas(N, N)
+    c.rows(6, 1, ['.......5', '......55', '.....554', '....5543', '...5543.', '..5543..', '.55443..', '.44433..'])
+    c.rows(1, 8, ['....nU..', '...nUUu.', '..nUUu..', '.nUUu...', 'nU.u....', '.Uu.....'])
+    return done(c)
+
+
+def knotted_staff():
+    """A staff so full of knots that each looks like a face; the top one has two eyes and a mouth."""
+    c = Canvas(N, N)
+    shaft(c, 9, 6, 2, 14)
+    for x, y in ((5, 7), (2, 11)):
+        c.rows(x, y, ['.nn.', 'nKnK', '.UUu'])
+    c.rows(8, 1, ['..nnn.', '.nnnUU', 'nKnKUU', 'nnnnUu', '.nKKUu', '..UUu.'])
+    return done(c)
+
+
+def hunting_bow():
+    """Bigger and darker than the willow one, the string drawn tight, a red binding at the grip."""
+    c = bow(('U', 'u'), long=True)
+    c.rows(9, 6, ['Ro', 'Rr', 'Ro', 'Rr'])
+    return c
+
+
+def resin_wraps():
+    """Strips of cloth over the knuckles, set hard in amber resin that is still running."""
+    c = fist('n', plate='Y')
+    for x, y, k in ((2, 4, 'L'), (5, 4, 'L'), (8, 4, 'L'), (11, 4, 'L'), (3, 7, 'Y'), (3, 8, 'O'), (9, 7, 'Y'), (9, 8, 'Y'),
+                    (9, 9, 'O'), (6, 7, 'O')):
+        c.put(x, y, k)
+    return c
+
+
+def straw_hat():
+    return art('....LLLL....', '...LLYYYy...', '...LYYYYy...', '..LYYYYYYy..', '..RRRRRRRr..', '.LLYYYYYYYy.',
+               'LLYYyyyyYYYy', 'YYYYYYYYYYyy', '.yyYYYYYyyy.', '...yyyyyy...')
+
+
+def thornwick():
+    return {
+        # Grunk's weapons
+        'billhook': billhook(),
+        'nail_club': nail_club(),
+        'scaling_knife': scaling_knife(),
+        'knotted_staff': knotted_staff(),
+        'hunting_bow': hunting_bow(),
+        'resin_wraps': resin_wraps(),
+        # things to wear, not all of them made for it
+        'padded_vest': art('.WW....WW.', 'oRWW..WWRr', 'oRRWWWWRRr', 'rrrrWWrrrr', 'oooRWWoRRr', 'RRRRYYRRRr',
+                           'rrrrWWrrrr', 'oooRYYoRRr', 'RRRRWWRRRr', 'rrrrrrrrrr'),
+        'pot_helm': art('...33333.....', '..3444443....', '.354444432...', '.354444432...', '.354444432UUU', '.354444432uuu',
+                        '.354444432...', '.344444332...', '3333333332...', '2222222222...'),
+        'straw_hat': straw_hat(),
+        'cupboard_door': art('nnnnnnnnnU', 'nUUUUUUUUu', 'nUnnnnnnUu', 'nUnUUUUuUu', 'nUnUUUUuUu', 'nUnUUUUuYY',
+                             'nUnUUUUuYy', 'nUnUUUUuUu', 'nUnUUUUuUu', 'nUuuuuuuUu', 'nUUUUUUUUu', 'uuuuuuuuuu'),
+        'guard_cap': art('...GGGGG...', '..GhhGGGg..', '.GhGGGGGGg.', '.GhGGGGGGg.', '.GGGGYGGgg.', '.gggYLYggg.',
+                         '.GGGGYGGgg.', '..222222222', '...22222222'),
+        # keepsakes
+        'gullrak_feather': art('.........cB', '.......ccBB', '......cCBBb', '.....cCcBb.', '....cCcBBb.', '...cCcBBb..',
+                               '...cCcBb...', '..cCBBb....', '..cBbb.....', '..5........', '.5.........'),
+        'boingoar_thorn': art('SS..........', '.nSS........', '..nnS.......', '..knnS......', '...knnS.....', '...kUnnS....',
+                              '....UnnnS...', '....UUnnnS..', '...GUUnnnnG.', '.GGhGUUnnGhg', 'GhhhhGGGGhGg', '.gggggggggg.'),
+        'scarecrow_button': art('...nnnnn...', '..nSnnnnU..', '.nSnnnnnnU.', '.nnn2n2nnU.', '.nnnnRnnnU.', '.nnn2n2nUU.',
+                                '.nnnnnnnUU.', '..UnnnUUU..', '...UUUUR...', '........R..', '.......R...', '.......RR..'),
+        'salt_tear': art('....W....', '....W....', '...WW5...', '...W55...', '..WW554..', '.WWW5554.', '.W5W5554.', 'WW555W544',
+                         'W55555544', 'W55W55544', '.5555544.', '..44444..'),
+        'milk_tooth': art('..WWW....', '.WWWW5...', '.WWWWW5..', '.WWWWW5..', '..WWWW5..', '..WWWW5..', '...WWW5..', '....WW5..',
+                          '.....W5..', '......5..'),
+        # food and flasks
+        'hard_bread': art('...nnnnnn...', '..nUUUUUUU..', '.nUUUUuUUUU.', 'nUUUUuUUUUUu', 'nUUUuKuUUUUu', 'UUUUUuKUUUuu',
+                          'UUUUUUuKUUuu', '.uUUUUUuUuu.', '..uuuuuuuu..'),
+        'clam_soup': art('..nnnnnn..', '..UUUUUU..', '...5555...', '.55555554.', '5LLLWLLL4.', '5L545LLY4.',
+                         '554545LY4.', '5L333LYY4.', '5LLWLLYY4.', '.4YYYYY4..', '..44444...'),
+        'rock_mint': art('.....h.....', '...hhHh....', '..hGHGGh...', '....hG..hh.', '.hhhGG.hHG.', '.hHGgGhGG..', '..GGgGGG...',
+                         '....gG.....', '..444g43...', '.45444433..', '4544443332.', '.333333222.'),
+        'seawater_flask': art('...nnn...', '...UUU...', '...555...', '.nnnnnnn.', '.5CWCCc5.', '5CCWCCcB5', '5cWcWccB5',
+                              '5cccccBB5', '5cBccBBB5', '.5BBBBb5.', '..55555..'),
+        'good_stone': art('....55444...', '..55544443..', '.5W54444433.', '555444444333', '444444443332', '.4444333322.',
+                          '...333222...'),
+    }
+
+
 # ---------- the first chapter: what Thornwick and its beach put in the hero's hands ----------
 def rope():
     """A coil of rope seen from above, two turns round a hole, its end hanging out."""
@@ -709,7 +815,7 @@ def generic():
 
 def all_icons():
     out = {}
-    for part in (weapons(), armour(), consumables(), keys(), reedholm(), nomads(), beach(), generic()):
+    for part in (weapons(), armour(), consumables(), keys(), thornwick(), reedholm(), nomads(), beach(), generic()):
         out.update(part)
     out['grandpa_compass'] = out['tidewright_compass']             # another compass, the same make
     return out
