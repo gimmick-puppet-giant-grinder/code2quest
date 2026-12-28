@@ -52,7 +52,7 @@ grid = '''
 "h" = "chair_side_r"
 "o" = "window_lake"
 "p" = "shelf_pantry_full"
-"w" = "wall_painting"
+"w" = "painting_heron"
 "~" = "counter"
 
 # The windows at night.
