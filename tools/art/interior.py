@@ -400,7 +400,7 @@ def sprites():
         (TOWN, sprite_text('table', 16, 16, [('base', on_table(TABLE, []))])),
         (TOWN, sprite_text('barrel', 16, 16, [('base', topdown.rows('barrel'))])),
         (TOWN, sprite_text('crate_broken', 16, 16, [('base', topdown.rows('crate_broken'))], 'A crate after it broke: boards and nails, flat on the ground.')),
-        (TOWN, sprite_text('barrel_broken', 16, 16, [('base', topdown.rows('barrel_broken'))], 'A barrel after it broke: staves and hoops, flat on the ground.')),
+        (TOWN, sprite_text('barrel_broken', 16, 16, [('base', topdown.rows('barrel_broken'))], 'A barrel after it broke: snapped staves, a bent hoop and splinters, flat on the ground.')),
         (TOWN, sprite_text('anvil', 16, 16, [('base', ANVIL)])),
         (TOWN, sprite_text('lectern', 16, 16, [('base', LECTERN)])),
         (TOWN, sprite_text('stairs_wood_up', 16, 32, [('base', stairs_up())], 'Stairs up: on the floor row against the back wall, rising into it.')),
