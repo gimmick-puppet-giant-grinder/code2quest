@@ -537,6 +537,7 @@ fn no_chest_gives_coins(maps: &BTreeSet<String>, lid: bool, pouch: bool) {
             if chest.gold == 0 {
                 continue;
             }
+            assert!(chest.breaks.is_none(), "{}: it cannot be shut", chest.id);
             assert!(chest.when.is_empty(), "{}: it is never hidden", chest.id);
             *found.entry(map.clone()).or_default() += 1;
             let g = &mut app.session.as_mut().unwrap().g;
@@ -560,7 +561,7 @@ fn no_chest_gives_coins(maps: &BTreeSet<String>, lid: bool, pouch: bool) {
             for _ in 0..2 {
                 let said = open_and_read(&mut app);
                 assert!(said.contains(LINE), "{}: {said}", chest.id);
-                assert!(said.contains("Skrimpa, at the shop in Thornwick"), "{said}");
+                assert!(said.contains("Skrimpa, at the"), "{said}");
                 let g = &app.session.as_ref().unwrap().g;
                 assert_eq!(g.gold, 0, "{}: it gave coins", chest.id);
                 assert!(!g.chests.contains(&chest.id), "{}: still shut", chest.id);

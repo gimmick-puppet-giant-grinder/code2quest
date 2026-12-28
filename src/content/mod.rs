@@ -1856,13 +1856,6 @@ impl Content {
                     }
                 }
                 if ch.breaks.is_some() {
-                    // Broken before the pouch, it could not be shut again over its gold.
-                    if ch.gold > 0 && !self.start.chest_gold.is_empty() {
-                        err(format!(
-                            "map {id}: chest {}: one that breaks holds no gold",
-                            ch.id
-                        ));
-                    }
                     // Once broken it is gone: nothing to hide it in, nothing left open.
                     if ch.hidden || ch.look_open.is_some() {
                         err(format!(
