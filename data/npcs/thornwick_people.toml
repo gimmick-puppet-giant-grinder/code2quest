@@ -1808,13 +1808,13 @@ say = [["One of the cubs bites your boot, out of habit."]]
 go = "wolves_3"
 
 [npc.nodes.wolves_3]
-when = ["party:mira"]
+when = ["party:mira", "!down:mira"]
 speaker = "mira"
 say = [["Friends of yours?"]]
 go = "wolves_4"
 
 [npc.nodes.wolves_4]
-when = ["party:mira"]
+when = ["party:mira", "!down:mira"]
 speaker = "hero"
 say = [["We met over a few bites."]]
 
@@ -1851,13 +1851,13 @@ say = [["One of the cubs bites your boot, out of habit."]]
 go = "wolves_3"
 
 [npc.nodes.wolves_3]
-when = ["party:mira"]
+when = ["party:mira", "!down:mira"]
 speaker = "mira"
 say = [["Friends of yours?"]]
 go = "wolves_4"
 
 [npc.nodes.wolves_4]
-when = ["party:mira"]
+when = ["party:mira", "!down:mira"]
 speaker = "hero"
 say = [["We met over a few bites."]]
 
@@ -1894,13 +1894,13 @@ say = [["One of the cubs bites your boot, out of habit."]]
 go = "wolves_3"
 
 [npc.nodes.wolves_3]
-when = ["party:mira"]
+when = ["party:mira", "!down:mira"]
 speaker = "mira"
 say = [["Friends of yours?"]]
 go = "wolves_4"
 
 [npc.nodes.wolves_4]
-when = ["party:mira"]
+when = ["party:mira", "!down:mira"]
 speaker = "hero"
 say = [["We met over a few bites."]]
 

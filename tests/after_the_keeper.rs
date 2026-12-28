@@ -145,6 +145,31 @@ fn mira_asks_about_the_wolves_whichever_of_them_is_spoken_to_first() {
     }
 }
 
+/// With Mira in the coffin only what she says is left out, and what the hero answers her.
+#[test]
+fn the_wolves_are_looked_at_with_mira_in_the_coffin_too() {
+    for (npc, home) in PACK {
+        let dir = TempDir::new(&format!("after-down-{npc}"));
+        let mut app = at_the_mill(
+            &dir,
+            &[
+                "wolves_met",
+                "wolves_done",
+                "night_passed",
+                "keeper_down",
+                "nilo_met_after",
+            ],
+        );
+        does(&mut app, &["recruit:mira"]);
+        let g = &mut app.session.as_mut().unwrap().g;
+        g.member_mut("mira").unwrap().hp = 0;
+        let said = read_at(&mut app, home);
+        assert!(said.starts_with("The she-wolf lifts her head"), "{said}");
+        assert!(said.ends_with("out of habit."), "{npc}: {said}");
+        assert!(flag(&app, "wolves_home_seen"), "{npc}");
+    }
+}
+
 /// On the second day, with the four shells of his family in the bag, at Aldren's door.
 fn with_the_shells(dir: &TempDir) -> App {
     let mut app = landed(dir);
