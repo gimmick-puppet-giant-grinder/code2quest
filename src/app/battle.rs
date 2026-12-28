@@ -1113,23 +1113,12 @@ impl BattleUi {
         let commands = Rect::new(left, party.bottom().saturating_sub(cmd_h), cmd_w, cmd_h);
         let list = match &self.menu {
             Menu::List { entries, .. } if self.phase == Phase::Command => {
-                let content = &app.ctx.content;
-                let skills = matches!(&self.menu, Menu::List { skills: true, .. });
-                let widest = entries
-                    .iter()
-                    .map(|id| {
-                        if skills {
-                            content.skill(id).name.chars().count()
-                        } else {
-                            content.item(id).name.chars().count()
-                        }
-                    })
-                    .max()
-                    .unwrap_or(0) as u16;
-                let w = (widest.max(19) + 10).min(LIST_W).min(area.width - 2);
+                let w = LIST_W.min(area.width.saturating_sub(2));
                 let top = self.banner_rows(v).1 + 1;
                 let room = commands.y.saturating_sub(top);
-                let h = (entries.len() as u16 + 3).min(room);
+                // Room under the names for the longest description, whole.
+                let told = self.told_rows(app, w.saturating_sub(2));
+                let h = (entries.len() as u16 + told + 2).min(room);
                 Rect::new(area.x + 1, commands.y.saturating_sub(h), w, h)
             }
             _ => Rect::default(),
@@ -1139,6 +1128,36 @@ impl BattleUi {
             list,
             party,
         }
+    }
+
+    /// What the skill or item `id` of the open list does, in lines of `width` characters.
+    fn told(&self, app: &App, skills: bool, id: &str, width: u16) -> Vec<String> {
+        let content = &app.ctx.content;
+        let text = if skills {
+            content.skill(id).description.as_str()
+        } else {
+            let d = content.item(id);
+            app.session.as_ref().map_or(d.description.as_str(), |s| {
+                s.g.text_now(&d.description, &d.description_when, content)
+            })
+        };
+        super::kit::wrap(text, width.into())
+    }
+
+    /// The rows the longest description of the open list takes: the same whichever entry the
+    /// cursor is on, so the box holds still.
+    fn told_rows(&self, app: &App, width: u16) -> u16 {
+        let Menu::List {
+            skills, entries, ..
+        } = &self.menu
+        else {
+            return 0;
+        };
+        entries
+            .iter()
+            .map(|id| self.told(app, *skills, id, width).len() as u16)
+            .max()
+            .unwrap_or(0)
     }
 
     /// The rows the banner may use: from the top of the screen down to where the enemies'
@@ -1634,7 +1653,11 @@ impl BattleUi {
             b.list,
             if *skills { tr("Skills") } else { tr("Items") },
         );
-        let rows = inner.height.saturating_sub(1) as usize;
+        // On the lowest screens the names give way first, down to the one chosen.
+        let told = self.told_rows(app, inner.width);
+        let rows = inner.height.saturating_sub(told).max(1);
+        let below = inner.height - rows.min(inner.height);
+        let rows = usize::from(rows);
         let start = ui::scroll(*cursor, rows);
         let u = &self.b.units[actor];
         let w = usize::from(inner.width.saturating_sub(7));
@@ -1663,23 +1686,10 @@ impl BattleUi {
             buf.set_line(inner.x, inner.y + (k - start) as u16, &line, inner.width);
         }
         if let Some(id) = entries.get(*cursor) {
-            let desc = if *skills {
-                content.skill(id).description.clone()
-            } else {
-                let d = content.item(id);
-                app.session
-                    .as_ref()
-                    .map_or(d.description.as_str(), |s| {
-                        s.g.text_now(&d.description, &d.description_when, content)
-                    })
-                    .to_string()
-            };
-            buf.set_string(
-                inner.x,
-                inner.bottom().saturating_sub(1),
-                ui::marquee(&desc, inner.width as usize, app.frame),
-                t.dim(),
-            );
+            let lines = self.told(app, *skills, id, inner.width);
+            for (y, line) in (0..below).zip(&lines) {
+                buf.set_string(inner.x, inner.y + rows as u16 + y, line, t.dim());
+            }
         }
     }
 
@@ -2959,6 +2969,58 @@ mod tests {
                 "cambia forma",
             ] {
                 assert!(!b.log.iter().any(|l| l.contains(old)), "{old}: {:?}", b.log);
+            }
+        }
+    }
+
+    #[test]
+    fn every_description_is_read_whole_and_still() {
+        for lang in ["en", "it"] {
+            let (mut app, mut b) = battle_in(lang, &["gnawer"]);
+            b.begin_round(&app.ctx.content);
+            let c = &app.ctx.content;
+            let skills: Vec<String> = c.skills.keys().cloned().collect();
+            let items: Vec<String> = (c.items.values())
+                .filter(|d| d.kind == ItemKind::Consumable)
+                .filter(|d| d.use_effect.as_ref().is_some_and(|u| !u.only_exploring()))
+                .map(|d| d.id.clone())
+                .collect();
+            let v = window(&mut app, (1280, 720));
+            for (skills, all) in [(true, skills), (false, items)] {
+                assert!(!all.is_empty());
+                for id in all {
+                    b.menu = Menu::List {
+                        skills,
+                        entries: vec![id.clone()],
+                        cursor: 0,
+                    };
+                    let list = b.boxes(&app, &v).list;
+                    let inner = list.inner(ratatui::layout::Margin::new(1, 1));
+                    let told = b.told(&app, skills, &id, inner.width).join(" ");
+                    let mut shots = Vec::new();
+                    for frame in [0, 60, 200] {
+                        app.frame = frame;
+                        let mut buf = Buffer::empty(v.area);
+                        b.draw(&app, &mut buf, v.area);
+                        let rows = inner.y + 1..inner.bottom();
+                        let text: Vec<String> = rows
+                            .map(|y| {
+                                let cells = (inner.x..inner.right()).map(|x| buf[(x, y)].symbol());
+                                cells.collect::<String>().trim().to_string()
+                            })
+                            .collect();
+                        shots.push(text.join(" "));
+                    }
+                    let d = if skills {
+                        &app.ctx.content.skill(&id).description
+                    } else {
+                        &app.ctx.content.item(&id).description
+                    };
+                    assert!(shots.iter().all(|t| *t == told), "{lang} {id}: {shots:?}");
+                    if skills || app.ctx.content.item(&id).description_when.is_empty() {
+                        assert_eq!(&told, d, "{lang} {id}");
+                    }
+                }
             }
         }
     }
