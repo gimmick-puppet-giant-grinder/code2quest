@@ -209,32 +209,42 @@ say = [["Come vuoi. Le leve aspettano."]]
 
 [npc.nodes.run_held]
 say = [
-  ["Tobb lascia andare l'acqua, e insieme guardate il palo. Niente. Il lago ha tenuto.", "Quello che una chiusa fa uscire, un'altra lo fa rientrare. Conta quale, e insieme a quale."],
-  ["Le chiuse rombano per un po', e l'acqua sul palo non si sposta di un dito.", "Ha tenuto di nuovo. Il lago è paziente. Più di me."],
+  ["Tobb lascia andare l'acqua, e insieme guardate il palo. Niente. Il lago ha tenuto."],
+  ["Le chiuse rombano per un po', e l'acqua sul palo non si sposta di un dito."],
+]
+
+[npc.nodes.run_held_tobb]
+say = [
+  ["Quello che una chiusa fa uscire, un'altra lo fa rientrare. Conta quale, e insieme a quale."],
+  ["Ha tenuto di nuovo. Il lago è paziente. Più di me."],
 ]
 
 [npc.nodes.run_one]
 say = [
-  ["L'acqua si ritira dal palo di un palmo. Una tacca sotto.", "Guarda là, sotto il muro sud della rocca. Qualcosa spunta dall'acqua, appena la cima. Non basta."],
-  ["Una tacca sotto, non di più. La cima di quella cosa sotto la rocca spunta di nuovo.", "Ci siamo vicini. Il re lo portava più in basso di così."],
+  ["L'acqua si ritira dal palo di un palmo. Una tacca sotto."],
+  ["Una tacca sotto, non di più. La cima di quella cosa sotto la rocca spunta di nuovo."],
+]
+
+[npc.nodes.run_one_tobb]
+say = [
+  ["Guarda là, sotto il muro sud della rocca. Qualcosa spunta dall'acqua, appena la cima. Non basta."],
+  ["Ci siamo vicini. Il re lo portava più in basso di così."],
 ]
 
 [npc.nodes.run_up]
-say = [
-  [
-    "Il canale nord rimbomba, e l'acqua sale sul palo invece di scendere. Una tacca sopra.",
-    "È la parte bassa della piazza che finisce sott'acqua. Per l'alba si svuota. Wenna non ringrazierà nessuno dei due.",
-  ],
-]
+say = [["Il canale nord rimbomba, e l'acqua sale sul palo invece di scendere. Una tacca sopra."]]
+
+[npc.nodes.run_up_tobb]
+say = [["È la parte bassa della piazza che finisce sott'acqua. Per l'alba si svuota. Wenna non ringrazierà nessuno dei due."]]
 
 [npc.nodes.run_still]
-say = [
-  [
-    "L'acqua si ritira dal palo e continua a scendere. Una tacca. Due. Si ferma a quella d'oro.",
-    "La Quiete del Re. Non pensavo di rivederla.",
-    "E guarda là, sotto il muro sud della rocca. Il vecchio molo, fuori dall'acqua dopo tutti questi anni.",
-  ],
-]
+say = [["L'acqua si ritira dal palo e continua a scendere. Una tacca. Due. Si ferma a quella d'oro."]]
+
+[npc.nodes.run_still_tobb]
+say = [[
+  "La Quiete del Re. Non pensavo di rivederla.",
+  "E guarda là, sotto il muro sud della rocca. Il vecchio molo, fuori dall'acqua dopo tutti questi anni.",
+]]
 
 [npc.nodes.still]
 say = [

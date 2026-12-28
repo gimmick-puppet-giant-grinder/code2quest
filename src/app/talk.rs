@@ -219,6 +219,8 @@ pub struct Talk {
     /// fill it.
     cols: Cell<usize>,
     shown: usize,
+    /// Which variation the last node with words said, for one paired with it.
+    variant: usize,
     choices: Vec<Choice>,
     cursor: usize,
     /// Waiting for a screen opened by an action to close.
@@ -253,6 +255,7 @@ impl Talk {
             from: 0,
             cols: Cell::new(PAGE_CHARS),
             shown: 0,
+            variant: 0,
             choices: Vec::new(),
             cursor: 0,
             resume: false,
@@ -629,12 +632,14 @@ impl Talk {
         let variant = if node.say.is_empty() {
             Vec::new()
         } else {
-            let i = app
-                .session
-                .as_mut()
-                .map(|s| s.ui_rng.below(node.say.len() as u32) as usize)
-                .unwrap_or(0);
-            node.say[i].clone()
+            if !node.paired {
+                self.variant = app
+                    .session
+                    .as_mut()
+                    .map(|s| s.ui_rng.below(node.say.len() as u32) as usize)
+                    .unwrap_or(0);
+            }
+            node.say.get(self.variant).cloned().unwrap_or_default()
         };
         let mut beats = vec![Beat::Stage(Stage {
             frame: node.frame.clone(),

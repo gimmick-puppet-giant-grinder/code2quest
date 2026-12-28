@@ -1523,6 +1523,10 @@ pub struct Node {
     /// One of these is picked each time (variation); each is a list of lines.
     #[serde(default)]
     pub say: Vec<Vec<String>>,
+    /// Its variations go with those of the node that leads to it: the same one is picked, so
+    /// that two people can share what is one speech.
+    #[serde(default)]
+    pub paired: bool,
     #[serde(default)]
     pub choices: Vec<Choice>,
     #[serde(default, rename = "do")]

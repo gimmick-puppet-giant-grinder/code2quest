@@ -2223,6 +2223,18 @@ impl Content {
             {
                 out.push(format!("node {name} goes to missing node {g}"));
             }
+            let leads = |from: &Node| {
+                from.go.as_ref() == Some(name)
+                    || from.choices.iter().any(|c| c.go.as_ref() == Some(name))
+            };
+            let mut before = nodes.values().filter(|n| leads(n)).peekable();
+            if node.paired
+                && (before.peek().is_none() || before.any(|n| n.say.len() != node.say.len()))
+            {
+                out.push(format!(
+                    "node {name}: paired, it needs as many variations as every node that leads to it"
+                ));
+            }
             for w in &node.when {
                 if let Err(e) = self.check_cond(w) {
                     out.push(format!("node {name}: {e}"));

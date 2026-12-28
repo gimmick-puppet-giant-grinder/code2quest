@@ -330,6 +330,13 @@ choices = [
   { text = "Arrivederci." },
 ]
 
+[npc.nodes.grotta_dopo]
+say = [["Sei ancora qui? La Secca non aspetta nessuno."]]
+choices = [
+  { text = "Lascia la conchiglia" },
+  { text = "Arrivederci." },
+]
+
 [npc.nodes.sparito_1]
 say = [["Conosci un bambino che si chiama Nilo?"]]
 

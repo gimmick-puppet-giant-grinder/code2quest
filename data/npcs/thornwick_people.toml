@@ -498,6 +498,7 @@ talk = [
   { when = ["flag:shell_1_home", "flag:shell_2_home", "flag:shell_3_home", "flag:shell_4_home", "flag:shell_5_home", "flag:shell_6_home", "flag:shell_7_home", "!flag:charm_given"], node = "charm" },
   { when = ["flag:keeper_down"], node = "dopo_1" },
   { when = ["flag:night_passed", "!flag:keeper_down", "party:mira", "item:shell_nilo", "flag:heard_cave", "!flag:grotto_known"], node = "grotta" },
+  { when = ["flag:night_passed", "!flag:keeper_down", "flag:grotto_known"], node = "grotta_dopo" },
   { when = ["flag:night_passed", "!flag:keeper_down", "!flag:grumbolt_sparito_1"], node = "sparito_1" },
   { when = ["flag:night_passed", "!flag:keeper_down"], node = "sparito_2" },
   { when = ["flag:wolves_done", "!flag:night_passed"], node = "sera_1" },
@@ -552,6 +553,14 @@ go = "grotta_coast"
 [npc.nodes.grotta_coast]
 say = [["Down on the coast, among the rocks. It only shows at the Ebb. Mussels this big grow in there, but I don't go: my back locks up."]]
 do = ["give:grumbolt_rope:1", "set:grotto_known"]
+choices = [
+  { text = "Leave the shell", when = ["item:shell_6"], go = "shell_home" },
+  { text = "Goodbye.", when = ["item:shell_6"] },
+]
+
+# Once he has given the rope.
+[npc.nodes.grotta_dopo]
+say = [["Still here? The Ebb waits for nobody."]]
 choices = [
   { text = "Leave the shell", when = ["item:shell_6"], go = "shell_home" },
   { text = "Goodbye.", when = ["item:shell_6"] },
