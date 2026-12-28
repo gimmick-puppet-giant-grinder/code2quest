@@ -2290,8 +2290,8 @@ impl Content {
 
     /// Scenes with people walking (`walk:`, `appear:`): they play from one map trigger, on a
     /// drawn map whose cells they can stand on and get to, with nothing in them that opens
-    /// a screen or moves the party or the clock, and everyone in them has somewhere to be
-    /// afterwards. Nowhere else may people be sent walking.
+    /// a screen or moves the party, but for a battle, and everyone in them has somewhere to be
+    /// afterwards. The hour may change, not the day. Nowhere else may people be sent walking.
     fn check_walking(&self, err: &mut impl FnMut(String)) {
         use script::Action as A;
         for n in self.npcs.values() {
@@ -2363,15 +2363,12 @@ impl Content {
             for (node, text, a) in &actions {
                 if matches!(
                     a,
-                    A::Battle { .. }
-                        | A::Warp(..)
+                    A::Warp(..)
                         | A::Scene(_)
                         | A::Shop(_)
                         | A::Inn(_)
                         | A::Chapel(_)
                         | A::Wake(_)
-                        | A::Wait(_)
-                        | A::Hour(_)
                         | A::Create(_)
                         | A::EndChapter(_)
                 ) {

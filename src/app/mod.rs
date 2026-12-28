@@ -1498,6 +1498,11 @@ impl App {
         let Some(s) = self.session.as_mut() else {
             return;
         };
+        // One played over another scene, such as the one before the first battle: the people on
+        // stage are the other's.
+        if !guarded && self.stack.iter().any(|m| matches!(m, Mode::Talk(_))) {
+            return;
+        }
         let was = if guarded { s.scene_save.take() } else { None };
         if s.field.staged.is_empty() && was.is_none() {
             return;
