@@ -504,6 +504,40 @@ frame base
 .KnUUUUyUUUUUuK.
 .KuuuuuyuuuuuuK.
 ..KKKKKKKKKKKK..
+frame lid1
+................
+................
+...KKKKKKKKKK...
+..KnnnnynnnnnK..
+.KnSSSSySSSSSnK.
+.KnnnnnynnnnnUK.
+.KYYYYYYYYYYYyK.
+.K111111111111K.
+.KYYYYYYYYYYYyK.
+.KUuUUUYYUUUuuK.
+.KUUUUY1YyUUUuK.
+.KUUUUUyyUUUuuK.
+.KnUUUUyUUUUUuK.
+.KnUUUUyUUUUUuK.
+.KuuuuuyuuuuuuK.
+..KKKKKKKKKKKK..
+frame lid2
+................
+................
+...KKKKKKKKKK...
+..KYYYYYYYYYYK..
+.KnuuuuyuuuuuuK.
+.KYYYYYYYYYYYyK.
+.KY1111111111yK.
+.KY1111111111yK.
+.KYYYYYYYYYYYyK.
+.KUuUUUYYUUUuuK.
+.KUUUUY1YyUUUuK.
+.KUUUUUyyUUUuuK.
+.KnUUUUyUUUUUuK.
+.KnUUUUyUUUUUuK.
+.KuuuuuyuuuuuuK.
+..KKKKKKKKKKKK..
 
 # Interior furniture. counter, counter_l and counter_r join seamlessly in a row.
 sprite counter

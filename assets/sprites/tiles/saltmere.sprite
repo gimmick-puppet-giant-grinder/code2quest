@@ -2954,3 +2954,58 @@ ttYYttYYttYYtuwW
 ttYYttYYttYYtu..
 uuuuuuuuuuuuuuwW
 ................
+
+# The sea chest open: nets, corks and two caps.
+sprite sea_chest_open
+size 16 16
+frame base
+..mmmmmmmmmmmm..
+.mUU2UUUUUU2UUm.
+muuu2uuuuuu2uuum
+mKKKKKKKKKKKKKKm
+mKKyKyKyKVVKKKKm
+mKynyKyKVVVVKKKm
+mKKyKYnyQQQQVVKm
+mKyKyKyKKKKKQQKm
+muuuuuuuuuuuuuum
+mUUU2UUYYUU2UUUm
+mUUU2UUyUUU2UUUm
+mUUU2UUUUUU2UUUm
+mUUU2UUUUUU2UUUm
+mUUU2UUUUUU2UUUm
+mUUU2UUUUUU2UUUm
+.mmmmmmmmmmmmmm.
+frame lid1
+................
+..mmmmmmmmmmmm..
+.mnnnnnnnnnnnnm.
+mn4n24nn4nn4nnnm
+mnnn2nnnnnn2nnnm
+mnnn2nnnnnn2nnnm
+mUUU2UUUUUU2UUUm
+mKKKKKKKKKKKKKKm
+muuuuuuuuuuuuuum
+mUUU2UUYYUU2UUUm
+mUUU2UUyUUU2UUUm
+mUUU2UUUUUU2UUUm
+mUUU2UUUUUU2UUUm
+mUUU2UUUUUU2UUUm
+mUUU2UUUUUU2UUUm
+.mmmmmmmmmmmmmm.
+frame lid2
+................
+.mmmmmmmmmmmmmm.
+mnnn2nnnnnn2nnnm
+muuuuuuuuuuuuuum
+mKKyKyKyKVVKKKKm
+mKynyKyKVVVVKKKm
+mKKyKYnyQQQQVVKm
+mKyKyKyKKKKKQQKm
+muuuuuuuuuuuuuum
+mUUU2UUYYUU2UUUm
+mUUU2UUyUUU2UUUm
+mUUU2UUUUUU2UUUm
+mUUU2UUUUUU2UUUm
+mUUU2UUUUUU2UUUm
+mUUU2UUUUUU2UUUm
+.mmmmmmmmmmmmmm.

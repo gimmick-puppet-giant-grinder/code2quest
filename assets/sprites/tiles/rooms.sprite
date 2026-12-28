@@ -154,6 +154,40 @@ mGG2GGRLRGG2Gggm
 mGG2GGGRGGG2Gggm
 mGG2GGGGGGG2Gggm
 mGGGGGGGGGGGGggm
+frame lid1
+................
+.mmmmmmmmmmmmmm.
+mhh2hhhhhhh2hhhm
+mhh2hhhhhhh2hhhm
+mhh2hhhhhhh2hhhm
+mHH2HHHHHHH2HHHm
+mgg2ggggggg2gggm
+mKKKKKKKKKKKKKKm
+mKKKKKKKKKKKKKKm
+mgg2ggggggg2gggm
+mGG2GGGYYGG2Gggm
+mGG2GGGRGGG2Gggm
+mGG2GGRLRGG2Gggm
+mGG2GGGRGGG2Gggm
+mGG2GGGGGGG2Gggm
+mGGGGGGGGGGGGggm
+frame lid2
+.mmmmmmmmmmmmmm.
+mHH2HHHHHHH2HHHm
+mgg2ggggggg2gggm
+muuuuuuuuuuuuuum
+mKKKKKKKKKKKKKKm
+mKCCCCCCCCCCCCKm
+mKCCCCCCCCCCCCKm
+mKccccccccccccKm
+mKKKKKKKKKKKKKKm
+mgg2ggggggg2gggm
+mGG2GGGYYGG2Gggm
+mGG2GGGRGGG2Gggm
+mGG2GGRLRGG2Gggm
+mGG2GGGRGGG2Gggm
+mGG2GGGGGGG2Gggm
+mGGGGGGGGGGGGggm
 
 sprite bar_taps
 size 16 24
@@ -3211,3 +3245,111 @@ frame base
 ...muUm....mUm..
 ....mUm....mUm..
 .....m......m...
+
+sprite long_chest_l_open
+size 16 16
+frame base
+.mmmmmmmmmmmmmmm
+mnnnnnnnnnnnnnnn
+mUUU3UUUUUUUU3UU
+muuu3uuuuuuuu3uu
+mKKKKKKKKKKKKKKK
+mKKKKKKKKKKKKKKK
+mKKWWWWWW4WWWWWW
+mKKWWWWWW4WWWWWW
+mKK5555554555555
+mKK5555554555555
+mmmmmmmmmmmmmmmm
+mUUU3UUUUUUUU3UU
+mUuu3uuuuuuuu3uu
+mUuu3uuuuuuuu3uu
+muuu3uuuuuuuu3uu
+.mmmmmmmmmmmmmmm
+frame lid1
+................
+.mmmmmmmmmmmmmmm
+mSSSSSSSSSSSSSSS
+mnnn4nnnnnnnn4nn
+mnnn4nnnnnnnn4nn
+mnnn4nnnnnnnn4nn
+mUUU3UUUUUUUU3UU
+mmmmmmmmmmmmmmmm
+mKKKKKKKKKKKKKKK
+mKKKKKKKKKKKKKKK
+mmmmmmmmmmmmmmmm
+mUUU3UUUUUUUU3UU
+mUuu3uuuuuuuu3uu
+mUuu3uuuuuuuu3uu
+muuu3uuuuuuuu3uu
+.mmmmmmmmmmmmmmm
+frame lid2
+................
+.mmmmmmmmmmmmmmm
+mSSS4SSSSSSSS4SS
+mUUU3UUUUUUUU3UU
+muuuuuuuuuuuuuuu
+mKKKKKKKKKKKKKKK
+mKKWWWWWW4WWWWWW
+mKKWWWWWW4WWWWWW
+mKK5555554555555
+mKK5555554555555
+mmmmmmmmmmmmmmmm
+mUUU3UUUUUUUU3UU
+mUuu3uuuuuuuu3uu
+mUuu3uuuuuuuu3uu
+muuu3uuuuuuuu3uu
+.mmmmmmmmmmmmmmm
+
+sprite long_chest_r_open
+size 16 16
+frame base
+mmmmmmmmmmmmmmm.
+nnnnnnnnnnnnnnnm
+U3UUUUUUUUU3UUUm
+u3uuuuuuuuu3uuum
+KKKKKKKKKKKKKKKm
+KKKKKKKKKKKKKKKm
+WWWWW4WWWWWWWKKm
+WWWWW4WWWWWWWKKm
+5555545555555KKm
+5555545555555KKm
+mmmmmmmmmmmmmmmm
+U3UYYUUUUUU3UUum
+u3uYyuuuuuu3uuum
+u3uuuuuuuuu3uuum
+u3uuuuuuuuu3uuum
+mmmmmmmmmmmmmmm.
+frame lid1
+................
+mmmmmmmmmmmmmmm.
+SSSSSSSSSSSSSSSm
+n4nnnnnnnnn4nnnm
+n4nnnnnnnnn4nnnm
+n4nnnnnnnnn4nnnm
+U3UUUUUUUUU3UUUm
+mmmmmmmmmmmmmmmm
+KKKKKKKKKKKKKKKm
+KKKKKKKKKKKKKKKm
+mmmmmmmmmmmmmmmm
+U3UYYUUUUUU3UUum
+u3uYyuuuuuu3uuum
+u3uuuuuuuuu3uuum
+u3uuuuuuuuu3uuum
+mmmmmmmmmmmmmmm.
+frame lid2
+................
+mmmmmmmmmmmmmmm.
+S4SSSSSSSSS4SSSm
+U3UUUUUUUUU3UUUm
+uuuuuuuuuuuuuuum
+KKKKKKKKKKKKKKKm
+WWWWW4WWWWWWWKKm
+WWWWW4WWWWWWWKKm
+5555545555555KKm
+5555545555555KKm
+mmmmmmmmmmmmmmmm
+U3UYYUUUUUU3UUum
+u3uYyuuuuuu3uuum
+u3uuuuuuuuu3uuum
+u3uuuuuuuuu3uuum
+mmmmmmmmmmmmmmm.

@@ -2664,6 +2664,15 @@ color = "oak"
 layer = "object"
 
 [[tile]]
+id = "sea_chest_open"
+sprite = "sea_chest_open"
+walk = false
+encounter = 0
+glyph = "="
+color = "oak"
+layer = "object"
+
+[[tile]]
 id = "covered_body"
 sprite = "covered_body"
 walk = false
@@ -5206,8 +5215,28 @@ layer = "object"
 wall_shadow = true
 
 [[tile]]
+id = "long_chest_l_open"
+sprite = "long_chest_l_open"
+walk = false
+encounter = 0.0
+glyph = "="
+color = "tan"
+layer = "object"
+wall_shadow = true
+
+[[tile]]
 id = "long_chest_r"
 sprite = "long_chest_r"
+walk = false
+encounter = 0.0
+glyph = "="
+color = "tan"
+layer = "object"
+wall_shadow = true
+
+[[tile]]
+id = "long_chest_r_open"
+sprite = "long_chest_r_open"
 walk = false
 encounter = 0.0
 glyph = "="
