@@ -441,7 +441,8 @@ pub fn signs_for(app: &App, scene: &str) -> Vec<(i32, i32)> {
         .collect()
 }
 
-/// Use a key item from the bag, as a player does: the Items page, its last tab, Confirm.
+/// Use a key item from the bag, as a player does: the Items page, its last tab, Confirm, and
+/// "Use" in the window that asks.
 pub fn use_key_item(app: &mut App, item: &str) {
     settle(app);
     let place = {
@@ -458,9 +459,11 @@ pub fn use_key_item(app: &mut App, item: &str) {
             .map(|(i, d)| (d.kind == ItemKind::Key, d.name.as_str(), i.as_str()))
             .collect();
         keys.sort();
-        keys.iter()
-            .position(|k| k.2 == item)
-            .unwrap_or_else(|| panic!("no {item} in the bag"))
+        assert!(keys.iter().any(|k| k.2 == item), "no {item} in the bag");
+        // Things with the same name are one row.
+        keys.dedup_by_key(|k| (k.0, k.1));
+        let name = content.item(item).name.as_str();
+        keys.iter().position(|k| k.1 == name).unwrap()
     };
     app.press(Act::Inventory);
     ticks(app, 2);
@@ -471,6 +474,7 @@ pub fn use_key_item(app: &mut App, item: &str) {
     for _ in 0..place {
         app.press(Act::Down);
     }
+    app.press(Act::Confirm);
     app.press(Act::Confirm);
     ticks(app, 2);
     for _ in 0..4 {

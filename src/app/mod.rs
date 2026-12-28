@@ -271,6 +271,9 @@ pub struct Session {
     pub queued: Option<Dir>,
     /// The last other key pressed during the step in progress, done at its end; not saved.
     pub command: Option<Act>,
+    /// The last of several like things listened to from the bag (the shells), where the next
+    /// one goes on from. Not saved.
+    pub heard: Option<String>,
     /// Directions down when walking opened a scene or a message: they count no more until
     /// they are let go. Not saved.
     pub spent: Vec<Dir>,
@@ -357,6 +360,7 @@ impl Session {
             walk: None,
             queued: None,
             command: None,
+            heard: None,
             spent: Vec::new(),
             carried: Vec::new(),
             left: String::new(),

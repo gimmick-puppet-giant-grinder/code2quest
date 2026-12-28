@@ -202,6 +202,13 @@ fn item_tab_label(tab: usize) -> &'static str {
 #[derive(Clone, Debug, PartialEq)]
 enum Sub {
     None,
+    /// Whether to use the item chosen in the bag: `no` with the cursor on "No", `why` it is no
+    /// use now, if it is none.
+    Ask {
+        item: String,
+        no: bool,
+        why: Option<&'static str>,
+    },
     /// Choose a party member to use an item or a skill on.
     Target {
         what: Use,
@@ -344,6 +351,17 @@ impl Menu {
         }
         // Sub-choices first.
         match self.sub.clone() {
+            Sub::Ask { item, no, why } => {
+                match act {
+                    Some(Act::Left | Act::Right | Act::Up | Act::Down) => {
+                        self.sub = Sub::Ask { item, no: !no, why }
+                    }
+                    Some(Act::Confirm) if no => self.sub = Sub::None,
+                    Some(Act::Confirm) if why.is_none() => return self.use_item(app, item),
+                    _ => {}
+                }
+                return Flow::Stay;
+            }
             Sub::Target { what, cursor } => {
                 let n = app.session.as_ref().unwrap().g.active.len();
                 match act {
@@ -466,30 +484,14 @@ impl Menu {
                 let Some(id) = list.get(self.cursor) else {
                     return Flow::Stay;
                 };
-                let d = content.item(id);
                 // Gear, most keys and keepsakes: what they are is on the card beside the list.
-                if let Some(u) = d.bag_use() {
-                    if let Some(scene) = &u.scene {
-                        // Out of the menu and into the scene, the item still in the bag.
-                        let scene = scene.clone();
-                        let g = app.session.as_ref().map(|s| &s.g);
-                        let waits = g.and_then(|g| scene_waits(g, content, &scene));
-                        let t = match waits {
-                            Some(line) => Talk::lines(vec![line]),
-                            None => Talk::scene(app, &scene),
-                        };
-                        app.queue.push(Mode::Talk(Box::new(t)));
-                        return Flow::Close;
-                    } else if u.battle_only || u.damage > 0 || u.escape {
-                        self.note = trf("{item} is for battle.", &[("item", &d.name)]);
-                    } else if u.all || u.no_target() {
-                        self.apply_use(app, &Use::Item(id.clone()), 0);
-                    } else {
-                        self.sub = Sub::Target {
-                            what: Use::Item(id.clone()),
-                            cursor: 0,
-                        };
-                    }
+                if content.item(id).bag_use().is_some() {
+                    self.note.clear();
+                    self.sub = Sub::Ask {
+                        item: id.clone(),
+                        no: false,
+                        why: no_use(app, id),
+                    };
                 }
             }
             Page::Equip => {
@@ -604,6 +606,41 @@ impl Menu {
         Flow::Stay
     }
 
+    /// Use an item of the bag, its "Use" pressed: at once, or after picking on whom if there
+    /// is anyone to pick.
+    fn use_item(&mut self, app: &mut App, item: String) -> Flow {
+        self.sub = Sub::None;
+        let content = &app.ctx.content;
+        let Some(u) = content.item(&item).bag_use() else {
+            return Flow::Stay;
+        };
+        if let Some(scene) = &u.scene {
+            // Out of the menu and into the scene, the item still in the bag.
+            let scene = scene.clone();
+            let g = app.session.as_ref().map(|s| &s.g);
+            let t = match g.and_then(|g| scene_waits(g, content, &scene)) {
+                Some(line) => Talk::lines(vec![line]),
+                None => {
+                    if let Some(s) = app.session.as_mut() {
+                        s.heard = Some(item);
+                    }
+                    Talk::scene(app, &scene)
+                }
+            };
+            app.queue.push(Mode::Talk(Box::new(t)));
+            return Flow::Close;
+        }
+        let alone = app.session.as_ref().is_some_and(|s| s.g.active.len() < 2);
+        let at_once = u.all || u.no_target() || alone;
+        let what = Use::Item(item);
+        if at_once {
+            self.apply_use(app, &what, 0);
+        } else {
+            self.sub = Sub::Target { what, cursor: 0 };
+        }
+        Flow::Stay
+    }
+
     fn apply_use(&mut self, app: &mut App, what: &Use, target: usize) {
         let content = &app.ctx.content;
         let s = app.session.as_mut().unwrap();
@@ -690,6 +727,9 @@ impl Menu {
         {
             self.draw_target(app, buf, frame, *cursor);
         }
+        if let Sub::Ask { item, no, why } = &self.sub {
+            draw_ask(app, buf, frame, item, *no, *why);
+        }
         if let Sub::Gear {
             options, cursor, ..
         } = &self.sub
@@ -715,6 +755,13 @@ impl Menu {
             return v;
         }
         let back = (esc, tr("Back"));
+        if let Sub::Ask { no, why, .. } = &self.sub {
+            return match (no, why) {
+                (false, None) => vec![(enter, tr("Use")), back],
+                (false, Some(_)) => vec![back],
+                (true, _) => vec![(enter, tr("No")), back],
+            };
+        }
         match self.page {
             Page::Items => vec![(enter, tr("Use")), (sides, tr("Tab")), back],
             Page::Equip => vec![(enter, tr("Change")), (sides, tr("Party member")), back],
@@ -956,7 +1003,8 @@ impl Menu {
             let band = Rect::new(rows.x, y, rows.width, 2);
             let bg = item_band(app, buf, band, here, &item_icon(app, id, CARD_HI));
             let d = content.item(id);
-            let q = format!("x{}", s.g.count(id));
+            let n: u32 = alike(app, id).iter().map(|i| s.g.count(i)).sum();
+            let q = format!("x{n}");
             let room = usize::from(rows.width.saturating_sub(q.len() as u16 + 6));
             buf.set_string(
                 rows.x + 4,
@@ -2938,7 +2986,112 @@ fn items(app: &App) -> Vec<String> {
         };
         (k, d.name.clone())
     });
-    list
+    // Things that are all alike to look at take one row, under the one that is next.
+    list.into_iter()
+        .filter_map(|i| {
+            let all = alike(app, &i);
+            (all.first() == Some(&i)).then(|| next_of(app, all))
+        })
+        .collect()
+}
+
+/// This item and those in the bag that cannot be told from it: the same name and kind, each
+/// with a scene of its own to play (the seven shells). In the order of their ids.
+fn alike(app: &App, item: &str) -> Vec<String> {
+    let content = &app.ctx.content;
+    let s = app.session.as_ref().unwrap();
+    let plays = |d: &crate::content::ItemDef| d.bag_use().is_some_and(|u| u.scene.is_some());
+    let d = content.item(item);
+    if !plays(d) {
+        return vec![item.to_string()];
+    }
+    let same = |i: &&String| {
+        let o = content.item(i);
+        o.name == d.name && o.kind == d.kind && plays(o)
+    };
+    let mut all: Vec<String> = s.g.inventory.keys().filter(same).cloned().collect();
+    all.sort();
+    all
+}
+
+/// The one to use next among things alike: after the last one used, then the first again.
+fn next_of(app: &App, all: Vec<String>) -> String {
+    let content = &app.ctx.content;
+    let last = app.session.as_ref().and_then(|s| s.heard.as_ref());
+    let name = |i: &String| &content.item(i).name;
+    let last = last.filter(|l| name(l) == name(&all[0]));
+    let next = last.and_then(|l| all.iter().find(|i| *i > l));
+    next.unwrap_or(&all[0]).clone()
+}
+
+/// Why an item of the bag is no use now, if it is none.
+fn no_use(app: &App, item: &str) -> Option<&'static str> {
+    let content = &app.ctx.content;
+    let g = &app.session.as_ref()?.g;
+    let u = content.item(item).bag_use()?;
+    if u.battle_only || u.damage > 0 || u.escape {
+        return Some(tr("Only useful in battle."));
+    }
+    // Tried on a copy of the game, on everyone.
+    let helps = |who: &String| g.clone().use_item(item, who, content).is_ok();
+    (!u.no_target() && !g.active.iter().any(helps)).then(|| tr("Nobody needs it."))
+}
+
+/// The window that asks whether to use an item: its picture and name, what it is and does,
+/// and the two buttons, with the reason under them when there is no using it now.
+fn draw_ask(app: &App, buf: &mut Buffer, over: Rect, item: &str, no: bool, why: Option<&str>) {
+    let content = &app.ctx.content;
+    let s = app.session.as_ref().unwrap();
+    let d = content.item(item);
+    let width = 52.min(over.width.saturating_sub(4));
+    let about = s.g.text_now(&d.description, &d.description_when, content);
+    let words = wrap(about, usize::from(width.saturating_sub(6)));
+    let why_rows = if why.is_some() { 2 } else { 0 };
+    let height = 5 + words.len() as u16 + 3 + why_rows + 2;
+    let r = ui::centered(over, width, height.min(over.height));
+    Clear.render(r, buf);
+    Block::default()
+        .borders(Borders::ALL)
+        .border_type(BorderType::Plain)
+        .border_style(style(GOLD))
+        .style(on(TEXT, CARD))
+        .render(r, buf);
+    let inner = Rect::new(r.x + 1, r.y + 1, width - 2, r.height.saturating_sub(2));
+    item_head(app, buf, inner, item, None);
+    let mut y = inner.y + 5;
+    // Whatever the room, the buttons and the reason keep theirs.
+    let low = inner.bottom().saturating_sub(2 + why_rows);
+    for l in &words {
+        if y >= low {
+            break;
+        }
+        buf.set_string(inner.x + 2, y, l, on(TEXT, CARD));
+        y += 1;
+    }
+    let y = low;
+    let mut x = inner.x + 2;
+    for (label, here, on_no) in [(tr("Use"), !no, false), (tr("No"), no, true)] {
+        let w = label.chars().count() as u16 + 6;
+        let button = Rect::new(x, y, w, 1).intersection(inner);
+        let bg = if here { PILL } else { CARD_HI };
+        let fg = match (on_no || why.is_none(), here) {
+            (false, _) => DIM,
+            (true, true) => LEMON,
+            (true, false) => TEXT,
+        };
+        buf.set_style(button, on(fg, bg));
+        let mark = if here { "▸" } else { " " };
+        let text = format!(" {mark} {label}");
+        buf.set_stringn(x, y, text, usize::from(button.width), on(fg, bg));
+        // A click presses the button under the cursor, or moves the cursor to the other.
+        let act = if here { Act::Confirm } else { Act::Right };
+        app.hits.borrow_mut().push((button, super::Click::Key(act)));
+        x += w + 2;
+    }
+    if let Some(why) = why {
+        let room = usize::from(inner.width.saturating_sub(4));
+        buf.set_stringn(inner.x + 2, y + 2, why, room, on(AMBER, CARD));
+    }
 }
 
 fn skills(app: &App, member: usize) -> Vec<String> {
