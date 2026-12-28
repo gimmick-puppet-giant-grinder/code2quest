@@ -229,6 +229,18 @@ pub struct FieldChest {
     pub scene: Option<String>,
 }
 
+/// The tiles that mark something small on the ground.
+fn is_glint(tile: &str) -> bool {
+    matches!(tile, "glint" | "glint_faint")
+}
+
+impl FieldChest {
+    /// Something lying on the ground, walked over and picked up from beside it or from on top.
+    fn glint(&self) -> bool {
+        self.look.as_deref().is_some_and(is_glint)
+    }
+}
+
 #[derive(Clone, Debug)]
 pub struct Field {
     pub map_id: String,
@@ -1214,12 +1226,21 @@ impl Field {
         (at.0 >= 0 && at.1 >= 0 && at.0 < self.width && at.1 < self.height).then(|| self.index(at))
     }
 
-    /// Nobody and no visible chest stands at (`x`, `y`).
+    /// Whether something small catches the light at a cell, lying there to be picked up: on the
+    /// map itself, or as the look of a chest not yet found.
+    pub fn glints(&self, at: (i32, i32), g: &GameState, content: &Content) -> bool {
+        let tile = self.tile(at.0, at.1);
+        let chest = self.chest_at(at.0, at.1);
+        tile.is_some_and(|t| is_glint(&content.tile(t).id))
+            || chest.is_some_and(|c| c.glint() && !g.chests.contains(&c.id))
+    }
+
+    /// Nobody and no visible chest stands at (`x`, `y`). A glint is no obstacle.
     fn free(&self, x: i32, y: i32, g: &GameState) -> bool {
         self.npc_at(x, y).is_none()
-            && self
-                .chest_at(x, y)
-                .is_none_or(|c| c.hidden && c.look.is_none() && !g.chests.contains(&c.id))
+            && self.chest_at(x, y).is_none_or(|c| {
+                c.glint() || c.hidden && c.look.is_none() && !g.chests.contains(&c.id)
+            })
     }
 
     pub fn up_stairs(&self) -> Option<(i32, i32)> {
