@@ -40,6 +40,9 @@ pub enum Cond {
     Objective(String, String),
     Item(String, u32),
     Party(String),
+    /// `down`: someone who travels in the party is in the coffin; `down:mira`, `down:hero`:
+    /// that one is.
+    Down(Option<String>),
     /// `place:thornwick`: the party is on a map of that place (`place` in the map's file).
     Place(String),
     Time(String),
@@ -98,6 +101,8 @@ pub enum Action {
     Respawn(String, i32, i32),
     /// `respawn:here`: the same, on the cell the party stands on now.
     RespawnHere,
+    /// `raise:50`: who is in the coffin stands up again, with this percentage of their HP.
+    Raise(u32),
     Scene(String),
     Reputation(i32),
     Trust(String, f32),
@@ -203,6 +208,7 @@ pub fn parse_cond(text: &str) -> Result<Cond, String> {
             None if !rest.is_empty() => Cond::Item(rest.into(), 1),
             None => return Err(bad()),
         },
+        "down" => Cond::Down((!rest.is_empty()).then(|| rest.into())),
         "party" if !rest.is_empty() => Cond::Party(rest.into()),
         "place" if !rest.is_empty() => Cond::Place(rest.into()),
         "time" if matches!(rest, "dawn" | "day" | "dusk" | "night") => Cond::Time(rest.into()),
@@ -315,6 +321,10 @@ pub fn parse_action(text: &str) -> Result<Action, String> {
             arg(2)?.parse().map_err(|_| bad())?,
             arg(3)?.parse().map_err(|_| bad())?,
         ),
+        "raise" => match arg(1)?.parse() {
+            Ok(n @ 1..=100) => Action::Raise(n),
+            _ => return Err(bad()),
+        },
         "respawn" if parts[1..] == ["here"] => Action::RespawnHere,
         "respawn" => Action::Respawn(
             arg(1)?,

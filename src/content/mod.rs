@@ -2507,6 +2507,9 @@ impl Content {
                     Err(format!("unknown quest {q}"))
                 }
                 Cond::Item(i, _) if !c.items.contains_key(i) => Err(format!("unknown item {i}")),
+                Cond::Down(Some(p)) if p != "hero" && !c.companions.contains_key(p) => {
+                    Err(format!("unknown companion {p}"))
+                }
                 Cond::Party(p) if !c.companions.contains_key(p) => {
                     Err(format!("unknown companion {p}"))
                 }

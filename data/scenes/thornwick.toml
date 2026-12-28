@@ -956,12 +956,21 @@ go = "meet_19"
 speaker = ""
 say = [["He takes off the napkin and folds it in four."]]
 do = ["set:keeper_met", "battle:keeper|keeper_beaten"]
-go = "after_1"
+go = "water"
 
 [scene.nodes.again]
 speaker = "keeper"
 say = [["And again without knocking."]]
 do = ["battle:keeper|keeper_beaten"]
+go = "water"
+
+# Someone fell in the battle: they are back for what follows, and say their word as they step
+# out of the coffin.
+[scene.nodes.water]
+speaker = ""
+when = ["down"]
+say = [["The water comes back into the basin, warm. It spills over, it reaches the coffin, and the lid lifts."]]
+do = ["raise:50"]
 go = "after_1"
 
 [scene.nodes.after_1]
@@ -1132,12 +1141,21 @@ go = "meet_19"
 speaker = ""
 say = [["He takes off the napkin and folds it in four."]]
 do = ["set:keeper_met", "battle:keeper|keeper_beaten"]
-go = "after_1"
+go = "water"
 
 [scene.nodes.again]
 speaker = "keeper"
 say = [["And again without knocking."]]
 do = ["battle:keeper|keeper_beaten"]
+go = "water"
+
+# Someone fell in the battle: they are back for what follows, and say their word as they step
+# out of the coffin.
+[scene.nodes.water]
+speaker = ""
+when = ["down"]
+say = [["The water comes back into the basin, warm. It spills over, it reaches the coffin, and the lid lifts."]]
+do = ["raise:50"]
 go = "after_1"
 
 [scene.nodes.after_1]
@@ -1506,6 +1524,7 @@ go = "wardrobe_mira"
 
 [scene.nodes.wardrobe_mira]
 speaker = "mira"
+optional = true
 say = [["At least there's room now."]]
 
 # Twinda and Twondo's house: the cradle full of firewood.

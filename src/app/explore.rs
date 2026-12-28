@@ -1,9 +1,11 @@
 //! Walking around: steps with a short animation, talking, opening chests, reading signs,
 //! finding secret walls, map triggers, warps and random encounters.
 
+use super::coffin::scene_waits;
 use super::kit::cap;
 use super::{App, Card, CardKind, Flow, Mode, Walk, menu, talk::Talk};
 use crate::field::{Step, found_flag, secret_flag};
+use crate::game::party::not_now;
 use crate::game::{Dir, Note};
 use crate::input::{Act, Keymap, display};
 use crate::key::{KeyEvent, KeyEventKind};
@@ -30,6 +32,10 @@ pub fn key(app: &mut App, act: Option<Act>, key: &KeyEvent) -> Flow {
         return Flow::Stay;
     }
     let s = app.session.as_mut().unwrap();
+    // A coffin is opening: nobody goes anywhere.
+    if s.rising.is_some() {
+        return Flow::Stay;
+    }
     let walking = s.walk.is_some();
     if dir.is_some() {
         // During a step the last direction pressed waits for its end, let go or not.
@@ -215,7 +221,14 @@ fn choose(app: &mut App) {
             continue;
         }
         s.g.facing = d;
+        let down = |who: &String| s.g.down(who).then(|| s.g.member(who)).flatten();
         match step {
+            // Said by someone in the coffin: the narrator says why instead.
+            Step::WarpRefused(why) if why.speaker.as_ref().and_then(down).is_some() => {
+                let name = why.speaker.as_ref().and_then(down).map(|c| c.name.clone());
+                spend(app);
+                app.show_lines(name.iter().map(|n| not_now(n)).collect());
+            }
             Step::Blocked => {}
             Step::Moved => start_walk(s, d, None),
             Step::Warp(m, x, y) => start_walk(s, d, Some((m, x, y))),
@@ -261,6 +274,9 @@ fn start_walk(s: &mut super::Session, dir: Dir, then: Option<(String, i32, i32)>
 }
 
 pub fn tick(app: &mut App) -> Flow {
+    if super::coffin::tick(app) {
+        return Flow::Stay;
+    }
     let dark = app.darkness().is_some();
     let content = &app.ctx.content;
     let Some(s) = app.session.as_mut() else {
@@ -356,6 +372,23 @@ fn after_step(app: &mut App, then: Option<(String, i32, i32)>, from: (i32, i32))
                 && s.g.check_all(&t.when, content)
         })
         .cloned();
+    // Someone who speaks in it is in the coffin. What happens once lets the party by and
+    // waits for them; anything else keeps it off the cell.
+    let waits = trig
+        .as_ref()
+        .and_then(|t| Some((t.repeat, scene_waits(&s.g, content, &t.scene)?)));
+    let trig = match waits {
+        Some((true, line)) => {
+            (s.g.x, s.g.y) = from;
+            super::follow::regroup(s);
+            s.field.refresh(&s.g, content);
+            spend(app);
+            app.show_lines(vec![line]);
+            return;
+        }
+        Some((false, _)) => None,
+        None => trig,
+    };
     if let Some(t) = trig {
         // Left in the middle, the game goes back to the step before.
         let before = (t.save_before || content.scene_walks(&t.scene)).then(|| {
@@ -402,6 +435,7 @@ pub fn arrived(app: &mut App, loaded: bool) {
             && (loaded || t.at.contains(&here))
             && (t.repeat || !s.g.flags.contains(&trigger_flag(&map, &t.id)))
             && s.g.check_all(&t.when, content)
+            && scene_waits(&s.g, content, &t.scene).is_none()
     });
     let Some(t) = trig.cloned() else {
         return;
@@ -435,6 +469,10 @@ fn read_sign(app: &mut App, sign: &crate::content::Sign) {
         .scene
         .clone()
         .filter(|_| s.g.check_all(&sign.when, content));
+    if let Some(line) = scene.as_ref().and_then(|id| scene_waits(&s.g, content, id)) {
+        app.show_lines(vec![line]);
+        return;
+    }
     let before = sign.save_before.then(|| s.g.clone());
     match scene {
         Some(id) => {
@@ -454,6 +492,14 @@ fn read_sign(app: &mut App, sign: &crate::content::Sign) {
 fn break_open(app: &mut App, chest: &crate::field::FieldChest) {
     let content = &app.ctx.content;
     let s = app.session.as_mut().unwrap();
+    if let Some(line) = chest
+        .scene
+        .as_ref()
+        .and_then(|id| scene_waits(&s.g, content, id))
+    {
+        app.show_lines(vec![line]);
+        return;
+    }
     let mut lines = vec![Note::Line(match chest.breaks {
         Some(crate::content::Breaks::Barrel) => tr("The barrel breaks.").to_string(),
         _ => tr("The crate breaks.").to_string(),

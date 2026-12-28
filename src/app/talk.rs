@@ -302,6 +302,10 @@ impl Talk {
         let def = content.npcs.get(npc)?;
         let entry = def.talk.iter().find(|e| s.g.check_all(&e.when, content))?;
         let node = entry.node.clone();
+        // Before anything of it is spent.
+        if let Some(line) = super::coffin::talk_waits(&s.g, content, npc, &node) {
+            return Some(Talk::lines(vec![line]));
+        }
         // Small talk is where people bring up what they remember about you.
         let chatter = entry.when.is_empty();
         let mut t = Talk::empty(Src::Npc(npc.to_string()));
@@ -631,7 +635,12 @@ impl Talk {
             .as_ref()
             .map(|s| (s.g.hero().name.clone(), s.g.gold))
             .unwrap_or_default();
-        let variant = if node.say.is_empty() {
+        // Whoever is in the coffin by now has no part in it.
+        let missing = match (node.speaker.as_deref(), &self.src) {
+            (Some(id), _) => app.session.as_ref().is_some_and(|s| s.g.down(id)),
+            _ => false,
+        };
+        let variant = if node.say.is_empty() || missing {
             Vec::new()
         } else {
             let i = app
@@ -801,6 +810,8 @@ impl Talk {
                     s.g.update_quests(content);
                     s.field.refresh(&s.g, content);
                     // Quiet ones are only kept in the log.
+                    // The coffins open on the map behind the words, which come here.
+                    let speak = super::coffin::raised_here(s, app.frame, quiet);
                     let notes = if quiet {
                         s.take_messages();
                         Vec::new()
@@ -809,6 +820,10 @@ impl Talk {
                     };
                     // In the dark they wait for the picture to come back.
                     let at = usize::from(matches!(self.beats.front(), Some(Beat::Light)));
+                    for (who, line) in speak.into_iter().rev() {
+                        let speaker = self.speaker(app, Some(&who));
+                        self.beats.insert(at, Beat::Line(speaker, line));
+                    }
                     for n in notes.into_iter().rev() {
                         self.beats.insert(at, Beat::from(n));
                     }
@@ -965,6 +980,11 @@ impl Talk {
             return what.title.clone();
         }
         self.step_text(self.cols.get()).replace('\n', " ")
+    }
+
+    /// How many answers wait for the player to pick one: none while it is only words.
+    pub fn answers(&self) -> usize {
+        self.choices.len()
     }
 
     /// People in the scene are walking, with the box hidden.

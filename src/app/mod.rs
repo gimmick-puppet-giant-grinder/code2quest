@@ -9,6 +9,7 @@ pub mod ai;
 pub mod aisettings;
 pub mod banner;
 pub mod battle;
+pub mod coffin;
 pub mod controls;
 pub mod create;
 pub mod demo;
@@ -297,6 +298,8 @@ pub struct Session {
     pub emote: Option<talk::Emote>,
     /// The party members walking behind the hero; not saved.
     pub line: Vec<follow::Follower>,
+    /// Who has just stood up from the coffin, while it opens; not saved.
+    pub rising: Option<coffin::Rising>,
     /// While a scene with people walking (`walk:`, `appear:`) or with `save_before` plays:
     /// the game from before it, which the autosave writes instead, so a game left in the
     /// middle plays the scene again from the start. Only the end of that same scene, or a
@@ -367,6 +370,7 @@ impl Session {
             creator: None,
             emote: None,
             line: Vec::new(),
+            rising: None,
             scene_save: None,
             battle_after: None,
             ground: Default::default(),

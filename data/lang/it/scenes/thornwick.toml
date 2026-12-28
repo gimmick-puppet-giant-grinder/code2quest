@@ -491,6 +491,9 @@ say = [["Si toglie il tovagliolo e lo piega in quattro."]]
 [scene.nodes.again]
 say = [["E di nuovo senza bussare."]]
 
+[scene.nodes.water]
+say = [["L'acqua torna nella vasca, tiepida. Trabocca, arriva alla bara, e il coperchio si alza."]]
+
 [scene.nodes.after_1]
 say = [["Le pietre ricadono e si rimettono insieme alla meglio. Il Keeper rutta.", "Dall'occhio gli esce una piccola luce verde, che entra nella conchiglia in mano a Mira."]]
 
@@ -589,6 +592,9 @@ say = [["Si toglie il tovagliolo e lo piega in quattro."]]
 
 [scene.nodes.again]
 say = [["E di nuovo senza bussare."]]
+
+[scene.nodes.water]
+say = [["L'acqua torna nella vasca, tiepida. Trabocca, arriva alla bara, e il coperchio si alza."]]
 
 [scene.nodes.after_1]
 say = [["Le pietre ricadono e si rimettono insieme alla meglio. Il Keeper rutta.", "Dall'occhio gli esce una piccola luce verde, che entra nella conchiglia in mano a Mira."]]

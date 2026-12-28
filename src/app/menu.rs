@@ -1,9 +1,10 @@
 //! The pause menu and its pages, plus the settings screen. Every change goes through a
 //! `GameState` method; the menu only chooses and shows the result.
 
+use super::coffin::scene_waits;
 use super::kit::{
-    AMBER, CARD, CARD_HI, EDGE, LINE, SEA, bar, big_text, cap, hp_color, key_cap, on, portrait,
-    style, wrap,
+    AMBER, CARD, CARD_HI, EDGE, LINE, SEA, bar, big_text, cap, coffin_icon, hp_color,
+    in_the_coffin, key_cap, member_face, on, style, wrap,
 };
 use super::options::{Section, SettingsUi};
 use super::talk::Talk;
@@ -471,7 +472,12 @@ impl Menu {
                     if let Some(scene) = &u.scene {
                         // Out of the menu and into the scene, the item still in the bag.
                         let scene = scene.clone();
-                        let t = Talk::scene(app, &scene);
+                        let g = app.session.as_ref().map(|s| &s.g);
+                        let waits = g.and_then(|g| scene_waits(g, content, &scene));
+                        let t = match waits {
+                            Some(line) => Talk::lines(vec![line]),
+                            None => Talk::scene(app, &scene),
+                        };
                         app.queue.push(Mode::Talk(Box::new(t)));
                         return Flow::Close;
                     } else if u.battle_only || u.damage > 0 || u.escape {
@@ -1097,7 +1103,7 @@ impl Menu {
             if here {
                 face.fill_rect(0, 0, 2, 2 * CH as i32, GOLD);
             }
-            face.blit(&portrait(&app.ctx.art, &c.sprite, &c.recolor, bg), 2, 0);
+            face.blit(&member_face(&app.ctx.art, c, bg), 2, 0);
             app.surface
                 .paint_fine(buf, Rect::new(band.x, y, 4, 2), &face);
             let dd = c.derive(content);
@@ -1118,6 +1124,13 @@ impl Menu {
                 &c.name,
                 on(if here { LEMON } else { TEXT }, bg),
             );
+            mark_down(app, buf, (band.x + 5, y), c, bg);
+            // Only what raises them has anything to add up.
+            if !c.alive() && !(here && gain > 0) {
+                buf.set_string(band.x + 5, y + 1, in_the_coffin(), on(DIM, bg));
+                y += 3;
+                continue;
+            }
             if here && gain > 0 {
                 let g = format!("+{gain}");
                 buf.set_string(band.right() - 1 - g.len() as u16, y, &g, on(GREEN, bg));
@@ -1147,8 +1160,9 @@ impl Menu {
         let s = app.session.as_ref().unwrap();
         let mut x = area.x;
         for (k, c) in s.g.party.iter().enumerate() {
-            let class = &c.class_def(content).name;
-            let w = 5 + c.name.chars().count().max(class.chars().count()) as u16 + 2;
+            let class = under_name(app, c);
+            let name_w = c.name.chars().count() + if c.alive() { 0 } else { 3 };
+            let w = 5 + name_w.max(class.chars().count()) as u16 + 2;
             if x + w > area.right() || area.height < 3 {
                 break;
             }
@@ -1164,6 +1178,7 @@ impl Menu {
                 on(if here { LEMON } else { TEXT }, bg),
             );
             buf.set_string(x + 5, area.y + 1, class, on(DIM, bg));
+            mark_down(app, buf, (x + 5, area.y), c, bg);
             if here {
                 let mut line = Canvas::new(usize::from(w) * CW, CH, PANEL);
                 line.fill_rect(0, 0, i32::from(w) * CW as i32, 2, GOLD);
@@ -1437,8 +1452,9 @@ impl Menu {
         // The party as tabs, a portrait and the name and class on each.
         let mut x = area.x;
         for (k, c) in s.g.party.iter().enumerate() {
-            let class = &c.class_def(content).name;
-            let w = 5 + c.name.chars().count().max(class.chars().count()) as u16 + 2;
+            let class = under_name(app, c);
+            let name_w = c.name.chars().count() + if c.alive() { 0 } else { 3 };
+            let w = 5 + name_w.max(class.chars().count()) as u16 + 2;
             if x + w > area.right() {
                 break;
             }
@@ -1455,6 +1471,7 @@ impl Menu {
                 on(if here { LEMON } else { TEXT }, bg),
             );
             put(buf, x + 5, area.y + 1, class, on(DIM, bg));
+            mark_down(app, buf, (x + 5, area.y), c, bg);
             if here {
                 let mut line = Canvas::new(usize::from(w) * CW, CH, PANEL);
                 line.fill_rect(0, 0, i32::from(w) * CW as i32, 2, GOLD);
@@ -1730,7 +1747,7 @@ impl Menu {
                         "{}{:<10} {}",
                         if picked { "* " } else { "" },
                         c.name,
-                        c.class_def(content).name
+                        under_name(app, c)
                     ),
                     if active {
                         format!("#{}", s.g.active.iter().position(|a| a == id).unwrap() + 1)
@@ -2422,11 +2439,15 @@ impl Menu {
         for (k, c) in s.g.active_members().iter().enumerate() {
             let d = c.derive(content);
             let mut line = t.row(format!("{:<10}", c.name), k == cursor, true);
-            line.spans.push(Span::styled(
-                format!("{} {}/{}", tr("HP"), c.hp, d.max_hp),
-                t.hp_style(c.hp, d.max_hp),
-            ));
-            if d.max_mp > 0 {
+            line.spans.push(if c.alive() {
+                Span::styled(
+                    format!("{} {}/{}", tr("HP"), c.hp, d.max_hp),
+                    t.hp_style(c.hp, d.max_hp),
+                )
+            } else {
+                Span::styled(in_the_coffin(), t.dim())
+            });
+            if d.max_mp > 0 && c.alive() {
                 line.spans
                     .push(Span::styled(format!("  {} {}", tr("MP"), c.mp), t.mp()));
             }
@@ -2792,10 +2813,29 @@ pub fn item_icon(app: &App, id: &str, bg: Rgb) -> Canvas {
     c
 }
 
+/// The line under a member's name: their class, or that they are in the coffin.
+fn under_name<'a>(app: &'a App, c: &crate::game::Character) -> &'a str {
+    if c.alive() {
+        &c.class_def(&app.ctx.content).name
+    } else {
+        in_the_coffin()
+    }
+}
+
+/// The little coffin after the name written at `at`, for whoever is in one.
+fn mark_down(app: &App, buf: &mut Buffer, at: (u16, u16), c: &crate::game::Character, bg: Rgb) {
+    if c.alive() {
+        return;
+    }
+    let r = Rect::new(at.0 + c.name.chars().count() as u16 + 1, at.1, 2, 1);
+    let icon = coffin_icon(&app.ctx.art, &c.id, &c.recolor, bg);
+    app.surface.paint_fine(buf, r, &icon);
+}
+
 /// A member's head and shoulders, on a tile of four cells by two.
 fn face_tile(app: &App, c: &crate::game::Character, bg: Rgb) -> Canvas {
     let mut t = Canvas::new(4 * CW, 2 * CH, bg);
-    t.blit(&portrait(&app.ctx.art, &c.sprite, &c.recolor, bg), 0, 0);
+    t.blit(&member_face(&app.ctx.art, c, bg), 0, 0);
     t
 }
 

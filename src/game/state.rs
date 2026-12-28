@@ -157,6 +157,18 @@ pub struct GameState {
     /// `messages` of the line that says so; not saved.
     #[serde(skip)]
     pub received: Vec<(usize, Received)>,
+    /// Who has just stood up from the coffin, for the map to show; not saved.
+    #[serde(skip)]
+    pub risen: Vec<Risen>,
+}
+
+/// Someone who has just stood up from the coffin.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct Risen {
+    pub who: String,
+    /// Whether they have a word to say about it: of several raised together only the first
+    /// in the line does.
+    pub speaks: bool,
 }
 
 /// Something the party just received, for the window that shows it.
@@ -280,6 +292,7 @@ impl GameState {
             pending: Vec::new(),
             messages: Vec::new(),
             received: Vec::new(),
+            risen: Vec::new(),
         };
         for i in &s.items {
             g.add_item(i, 1);
@@ -335,6 +348,17 @@ impl GameState {
             .iter()
             .filter_map(|id| self.member(id))
             .collect()
+    }
+
+    /// Whether `who` ("hero" for the hero) is a member in the coffin.
+    pub fn down(&self, who: &str) -> bool {
+        let id = if who == "hero" { &self.hero().id } else { who };
+        self.member(id).is_some_and(|c| !c.alive())
+    }
+
+    /// The first of the active members in the coffin, in formation order.
+    pub fn first_down(&self) -> Option<&Character> {
+        self.active_members().into_iter().find(|c| !c.alive())
     }
 
     pub fn reserve(&self) -> Vec<&Character> {
@@ -502,6 +526,8 @@ impl GameState {
             Cond::Objective(q, o) => self.objective_done(q, o, content),
             Cond::Item(i, n) => self.count(i) >= *n,
             Cond::Party(p) => self.member(p).is_some(),
+            Cond::Down(None) => self.first_down().is_some(),
+            Cond::Down(Some(p)) => self.down(p),
             Cond::Place(p) => content
                 .maps
                 .get(&self.map)
@@ -760,9 +786,7 @@ impl GameState {
             Action::Inn(p) => return Some(Request::Inn(*p)),
             Action::Chapel(p) => return Some(Request::Chapel(*p)),
             Action::Heal => {
-                for c in &mut self.party {
-                    c.restore(content);
-                }
+                self.restore_all(content);
                 self.say(tr("Everyone is rested and whole again."));
             }
             Action::Battle {
@@ -796,6 +820,12 @@ impl GameState {
             }
             Action::Warp(m, x, y) => return Some(Request::Warp(m.clone(), *x, *y)),
             Action::Respawn(m, x, y) => self.last_inn = (m.clone(), *x, *y),
+            Action::Raise(percent) => {
+                let mut speaks = true;
+                for who in self.active.clone() {
+                    speaks &= !self.raise(&who, f64::from(*percent) / 100.0, speaks, content);
+                }
+            }
             Action::RespawnHere => self.last_inn = (self.map.clone(), self.x, self.y),
             Action::Scene(s) => return Some(Request::Scene(s.clone())),
             Action::Reputation(n) => self.world.reputation += n,

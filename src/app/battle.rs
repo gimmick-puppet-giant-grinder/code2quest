@@ -2,6 +2,7 @@
 //! and this screen plays the returned events back one by one with numbers, flashes and
 //! effects. No combat rule lives here.
 
+use super::kit::{coffin_icon, in_the_coffin};
 use super::{App, Card, CardKind, Flow, Mode};
 use crate::combat::{Aim, Battle, Cmd, Command, Ev, Outcome, Side, Unit};
 use crate::content::{ItemKind, SkillKind, Status, Target};
@@ -1621,6 +1622,21 @@ impl BattleUi {
             } else {
                 " "
             };
+            let y = inner.y + row as u16;
+            // In the coffin: a little one beside the name, and that in place of the numbers.
+            if hp == 0 {
+                let name: String = u.name.chars().take(8).collect();
+                let x = inner.x + 2 + name.chars().count() as u16;
+                let line = Line::from(vec![
+                    Span::styled(mark.to_string(), t.accent()),
+                    Span::styled(format!("{name:<8}    "), t.dim()),
+                    Span::styled(in_the_coffin(), t.dim()),
+                ]);
+                buf.set_line(inner.x, y, &line, inner.width);
+                let icon = coffin_icon(&app.ctx.art, &u.id, &u.recolor, ui::PANEL);
+                app.surface.paint_fine(buf, Rect::new(x, y, 2, 1), &icon);
+                continue;
+            }
             let mut spans = vec![
                 Span::styled(mark.to_string(), t.accent()),
                 Span::styled(
@@ -1645,12 +1661,7 @@ impl BattleUi {
             if !st.is_empty() {
                 spans.push(Span::styled(format!(" {}", st.join(" ")), t.bad()));
             }
-            buf.set_line(
-                inner.x,
-                inner.y + row as u16,
-                &Line::from(spans),
-                inner.width,
-            );
+            buf.set_line(inner.x, y, &Line::from(spans), inner.width);
         }
     }
 }

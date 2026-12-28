@@ -1167,9 +1167,11 @@ impl Field {
                 return Step::WarpRefused(Refusal {
                     to: w.to,
                     speaker: w.blocked_speaker,
-                    text: w
-                        .blocked
-                        .unwrap_or_else(|| crate::lang::tr("The way is shut.").into()),
+                    text: w.blocked.unwrap_or_else(|| match g.first_down() {
+                        // The only door with nothing to say waits for the whole party.
+                        Some(c) => crate::game::party::not_now(&c.name),
+                        None => crate::lang::tr("The way is shut.").into(),
+                    }),
                 });
             }
             return Step::Warp(w.to.clone(), w.pos.0, w.pos.1);

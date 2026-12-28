@@ -1531,6 +1531,10 @@ pub struct Node {
     /// them.
     #[serde(default)]
     pub quiet: bool,
+    /// With its speaker in the coffin the talk goes on without these words. Any other node
+    /// of theirs keeps the whole talk from beginning (see `app::coffin`).
+    #[serde(default)]
+    pub optional: bool,
     /// Its words are a voice heard, such as one in a shell: with no name, in a box and a
     /// colour of their own, so they are not taken for the narrator's.
     #[serde(default)]

@@ -2,10 +2,10 @@
 //! light, and the sidebar.
 
 use super::mapdraw::Item;
-use super::{App, Session};
+use super::{App, Session, coffin};
 use crate::content::MapKind;
 use crate::field::NPC_STEP_FRAMES;
-use crate::game::{DayPhase, Dir};
+use crate::game::{Character, DayPhase, Dir};
 use crate::lang::{tr, trf};
 use crate::render::Light;
 use crate::render::{Art, Canvas, DrawOpts, Rgb, Sky, Sprite};
@@ -72,6 +72,30 @@ pub fn person_frame(sp: Option<&Sprite>, dir: Dir, motion: Motion) -> String {
         }
         Motion::Still { bob, .. } => dir_frame(dir, bob),
     }
+}
+
+/// A member of the party on the map: on their feet, or in a coffin that slides along.
+fn member_item(
+    app: &App,
+    s: &Session,
+    c: &Character,
+    at: (i32, i32),
+    facing: Dir,
+    motion: Motion,
+) -> Item {
+    let art = &app.ctx.art;
+    let open = coffin::is_open(app, s, &c.id);
+    if c.alive() && !open {
+        let frame = person_frame(art.sprite(&c.sprite), facing, motion);
+        return person_item(art, &c.sprite, recolor_map(art, &c.recolor), at, frame);
+    }
+    let frame = if open {
+        "open".to_string()
+    } else {
+        dir_frame(facing, false)
+    };
+    let tint = recolor_map(art, &[(coffin::RIBBON, coffin::ribbon(&c.id, &c.recolor))]);
+    person_item(art, coffin::SPRITE, tint, at, frame)
 }
 
 /// A person whose tile has its top left at world pixel (`x`, `y`), step offset included. The
@@ -446,15 +470,11 @@ pub fn map_canvas(app: &App, s: &Session, area: Rect) -> Canvas {
                 beat: clock / 24 + i as u64 + 1,
             }
         };
-        items.push(person_item(
-            art,
-            &c.sprite,
-            recolor_map(art, &c.recolor),
-            pos,
-            person_frame(art.sprite(&c.sprite), f.facing, motion),
-        ));
+        items.push(member_item(app, s, c, pos, f.facing, motion));
     }
-    let hero = g.hero();
+    // In front the hero, or the first on their feet while the hero is in the coffin.
+    let marching = super::follow::marching(g);
+    let first = marching.first().copied().unwrap_or(g.hero());
     let motion = match walking {
         Some(w) => Motion::Walk {
             step: g.steps % 2 == 1,
@@ -466,13 +486,7 @@ pub fn map_canvas(app: &App, s: &Session, area: Rect) -> Canvas {
         },
     };
     // Roofs and treetops in front of the hero hide it, as they would anything else.
-    items.push(person_item(
-        art,
-        &hero.sprite,
-        recolor_map(art, &hero.recolor),
-        (px, py),
-        person_frame(art.sprite(&hero.sprite), g.facing, motion),
-    ));
+    items.push(member_item(app, s, first, (px, py), g.facing, motion));
     let ghosts: Vec<Item> = items[party..]
         .iter()
         .filter(|p| super::mapdraw::hidden(art, p, &items[..standing]) > super::mapdraw::GHOST_FROM)
