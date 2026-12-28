@@ -5046,15 +5046,16 @@ layer = "structure"
 autotile = "overlay"
 
 [[tile]]
-id = "shelf_books"
-sprite = "shelf_books"
+id = "shelf_notebooks"
+sprite = "shelf_notebooks"
 walk = false
 encounter = 0.0
 glyph = "["
 color = "violet"
 tall = true
-layer = "structure"
-autotile = "overlay"
+layer = "object"
+shadow = false
+wall_shadow = true
 
 [[tile]]
 id = "crockery_stand"
@@ -7976,6 +7977,28 @@ glyph = "="
 color = "tan"
 layer = "object"
 ground = "carpet_c"
+
+# The same table a row further down on its rug: the middle under its north end, the edge under its south.
+[[tile]]
+id = "table_long_n_rug_c"
+sprite = "table_long_n"
+walk = false
+encounter = 0.0
+glyph = "="
+color = "tan"
+layer = "object"
+ground = "carpet_c"
+shadow = false
+
+[[tile]]
+id = "table_long_s_rug_s"
+sprite = "table_long_s"
+walk = false
+encounter = 0.0
+glyph = "="
+color = "tan"
+layer = "object"
+ground = "carpet_s"
 
 # The chairs at a table on a rug, on its west and east edges.
 [[tile]]

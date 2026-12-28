@@ -3390,42 +3390,6 @@ mUUUUUUUUUUUUUUm
 mUUUUUUUUUUUUUUm
 mUUUUUUUUUUUUUUm
 
-sprite shelf_books
-size 16 32
-frame base
-................
-................
-mmmmmmmmmmmmmmmm
-nnnnnnnnnnnnnnnn
-UUUUUUUUUUUUUUUU
-mnuuuuuuuuuuuuUm
-mnRruuBcuuRruuUm
-mnRrGgBcYyRruuUm
-mnYrGgYcYyYruuUm
-mnRrYgBcYyRruuUm
-mnRrGgBcYyRruuUm
-mnRrGgBcYyRruuUm
-mnnnnnnnnnnnnnnm
-mUUUUUUUUUUUUUUm
-mnBcuuBcuuBcuuUm
-mnBcBcBcBcBcuuUm
-mnYcBcYcBcYcuuUm
-mnBcYcBcYcBcuuUm
-mnBcBcBcBcBcWWUm
-mnBcBcBcBcBc44Um
-mnnnnnnnnnnnnnnm
-mUUUUUUUUUUUUUUm
-mnGguuuuuucBuuUm
-mnGgRruuuBcBYyUm
-mnYgRruuuBcYYyUm
-mnGgYrWW5YcBYyUm
-mnGgRrRRrBcBYyUm
-mnGgRrrrrBcBYyUm
-mnnnnnnnnnnnnnnm
-mUUUUUUUUUUUUUUm
-mUUUUUUUUUUUUUUm
-mUUUUUUUUUUUUUUm
-
 sprite crockery_stand
 size 16 32
 frame base
@@ -3442,22 +3406,58 @@ mnnUUUUUn4WW4nnm
 mnnnnnnnnn44unnm
 mnnnnnnnnUUUUnnm
 mnnnnnnnnnnnnnnm
-mSSSSSSSSSSSUUUm
-mUUUUUUUUUUUuuum
-mUuuuuuuuuuUuuum
-mUu444u444uUuuum
-mU4WW54WW54Uuuum
-mU4WW54WW54Uuuum
-mU455545554Uuuum
-mUu444u444uUuuum
-mUnnnnnnnnnUuuum
-mUUUUUUUUUUUuuum
-mUuuuuuuuuuUuuum
-mUuuuuuuuuuUuuum
-mUuqquuuuuuUuuum
-mUqQqquWWuuUuuum
-mUqqqNu45yuUuuum
-mUuNNuu43yuUuuum
-mUnnnnnnnnnUuuum
-mUUUUUUUUUUUuuum
+mSSSSSSSSSSSSnnm
+mnnnnnnnnnnnnUUm
+mnuuuuuuuuuunUUm
+mnu444uu444unUUm
+mn4WW544WW54nUUm
+mn4WW544WW54nUUm
+mn4555445554nUUm
+mnu444uu444unUUm
+mnnnnnnnnnnnnUUm
+mnnnnnnnnnnnnUUm
+mnuuuuuuuuuunUUm
+mnuuuuuuuuuunUUm
+mnuqquuuuuuunUUm
+mnqQqquWWuuunUUm
+mnqqqNu45yuunUUm
+mnuNNuu43yuunUUm
+mnnnnnnnnnnnnUUm
+mUUUUUUUUUUUUUUm
 .mmmmmmmmmmmmmm.
+
+sprite shelf_notebooks
+size 16 32
+frame base
+................
+................
+................
+.mmmmmmmmmmmmm..
+mnnnnnnnnnnnnnm.
+mnnnnnnnnnnnnnmx
+mnnUUUUUUnnnnnmx
+mnnnnnnnnnnnnnmx
+mSSSSSSSSSSSnnmx
+mnnnnnnnnnnnUUmx
+mnuuuuuuuuunUUmx
+mncBcBcBcBunUUmx
+mnYYYYYYYYunUUmx
+mncBcBcBcBunUUm2
+mncBcBcBcBunUUm2
+mncBcBcBcBunUUm2
+mnnnnnnnnnnnUUm.
+mnnnnnnnnnnnUUm.
+mnuuuuuuuuunUUm.
+mncBcBcBuuunUUm.
+mnYYYYYYuuunUUm.
+mncBcBcBuuunUUm.
+mncBcBcBWW4nUUm.
+mncBcBcBccBnUUm.
+mnnnnnnnnnnnUUm.
+mUUUUUUUUUUUUUm.
+.mmmmmmmmmmmmm..
+................
+................
+................
+................
+................
