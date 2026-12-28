@@ -158,10 +158,14 @@ fn the_box_shows_a_quests_message_in_its_colour() {
             for _ in 0..120 {
                 app.tick();
             }
-            let c = code2quest::render::png::screenshot(&demo::render(app, 227, 64));
+            // On a screen this size the box is a picture of its own, over the cells.
+            app.surface.take_layers();
+            demo::render(app, 227, 64);
             app.stack.pop();
             let ink = quest_color(main);
-            c.pixels.iter().filter(|p| **p == ink).count()
+            let layers = app.surface.take_layers();
+            let pixels = layers.iter().flat_map(|l| &l.canvas.pixels);
+            pixels.filter(|p| **p == ink).count()
         };
         let plain = draw(&mut app, Note::Line("A quest of some kind".into()));
         let quest = draw(&mut app, Note::Quest("A quest of some kind".into(), main));
