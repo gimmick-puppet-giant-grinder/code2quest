@@ -85,7 +85,7 @@ pub fn draw(app: &App, buf: &mut Buffer, what: &Received) {
     let rect = ui::centered(area, (cols * k + 4) as u16, (rows + 2) as u16);
     app.hits
         .borrow_mut()
-        .push((area, crate::input::Act::Confirm));
+        .push((area, super::Click::Key(crate::input::Act::Confirm)));
     let inner = app.ctx.theme.frame(buf, rect, "");
     if inner.is_empty() {
         return;
