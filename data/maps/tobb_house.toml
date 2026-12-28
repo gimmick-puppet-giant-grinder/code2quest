@@ -33,9 +33,20 @@ grid = '''
 "d" = "dresser_low"
 "h" = "chair_side_r"
 "k" = "bookshelf"
-"o" = "window_inn"
+"o" = "window_lake_pots"
 "r" = "net_rack"
 "w" = "wall_painting"
+
+# The windows at night.
+[[patches]]
+at = [2, 1]
+tile = "window_lake_pots_night"
+when = ["time:night"]
+
+[[patches]]
+at = [8, 1]
+tile = "window_lake_pots_night"
+when = ["time:night"]
 
 [[signs]]
 at = [4, 1]

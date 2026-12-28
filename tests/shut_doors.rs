@@ -272,7 +272,7 @@ fn the_doors_with_no_way_in_are_shut_and_look_the_same() {
         }
     }
     assert_eq!(
-        open, 18,
+        open, 21,
         "doors with a warp or a trigger on them, laid open"
     );
     // A door with a trigger on it plays its scene when stepped on: it stays open too, like
@@ -441,8 +441,8 @@ fn a_sign_on_a_shut_door_is_read_from_the_cell_in_front() {
 }
 
 /// Someone of our own in Reedholm with its houses shut: by day on the grass by
-/// Tobb, at dusk home to the doorstep of the long house (14,33), at night to the tiled
-/// cottage's (31,33).
+/// Tobb, at dusk home to the doorstep of the long house (14,33), at night to the slate
+/// cottage's (14,12): the tiled one's (31,33) is where Old Aldous and the children go in.
 const HOMER: &str = r#"
 [[npc]]
 id = "test_homer"
@@ -454,7 +454,7 @@ occupation = "Boatman"
 personality = { sociability = 0.5, honesty = 0.5, caution = 0.5 }
 schedule = [
   { time = "dusk", map = "reedholm", at = [14, 34], activity = "home from the lake" },
-  { time = "night", map = "reedholm", at = [31, 34], activity = "at the neighbours'" },
+  { time = "night", map = "reedholm", at = [14, 13], activity = "at the neighbours'" },
 ]
 talk = [{ node = "first" }]
 
@@ -480,7 +480,7 @@ fn in_reedholm_people_still_get_home_in_the_evening() {
     let mut g = game(&c, 12);
     let mut f = Field::enter("reedholm", &g, &c);
     let mut rng = Rng::new(7);
-    for (hour, home) in [(18, (14, 34)), (21, (31, 34)), (30, (36, 27))] {
+    for (hour, home) in [(18, (14, 34)), (21, (14, 13)), (30, (36, 27))] {
         let was = g.clone();
         g.time = GameTime(hour * 60);
         f.change_phase(&was, &g, &c);

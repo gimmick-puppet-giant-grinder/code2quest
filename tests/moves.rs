@@ -566,6 +566,13 @@ fn bounces(effects: bool, again: bool) -> (usize, Vec<String>) {
     app.ctx.settings.effects = effects;
     let real = app.session.as_ref().unwrap().g.clone();
     let c = app.ctx.content.clone();
+    // The scenes that wait for the party on the other side have played: the key is on trial.
+    let mut real = real;
+    for (map, m) in &c.maps {
+        for t in m.def.triggers.iter().filter(|t| t.on_arrive) {
+            real.flags.insert(format!("trigger:{map}:{}", t.id));
+        }
+    }
     let (mut tried, mut out, mut untried) = (0, Vec::new(), Vec::new());
     for (map, m) in &c.maps {
         // The state of the game each way out is open in, and every cell and side it is taken

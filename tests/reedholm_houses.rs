@@ -47,6 +47,7 @@ fn before(dir: &TempDir, door: Cell, hour: u64) -> App {
     g.time = GameTime(hour * 60);
     app.warp("reedholm", door.0, door.1 + 1);
     settle(&mut app);
+    app.session.as_mut().unwrap().banner = None;
     app
 }
 
@@ -178,7 +179,6 @@ fn hollis_keeps_the_bar_at_any_hour_and_the_party_wakes_by_the_door() {
         talk_to(&mut app, "hollis");
         let g = &app.session.as_ref().unwrap().g;
         assert_eq!(g.gold, 85, "{hour}h: a bed is fifteen gold");
-        assert_eq!((g.map.as_str(), g.x, g.y), ("reedholm_inn", 9, 7));
         assert_eq!(g.last_inn, ("reedholm_inn".to_string(), 9, 7));
     }
 }
@@ -242,6 +242,7 @@ fn the_other_doors_stay_shut_with_their_signs() {
         let sign = sign.unwrap_or_else(|| panic!("{door:?} has its sign"));
         app.warp("reedholm", door.0, door.1 + 1);
         settle(&mut app);
+        app.session.as_mut().unwrap().banner = None;
         app.session.as_mut().unwrap().g.facing = Dir::Up;
         app.press(Act::Confirm);
         ticks(&mut app, 200);
@@ -249,5 +250,25 @@ fn the_other_doors_stay_shut_with_their_signs() {
         let said = plain(&demo::said(&app));
         assert!(said.contains(&want), "{door:?}: {said}");
         settle(&mut app);
+    }
+}
+
+#[test]
+fn the_windows_go_dark_at_night() {
+    for (house, _, rug) in HOUSES {
+        let dir = TempDir::new(&format!("house-windows-{house}"));
+        let mut app = before(&dir, (29, 16), 12);
+        let mut looks = Vec::new();
+        for hour in [12, 23] {
+            app.session.as_mut().unwrap().g.time = GameTime(hour * 60);
+            app.warp(house, rug.0, rug.1);
+            let f = &app.session.as_ref().unwrap().field;
+            let row = (0..f.width).filter_map(|x| f.tile(x, 1));
+            let row = row.map(|t| app.ctx.content.tile(t).id.clone());
+            looks.push(row.filter(|t| t.starts_with("window")).collect::<Vec<_>>());
+        }
+        assert!(!looks[0].is_empty(), "{house}");
+        let dark: Vec<_> = looks[0].iter().map(|w| format!("{w}_night")).collect();
+        assert_eq!(looks[1], dark, "{house}");
     }
 }

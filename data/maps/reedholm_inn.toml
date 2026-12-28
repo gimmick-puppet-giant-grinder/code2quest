@@ -24,7 +24,7 @@ grid = '''
 '''
 
 [legend]
-"#" = "wall_wood"
+"#" = "wall_blocks"
 ")" = "counter_r"
 "." = "floor_wood"
 "0" = "barrel"
@@ -49,10 +49,26 @@ grid = '''
 "e" = "stove"
 "g" = "chair_side_l"
 "h" = "chair_side_r"
-"o" = "window_inn"
+"o" = "window_lake"
 "p" = "shelf_pantry_full"
 "w" = "wall_painting"
 "~" = "counter"
+
+# The windows at night.
+[[patches]]
+at = [4, 1]
+tile = "window_lake_night"
+when = ["time:night"]
+
+[[patches]]
+at = [9, 1]
+tile = "window_lake_night"
+when = ["time:night"]
+
+[[patches]]
+at = [13, 1]
+tile = "window_lake_night"
+when = ["time:night"]
 
 [[npcs]]
 npc = "hollis"
