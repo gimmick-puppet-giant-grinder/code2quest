@@ -498,7 +498,7 @@ Ground tiles are textures. Where two kinds of ground meet, the engine draws an o
 | `pond` | f0 f1 f2 | still water, lighter and greener than the sea, with a muddy bank; lilies and reeds as decals |
 | `swamp` | f0 f1 f2 | murky green-brown water |
 
-**Decals** (`decals.sprite`, transparent, at most 8x8): small details the engine scatters on ground, never across a border. `tuft_a tuft_b tuft_c`, `flowers_white flowers_yellow flowers_violet flowers_red`, `clover`, `pebbles_a pebbles_b`, `crack_a crack_b`, `moss`, `leaf`, `mushroom`, `shell`, `puddle`, `lily`, `reeds`. One frame `base` each.
+**Decals** (`decals.sprite`, transparent, at most 8x8, the puddles 16x16): small details the engine scatters on ground, never across a border. `tuft_a tuft_b tuft_c`, `flowers_white flowers_yellow flowers_violet flowers_red`, `clover`, `pebbles_a pebbles_b`, `crack_a crack_b`, `moss`, `leaf`, `mushroom`, `shell`, `puddle puddle_b puddle_c` (rain in a hollow of a path: wet earth darker round it, the sky in the water, dulled, so by night it gives no light), `lily`, `reeds`. One frame `base` each.
 
 ### Floors
 

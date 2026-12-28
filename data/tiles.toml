@@ -57,7 +57,9 @@ layer = "ground"
 priority = 3
 blend = true
 edge = "z"
-decals = [["pebbles_a", 0.25], ["pebbles_b", 0.15], ["leaf", 0.06], ["puddle", 0.04]]
+# A rain puddle on one cell in twenty-five, of three shapes. The shares keep any two well apart on
+# the maps of today: side by side they look like a pair of eyes.
+decals = [["pebbles_a", 0.25], ["pebbles_b", 0.15], ["leaf", 0.06], ["puddle", 0.009], ["puddle_b", 0.013], ["puddle_c", 0.018]]
 
 [[tile]]
 id = "sand"
