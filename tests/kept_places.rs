@@ -736,6 +736,13 @@ fn states(c: &Content, map: &str, stood: &[Stood], game: &GameState) -> Vec<Game
                         g.add_item(i, 1);
                     }
                 }
+                ("quest", q) if q.ends_with("=active") => {
+                    let q = q.trim_end_matches("=active");
+                    g.quests.remove(q);
+                    if on {
+                        g.start_quest(q, c);
+                    }
+                }
                 ("party", m) => {
                     assert!(g.member(m).is_some(), "the game has {m} along");
                     if !on {

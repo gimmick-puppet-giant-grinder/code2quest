@@ -314,8 +314,8 @@ fn a_speech_shared_by_two_keeps_its_variations_together() {
                 break;
             };
             said.push(t.page());
-            let asks = tobb.nodes["levers"].say.iter().flatten();
-            if asks.clone().any(|l| *l == t.page()) {
+            // The answers come after the words of the question.
+            if t.answers() > 0 {
                 for _ in 0..3 {
                     app.press(Act::Down);
                 }

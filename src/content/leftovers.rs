@@ -122,7 +122,7 @@ impl Content {
                 );
                 scenes
                     .extend((d.triggers.iter().filter(|t| can(&t.when))).map(|t| t.scene.clone()));
-                let mut ways: Vec<_> = d.warps.iter().collect();
+                let mut ways: Vec<_> = d.warps.iter().chain(&d.exit).collect();
                 if let Some(g) = &d.generator {
                     ways.extend([&g.up, &g.down]);
                     for i in g.loot.iter().chain(&g.secret) {

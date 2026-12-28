@@ -116,11 +116,16 @@ pub fn first_step(app: &App, goals: &[(i32, i32)]) -> Option<Dir> {
     first_step_around(app, goals, &[])
 }
 
-/// The same, on a path that keeps off the tiles in `avoid`.
+/// The same, on a path that keeps off the tiles in `avoid`. It never goes across a warp that
+/// is open, which would take the party away: one can only be where the path ends.
 pub fn first_step_around(app: &App, goals: &[(i32, i32)], avoid: &[(i32, i32)]) -> Option<Dir> {
     let s = app.session.as_ref().unwrap();
     let content = &app.ctx.content;
     let start = (s.g.x, s.g.y);
+    let away: Vec<(i32, i32)> = (content.map(&s.g.map).def.warps.iter())
+        .filter(|w| s.g.check_all(&w.when, content))
+        .map(|w| w.at)
+        .collect();
     let mut came: HashMap<(i32, i32), (i32, i32)> = HashMap::new();
     let mut q = VecDeque::from([start]);
     came.insert(start, start);
@@ -133,6 +138,9 @@ pub fn first_step_around(app: &App, goals: &[(i32, i32)], avoid: &[(i32, i32)]) 
             return [Dir::Up, Dir::Down, Dir::Left, Dir::Right]
                 .into_iter()
                 .find(|d| (start.0 + d.delta().0, start.1 + d.delta().1) == cur);
+        }
+        if p != start && away.contains(&p) {
+            continue;
         }
         for d in [Dir::Up, Dir::Down, Dir::Left, Dir::Right] {
             let n = (p.0 + d.delta().0, p.1 + d.delta().1);

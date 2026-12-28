@@ -157,6 +157,14 @@ encounters = "zz_time"
 area = [[0, 0, 255, 191]]
 "#;
 
+/// The Vale's file without the zones of its own, everything else in it kept.
+fn without_zones(vale: &str) -> String {
+    vale.split("\n[[")
+        .filter(|block| !block.starts_with("zones]]"))
+        .collect::<Vec<_>>()
+        .join("\n[[")
+}
+
 /// The real game with the test enemies, sprites and table laid over it.
 fn assets(enemies: &str, table: &str) -> Assets {
     let mut files: Vec<(String, String)> = Assets::embedded()
@@ -164,10 +172,8 @@ fn assets(enemies: &str, table: &str) -> Assets {
         .map(|(p, t)| {
             let t = match p {
                 "data/encounters.toml" => format!("{t}{table}"),
-                // The Vale's own zones come last in its file: cut them off for the test one.
-                "data/maps/vale.toml" => {
-                    format!("{}{ZONE}", t.split("\n[[zones]]").next().unwrap())
-                }
+                // The test zone in place of the Vale's own.
+                "data/maps/vale.toml" => format!("{}{ZONE}", without_zones(t)),
                 _ => t.to_string(),
             };
             (p.to_string(), t)

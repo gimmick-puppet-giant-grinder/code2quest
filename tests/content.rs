@@ -3065,8 +3065,13 @@ fn talk_after(setup: impl FnOnce(&mut GameState, &Content), npc: &str) -> (Strin
     (said, app.session.expect("a game").g)
 }
 
+/// Whether it holds in the game `talk_after` leaves, with whoever is parked back as there.
 fn holds(g: &GameState, cond: &str) -> bool {
-    g.check_all(&[cond.to_string()], &content())
+    let mut c = content();
+    for n in c.npcs.values_mut() {
+        n.parked = false;
+    }
+    g.check_all(&[cond.to_string()], &c)
 }
 
 #[test]

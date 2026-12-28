@@ -69,7 +69,18 @@ fn meet(app: &mut App) -> Vec<String> {
     settle(app);
     assert_eq!(pack(app), HOME.map(Some), "they are there to be seen");
     let cells = triggers_for(app, "mill_wolves");
-    assert!(walk_to(app, &cells), "no way to the mill");
+    // Up to a cell beside them, and then one step: walking on would read the scene through.
+    let sides = [Dir::Up, Dir::Down, Dir::Left, Dir::Right];
+    let near: Vec<(i32, i32)> = cells
+        .iter()
+        .flat_map(|c| sides.map(|d| (c.0 - d.delta().0, c.1 - d.delta().1)))
+        .filter(|p| !cells.contains(p))
+        .collect();
+    assert!(walk_around(app, &near, &cells), "no way to the mill");
+    let at = pos(app);
+    let on = |d: &Dir| cells.contains(&(at.0 + d.delta().0, at.1 + d.delta().1));
+    let d = sides.into_iter().find(on).expect("beside the scene");
+    app.press(act_for(d));
     read_until(app, "battle")
 }
 
@@ -174,10 +185,10 @@ fn nobody_gets_to_the_wolves_without_the_scene() {
             );
         }
     }
-    // With the scene's cells shut too, Thornwick, the bridge and the road east are still
-    // one piece.
+    // With the scene's cells shut too, Thornwick and the road east, as far as the high
+    // water, are still one piece.
     let shut: Vec<(i32, i32)> = cells.iter().copied().chain(HOME).collect();
-    for goal in [(66, 77), (181, 97)] {
+    for goal in [(66, 77), (175, 96)] {
         assert!(
             first_step_around(&app, &[goal], &shut).is_some() || pos(&app) == goal,
             "no way to {goal:?}"

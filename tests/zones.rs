@@ -23,6 +23,14 @@ groups = [
 ]
 "#;
 
+/// The Vale's file without the zones of its own, everything else in it kept.
+fn without_zones(vale: &str) -> String {
+    vale.split("\n[[")
+        .filter(|block| !block.starts_with("zones]]"))
+        .collect::<Vec<_>>()
+        .join("\n[[")
+}
+
 fn files(extra: &[(&str, String)]) -> Assets {
     let files = Assets::embedded()
         .under("", "")
@@ -32,11 +40,11 @@ fn files(extra: &[(&str, String)]) -> Assets {
                 .filter(|(e, _)| *e == p)
                 .map(|(_, x)| x.as_str())
                 .collect::<String>();
-            // A test that lays its own zones over the Vale sees only those: the Vale's own
-            // come last in its file and are cut off.
+            // A test that lays its own zones over the Vale sees only those, not
+            // the Vale's own.
             let t = match more.is_empty() || !p.ends_with("maps/vale.toml") {
-                true => t,
-                false => t.split("\n[[zones]]").next().unwrap(),
+                true => t.to_string(),
+                false => without_zones(t),
             };
             (p.to_string(), format!("{t}{more}"))
         })
