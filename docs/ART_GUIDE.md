@@ -308,6 +308,10 @@ On the tents and the fire, lemon, gold and flame (`L Y O`) are kept for flame an
 
 `characters/nomads.sprite`: `saffa` (a terracotta kerchief over grey hair, an ochre shawl over a plum dress, a crook) and `ilvo` (a mustard bandana, a teal shirt under a leather apron, sooty hands, a copper pot at his hip), made like the people of `people.py` with its bodies and heads, 20x22, with the same frames. `firefly` is 6x6, `f0`..`f3`: a dark brown body, a pale wing a pixel wide on each side, a yellow-green tail light that pulses (light, lighter, light, half out). It has no glow of its own: the engine adds the light and the drift.
 
+### The wolves of the mill (`wolves.sprite`)
+
+`characters/wolves.sprite`, from `tools/art/wolves.py`: the wolves of the old mill as the map shows them, inked in line ink (`m`) and standing on the bottom of their cell like people, with the eight walking frames `down_0` to `right_1`. `howlgrima_map` is 32x24, the battle's `howlgrima` seen small: three thorns on the crown and more on the shoulders, moss on the flanks, ember eyes, a tear. It has one frame more, `fallen`, on her side with her eyes shut. `wolfetto_map` is 16x16, one drawing for both pups: a single bud on the head, no moss.
+
 ### Reedholm (`reedholm.sprite`)
 
 The lake town's pieces come from `tools/art/reedholm.py`. Its walkways and quays use the boards of `dock` and `dock_h`, its keep the stone of the town's walls, and its rooms the furniture rules of "Rooms in depth".
