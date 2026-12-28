@@ -734,6 +734,7 @@ fn interact(app: &mut App) {
     if kind(fx, fy).is_some_and(|t| t.is_seat())
         && let Some(table) = kind(bx, by).filter(|t| t.is_table())
     {
+        let map = content.map(&s.field.map_id);
         if let Some(sign) = map.def.signs.iter().find(|x| x.at == (bx, by)).cloned() {
             read_sign(app, &sign);
         } else if let Some(lines) = content.examine.get(&table.id) {
