@@ -148,7 +148,7 @@ groups = [
 [[table]]
 id = "vale_ruins"
 steps = 11
-backdrop = "bs_ruins"
+backdrop = "bs_ruins_open"
 groups = [
   { enemies = ["mossback", "inkling"], weight = 3 },
   { enemies = ["rust_sentinel", "inkling"], weight = 2 },
