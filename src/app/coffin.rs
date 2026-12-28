@@ -19,11 +19,15 @@ pub const RIBBON: char = 'R';
 /// The colour of a coffin's ribbon: a companion's own, or the hero's tunic.
 pub fn ribbon(id: &str, recolor: &[(char, char)]) -> char {
     match id {
-        "mira" => 'g',
-        "ilka" => 'P',
+        "mira" => 'o',
+        "oswin" => 'Y',
+        "ilka" => 'H',
+        "maelis" => 'W',
+        "corvin" => 'B',
+        // The light shade of the tunic, the one that stands out on the wood.
         _ => {
-            let tunic = recolor.iter().find(|(from, _)| *from == 'B');
-            tunic.map_or('B', |(_, to)| *to)
+            let tunic = recolor.iter().find(|(from, _)| *from == 'c');
+            tunic.map_or('c', |(_, to)| *to)
         }
     }
 }

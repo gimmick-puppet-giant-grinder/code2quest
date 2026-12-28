@@ -454,3 +454,13 @@ fn after_the_keeper_whoever_fell_is_back_for_the_end() {
         }
     }
 }
+
+#[test]
+fn each_ribbon_has_the_colour_of_who_is_inside() {
+    use code2quest::app::coffin::ribbon;
+    let own = ["oswin", "ilka", "maelis", "corvin", "mira"].map(|id| ribbon(id, &[]));
+    assert_eq!(own, ['Y', 'H', 'W', 'B', 'o']);
+    // The hero's is the light shade of the tunic they chose.
+    let teal = [('u', 'm'), ('b', 't'), ('B', 'T'), ('c', 'C')];
+    assert_eq!(ribbon("hero", &teal), 'C');
+}
