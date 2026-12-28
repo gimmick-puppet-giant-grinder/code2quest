@@ -184,7 +184,8 @@ Rivers: `river` is fresh running water in the sea's own blue with a touch of gre
   - At the two ends of a table go `chair_side_r` on its left and `chair_side_l` on its right, each facing the table.
   - Behind the table, on the row above it, go the chairs facing down (`chair`). Never put a chair facing down beside a table.
   - `inn_table_l` and `inn_table_r` make one table with a deep top.
-  - At the counter, `bar_stool` (16x24) stands on the row in front of it, its seat just under the counter's edge. Leave a tile between two stools.
+  - At the counter, `bar_stool` stands on the row in front of it, its seat just under the counter's edge. Leave a tile between two stools.
+  - A small stool stands by its table: `stool` on the row above it, at the bottom of its cell, `stool_up` on the row below, at the top. They and `bar_stool` cover less than half of the cell and are walked over.
 - **Shadows.** Furniture sets `wall_shadow = true` in `data/tiles.toml`: its own shape falls on the floor, down and to the right. It never falls on other furniture.
 - **The layout.**
   - Lay a room out in zones that touch, such as the counter with its shelves, the hearth with its rug, armchair and woodpile, the tables, and the store with its kegs, chests and sacks.
@@ -541,7 +542,7 @@ The broadleaf trees and the firs come from `tree()` and `pine()` in `tools/art/o
 | interior: `blanket_chest`, `blanket_chest_open` | 16x16 | a painted chest; open, the lid up over a folded blanket |
 | interior: `bar_taps` | 16x16 | a counter piece with two brass taps; `counter = true` |
 | interior: `keg_rack`, `wash_basin`, `cubbies`, `weapon_rack`, `grindstone`, `lute_stand` | 16x24 | |
-| interior: `stool`, `bath_bench`, `quench_tub` | 16x16 | |
+| interior: `stool`, `stool_up`, `bar_stool`, `bath_bench`, `quench_tub` | 16x16 | |
 | interior: `forge_hearth` | 16x48 | frames `f0 f1 f2` (`[anim.forge_hearth]`), glows; the hood rises through the two rows of the back wall above it to the ceiling, so put it against the back wall |
 | interior: `bellows` | 24x16 | wider than a tile: leave a free tile on either side |
 

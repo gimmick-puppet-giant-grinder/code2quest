@@ -197,19 +197,11 @@ def keg_rack():
     return ink(g)
 
 
-def stool():
-    g = grid(16, 16)
-    for y in range(4, 9):                                             # the round seat
-        for x in range(2, 14):
-            dx, dy = (x - 7.5) / 6, (y - 6) / 2.6
-            if dx * dx + dy * dy <= 1:
-                put(g, x, y, 'n' if y < 7 else 'U')
-    rect(g, 3, 9, 12, 9, 'u')
-    rect(g, 4, 10, 11, 10, 'U')
-    for x, c in ((3, 'n'), (7, 'U'), (11, 'U')):                      # three legs, two pixels thick
-        rect(g, x, 10, x, 14, c); rect(g, x + 1, 10, x + 1, 14, 'u')
-    rect(g, 4, 12, 11, 12, 'u')                                       # the rail between them
-    return ink(g)
+def stool(up=False):
+    """A small stool to walk over (tools/art/topdown.py): on the row above its table it stands at the
+    bottom of the cell, and `up`, on the row below, at the top, so that it is always by the table."""
+    g = topdown.grid('stool')
+    return g[5:] + grid(16, 5) if up else g
 
 
 # ---- the Warmwell ---------------------------------------------------------------------------
@@ -824,7 +816,7 @@ def chair_side(facing):
 
 
 def bar_stool():
-    """16x24: a bar stool, its round seat seen from above on three legs (tools/art/topdown.py)."""
+    """A small bar stool to walk over, at the top of its cell, by the counter (tools/art/topdown.py)."""
     return topdown.grid('bar_stool')
 
 
@@ -1220,6 +1212,7 @@ def sprites():
         (OUT, sprite_text('bar_taps', 16, 24, one(bar_taps()))),
         (OUT, sprite_text('keg_rack', 16, 24, one(keg_rack()))),
         (OUT, sprite_text('stool', 16, 16, one(stool()))),
+        (OUT, sprite_text('stool_up', 16, 16, one(stool(up=True)))),
         (OUT, sprite_text('bath_bench', 16, 16, one(bath_bench()))),
         (OUT, sprite_text('bath_bench_side_l_top', 16, 16, one(bath_bench_side('l', 'top')))),
         (OUT, sprite_text('bath_bench_side_l_bottom', 16, 16, one(bath_bench_side('l', 'bottom')))),
@@ -1258,7 +1251,7 @@ def sprites():
         (OUT, sprite_text('wall_inn_corner_r', 16, 16, wall_corner('r'))),
         (OUT, sprite_text('chair_side_l', 16, 16, one(chair_side('l')))),
         (OUT, sprite_text('chair_side_r', 16, 16, one(chair_side('r')))),
-        (OUT, sprite_text('bar_stool', 16, 24, one(bar_stool()))),
+        (OUT, sprite_text('bar_stool', 16, 16, one(bar_stool()))),
         (OUT, sprite_text('stool_low', 16, 16, one(stool_low()))),
         (OUT, sprite_text('inn_table_l', 16, 16, one(inn_table('l')))),
         (OUT, sprite_text('inn_table_r', 16, 16, one(inn_table('r')))),

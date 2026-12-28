@@ -4431,11 +4431,22 @@ layer = "object"
 [[tile]]
 id = "stool"
 sprite = "stool"
-walk = false
+walk = true
 encounter = 0.0
 glyph = "h"
 color = "tan"
 layer = "object"
+wall_shadow = true
+
+[[tile]]
+id = "stool_up"
+sprite = "stool_up"
+walk = true
+encounter = 0.0
+glyph = "h"
+color = "tan"
+layer = "object"
+wall_shadow = true
 
 [[tile]]
 id = "bath_bench"
@@ -4951,7 +4962,7 @@ wall_shadow = true
 [[tile]]
 id = "bar_stool"
 sprite = "bar_stool"
-walk = false
+walk = true
 encounter = 0.0
 glyph = "h"
 color = "tan"
