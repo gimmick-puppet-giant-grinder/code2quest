@@ -108,6 +108,8 @@ pub enum Action {
     EndChapter(u32),
     /// `wake:6`: the night passes; it is the next day at this hour.
     Wake(u32),
+    /// `hour:15`: time passes until this hour of the same day; past it, nothing happens.
+    Hour(u32),
     /// `wait:dusk`: time passes until the next start of that part of the day (dawn, day,
     /// dusk or night).
     Wait(String),
@@ -379,6 +381,10 @@ pub fn parse_action(text: &str) -> Result<Action, String> {
                 ));
             }
         },
+        "hour" => match parts.get(1).map(|h| h.parse::<u32>()) {
+            Some(Ok(h)) if h < 24 && parts.len() == 2 => Action::Hour(h),
+            _ => return Err(format!("{text:?} needs an hour from 0 to 23, as in hour:15")),
+        },
         "wake" => match parts.get(1).map(|h| h.parse::<u32>()) {
             Some(Ok(h)) if h < 24 => Action::Wake(h),
             _ => return Err(format!("{text:?} needs an hour from 0 to 23, as in wake:6")),
@@ -500,6 +506,10 @@ mod tests {
                 parse_action(bad).unwrap_err().contains("create:name"),
                 "{bad}"
             );
+        }
+        assert_eq!(parse_action("hour:15").unwrap(), Action::Hour(15));
+        for bad in ["hour", "hour:24", "hour:dusk", "hour:15:30"] {
+            assert!(parse_action(bad).unwrap_err().contains("hour:15"), "{bad}");
         }
         for bad in ["wake", "wake:24", "wake:dawn"] {
             assert!(parse_action(bad).unwrap_err().contains("wake:6"), "{bad}");

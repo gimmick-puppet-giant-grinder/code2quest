@@ -817,6 +817,7 @@ impl GameState {
                 }
             }
             Action::Wake(h) => self.time.wake(u64::from(*h)),
+            Action::Hour(h) => self.time.pass_to_hour(u64::from(*h)),
             Action::Wait(p) => {
                 if let Some(p) = crate::game::DayPhase::from_label(p) {
                     self.time.wait_for(p);

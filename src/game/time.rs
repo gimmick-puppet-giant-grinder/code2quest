@@ -122,6 +122,12 @@ impl GameTime {
         };
         self.0 += wait;
     }
+    /// Let time pass until this hour of the same day, if it is still to come.
+    pub fn pass_to_hour(&mut self, hour: u64) {
+        if hour * 60 > self.0 % MINUTES_PER_DAY {
+            self.advance_to_hour(hour);
+        }
+    }
     /// Let time pass until `phase` next begins: today if it is still to come, else tomorrow.
     pub fn wait_for(&mut self, phase: DayPhase) {
         self.advance_to_hour(phase.start_hour());
@@ -194,5 +200,15 @@ mod tests {
         let mut t = GameTime(6 * 60);
         t.advance_to_hour(7);
         assert_eq!((t.day(), t.hour()), (1, 7));
+    }
+
+    #[test]
+    fn an_hour_of_the_same_day_never_goes_to_the_next() {
+        let mut t = GameTime(10 * 60);
+        t.pass_to_hour(15);
+        assert_eq!((t.day(), t.clock().as_str()), (1, "15:00"));
+        let mut t = GameTime(18 * 60 + 5);
+        t.pass_to_hour(15);
+        assert_eq!((t.day(), t.clock().as_str()), (1, "18:05"));
     }
 }

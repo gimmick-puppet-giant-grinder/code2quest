@@ -1327,9 +1327,10 @@ choices = [
 ]
 go = "primo_incontro_tardi"
 
+# The morning has gone by: the clock, still while the story runs, moves on to the afternoon.
 [npc.nodes.offer_yes]
 say = [["You'll find them to the north, near the old mill. Be careful."]]
-do = ["quest:start:mill_wolves"]
+do = ["quest:start:mill_wolves", "hour:15"]
 
 [npc.nodes.offer_think]
 say = [["Take all the time you need. I'm not going anywhere."]]

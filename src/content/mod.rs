@@ -2369,6 +2369,7 @@ impl Content {
                         | A::Chapel(_)
                         | A::Wake(_)
                         | A::Wait(_)
+                        | A::Hour(_)
                         | A::Create(_)
                         | A::EndChapter(_)
                 ) {
