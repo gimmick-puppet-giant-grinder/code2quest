@@ -290,6 +290,18 @@ impl Create {
         }
     }
 
+    /// What the confirm key does here, and a click on it at the foot of the screen.
+    fn confirm(&mut self, app: &mut App) -> Flow {
+        if let Some(yes) = self.leaving {
+            return self.leave(app, yes);
+        }
+        if self.step == Step::Confirm && self.cursor == 1 {
+            self.go(Step::Points);
+            return Flow::Stay;
+        }
+        self.next(app)
+    }
+
     fn change_part(&mut self, app: &App, k: usize, d: i32) {
         if let Some((part, i)) = self.parts.get_mut(k) {
             let n = Self::options(app, part).len().max(1) as i32;
@@ -308,7 +320,7 @@ impl Create {
         if let Some(yes) = self.leaving {
             match act {
                 Some(Act::Up | Act::Down | Act::Left | Act::Right) => self.leaving = Some(!yes),
-                Some(Act::Confirm) => return self.leave(app, yes),
+                Some(Act::Confirm) => return self.confirm(app),
                 Some(Act::Cancel) => self.leaving = None,
                 _ => {}
             }
@@ -330,7 +342,7 @@ impl Create {
                     self.name.pop();
                     self.typed = true;
                 }
-                KeyCode::Enter => return self.next(app),
+                KeyCode::Enter => return self.confirm(app),
                 KeyCode::Esc => self.back(),
                 _ => {}
             }
@@ -345,13 +357,7 @@ impl Create {
                 self.back();
                 return Flow::Stay;
             }
-            Some(Act::Confirm) => {
-                if self.step == Step::Confirm && self.cursor == 1 {
-                    self.go(Step::Points);
-                    return Flow::Stay;
-                }
-                return self.next(app);
-            }
+            Some(Act::Confirm) => return self.confirm(app),
             _ => return Flow::Stay,
         };
         let sideways = matches!(act, Some(Act::Left | Act::Right));
@@ -372,13 +378,15 @@ impl Create {
 
     /// A click on one of the choices drawn (see `Page::pick`).
     pub fn pick(&mut self, app: &mut App, what: usize) -> Flow {
+        if what == NEXT {
+            return self.confirm(app);
+        }
         if self.leaving.is_some() {
             return self.leave(app, what == 0);
         }
         // Two sides to a row: less and more.
         let (row, d) = (what / 2, if what.is_multiple_of(2) { -1 } else { 1 });
         match (self.step, what) {
-            (_, NEXT) => return self.next(app),
             (_, BACK) => self.back(),
             (Step::Look, _) if row < self.parts.len() => {
                 self.cursor = row;
