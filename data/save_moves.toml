@@ -107,6 +107,13 @@ map = "vale"
 from = [170, 93, 170, 93]
 to = [170, 94]
 
+# Layout 9: a sign stands where the road leaves the east bridge for Reedholm. The nearest grass
+# joined to the road that the flood never covers is a little to the north.
+[[move]]
+map = "vale"
+from = [188, 96, 188, 96]
+to = [187, 92]
+
 # Layout 9: the wolves of the old mill stand by it until they are beaten.
 [[move]]
 map = "vale"

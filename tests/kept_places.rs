@@ -885,13 +885,15 @@ fn only_who_saved_before_the_shell_moves_off_its_cell() {
     }
 }
 
-/// Without their rows, the cells taken since are told, each with who or what is there now.
+/// Without their rows, the cells taken since are told, each with who or what is there now. The
+/// shell of the island is not one of them: it is walked over, like all that glints.
 #[test]
 fn a_cell_taken_since_without_a_move_is_told() {
     let rows = [
         ("brannock_house", "[9, 4, 9, 4]"),
         ("rook_house", "[6, 4, 6, 4]"),
         ("saltmere", "[34, 21, 34, 21]"),
+        ("boathouse", "[1, 4, 1, 4]"),
     ];
     let (c, _) = load(|p, t| {
         let mut t = t.to_string();
@@ -915,7 +917,7 @@ fn a_cell_taken_since_without_a_move_is_told() {
     );
     assert_eq!(
         in_somebodys_place(&c, &V0_1_2_1, &maps).1,
-        ["saltmere (34, 21) -> (34, 21): is no ground"]
+        ["boathouse (1, 4) -> (1, 4): is no ground"]
     );
 }
 
