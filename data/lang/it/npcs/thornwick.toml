@@ -281,7 +281,7 @@ species = "Umano"
 occupation = "Coltivatore d'orzo"
 knows = [
   "Di notte i fuochi fatui risalgono i fossi.",
-  "Lanternadì pioverà.",
+  "Di Fosca piove.",
 ]
 schedule = [
   { activity = "lavora il campo" },
@@ -338,7 +338,7 @@ say = [
     "Ah, la persona caduta nel mio orzo. Nessun danno, era già tutto schiacciato. Rovospini.",
   ],
   [
-    "Dicono che Lanternadì pioverà. All'orzo piace la pioggia. A me piace l'orzo.",
+    "Di Fosca piove. All'orzo piace la pioggia. A me piace l'orzo.",
   ],
   [
     "Guarda dove metti i piedi. Quello è il pane dell'anno prossimo.",

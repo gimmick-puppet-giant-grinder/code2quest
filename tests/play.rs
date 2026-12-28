@@ -1073,7 +1073,10 @@ fn the_first_chapter_plays_from_the_landing_to_the_drownway() {
     assert!(has(&app, "coin_pouch"), "Skrimpa's pouch");
     go_out(&mut app, Dir::Down, "thornwick");
     enter(&mut app, "aldren_house");
+    let day = minute(&app) / 1440;
+    assert_eq!(minute(&app) % 1440, 600, "ten in the morning");
     talk_to(&mut app, "aldren");
+    assert_eq!(minute(&app), day * 1440 + 900, "three, the same day");
     assert!(
         app.session
             .as_ref()
@@ -1090,6 +1093,7 @@ fn the_first_chapter_plays_from_the_landing_to_the_drownway() {
     go_out(&mut app, Dir::Down, "vale");
     set_off(&mut app, "mill_wolves");
     assert!(flag(&app, "wolves_done"), "the wolves are beaten");
+    assert_eq!(minute(&app), day * 1440 + 18 * 60, "dusk, the same day");
     enter(&mut app, "thornwick");
     enter(&mut app, "aldren_house");
     let gold = app.session.as_ref().unwrap().g.gold;
@@ -1102,6 +1106,7 @@ fn the_first_chapter_plays_from_the_landing_to_the_drownway() {
     enter(&mut app, "inn");
     talk_to(&mut app, "burpina");
     assert!(flag(&app, "night_passed"), "the night");
+    assert_eq!(minute(&app) / 1440, day + 1, "one night has gone by");
     assert_eq!(map_id(&app), "inn_upstairs", "the hero wakes by the bed");
     enter(&mut app, "inn");
     go_out(&mut app, Dir::Down, "thornwick");

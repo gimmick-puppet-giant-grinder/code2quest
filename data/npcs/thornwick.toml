@@ -249,7 +249,7 @@ age = 47
 occupation = "Barley farmer"
 faction = "thornwick"
 personality = { courage = 0.4, compassion = 0.6, sociability = 0.4, caution = 0.6, honesty = 0.8 }
-knows = ["Wisps come up the ditches at night.", "It will rain on Lanternday."]
+knows = ["Wisps come up the ditches at night.", "It rains on Fosca."]
 schedule = [
   { time = "day", map = "thornwick", at = [75, 51], activity = "working the field" },
   { time = "night", map = "thornwick", at = [75, 51], activity = "watching for wisps" },
@@ -294,7 +294,7 @@ say = [
 [npc.nodes.day]
 say = [
   ["You're the one who fell in my barley. No harm done, it was already flattened. Hogs."],
-  ["Rain on Lanternday, they say. Barley likes rain. I like barley."],
+  ["It rains on Fosca. Barley likes rain. I like barley."],
   ["Mind where you step. That's next year's bread."],
 ]
 

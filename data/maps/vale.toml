@@ -339,8 +339,8 @@ pos = [45, 57]
 id = "vale_page2"
 at = [36, 23]
 item = "tidewright_page_2"
-# The Tidewright's pages wait until Thornwick's trouble is over.
-when = ["flag:thornwick_done"]
+# The Tidewright's pages are there only for whoever has the quest.
+when = ["quest:tidewright_pages=active"]
 
 [[chests]]
 id = "vale_crate"
@@ -506,7 +506,12 @@ area = [[170, 90, 212, 99]]
 # A save made in the middle of this scene, or of "leaving", keeps the game from before.
 [[triggers]]
 id = "mill_wolves"
-at = [[77, 58], [78, 58], [77, 59], [78, 59], [79, 59], [80, 59], [81, 59], [77, 60], [78, 60], [79, 60], [80, 60], [81, 60]]
+at = [
+  [77, 58], [78, 58], [77, 59], [78, 59], [79, 59], [80, 59], [81, 59],
+  [77, 60], [78, 60], [79, 60], [80, 60], [81, 60],
+  # All round where they stand, from the other sides.
+  [82, 59], [83, 59], [82, 60], [83, 60], [84, 60], [85, 58], [86, 59], [86, 60], [85, 61],
+]
 when = ["!flag:wolves_done"]
 scene = "mill_wolves"
 repeat = true
@@ -571,3 +576,22 @@ scene = "wayshrine"
 npc = "waddlo"
 at = [174, 95]
 facing = "right"
+
+# The wolves of the old mill, off the road, from the first day until they are beaten.
+[[npcs]]
+npc = "mill_howlgrima"
+at = [84, 59]
+when = ["!flag:wolves_done"]
+facing = "left"
+
+[[npcs]]
+npc = "mill_pup_a"
+at = [85, 59]
+when = ["!flag:wolves_done"]
+facing = "left"
+
+[[npcs]]
+npc = "mill_pup_b"
+at = [85, 60]
+when = ["!flag:wolves_done"]
+facing = "left"

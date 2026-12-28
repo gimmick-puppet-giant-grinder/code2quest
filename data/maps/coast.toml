@@ -100,11 +100,14 @@ item = "herb"
 id = "coast_barrel_1"
 at = [19, 20]
 breaks = "barrel"
+item = "hard_bread"
 
 [[chests]]
 id = "coast_barrel_2"
 at = [20, 20]
 breaks = "barrel"
+item = "good_stone"
+count = 2
 
 [[chests]]
 id = "coast_rocks"

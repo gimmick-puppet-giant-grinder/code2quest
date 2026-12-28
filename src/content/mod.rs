@@ -7,6 +7,7 @@
 pub mod anim;
 pub mod defs;
 pub mod formulas;
+mod leftovers;
 pub mod nomads;
 pub mod overlay;
 pub mod script;
@@ -743,6 +744,7 @@ impl Content {
         c.object_size = c.largest_object(art);
         c.warnings = c.appearance_warnings(art);
         c.warnings.extend(c.biome_warnings(art));
+        c.warnings.extend(c.leftover_warnings());
         if errors.is_empty() {
             Ok(c)
         } else {
@@ -1725,6 +1727,12 @@ impl Content {
                 {
                     err(format!("map {id}: chest {} has unknown item {i}", ch.id));
                 }
+                if ch.count == 0 || (ch.count > 1 && ch.item.is_none()) {
+                    err(format!(
+                        "map {id}: chest {}: count is 1 or more, of an item",
+                        ch.id
+                    ));
+                }
                 for look in [&ch.look, &ch.look_open].into_iter().flatten() {
                     match self.tile_index.get(look) {
                         None => err(format!("map {id}: chest {}: unknown look {look}", ch.id)),
@@ -2231,6 +2239,18 @@ impl Content {
             {
                 out.push(format!("node {name} goes to missing node {g}"));
             }
+            let leads = |from: &Node| {
+                from.go.as_ref() == Some(name)
+                    || from.choices.iter().any(|c| c.go.as_ref() == Some(name))
+            };
+            let mut before = nodes.values().filter(|n| leads(n)).peekable();
+            if node.paired
+                && (before.peek().is_none() || before.any(|n| n.say.len() != node.say.len()))
+            {
+                out.push(format!(
+                    "node {name}: paired, it needs as many variations as every node that leads to it"
+                ));
+            }
             for w in &node.when {
                 if let Err(e) = self.check_cond(w) {
                     out.push(format!("node {name}: {e}"));
@@ -2284,8 +2304,8 @@ impl Content {
 
     /// Scenes with people walking (`walk:`, `appear:`): they play from one map trigger, on a
     /// drawn map whose cells they can stand on and get to, with nothing in them that opens
-    /// a screen or moves the party or the clock, and everyone in them has somewhere to be
-    /// afterwards. Nowhere else may people be sent walking.
+    /// a screen or moves the party, but for a battle, and everyone in them has somewhere to be
+    /// afterwards. The hour may change, not the day. Nowhere else may people be sent walking.
     fn check_walking(&self, err: &mut impl FnMut(String)) {
         use script::Action as A;
         for n in self.npcs.values() {
@@ -2357,14 +2377,12 @@ impl Content {
             for (node, text, a) in &actions {
                 if matches!(
                     a,
-                    A::Battle { .. }
-                        | A::Warp(..)
+                    A::Warp(..)
                         | A::Scene(_)
                         | A::Shop(_)
                         | A::Inn(_)
                         | A::Chapel(_)
                         | A::Wake(_)
-                        | A::Wait(_)
                         | A::Create(_)
                         | A::EndChapter(_)
                 ) {

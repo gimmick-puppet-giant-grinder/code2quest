@@ -1177,6 +1177,9 @@ pub struct Chest {
     pub at: (i32, i32),
     #[serde(default)]
     pub item: Option<String>,
+    /// How many of the item it holds.
+    #[serde(default = "one_item")]
+    pub count: u32,
     #[serde(default)]
     pub gold: u32,
     /// Hidden in what is there already (a cupboard, a heap of rocks): never drawn, before or
@@ -1204,6 +1207,10 @@ pub struct Chest {
     /// that it held nothing.
     #[serde(default)]
     pub scene: Option<String>,
+}
+
+fn one_item() -> u32 {
+    1
 }
 
 /// What a breakable chest is.
@@ -1530,6 +1537,10 @@ pub struct Node {
     /// One of these is picked each time (variation); each is a list of lines.
     #[serde(default)]
     pub say: Vec<Vec<String>>,
+    /// Its variations go with those of the node that leads to it: the same one is picked, so
+    /// that two people can share what is one speech.
+    #[serde(default)]
+    pub paired: bool,
     #[serde(default)]
     pub choices: Vec<Choice>,
     #[serde(default, rename = "do")]

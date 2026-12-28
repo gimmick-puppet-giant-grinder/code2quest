@@ -195,11 +195,26 @@ say = [["La nonna diceva che nessuno sopravvive, là fuori."]]
 [[scene]]
 id = "mill_wolves"
 
-[scene.nodes.after_met]
-say = [["Non volevano entrare in città. Volevano allontanarsi dal mare."]]
+[scene.nodes.growl]
+say = [["Dietro il mulino qualcosa ringhia."]]
 
-[scene.nodes.after_new]
-say = [["Non stavano cacciando. Volevano allontanarsi dal mare."]]
+[scene.nodes.out]
+say = [["Esce una lupa enorme, con due cuccioli nascosti tra le zampe. Ulula, e intanto piange."]]
+
+[scene.nodes.calm]
+say = [["Buona. Io me ne stavo andando."]]
+
+[scene.nodes.block]
+say = [["Lei no."]]
+
+[scene.nodes.again]
+say = [["La lupa è ancora qui. Stavolta ti stava aspettando."]]
+
+[scene.nodes.after]
+say = [["La lupa si rialza a fatica. Raccoglie i cuccioli uno alla volta e se ne va verso le colline."]]
+
+[scene.nodes.after_sea]
+say = [["Continuava a guardare il mare. Non era di me che aveva paura."]]
 
 [[scene]]
 id = "thornwick_night"

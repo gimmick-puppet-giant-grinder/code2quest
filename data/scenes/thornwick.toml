@@ -344,25 +344,70 @@ say = [["Gran used to say nobody survives out there."]]
 
 # --- The mill wolves ---------------------------------------------------------------------------
 
-# Near the old mill, even before Aldren asks. The trigger repeats while !flag:wolves_done.
+# Near the old mill, even before Aldren asks. The trigger repeats while !flag:wolves_done. The
+# wolves are on the map until they are beaten (data/maps/vale.toml). After a defeat they are
+# waiting: one line, and the fight.
 [[scene]]
 id = "mill_wolves"
-start = "fight"
+talk = [
+  { when = ["flag:wolves_met"], node = "again" },
+  { node = "growl" },
+]
+
+[scene.nodes.growl]
+speaker = ""
+say = [["Something growls behind the mill."]]
+do = [
+  "walk:mill_howlgrima:82:59",
+  "walk:mill_pup_a:82:60",
+  "walk:mill_pup_b:83:60",
+]
+go = "out"
+
+[scene.nodes.out]
+speaker = ""
+say = [["A huge she-wolf comes out, with two cubs hidden between her legs. She howls, and she is crying as she does it."]]
+go = "calm"
+
+[scene.nodes.calm]
+speaker = "hero"
+say = [["Easy. I was just leaving."]]
+do = ["walk:mill_howlgrima:front:1"]
+go = "block"
+
+[scene.nodes.block]
+speaker = ""
+say = [["She isn't."]]
+do = ["set:wolves_met"]
+go = "fight"
+
+[scene.nodes.again]
+speaker = ""
+say = [["The she-wolf is still here. This time she was waiting for you."]]
+do = [
+  "walk:mill_howlgrima:front:1",
+  "walk:mill_pup_a:82:60",
+  "walk:mill_pup_b:83:60",
+]
+go = "fight"
 
 [scene.nodes.fight]
 do = ["battle:howlgrima,wolfetti,wolfetti|wolves_done"]
-go = "after_met"
+go = "after"
 
-[scene.nodes.after_met]
-when = ["flag:aldren_prima_1"]
-speaker = "hero"
-say = [["They didn't want to get into the town. They wanted to get away from the sea."]]
-go = "after_new"
+[scene.nodes.after]
+speaker = ""
+say = [["The she-wolf struggles to her feet. She gathers up her cubs one at a time and goes off towards the hills."]]
+do = [
+  "walk:mill_howlgrima:88:73",
+  "walk:mill_pup_a:87:74",
+  "walk:mill_pup_b:89:74",
+]
+go = "after_sea"
 
-[scene.nodes.after_new]
-when = ["!flag:aldren_prima_1"]
+[scene.nodes.after_sea]
 speaker = "hero"
-say = [["They weren't hunting. They wanted to get away from the sea."]]
+say = [["She kept looking at the sea. It wasn't me she was afraid of."]]
 go = "dusk"
 
 [scene.nodes.dusk]

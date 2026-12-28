@@ -522,6 +522,9 @@ impl GameState {
             Cond::Not(c) => !self.eval(c, content),
             Cond::Any(need, list) => list.iter().filter(|c| self.eval(c, content)).count() >= *need,
             Cond::Flag(f) => self.flags.contains(f),
+            // One whose giver is parked is suspended: nothing in the world takes it for in
+            // progress, whatever an old save says.
+            Cond::Quest(q, QuestPhase::Active) => self.in_progress(q) && !content.quest_parked(q),
             Cond::Quest(q, p) => self.quest_phase(q) == *p,
             Cond::Objective(q, o) => self.objective_done(q, o, content),
             Cond::Item(i, n) => self.count(i) >= *n,
@@ -848,6 +851,7 @@ impl GameState {
                 }
             }
             Action::Wake(h) => self.time.wake(u64::from(*h)),
+            Action::Hour(h) => self.time.pass_to_hour(u64::from(*h)),
             Action::Wait(p) => {
                 if let Some(p) = crate::game::DayPhase::from_label(p) {
                     self.time.wait_for(p);

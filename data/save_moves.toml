@@ -107,6 +107,12 @@ map = "vale"
 from = [170, 93, 170, 93]
 to = [170, 94]
 
+# Layout 9: the wolves of the old mill stand by it until they are beaten.
+[[move]]
+map = "vale"
+from = [84, 59, 85, 60]
+to = [87, 60]
+
 # Layout 9: on the Coast the tide pool is a cell wider and one more rock lies on the spit, each
 # with something hidden in it.
 [[move]]

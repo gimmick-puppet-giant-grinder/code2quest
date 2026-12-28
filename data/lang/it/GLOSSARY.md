@@ -34,7 +34,7 @@ Bozza del 2026-12-19. Ogni nome si traduce una volta sola, qui, e poi si usa sem
 | Bounty | taglia | "Taglia: ..." |
 | Day, Dawn, Dusk, Night | giorno, alba, tramonto, notte | |
 | Thaw, Bloom, Harvest, Frost | Disgelo, Fioritura, Raccolto, Gelo | le quattro stagioni del calendario |
-| Firstday, Tideday, Hearthday, Marketday, Windday, Lanternday, Restday | Primodì, Maredì, Focolaredì, Mercatodì, Ventodì, Lanternadì, Riposodì | nei dialoghi senza articolo: "Lanternadì pioverà" |
+| Agnese, Berta, Clelia, Dina, Elma, Fosca, Gilda | Agnese, Berta, Clelia, Dina, Elma, Fosca, Gilda | i giorni: sette sorelle, dalla A alla G, uguali nelle due lingue; nei dialoghi senza articolo: "Di Fosca piove" |
 
 ## Elementi e stati
 | Inglese | Italiano |
@@ -157,7 +157,7 @@ Bozza del 2026-12-19. Ogni nome si traduce una volta sola, qui, e poi si usa sem
 | Goblin | Goblin |
 | Rust Sentinel | Sentinella arrugginita |
 | Inkling | Inchiostrino |
-| Boingoar, Gullrak, Howlgrima, Nessalt, Shellvoid, Wolfetti | invariati |
+| Boingoar, Gullrak, Howlgrima, Nessalt, Shellvoid, Wolfetti (one: Wolfetto) | invariati |
 
 ## Oggetti
 ### Consumabili
@@ -174,6 +174,11 @@ Bozza del 2026-12-19. Ogni nome si traduce una volta sola, qui, e poi si usa sem
 | Fire Flask | Fiasca incendiaria |
 | Kindling Feather | Piuma ardente |
 | Homing Thread | Filo del ritorno |
+| Hard Bread | Pane duro |
+| Clam Soup | Zuppa di vongole |
+| Rock Mint | Menta di scoglio |
+| Seawater Flask | Fiasca d'acqua di mare |
+| Good Stone | Sasso buono |
 
 ### Oggetti chiave
 | Inglese | Italiano |
@@ -208,6 +213,12 @@ Bozza del 2026-12-19. Ogni nome si traduce una volta sola, qui, e poi si usa sem
 | Wrap Gloves | Fasce da pugno |
 | Iron Knuckles | Tirapugni |
 | Stingblade | Pungiglione |
+| Billhook | Roncola |
+| Nail Club | Mazza chiodata |
+| Scaling Knife | Coltello da squame |
+| Knotted Staff | Bastone nodoso |
+| Hunting Bow | Arco da caccia |
+| Resin Wraps | Fasce di resina |
 
 ### Armature e accessori
 | Inglese | Italiano |
@@ -231,6 +242,16 @@ Bozza del 2026-12-19. Ogni nome si traduce una volta sola, qui, e poi si usa sem
 | Bitterroot Charm | Amuleto di radicamara |
 | Tidewright's Compass | Bussola del Leggimaree |
 | Rootheart | Cuor di radice |
+| Padded Vest | Panciotto imbottito |
+| Head Pot | Pentola da testa |
+| Straw Hat | Cappello di paglia |
+| Cupboard Door | Sportello |
+| Guard's Cap | Berretto da guardia |
+| Gullrak Feather | Piuma di Gullrak |
+| Boingoar Thorn | Spina di Boingoar |
+| Scarecrow Button | Bottone di spaventapasseri |
+| Salt Tear | Lacrima di sale |
+| Milk Tooth | Dente da latte |
 
 ## Abilità (classi)
 | Inglese | Italiano |
