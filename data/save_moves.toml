@@ -96,6 +96,18 @@ layout = 7
 # above layout 8's: from a cell that is closed now, or where somebody stands, to a free one beside
 # it. `tests/kept_places.rs` names any such cell without a row.
 
+# Layout 9: on the Coast the tide pool is a cell wider and one more rock lies on the spit, each
+# with something hidden in it.
+[[move]]
+map = "coast"
+from = [21, 36, 21, 36]
+to = [21, 37]
+
+[[move]]
+map = "coast"
+from = [12, 10, 12, 10]
+to = [12, 11]
+
 # Layout 9: the lighthouse, where the furniture has changed place, and the mother stands by the
 # hearth.
 [[move]]
