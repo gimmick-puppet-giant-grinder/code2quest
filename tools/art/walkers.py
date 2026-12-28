@@ -10,7 +10,9 @@ after the poses they keep on the spot (f0..) and asleep (n0..):
   react_0 react_1 react_2   the hen flaps, the cat sits and swishes its tail, the dog jumps,
                             the gull and the crow take off, the crab raises its claws, the
                             sheep starts as it bleats
-  fly_0 .. fly_3            the gull and the crow in the air: wings up, level, down, and gliding
+  fly_left_0 .. fly_left_3  the gull and the crow in the air: wings up, level, down, level
+  fly_right_0 .. _3         the same to the east; fly_0 fly_1 the beat in two frames
+  glide_left glide_right    gliding, the wings held out
 
 16x16 like the rest of animals.sprite, outlined in line ink (m). Each side view is drawn
 once and turned for the other side. Standard library only."""
@@ -260,7 +262,8 @@ GULL_SIDE = [                                   # facing east
     "....mmm44m......",
 ]
 GULL_RIGHT_0 = GULL_SIDE + [".......mYm......", "......mYYm......"]
-GULL_RIGHT_1 = bob(GULL_SIDE, ["......mY.mY.....", ".....mYY.mYY...."])
+# On the ground the gull and the crow never leave it: a step moves only the feet.
+GULL_RIGHT_1 = GULL_SIDE + ["......mY.mY.....", ".....mYY.mYY...."]
 GULL_FRONT = [
     E, E, E, E, E,
     "......mmmm......",
@@ -274,7 +277,7 @@ GULL_FRONT = [
     "....mm4444mm....",
 ]
 GULL_DOWN_0 = GULL_FRONT + [".....mY..mY.....", "....mYY..mYY...."]
-GULL_DOWN_1 = bob(GULL_FRONT, ["......mY.mY.....", ".....mYY.mYY...."])
+GULL_DOWN_1 = GULL_FRONT + ["......mY.mY.....", ".....mYY.mYY...."]
 GULL_BACK = [
     E, E, E, E, E,
     "......mmmm......",
@@ -288,7 +291,7 @@ GULL_BACK = [
     "....mmWWWWmm....",
 ]
 GULL_UP_0 = GULL_BACK + [".....mY..mY.....", "....mYY..mYY...."]
-GULL_UP_1 = bob(GULL_BACK, ["......mY.mY.....", ".....mYY.mYY...."])
+GULL_UP_1 = GULL_BACK + ["......mY.mY.....", ".....mYY.mYY...."]
 # In the air, facing east: wings up, level, down, and held out for a glide. `e` is the eye. A beat
 # is up, level, down, level; the crow takes the same drawing in its own colours, facing west.
 FLYING = [
@@ -389,7 +392,7 @@ GULL_WINGS_UP = [                               # standing, wings up, about to g
 GULL_TAKEOFF = [GULL_WINGS_UP, GULL_FLY[0], GULL_FLY[2]]
 
 
-# ---- the crow: black, a grey beak, hops ------------------------------------------------------
+# ---- the crow: black, a grey beak -----------------------------------------------------------
 
 CROW_SIDE = [                                   # facing west
     E, E, E, E, E, E,
@@ -403,7 +406,7 @@ CROW_SIDE = [                                   # facing west
     "......mm1mmmmm..",
 ]
 CROW_LEFT_0 = CROW_SIDE + [".......m2m......", "......m22m......"]
-CROW_LEFT_1 = lift(CROW_SIDE + [".......m2m......", E], 2)    # a hop
+CROW_LEFT_1 = CROW_SIDE + ["......m2m2m.....", ".....m22m22m...."]
 CROW_FRONT = [
     E, E, E, E, E,
     "......mmmm......",
@@ -417,7 +420,7 @@ CROW_FRONT = [
     "....mm1111mm....",
 ]
 CROW_DOWN_0 = CROW_FRONT + [".....m2m.m2m....", "....m22m.m22m..."]
-CROW_DOWN_1 = lift(CROW_FRONT + [".....m2m.m2m....", E], 2)
+CROW_DOWN_1 = CROW_FRONT + ["......m2m2m.....", ".....m22m22m...."]
 CROW_BACK = [
     E, E, E, E, E,
     "......mmmm......",
@@ -431,7 +434,7 @@ CROW_BACK = [
     "....mm1111mm....",
 ]
 CROW_UP_0 = CROW_BACK + [".....mm11mm.....", "......m22m......"]
-CROW_UP_1 = lift(CROW_BACK + [".....mm11mm.....", E], 2)
+CROW_UP_1 = CROW_BACK + [".....mm11mm.....", ".....m22m......."]
 CROW_FLY = [mirror(rows) for rows in flying('4', {'W': '1', '4': '1', 'Y': '3'})]
 CROW_REACT = [CROW_LEFT_1, CROW_FLY[0], CROW_FLY[2]]
 
@@ -587,6 +590,20 @@ GOAT_UP_0 = GOAT_BACK + ["......z..z......", "......1..1......"]
 GOAT_UP_1 = GOAT_BACK + [".......z..z.....", ".......1..1....."]
 GOAT_BLEAT = [GOAT_LEFT_0, lift(GOAT_LEFT_0), GOAT_LEFT_0]     # a start as she bleats, head up
 
+def flight(faces, fly):
+    """The names a bird in the air goes by, from its four drawings: a beat to each side, up, level,
+    down and level again, and the glide. `faces` is the side they are drawn
+    facing. fly_0 and fly_1 are the beat in two frames."""
+    up, level, down, glide = fly
+    out = [('fly', (up, down))]
+    for way in ('left', 'right'):
+        beat, held = (up, level, down, level), (glide,)
+        if way != faces:
+            beat, held = [mirror(g) for g in beat], [mirror(glide)]
+        out += [(f'fly_{way}', beat), (f'glide_{way}', held)]
+    return out
+
+
 def frames(species):
     """The walking and reacting frames of a species, by name, as lists of characters."""
     out = {
@@ -601,10 +618,10 @@ def frames(species):
                 ('react', DOG_JUMP)],
         'gull': [('walk_down', (GULL_DOWN_0, GULL_DOWN_1)), ('walk_up', (GULL_UP_0, GULL_UP_1)),
                  ('walk_left', (mirror(GULL_RIGHT_0), mirror(GULL_RIGHT_1))), ('walk_right', (GULL_RIGHT_0, GULL_RIGHT_1)),
-                 ('react', GULL_TAKEOFF), ('fly', GULL_FLY)],
+                 ('react', GULL_TAKEOFF), *flight('right', GULL_FLY)],
         'crow': [('walk_down', (CROW_DOWN_0, CROW_DOWN_1)), ('walk_up', (CROW_UP_0, CROW_UP_1)),
                  ('walk_left', (CROW_LEFT_0, CROW_LEFT_1)), ('walk_right', (mirror(CROW_LEFT_0), mirror(CROW_LEFT_1))),
-                 ('react', CROW_REACT), ('fly', CROW_FLY)],
+                 ('react', CROW_REACT), *flight('left', CROW_FLY)],
         'crab': [('walk_left', (CRAB_A, CRAB_B)), ('walk_right', (CRAB_B, CRAB_A)), ('react', CRAB_REACT)],
         'sheep': [('walk_down', (SHEEP_DOWN_0, SHEEP_DOWN_1)), ('walk_up', (SHEEP_UP_0, SHEEP_UP_1)),
                   ('walk_left', (SHEEP_LEFT_0, SHEEP_LEFT_1)), ('walk_right', (mirror(SHEEP_LEFT_0), mirror(SHEEP_LEFT_1))),
@@ -613,5 +630,6 @@ def frames(species):
                  ('walk_left', (GOAT_LEFT_0, GOAT_LEFT_1)), ('walk_right', (mirror(GOAT_LEFT_0), mirror(GOAT_LEFT_1))),
                  ('react', GOAT_BLEAT)],
     }[species]
-    return [(f'{name}_{i}', [list(r) for r in check(f'{species} {name}_{i}', rows)])
-            for name, poses in out for i, rows in enumerate(poses)]
+    return [(n, [list(r) for r in check(f'{species} {n}', rows)])
+            for name, poses in out for i, rows in enumerate(poses)
+            for n in [name if name.startswith('glide') else f'{name}_{i}']]
