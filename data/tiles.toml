@@ -2519,6 +2519,42 @@ layer = "object"
 shadow = false
 
 [[tile]]
+id = "lh_part_v"
+sprite = "lh_part_v"
+walk = false
+encounter = 0
+glyph = "|"
+color = "oak"
+layer = "object"
+shadow = false
+ground = "lh_floor_oak"
+
+[[tile]]
+id = "lh_part_v_s"
+sprite = "lh_part_v_s"
+walk = false
+encounter = 0
+glyph = "|"
+color = "oak"
+layer = "object"
+shadow = false
+ground = "lh_floor_oak"
+
+# The wall by Gran's bed, a single piece three cells wide that starts from the round wall: it stands
+# on its middle cell, with `lh_void_pale` on the other two.
+[[tile]]
+id = "lh_wall_bed"
+sprite = "lh_wall_bed"
+walk = false
+encounter = 0
+glyph = "#"
+color = "stone-3"
+layer = "object"
+shadow = false
+wall_shadow = true
+ground = "lh_floor_pale"
+
+[[tile]]
 id = "lh_hearth"
 sprite = "lh_hearth"
 walk = false
@@ -2585,6 +2621,7 @@ glyph = ","
 color = "cream"
 layer = "object"
 shadow = false
+ground = "lh_floor_flag"
 
 [[tile]]
 id = "dust_sheet"
@@ -2613,6 +2650,18 @@ glyph = "~"
 color = "slate-2"
 layer = "object"
 shadow = false
+ground = "floor_wood"
+
+[[tile]]
+id = "covered_body_flag"
+sprite = "covered_body"
+walk = false
+encounter = 0
+glyph = "~"
+color = "slate-2"
+layer = "object"
+shadow = false
+ground = "lh_floor_flag"
 
 # Outside: the lighthouse in three pieces (set them side by side, the door in the middle),
 # the cliff under the ledge (two rows of ground, 64 wide so they never repeat by tile, and an
@@ -4515,6 +4564,16 @@ layer = "object"
 [[tile]]
 id = "armchair"
 sprite = "armchair"
+walk = false
+encounter = 0.0
+glyph = "h"
+color = "flame"
+layer = "object"
+
+# The same from the side, its back on the left.
+[[tile]]
+id = "armchair_side_r"
+sprite = "armchair_side_r"
 walk = false
 encounter = 0.0
 glyph = "h"
@@ -7136,6 +7195,25 @@ walk = true
 encounter = 0
 glyph = "_"
 color = "red"
+layer = "floor"
+
+# The rug of the reading corner in the lighthouse.
+[[tile]]
+id = "lh_rug_book_l"
+sprite = "lh_rug_book_l"
+walk = true
+encounter = 0
+glyph = "_"
+color = "gold"
+layer = "floor"
+
+[[tile]]
+id = "lh_rug_book_r"
+sprite = "lh_rug_book_r"
+walk = true
+encounter = 0
+glyph = "_"
+color = "gold"
 layer = "floor"
 
 [[tile]]

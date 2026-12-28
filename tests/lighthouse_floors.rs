@@ -1,7 +1,8 @@
 //! The lighthouse reads as a tower: the kitchen at the bottom, three bedrooms one above
 //! another (yours, Mum and Dad's, Gran's), and Grandpa's room under the lamp. Every bedroom has
-//! one way down and one way up, in the same places on every floor: the hatch down on 1,3 and
-//! the stairs up against the back wall on 7,2; on Gran's floor Grandpa's door is at the top.
+//! one way down and one way up, in the same places on every floor: the stairs down on 9,3
+//! and 9,4, and the stairs up against the back wall on 7,2; on Gran's floor Grandpa's door is at
+//! the top.
 //! Each way lands the party beside the way back, and every floor is reached from the ground.
 
 use code2quest::assets::Assets;
@@ -468,7 +469,7 @@ fn the_blankets_take_the_place_of_the_three() {
     };
     let blankets = |flags: &[&str]| -> BTreeSet<(i32, i32)> {
         let here = m.def.patches.iter().filter(|p| holds(&p.when, flags));
-        here.filter(|p| p.tile == "covered_body")
+        here.filter(|p| matches!(p.tile.as_str(), "covered_body" | "covered_body_flag"))
             .map(|p| p.at)
             .collect()
     };
