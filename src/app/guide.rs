@@ -22,7 +22,7 @@ pub const HOLD: u64 = FPS / 2;
 
 /// Rows of the card, and of the page without its frame, title and last line.
 const CARD_ROWS: i32 = 17;
-const PAGE_ROWS: i32 = 10;
+const PAGE_ROWS: i32 = 11;
 
 impl App {
     /// Bring up the card if it is due and nothing else has the hero.
@@ -65,9 +65,17 @@ pub fn page(app: &App, card: bool) -> Page {
     const SET_GAP: i32 = 3;
     let sets_w = (sets.len() as i32 * (SET_W + SET_GAP) - SET_GAP).max(0);
     let (confirm, cancel) = (key(Act::Confirm), key(Act::Cancel));
-    let left = [sets_w, len(&walk), len(&confirm) + 1, len(&cancel) + 1];
+    let panel = key(Act::Panel);
+    let caps = [&confirm, &cancel, &panel];
+    let widest_cap = caps.iter().map(|c| len(c) + 1).max().unwrap_or(0);
+    let left = [sets_w, len(&walk), widest_cap];
     let left = left.into_iter().max().unwrap_or(0);
-    let what = [tr("Walk"), tr("Talk, look, confirm"), tr("Menu, go back")];
+    let what = [
+        tr("Walk"),
+        tr("Talk, look, confirm"),
+        tr("Menu, go back"),
+        tr("Show or hide the panel"),
+    ];
     let right = what.iter().map(|w| len(w)).max().unwrap_or(0);
     const GAP: i32 = 4;
     let table = left + GAP + right;
@@ -75,7 +83,7 @@ pub fn page(app: &App, card: bool) -> Page {
     let note = tr("You can change the keys in Settings, Controls.");
     let widest = table.max(len(note)).max(len(title) * 2);
     let (cols, rows, top) = if card {
-        (widest + 6, CARD_ROWS, 4)
+        (widest + 6, CARD_ROWS, 3)
     } else {
         (widest, PAGE_ROWS, 0)
     };
@@ -112,16 +120,16 @@ pub fn page(app: &App, card: bool) -> Page {
     }
     p.put(x + (left - len(&walk)) / 2, top + 2, &walk, TEXT);
     p.put(words_x, top + 2, what[0], TEXT);
-    for (i, name) in [&confirm, &cancel].into_iter().enumerate() {
+    for (i, name) in caps.into_iter().enumerate() {
         let y = top + 4 + 2 * i as i32;
         cap_at(&mut p, x + (left - len(name) - 1) / 2, y, name);
         p.put(words_x, y, what[i + 1], TEXT);
     }
-    p.centred(top + 8, note, TEXT, 1);
+    p.centred(top + 10, note, TEXT, 1);
     if card {
         let go = format!("{confirm}: {}", tr("begin"));
-        p.centred(top + 10, &go, LEMON, 1);
-        p.pick(((cols - len(&go)) / 2, top + 10, len(&go), 1), 0);
+        p.centred(top + 12, &go, LEMON, 1);
+        p.pick(((cols - len(&go)) / 2, top + 12, len(&go), 1), 0);
     }
     p
 }
