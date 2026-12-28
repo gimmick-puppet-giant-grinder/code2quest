@@ -79,10 +79,9 @@ fn houses_off_the_paths(
     let hero = Character::new("hero", "Wren", class, class.hero_sprite(), class.base, c);
     let g = GameState::new(1, hero, c);
     let field = Field::enter(map, &g, c);
-    let path = |t: usize| {
-        let d = c.tile(t);
-        d.layer == Layer::Ground && d.walk && !d.water && d.blend && d.encounter <= 0.5
-    };
+    // By name: how often creatures come out on a tile is a matter of balance, and changes.
+    let paths = ["path", "cobble", "lakebed", "garden_soil"].map(|id| c.tile_index[id]);
+    let path = |t: usize| paths.contains(&t);
     let plank = |t: usize| {
         let d = c.tile(t);
         d.walk && d.ground.as_deref() == Some("water")
