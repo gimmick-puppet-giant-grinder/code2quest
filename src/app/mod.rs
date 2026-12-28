@@ -710,7 +710,7 @@ impl Card {
 
 /// Who made the game: the second line of both credits, under the name.
 pub fn creator() -> String {
-    trf("Created by {name}", &[("name", "Tommaso G. Bredariol")])
+    trf("Created by {name}", &[("name", "lucky-straight")])
 }
 
 /// How the game is made, true for the build that shows it.
