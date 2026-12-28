@@ -31,10 +31,12 @@ fn pack(app: &App) -> Vec<Option<(i32, i32)>> {
 }
 
 /// The words before the very first battle of a game come between the scene and the fight:
-/// they are not on trial here.
+/// they are not on trial here. Nor is what `toughen` had to say of the levels it gave, which
+/// would come out with the first scene.
 fn seen_a_battle(app: &mut App) {
     let g = &mut app.session.as_mut().unwrap().g;
     g.flags.insert(code2quest::app::FIRST_BATTLE_SEEN.into());
+    app.messages();
 }
 
 fn hour(app: &App) -> (u64, u64) {

@@ -72,7 +72,8 @@ fn game(c: &Content, x: i32, y: i32) -> GameState {
     g
 }
 
-/// Two walkable tiles of the Vale where battles can happen, far apart.
+/// Two walkable tiles of the Vale where battles can happen, far apart. The second is on grass:
+/// a wood or a beach underfoot has a scene of its own, whatever the zone's.
 fn two_places() -> ((i32, i32), (i32, i32)) {
     let c = Content::load(
         &Assets::embedded(),
@@ -88,7 +89,10 @@ fn two_places() -> ((i32, i32), (i32, i32)) {
         })
         .collect();
     let a = open[0];
-    let b = *open.iter().rev().find(|p| p.0 > a.0 + 3).unwrap();
+    let grass = |&(x, y): &(i32, i32)| c.tile(m.tile_at(x, y).unwrap()).id == "grass";
+    let b = (open.iter().rev().copied())
+        .find(|p| p.0 > a.0 + 3 && grass(p))
+        .unwrap();
     (a, b)
 }
 
