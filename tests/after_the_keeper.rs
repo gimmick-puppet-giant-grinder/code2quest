@@ -72,6 +72,8 @@ fn reached(app: &App, at: Cell) -> bool {
 
 fn at_the_mill(dir: &TempDir, flags: &[&str]) -> App {
     let mut app = landed(dir);
+    // The levels just given are news, and the first scene would tell them.
+    app.session.as_mut().unwrap().g.messages.clear();
     set(&mut app, flags);
     app.warp("vale", TOWN_GATE.0, TOWN_GATE.1);
     settle(&mut app);
@@ -133,7 +135,7 @@ fn mira_asks_about_the_wolves_whichever_of_them_is_spoken_to_first() {
                 "nilo_met_after",
             ],
         );
-        does(&mut app, &["join:mira"]);
+        does(&mut app, &["recruit:mira"]);
         assert!(with_mira(&app));
         let said = read_at(&mut app, home);
         assert!(
