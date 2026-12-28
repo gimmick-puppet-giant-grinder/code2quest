@@ -555,7 +555,7 @@ scene = "shells_sold"
 [[npcs]]
 npc = "nilo"
 at = [46, 28]
-when = ["any:!flag:night_passed|flag:nilo_met_after"]
+when = ["any:!flag:night_passed|flag:keeper_down", "any:!flag:night_passed|flag:nilo_met_after"]
 wander = 1
 
 [[npcs]]

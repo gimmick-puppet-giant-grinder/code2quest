@@ -4,7 +4,7 @@
 mod player;
 
 use code2quest::app::view::current_goal;
-use code2quest::app::{App, demo};
+use code2quest::app::{App, Mode, demo};
 use code2quest::game::state::Dir;
 use code2quest::input::Act;
 use player::*;
@@ -70,6 +70,11 @@ fn watch(app: &mut App, d: Dir) -> Vec<(String, Option<(i32, i32)>)> {
                     if seen.last().is_none_or(|(last, _)| *last != page) {
                         seen.push((page, nilo(app)));
                     }
+                }
+                let Some(Mode::Talk(t)) = app.stack.last() else {
+                    unreachable!()
+                };
+                if !t.walking() {
                     app.press(Act::Confirm);
                 }
             }
