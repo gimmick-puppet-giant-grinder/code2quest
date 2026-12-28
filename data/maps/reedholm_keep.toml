@@ -19,7 +19,7 @@ exit = { at = [0, 0], to = "reedholm", pos = [52, 12] }
 grid = '''
 Λ£»{£#|£+{£j#[@]£j#|-#{»#|»#Π
 ΘCC.┘├...............ω.CC...Ξ
-}.....k.....xw^wy...........~
+}.....k.....xw^by...........~
 Θ.┤┬.......u.%!$.u....PNNNO.Ξ
 Θ.54.........*89......Ts;nM.Ξ
 Θ.76......W..*89..V...Tt<oM.Ξ
@@ -59,6 +59,7 @@ grid = '''
 "#" = "wall_keep"
 "a" = "barrel"
 "C" = "bookshelf_full"
+"b" = "fish_basket" # stands in for the royal boots
 "d" = "crate"
 "e" = "desk"
 "f" = "keep_antlers"
@@ -299,7 +300,7 @@ look = "blanket_chest"
 blocked = ["It is locked. On top is the heron of the guard."]
 
 # What there is to read in the keep; everything else says nothing. The boots stand on the step
-# beside the throne, at (15, 2).
+# beside the throne, at (15, 2), and nobody walks over them.
 [[signs]]
 at = [15, 2]
 text = ["A pair of enormous boots, still wet. Nobody has the courage to move them."]
