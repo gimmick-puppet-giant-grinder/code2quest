@@ -635,6 +635,11 @@ pub fn quest_icon(main: bool) -> Icon {
     if main { Icon::Star } else { Icon::Scroll }
 }
 
+/// Its colour everywhere: gold for a main quest, sea green for a side quest.
+pub fn quest_color(main: bool) -> Rgb {
+    if main { ui::GOLD } else { ui::RUNE }
+}
+
 /// The quest the panel beside the map shows, and what to do next in it.
 pub struct Goal {
     pub title: String,

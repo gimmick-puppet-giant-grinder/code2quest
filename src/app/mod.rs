@@ -32,7 +32,7 @@ pub mod view;
 use crate::content::Content;
 use crate::content::script::Spot;
 use crate::field::Field;
-use crate::game::{Dir, GameState, Note, Request};
+use crate::game::{Dir, GameState, Mark, Note, Request};
 use crate::input::{Act, Keymap, is_force_quit};
 use crate::key::KeyEvent;
 use crate::lang::{self, Lang, tr, trf};
@@ -379,7 +379,7 @@ impl Session {
 
     /// Move the new game messages into the history and return them.
     pub fn take_messages(&mut self) -> Vec<String> {
-        self.g.received.clear();
+        self.g.marks.clear();
         let msgs = std::mem::take(&mut self.g.messages);
         for m in &msgs {
             self.keep(m);
@@ -388,14 +388,19 @@ impl Session {
     }
 
     /// The new game messages to show, with a window in place of each line that says
-    /// something was received. The other lines go into the history.
+    /// something was received. The other lines go into the history, and those on a quest keep
+    /// its colour.
     pub fn take_notes(&mut self) -> Vec<Note> {
-        let mut received = std::mem::take(&mut self.g.received).into_iter().peekable();
+        let mut marks = std::mem::take(&mut self.g.marks).into_iter().peekable();
         let msgs = std::mem::take(&mut self.g.messages);
         msgs.into_iter()
             .enumerate()
-            .map(|(i, m)| match received.next_if(|(at, _)| *at == i) {
-                Some((_, what)) => Note::Got(what),
+            .map(|(i, m)| match marks.next_if(|(at, _)| *at == i) {
+                Some((_, Mark::Got(what))) => Note::Got(what),
+                Some((_, Mark::Quest(main))) => {
+                    self.keep(&m);
+                    Note::Quest(m, main)
+                }
                 None => {
                     self.keep(&m);
                     Note::Line(m)

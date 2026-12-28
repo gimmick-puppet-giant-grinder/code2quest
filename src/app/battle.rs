@@ -98,6 +98,8 @@ pub struct BattleUi {
     changing: Option<(usize, u32, String)>,
     shake: u32,
     result: Vec<String>,
+    /// Which of those lines are on a quest, and whether it is a main one.
+    quests: Vec<(usize, bool)>,
     /// What the monsters left, to show once the result is read.
     got: VecDeque<Received>,
     age: u64,
@@ -222,6 +224,7 @@ impl BattleUi {
             fading: Vec::new(),
             shake: 0,
             result: Vec::new(),
+            quests: Vec::new(),
             got: VecDeque::new(),
             age: 0,
             resolve_pending: false,
@@ -982,6 +985,10 @@ impl BattleUi {
         for n in s.take_notes() {
             match n {
                 Note::Line(l) => lines.push(l),
+                Note::Quest(l, main) => {
+                    self.quests.push((lines.len(), main));
+                    lines.push(l);
+                }
                 Note::Got(what) => self.got.push_back(what),
             }
         }
@@ -1028,7 +1035,8 @@ impl BattleUi {
                 .map(|l| l.chars().count())
                 .max()
                 .unwrap_or(10) as u16
-                + 6;
+                + 6
+                + if self.quests.is_empty() { 0 } else { 3 };
             let h = self.result.len() as u16 + 2;
             let rect = ui::centered(area, w.min(area.width), h.min(area.height));
             super::title::veiled(app, buf, rect);
@@ -1040,12 +1048,21 @@ impl BattleUi {
                 .map(|(i, l)| {
                     if i == 0 {
                         Line::styled(l.clone(), t.title()).centered()
+                    } else if let Some((_, main)) = self.quests.iter().find(|(at, _)| *at == i) {
+                        // Clear of its sign.
+                        let ink = t.color(super::view::quest_color(*main));
+                        Line::styled(format!("   {l}"), t.text().fg(ink))
                     } else {
                         Line::styled(l.clone(), t.text())
                     }
                 })
                 .collect();
             Paragraph::new(lines).render(inner, buf);
+            for (at, main) in &self.quests {
+                let sign = super::view::quest_icon(*main).canvas(ui::PANEL);
+                let at = Rect::new(inner.x, inner.y + *at as u16, 2, 1);
+                app.surface.paint_fine(buf, at.intersection(inner), &sign);
+            }
         } else if let (Phase::Won, Some(what)) = (&self.phase, self.got.front()) {
             super::received::draw(app, buf, what);
         }

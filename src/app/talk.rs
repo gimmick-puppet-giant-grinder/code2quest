@@ -49,6 +49,8 @@ impl Stage {
 #[derive(Clone, Debug)]
 enum Beat {
     Line(Option<Speaker>, String),
+    /// A line on a quest, a main one or not.
+    Quest(String, bool),
     /// The window of something received.
     Got(Received),
     /// The node whose lines follow is shown this way.
@@ -78,6 +80,7 @@ impl From<Note> for Beat {
     fn from(n: Note) -> Beat {
         match n {
             Note::Line(l) => Beat::Line(None, l),
+            Note::Quest(l, main) => Beat::Quest(l, main),
             Note::Got(what) => Beat::Got(what),
         }
     }
@@ -217,6 +220,8 @@ pub struct Talk {
     /// The line on screen, whole, and where in it (a byte offset) the step on screen
     /// starts: a box that changes width makes its steps again from there.
     line: Option<(Option<Speaker>, String)>,
+    /// The line is on a quest, a main one or not: in its colour, beside its sign.
+    quest: Option<bool>,
     /// Something received, in its window until Confirm.
     got: Option<Received>,
     from: usize,
@@ -254,6 +259,7 @@ impl Talk {
             src,
             beats: VecDeque::new(),
             line: None,
+            quest: None,
             got: None,
             from: 0,
             cols: Cell::new(PAGE_CHARS),
@@ -689,6 +695,13 @@ impl Talk {
             self.show(s, &l);
             return true;
         }
+        if let Some(Beat::Quest(..)) = self.beats.front()
+            && let Some(Beat::Quest(l, main)) = self.beats.pop_front()
+        {
+            self.show(None, &l);
+            self.quest = Some(main);
+            return true;
+        }
         if let Some(Beat::Got(_)) = self.beats.front()
             && let Some(Beat::Got(what)) = self.beats.pop_front()
         {
@@ -702,6 +715,7 @@ impl Talk {
     /// on Enter.
     fn show(&mut self, speaker: Option<Speaker>, line: &str) {
         self.line = Some((speaker, line.to_string()));
+        self.quest = None;
         self.from = 0;
         self.shown = 0;
     }
@@ -757,6 +771,11 @@ impl Talk {
             match beat {
                 Beat::Line(s, l) => {
                     self.show(s, &l);
+                    return;
+                }
+                Beat::Quest(l, main) => {
+                    self.show(None, &l);
+                    self.quest = Some(main);
                     return;
                 }
                 Beat::Got(what) => {
@@ -972,6 +991,12 @@ impl Talk {
     /// What is in its window now, if something was received.
     pub fn got(&self) -> Option<&Received> {
         self.got.as_ref()
+    }
+
+    /// The colour of the words on screen.
+    fn ink(&self) -> crate::render::Rgb {
+        self.quest
+            .map_or(self.stage.ink(), super::view::quest_color)
     }
 
     /// The step on screen, its lines joined with spaces, or the name of what was received.
@@ -1258,6 +1283,14 @@ impl Talk {
                 );
             }
         }
+        if let Some(main) = self.quest
+            && inner.width > 26
+        {
+            let sign = super::view::quest_icon(main).canvas(ui::PANEL).scaled(2);
+            app.surface
+                .paint_fine(buf, Rect::new(inner.x + 1, inner.y, 4, 2), &sign);
+            text_area = Rect::new(inner.x + 6, inner.y, inner.width - 6, inner.height);
+        }
         if self.line.is_some() {
             // Twice the size where three lines of it fit and a line holds enough words, a
             // cell in from either edge (the mark sits below the third line); else as text.
@@ -1281,7 +1314,7 @@ impl Talk {
                 );
                 let mut c = Canvas::new(cw as usize, ch as usize, ui::PANEL);
                 for (k, l) in shown.split('\n').enumerate() {
-                    big_text(&mut c, CW, 2 + k as i32 * 2 * CH, l, self.stage.ink(), 2);
+                    big_text(&mut c, CW, 2 + k as i32 * 2 * CH, l, self.ink(), 2);
                 }
                 if more {
                     // As large as the words: two cells wide, a cell in from the corner.
@@ -1294,7 +1327,7 @@ impl Talk {
             } else {
                 let mut p: Vec<Line> = shown
                     .split('\n')
-                    .map(|l| Line::styled(l.to_string(), t.text().fg(t.color(self.stage.ink()))))
+                    .map(|l| Line::styled(l.to_string(), t.text().fg(t.color(self.ink()))))
                     .collect();
                 if more {
                     p.push(Line::styled("▾", t.accent()).right_aligned());
@@ -1492,6 +1525,10 @@ impl Talk {
                 big_text(&mut t, 0, y, &sp.name, ui::LEMON, 1);
                 y += CH + CH / 2;
             }
+            if let Some(main) = self.quest {
+                super::view::quest_icon(main).draw(&mut t, 0, y);
+                y += CH + CH / 2;
+            }
             let cols = (t.width as i32 / CW) as usize;
             let rows = ((t.height as i32 - y) / CH).max(0) as usize;
             // Steps as wide as the band, at the size their lines will have, clear of the mark.
@@ -1504,14 +1541,7 @@ impl Talk {
             let line = self.step_text(fill);
             let (scale, lines) = stage_words(&line, self.shown, cols, rows);
             for (k, l) in lines.iter().enumerate() {
-                big_text(
-                    &mut t,
-                    0,
-                    y + k as i32 * scale * CH,
-                    l,
-                    self.stage.ink(),
-                    scale,
-                );
+                big_text(&mut t, 0, y + k as i32 * scale * CH, l, self.ink(), scale);
             }
             let more = self.shown >= self.line_len()
                 && self.choices.is_empty()

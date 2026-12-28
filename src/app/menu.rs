@@ -885,43 +885,19 @@ impl Menu {
         rows: &[(String, String, bool)],
         cursor: usize,
     ) {
-        self.list_icons(app, buf, area, rows, &[], cursor);
-    }
-
-    /// A list with an icon before each row: `icons[k]` for row `k`, none past its end.
-    fn list_icons(
-        &self,
-        app: &App,
-        buf: &mut Buffer,
-        area: Rect,
-        rows: &[(String, String, bool)],
-        icons: &[Icon],
-        cursor: usize,
-    ) {
         let step = if area.height >= 16 { 2 } else { 1 };
         let n = usize::from(area.height.div_ceil(step));
         let start = ui::scroll(cursor, n);
         for (k, (label, right, ok)) in rows.iter().enumerate().skip(start).take(n) {
-            let width = area.width as usize;
-            let room = width.saturating_sub(right.chars().count() + 6);
-            // A label too long for its room ends in "…" and keeps a space before the right
-            // column, so the two never run together.
-            let gap = usize::from(!right.is_empty());
-            let shown: String = if label.chars().count() + gap <= room {
-                label.clone()
-            } else {
-                let keep = room.saturating_sub(gap + 1);
-                label.chars().take(keep).chain(['…']).collect()
-            };
+            let shown = shortened(label, right, area.width);
             let y = area.y + (k - start) as u16 * step;
             let here = k == cursor && !self.nav;
-            let bg = if here { CARD_HI } else { PANEL };
             self.list_row(
                 app,
                 buf,
                 Rect::new(area.x, y, area.width, 1),
                 here,
-                icons.get(k).map(|i| i.canvas(bg)),
+                None,
                 &shown,
                 right,
                 if *ok { TEXT } else { DIM },
@@ -1774,6 +1750,63 @@ impl Menu {
             .render(r, buf);
     }
 
+    /// The quests under a heading for each kind there is, main ones first. A title keeps its
+    /// colour under the cursor, and is duller once the quest is over.
+    fn quest_list(&self, app: &App, buf: &mut Buffer, area: Rect, list: &[(String, QuestPhase)]) {
+        let content = &app.ctx.content;
+        let g = &app.session.as_ref().unwrap().g;
+        // The rows: a heading, or the place of a quest in the list.
+        let mut rows: Vec<Result<usize, bool>> = Vec::new();
+        let mut kind = None;
+        for (k, (id, _)) in list.iter().enumerate() {
+            let main = content.quests[id].is_main();
+            if kind.replace(main) != Some(main) {
+                rows.push(Err(main));
+            }
+            rows.push(Ok(k));
+        }
+        let step = if area.height >= 16 { 2 } else { 1 };
+        let n = usize::from(area.height.div_ceil(step));
+        let at = rows.iter().position(|r| *r == Ok(self.cursor));
+        let start = ui::scroll(at.unwrap_or(0), n);
+        for (i, row) in rows.iter().skip(start).take(n).enumerate() {
+            let r = Rect::new(area.x, area.y + i as u16 * step, area.width, 1);
+            let k = match row {
+                Err(main) => {
+                    let heading = if *main {
+                        tr("Main quests")
+                    } else {
+                        tr("Side quests")
+                    };
+                    let fg = view::quest_color(*main);
+                    buf.set_stringn(r.x, r.y, heading, usize::from(r.width), style(fg));
+                    continue;
+                }
+                Ok(k) => *k,
+            };
+            let (id, phase) = &list[k];
+            let q = &content.quests[id];
+            let right = match phase {
+                QuestPhase::Active if g.follows(id) => tr("followed"),
+                QuestPhase::Done => tr("done"),
+                QuestPhase::Failed => tr("failed"),
+                QuestPhase::Expired => tr("expired"),
+                _ => "",
+            };
+            let here = k == self.cursor && !self.nav;
+            let bg = if here { CARD_HI } else { PANEL };
+            let mut fg = view::quest_color(q.is_main());
+            if *phase != QuestPhase::Active {
+                fg = fg.lerp(PANEL, 0.45);
+            }
+            let label = shortened(&q.title, right, r.width);
+            let sign = view::quest_icon(q.is_main()).canvas(bg);
+            self.list_row(app, buf, r, here, Some(sign), &label, right, fg);
+            let words = Rect::new(r.x + 4, r.y, label.chars().count() as u16, 1);
+            buf.set_style(words.intersection(r), on(fg, bg));
+        }
+    }
+
     fn draw_quests(&self, app: &App, buf: &mut Buffer, area: Rect) {
         let t = &app.ctx.theme;
         let content = &app.ctx.content;
@@ -1781,32 +1814,10 @@ impl Menu {
         let list = quests(app);
         let (l, r) = Self::split(area, 34);
         let r = card(buf, r);
-        let rows: Vec<(String, String, bool)> = list
-            .iter()
-            .map(|(id, phase)| {
-                (
-                    content.quests[id].title.clone(),
-                    match phase {
-                        QuestPhase::Active if s.g.follows(id) => tr("followed"),
-                        QuestPhase::Active => "",
-                        QuestPhase::Done => tr("done"),
-                        QuestPhase::Failed => tr("failed"),
-                        QuestPhase::Expired => tr("expired"),
-                        _ => "",
-                    }
-                    .into(),
-                    *phase == QuestPhase::Active,
-                )
-            })
-            .collect();
-        if rows.is_empty() {
+        if list.is_empty() {
             empty_note(buf, l, tr("No quests yet."), t.dim());
         }
-        let icons: Vec<Icon> = list
-            .iter()
-            .map(|(id, _)| view::quest_icon(content.quests[id].is_main()))
-            .collect();
-        self.list_icons(app, buf, l, &rows, &icons, self.cursor);
+        self.quest_list(app, buf, l, &list);
         if let Some((id, _)) = list.get(self.cursor) {
             let q = &content.quests[id];
             let giver = content
@@ -1814,14 +1825,15 @@ impl Menu {
                 .get(&q.giver)
                 .map(|n| n.name.clone())
                 .unwrap_or_else(|| q.giver.clone());
+            let color = t.color(view::quest_color(q.is_main()));
             let kind = if q.is_main() {
-                Line::styled(tr("Main quest"), t.gold())
+                tr("Main quest")
             } else {
-                Line::styled(tr("Side quest"), t.dim())
+                tr("Side quest")
             };
             let mut lines = vec![
-                Line::styled(q.title.clone(), t.title()),
-                kind,
+                Line::styled(q.title.clone(), t.title().fg(color)),
+                Line::styled(kind, t.text().fg(color)),
                 Line::styled(trf("From {giver}", &[("giver", &giver)]), t.dim()),
                 Line::styled(q.description.clone(), t.text()),
                 Line::from(""),
@@ -2961,6 +2973,18 @@ fn listed_factions(
     content.factions.values().filter(|f| !f.parked)
 }
 
+/// A row's label as it fits: one too long for its room ends in "…" and keeps a space before
+/// the right column, so the two never run together.
+fn shortened(label: &str, right: &str, width: u16) -> String {
+    let room = usize::from(width).saturating_sub(right.chars().count() + 6);
+    let gap = usize::from(!right.is_empty());
+    if label.chars().count() + gap <= room {
+        return label.to_string();
+    }
+    let keep = room.saturating_sub(gap + 1);
+    label.chars().take(keep).chain(['…']).collect()
+}
+
 fn quests(app: &App) -> Vec<(String, QuestPhase)> {
     let s = app.session.as_ref().unwrap();
     let content = &app.ctx.content;
@@ -2970,11 +2994,11 @@ fn quests(app: &App) -> Vec<(String, QuestPhase)> {
             .filter_map(|(id, q)| q.phase.map(|p| (id.clone(), p, q.started)))
             .filter(|(id, p, _)| *p != QuestPhase::Available && !content.quest_parked(id))
             .collect();
-    // In progress first, main quests before side quests, the latest first.
+    // Main quests before side quests; in progress first, the latest first.
     list.sort_by_key(|(id, p, started)| {
         (
-            *p != QuestPhase::Active,
             !content.quests[id].is_main(),
+            *p != QuestPhase::Active,
             u64::MAX - started,
         )
     });
