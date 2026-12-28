@@ -140,7 +140,12 @@ fn cards_until_the_map(app: &mut App) -> Vec<String> {
                 app.press(Act::Confirm);
             }
             Some(Mode::Explore) => {
-                quiet += 1;
+                let s = app.session.as_ref();
+                quiet = if s.is_some_and(|s| s.walk.is_some()) {
+                    0
+                } else {
+                    quiet + 1
+                };
                 if quiet > 5 {
                     return seen;
                 }
@@ -269,6 +274,9 @@ fn the_road_east_ends_chapter_one_and_goes_on() {
     play(&mut a, g);
     assert_eq!(cards_until_the_map(&mut a), Vec::<String>::new());
 
+    for _ in 0..90 {
+        a.tick();
+    }
     assert_eq!(step(&mut a, Act::Right), ["End of Chapter One"]);
     assert!(flag(&a, "thornwick_done"));
     assert_eq!(chapter(&a), (2, 2), "chapter 2 opens without a word");
