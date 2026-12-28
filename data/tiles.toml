@@ -5035,6 +5035,40 @@ layer = "structure"
 autotile = "overlay"
 
 [[tile]]
+id = "shelf_toys"
+sprite = "shelf_toys"
+walk = false
+encounter = 0.0
+glyph = "["
+color = "tan"
+tall = true
+layer = "structure"
+autotile = "overlay"
+
+[[tile]]
+id = "shelf_books"
+sprite = "shelf_books"
+walk = false
+encounter = 0.0
+glyph = "["
+color = "violet"
+tall = true
+layer = "structure"
+autotile = "overlay"
+
+[[tile]]
+id = "crockery_stand"
+sprite = "crockery_stand"
+walk = false
+encounter = 0.0
+glyph = "["
+color = "tan"
+tall = true
+layer = "object"
+shadow = false
+wall_shadow = true
+
+[[tile]]
 id = "window_inn"
 sprite = "window_inn"
 walk = false

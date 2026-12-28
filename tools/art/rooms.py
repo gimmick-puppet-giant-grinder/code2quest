@@ -873,7 +873,8 @@ def inn_table(side):
 def shelf_goods(kind):
     """Oak shelving against the back wall, 16x32, standing on the floor and rising to the plate:
     an overlay on the low wall row. 'pantry': bottles, crocks and cheeses, sacks at the bottom;
-    'crockery': plates on their rims, mugs on hooks, jugs."""
+    'crockery': plates on their rims, mugs on hooks, jugs; 'toys': a child's things in order;
+    'books': a home's books and notebooks."""
     g = grid(16, 32)
     rect(g, 1, 4, 14, 31, 'u')                                        # the back boards in shade
     for y in range(4, 32):
@@ -900,6 +901,22 @@ def shelf_goods(kind):
         rows_at(g, 8, 16, ['.LLL.', 'LLLLY', 'YYYYY', 'YYYYY'])       # a cheese
         rows_at(g, 3, 22, ['..zz..', '.ZXX..', 'ZXXXz.', 'ZXXXz.', 'XXXXz.', 'zzzzz.'])   # a sack of meal, a smaller one
         rows_at(g, 9, 24, ['.zz.', 'ZXXz', 'XXXz', 'zzzz'])
+    elif kind == 'toys':
+        rows_at(g, 4, 6, ['...W...', '..5W...', '.55WW..', '...n...', 'RRRRRRR', '.rRRRr.'])    # a boat
+        rows_at(g, 2, 14, ['.oWWo.', 'oOWWoo', 'oOWWoR', 'ooWWoR', 'ooW4RR', '.RW4R.'])         # a ball
+        rows_at(g, 9, 14, ['.44.', 'Y45.', '..45', '.445', '..3.', '..3.'])                     # a wooden heron, one leg
+        rows_at(g, 2, 24, ['LLLy', 'LYYy', 'LYYy', 'yyyy'])                                     # two blocks
+        rows_at(g, 8, 24, ['CCCB', 'CccB', 'CccB', 'BBBB'])
+    elif kind == 'books':
+        for y, row in ((6, 'RrGgBcYyRr..'), (14, 'BcBcBcBcBc..'), (22, 'GgRr...BcBYy')):         # spines, lit and shaded
+            for i, c in enumerate(row):
+                if c != '.':
+                    top = y + (i // 2 * 5 + y) % 2
+                    rect(g, 2 + i, top, 2 + i, y + 5, c)
+                    if c in 'BRG':
+                        put(g, 2 + i, top + 2, 'Y')                   # a band on the spine
+        rows_at(g, 12, 18, ['WW', '44'])                              # the last notebook, lying flat
+        rows_at(g, 6, 25, ['WW5', 'RRr', 'rrr'])                      # two more, one on the other
     else:
         for cx in (4, 8, 11):
             plate(g, cx, 8)
@@ -907,6 +924,26 @@ def shelf_goods(kind):
             rows_at(g, x, 16, ['WW.', '45y', '43y'])
         rows_at(g, 2, 22, ['.qq.', 'qQqq', 'qqqN', 'qqqN', '.NN.'])     # jugs
         rows_at(g, 8, 22, ['.44.', '4554', '4544', '4443', '.33.'])
+    return ink(g)
+
+
+def crockery_stand():
+    """The crockery on a stand that is free of the wall, 16x32: its top seen from above with a jug and
+    a pile of plates on it, two open shelves in front, its side in shade."""
+    g = grid(16, 32)
+    rect(g, 1, 6, 14, 12, 'n'); rect(g, 1, 6, 14, 6, 'S')             # the top, seven rows deep
+    rect(g, 3, 9, 7, 9, 'U'); rect(g, 9, 11, 12, 11, 'U')             # grain
+    rect(g, 1, 13, 11, 13, 'S'); rect(g, 12, 13, 14, 13, 'U')         # its lit front edge
+    rect(g, 1, 14, 11, 30, 'U'); rect(g, 12, 14, 14, 30, 'u')         # the front and the side
+    for y in (15, 23):                                                # two shelves, dark inside
+        rect(g, 2, y, 10, y + 5, 'u')
+        rect(g, 2, y + 6, 10, y + 6, 'n')
+    for cx in (4, 8):
+        plate(g, cx, 18)
+    rows_at(g, 2, 25, ['.qq.', 'qQqq', 'qqqN', '.NN.'])               # a jug and a mug
+    rows_at(g, 7, 26, ['WW.', '45y', '43y'])
+    rows_at(g, 3, 4, ['.44..', '4WW44', '45543', '4543.', '.33u.'])   # on the top: a jug
+    rows_at(g, 9, 7, ['.WW.', 'W55W', '4WW4', '.44u'])                # and a pile of plates
     return ink(g)
 
 
@@ -1285,6 +1322,9 @@ def sprites():
         (OUT, sprite_text('shelf_pantry', 16, 32, one(shelf_goods('pantry')))),
         (OUT, sprite_text('shelf_pantry_full', 16, 32, one(shelf_goods('pantry_full')))),
         (OUT, sprite_text('shelf_crockery', 16, 32, one(shelf_goods('crockery')))),
+        (OUT, sprite_text('shelf_toys', 16, 32, one(shelf_goods('toys')))),
+        (OUT, sprite_text('shelf_books', 16, 32, one(shelf_goods('books')))),
+        (OUT, sprite_text('crockery_stand', 16, 32, one(crockery_stand()))),
         (OUT, sprite_text('window_inn', 16, 24, one(window_inn()))),
         (OUT, sprite_text('wall_painting', 16, 24, one(wall_painting()))),
         (OUT, sprite_text('wall_pans', 16, 24, one(wall_pans()))),
