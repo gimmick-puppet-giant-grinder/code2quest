@@ -23,7 +23,7 @@ grid = '''
 [legend]
 "~" = "room_dark"
 "#" = "wall_wood"
-"&" = "hearth"
+"&" = "hearth_inn"
 "(" = "workbench_l"
 ")" = "workbench_r"
 "." = "floor_wood"
@@ -39,7 +39,7 @@ grid = '''
 "c" = "crate"
 "d" = "dresser_low"
 "g" = "shelf_tools"
-"o" = "window"
+"o" = "window_inn"
 "r" = "wall_saw_big_r"
 "w" = "woodpile"
 "{" = "woodpile_l"

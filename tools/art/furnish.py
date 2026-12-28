@@ -268,11 +268,11 @@ def sideboard_tall():
     return on_wall(g)
 
 
-def on_wall(g):
-    """The shadow a piece standing against the back wall throws on it, one column on its right,
-    down to the floor. Its last 8 rows stay empty: the feet stand by the skirting, not out in
-    the room."""
-    g = ink(g)
+def on_wall(g, drop=3):
+    """A piece standing against the back wall, lowered by `drop` rows, and the shadow it throws on
+    the wall, one column on its right, down to the floor. Draw it with its last 8 rows empty: its
+    feet stand by the skirting and it fills more than half of the cell that it blocks."""
+    g = grid(len(g[0]), drop) + ink(g)[:len(g) - drop]
     floor = len(g) - 16
     for y in range(2, floor):
         if g[y][15] == '.' and g[y - 1][14] != '.':
@@ -280,9 +280,9 @@ def on_wall(g):
     return g
 
 
-def dresser_tall(candle=True):
+def dresser_tall(candle=True, drop=3):
     """A chest of three drawers against the back wall, 16x32, a candle in a dish on its top, or
-    nothing."""
+    nothing. The lighthouse has it closer to the wall, with no `drop`."""
     g = grid(16, 32)
     box(g, 1, 13, 4, 5, 14)
     for i in range(3):
@@ -293,7 +293,7 @@ def dresser_tall(candle=True):
         put(g, 6, y + 2, 'Y'); put(g, 7, y + 2, 'Y')
     if candle:
         rows_at(g, 8, 2, ['.L.', '.W.', 'WWW', 'x3x'])
-    return on_wall(g)
+    return on_wall(g, drop)
 
 
 def table_long_broken():
@@ -411,4 +411,5 @@ def pieces():
     out.append(('sideboard_tall', 16, 40, sideboard_tall()))
     out.append(('dresser_tall', 16, 32, dresser_tall()))
     out.append(('dresser_low', 16, 32, dresser_tall(candle=False)))
+    out.append(('lh_dresser_tall', 16, 32, dresser_tall(drop=0)))
     return out

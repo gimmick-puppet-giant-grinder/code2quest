@@ -651,5 +651,20 @@ fn interact(app: &mut App) {
         .and_then(|t| content.examine.get(&content.tile(t).id))
     {
         app.show_lines(lines.clone());
+        return;
+    }
+
+    // A chair or a stool with nothing of its own does not keep the table behind it from being
+    // read.
+    let kind = |x: i32, y: i32| s.field.tile(x, y).map(|t| content.tile(t));
+    let (bx, by) = (fx + dx, fy + dy);
+    if kind(fx, fy).is_some_and(|t| t.is_seat())
+        && let Some(table) = kind(bx, by).filter(|t| t.is_table())
+    {
+        if let Some(sign) = map.def.signs.iter().find(|x| x.at == (bx, by)).cloned() {
+            read_sign(app, &sign);
+        } else if let Some(lines) = content.examine.get(&table.id) {
+            app.show_lines(lines.clone());
+        }
     }
 }

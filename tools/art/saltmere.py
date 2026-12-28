@@ -1219,12 +1219,20 @@ def partition(kind):
 BED_X, BED_Y = 8, 56                                                  # where the wall by Gran's bed lies on the floor's pixels
 
 
+def bed_face(x, y, rim, end, f):
+    """The face of the wall by the bed at (x, y): the round wall's own plaster, with its grain, dithered
+    into shade by the corner as the round wall is where it turns away."""
+    if y == 7 or x - rim < 3 + bayer(x, y) * 13:
+        return f['shade']
+    return f['shade'] if speck(x + 72, y + 5, 7) > .97 else f['upper']
+
+
 def bed_wall():
     """The wall by Gran's bed, 64x24, standing on cell (2, 4) of her room and reaching from the round
     wall to the end of cell 3. Its left end is cut along the light rim of the round wall, so the two
     meet with no gap: the smooth grey top runs into the rim, and an ink line closes the corner below
-    it. Under the top the face is all the room's plaster, down to its foot on the floor, with marks of
-    a darker one scattered over the whole of it."""
+    it. Under the top the face is the
+    round wall's plaster, down to its foot on the floor."""
     f = FLOORS['sleep']
     whole = ring('sleep')
     g = grid(64, 24)
@@ -1236,8 +1244,8 @@ def bed_wall():
                 c = 'm'
             elif y < 6:
                 c = '5' if y == 1 else '3' if y == 5 else '4'
-            else:                                                     # a line of shade under the top, one at the foot
-                c = f['shade'] if y in (7, 22) or speck(x, y, 11) > .955 else f['upper']
+            else:
+                c = bed_face(x, y, rim, end, f)
             g[y][x] = c
     return g
 

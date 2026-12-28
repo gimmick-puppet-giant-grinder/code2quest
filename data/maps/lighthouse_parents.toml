@@ -45,10 +45,10 @@ grid = '''
 "]" = "keep_rug_study_r"
 "v" = "lh_part_v"
 "V" = "lh_part_v_s"
-"D" = "dresser_tall"
+"D" = "lh_dresser_tall"
 "W" = "wash_basin"
 "T" = "side_shelf_r"
-"N" = "basket"
+"N" = "lh_basket"
 "P" = "plant"
 
 [[warps]]
