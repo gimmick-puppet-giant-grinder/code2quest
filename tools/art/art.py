@@ -65,10 +65,10 @@ import yard
 GROUPS = {'terrain': terrain, 'objects': objects, 'people': people, 'monsters': monsters, 'bosses': bosses,
           'village': village, 'items': items, 'wilds': wilds, 'yard': yard, 'interior': interior, 'thornwick': thornwick, 'shortcuts': shortcuts,
           'banners': banners, 'scenes': scenes, 'bridges': bridges, 'buildings': buildings, 'houses': houses,
-          'saltmere': saltmere, 'shed': shed, 'scarps': scarps, 'vale': vale, 'coast': coast, 'story': story,
+          'saltmere': saltmere, 'shed': shed, 'scarps': scarps, 'vale': vale, 'coast': coast, 'coffin': coffin, 'story': story,
           'rooms': rooms, 'emotes': emotes, 'hiding': hiding, 'rare': rare,
           'beasts': beasts, 'foes': foes, 'nomads': nomads, 'reedholm': reedholm, 'keep': keep, 'bushes': bushes, 'canals': canals,
-          'homes': homes, 'coffin': coffin, 'grotto': grotto, 'lair': lair, 'ebb': ebb,
+          'homes': homes, 'grotto': grotto, 'lair': lair, 'ebb': ebb,
           'trades': trades, 'parlour': parlour, 'village': village, 'yard': yard, 'school': school, 'barn': barn, 'tavern': tavern}
 
 
