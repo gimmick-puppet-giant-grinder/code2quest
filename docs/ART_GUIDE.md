@@ -60,8 +60,9 @@ order and the pauses; each animal starts at its own point, so no two move in ste
 An animal whose tile has `moves` (the hen, the cat, the dog, the gull, the crow, the crab and the
 `sheep` in `wilds.sprite`) also needs `walk_down_0 walk_down_1`, `walk_up_*`, `walk_left_*` and
 `walk_right_*` (the crab, which scuttles, only left and right), `react_0` to `react_2` for when the
-hero comes up, and, if it `flies`, `fly_0 fly_1`. `cargo run -- --check` names any frame that is
-missing. `tools/art/walkers.py` draws them.
+hero comes up, and, if it `flies`, `fly_0` to `fly_3`: wings up, wings level, wings down, and the
+glide with the wings held out. A beat of the wings is 0, 1, 2, 1; between beats the bird rests on 3.
+`cargo run -- --check` asks for the walking frames, `react_*`, `fly_0` and `fly_1`. `tools/art/walkers.py` draws them.
 
 To see a biome, add `--biome ID` to any `c2q-art` command.
 
@@ -156,7 +157,7 @@ Rivers: `river` is fresh running water in the sea's own blue with a touch of gre
 
 `sand` and `grass` are 128x128 and keep their variation small, the darkest and lightest tones only as a light dither, so a wide beach or meadow shows no checks or patches repeating.
 
-`town.sprite`: ground `cobble` (64x64, from `tools/art/terrain.py`), `floor_wood`, `floor_stone` (v0 v1); objects `barrel`, `crate`, `crates`, `pot`, `well`, `lamp` (f0 f1), `statue_l` and `statue_r` (from `tools/art/objects.py`), `fountain` (f0 f1), `flowerbed`, `hedge`, `bench`, `signpost`, `chest_closed`, `chest_open`, `counter`, `shelf`, `bookshelf`, `bed_head` and `bed` (the bed's two cells, and `bed_asleep_head` with `bed_asleep` for a sleeper with no person on it), `table`, `chair`, `hearth` (f0 f1), `altar`, `pew`, `rug`, `dock`; from `tools/art/thornwick.py`, `woodpile` (one cell), `woodpile_l` with `woodpile_r` (the pile under a board roof, side by side), `stump_axe`, and Nell's jetty: `dock_h` (a pier running east to west), `dock_h_shore` (its end on a stone abutment), `dock_rail` and `dock_rope` (fence pieces: a hand rail on the water north of the deck, roped piles on the water south of it).
+`town.sprite`: ground `cobble` (64x64, from `tools/art/terrain.py`), `floor_wood`, `floor_stone` (v0 v1); objects `barrel`, `crate`, `crates`, `barrel_broken` (staves and hoops) and `crate_broken` (planks and nails), both low and inside their cell, `pot`, `well`, `lamp` (f0 f1), `statue_l` and `statue_r` (from `tools/art/objects.py`), `fountain` (f0 f1), `flowerbed`, `hedge`, `bench`, `signpost`, `chest_closed`, `chest_open`, `counter`, `shelf`, `bookshelf`, `bed_head` and `bed` (the bed's two cells, and `bed_asleep_head` with `bed_asleep` for a sleeper with no person on it), `table`, `chair`, `hearth` (f0 f1), `altar`, `pew`, `rug`, `dock`; from `tools/art/thornwick.py`, `woodpile` (one cell), `woodpile_l` with `woodpile_r` (the pile under a board roof, side by side), `stump_axe`, and Nell's jetty: `dock_h` (a pier running east to west), `dock_h_shore` (its end on a stone abutment), `dock_rail` and `dock_rope` (fence pieces: a hand rail on the water north of the deck, roped piles on the water south of it).
 
 `homes.sprite` (pieces for the homes of Thornwick, from `tools/art/homes.py`): `cradle_wood`, a cradle full of split logs; `table_great_n`, `_m`, `_s`, a table one cell wide and as long as you like (repeat `_m`); `bed_double_nw`, `_ne`, `_sw`, `_se`, a double bed, and `bed_double_worn_nw`, `_sw`, its west half sunk by one sleeper, used with the plain east half; three overlays for the low row of the back wall, 16x24: `wall_saw`, `blackboard` and `wall_portrait`; and `wardrobe_wall`, the oak wardrobe for the back wall. Also `oars_l` beside `oars_r` (16x40 each, four oars on a rail against the back wall) and `table_cups_l` beside `table_cups_r` (16x24 each, a low table with two used mugs).
 
@@ -307,6 +308,10 @@ On the tents and the fire, lemon, gold and flame (`L Y O`) are kept for flame an
 
 `characters/nomads.sprite`: `saffa` (a terracotta kerchief over grey hair, an ochre shawl over a plum dress, a crook) and `ilvo` (a mustard bandana, a teal shirt under a leather apron, sooty hands, a copper pot at his hip), made like the people of `people.py` with its bodies and heads, 20x22, with the same frames. `firefly` is 6x6, `f0`..`f3`: a dark brown body, a pale wing a pixel wide on each side, a yellow-green tail light that pulses (light, lighter, light, half out). It has no glow of its own: the engine adds the light and the drift.
 
+### The wolves of the mill (`wolves.sprite`)
+
+`characters/wolves.sprite`, from `tools/art/wolves.py`: the wolves of the old mill as the map shows them, inked in line ink (`m`) and standing on the bottom of their cell like people, with the eight walking frames `down_0` to `right_1`. `howlgrima_map` is 32x24, the battle's `howlgrima` seen small: three thorns on the crown and more on the shoulders, moss on the flanks, ember eyes, a tear. It has one frame more, `fallen`, on her side with her eyes shut. `wolfetto_map` is 16x16, one drawing for both pups: a single bud on the head, no moss.
+
 ### Reedholm (`reedholm.sprite`)
 
 The lake town's pieces come from `tools/art/reedholm.py`. Its walkways and quays use the boards of `dock` and `dock_h`, its keep the stone of the town's walls, and its rooms the furniture rules of "Rooms in depth".
@@ -415,7 +420,7 @@ The common foes of the shell grotto, in `foes.sprite`, are drawn by `tools/art/f
 - `logo.sprite`: `logo`, about 160x48: the wordmark "CODE2QUEST" with "THE ETERNAL CODEX" underneath and a small emblem (an open book with a glowing rune). Plus `logo_small`, about 80x24, for narrow screens.
 - `bs_howlgrima` in `scenes.sprite` is one more boss arena: the old mill on its low rise by the river, by day. The other battle scenes are described below.
 - `favicon.sprite`: `favicon` (32x32) and `favicon_small` (16x16), the teal 2 of the logo on a plum tile, for the web version. Opaque, no `.`. Render them with `c2q-art sprite favicon --scale 1 --out docs/images/favicon-32.png` and `c2q-art sprite favicon_small --scale 1 --out docs/images/favicon-16.png`.
-- The battle scenes in `scenes.sprite` (`tools/art/scenes.py`) are whole pictures, 384x216, one per place and one per boss: `bs_vale`, `bs_night`, `bs_hills`, `bs_hills_night`, `bs_pasture`, `bs_pasture_night`, `bs_marsh`, `bs_marsh_night`, `bs_forest`, `bs_ruins`, `bs_warren`, `bs_grotto` (the shell grotto: walls set with shells, a green pool that lights the rock) and the arenas `bs_mudscrap_king`, `bs_archive_warden`, `bs_rootmother`, `bs_greymane`, `bs_weirmaw`. They are drawn like the vale field study: a sky, a far horizon, an open ground in the middle for the fight and a few things in the foreground. A battle plays over its scene, full screen; a boss always over its arena. In the arenas of the three story bosses the open ground and its shadow sit 18 pixels lower (`BOSS_DROP` in `scenes.py`), under the feet of a 128 boss. `backdrops.sprite` holds only `title_scene`, 160x64: night sky, a lone traveller on a cliff looking at a far island where a rune light rises.
+- The battle scenes in `scenes.sprite` (`tools/art/scenes.py`) are whole pictures, 384x216, one per place and one per boss: `bs_vale`, `bs_night`, `bs_hills`, `bs_hills_night`, `bs_pasture`, `bs_pasture_night`, `bs_marsh`, `bs_marsh_night`, `bs_forest`, `bs_ruins`, `bs_warren`, `bs_grotto` (the shell grotto: walls set with shells, a green pool that lights the rock), `bs_coast` (a beach by day: sea, stacks and rocks, marram and driftwood) and the arenas `bs_mudscrap_king`, `bs_archive_warden`, `bs_rootmother`, `bs_greymane`, `bs_weirmaw`. They are drawn like the vale field study: a sky, a far horizon, an open ground in the middle for the fight and a few things in the foreground. A battle plays over its scene, full screen; a boss always over its arena. In the arenas of the three story bosses the open ground and its shadow sit 18 pixels lower (`BOSS_DROP` in `scenes.py`), under the feet of a 128 boss. `backdrops.sprite` holds only `title_scene`, 160x64: night sky, a lone traveller on a cliff looking at a far island where a rune light rises.
 
 ## Maps in layers
 
@@ -511,9 +516,9 @@ The broadleaf trees and the firs come from `tree()` and `pine()` in `tools/art/o
 | `mountain` | 32x32 | overworld peak |
 | `hill` | 32x24 | |
 | `cliff` | 16x16 | rock face (a wall of rock) |
-| `ow_village`, `ow_ruins`, `ow_cave`, `ow_shrine`, `ow_signpost`, `ow_tower`, `ow_harbor`, `ow_weir`, `ow_mill` | up to 32x32 | overworld landmarks |
-| `ow_village_big` | 48x48 | Thornwick on the Vale, over 3x3 cells: the anchor (middle of the front row) is the way in, the rest `block` |
-| `barrel`, `crate`, `pot` | 16x16 | |
+| `ow_village`, `ow_ruins`, `ow_cave`, `ow_shrine`, `ow_signpost`, `ow_tower`, `ow_harbor`, `ow_weir`, `ow_mill` | up to 32x32 | overworld landmarks; `ow_shrine` is an obstacle, used with Confirm from any side |
+| `ow_village_big` | 48x48 | Thornwick on the Vale, over 3x3 cells: the anchor is the middle of the front row, the cells round it are `ow_village_edge`, which draws nothing. Every border cell is a way in, only the middle one is `block` |
+| `barrel`, `crate`, `pot`, `barrel_broken`, `crate_broken` | 16x16 | the broken ones lie low in the cell |
 | `crates` | 16x24 | stacked crates |
 | `well` | 24x28 | stone well with a little roof and a bucket |
 | `lamp` | 16x32 | street lamp, frames `f0 f1` (flame flickers) |

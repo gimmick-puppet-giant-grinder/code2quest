@@ -298,6 +298,17 @@ glyph = "V"
 color = "gold"
 layer = "object"
 
+# The cells round the village's foot: nothing drawn, and a way in from each side.
+[[tile]]
+id = "ow_village_edge"
+sprite = "block"
+walk = true
+encounter = 0
+glyph = "V"
+color = "gold"
+layer = "object"
+shadow = false
+
 [[tile]]
 id = "ow_ruins"
 sprite = "ow_ruins"
@@ -337,7 +348,7 @@ layer = "object"
 [[tile]]
 id = "ow_shrine"
 sprite = "ow_shrine"
-walk = true
+walk = false
 encounter = 0
 glyph = "S"
 color = "rune"
