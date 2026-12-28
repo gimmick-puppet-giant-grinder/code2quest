@@ -296,6 +296,6 @@ when = ["flag:night_passed", "!flag:keeper_down", "!item:shell_small", "!flag:he
 [[warps]]
 at = [7, 9]
 to = "grotto"
-pos = [5, 22]
+pos = [7, 36]
 when = ["flag:grotto_known", "party:mira"]
 blocked = "A dark opening among the rocks. Better not go in without knowing what's inside."

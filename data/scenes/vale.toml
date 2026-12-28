@@ -40,6 +40,30 @@ say = [
 [scene.nodes.leave]
 say = [["You touch the lantern for luck and walk on."]]
 
+# The warm pool in the grotto, before the Keeper's door: it does what the shrine does. Mira has her
+# say the first time only.
+[[scene]]
+id = "warm_pool"
+start = "a"
+
+[scene.nodes.a]
+say = [["A warm pool among the shells. The water steams, just barely."]]
+choices = [
+  { text = "Rest a moment.", go = "again", do = ["heal", "respawn:here"] },
+  { text = "Move on." },
+]
+
+[scene.nodes.again]
+when = ["flag:warm_pool_rested"]
+say = [["The water's still warm."]]
+go = "rest"
+
+[scene.nodes.rest]
+when = ["!flag:warm_pool_rested"]
+speaker = "mira"
+say = [["If it boils, I'm getting out."]]
+do = ["set:warm_pool_rested"]
+
 [[scene]]
 id = "mossy_boulder"
 start = "a"
