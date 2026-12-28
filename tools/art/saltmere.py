@@ -23,6 +23,7 @@ import os
 import scenery
 from buildings import DARKER, LIGHTER, glass
 from common import ROOT, bayer, grid, sprite_text
+from keep import rug_study
 
 OUT = 'assets/sprites/tiles/saltmere.sprite'
 TW, TH = 13, 10                    # the round room in tiles
@@ -1222,7 +1223,8 @@ def bed_wall():
     """The wall by Gran's bed, 64x24, standing on cell (2, 4) of her room and reaching from the round
     wall to the end of cell 3. Its left end is cut along the light rim of the round wall, so the two
     meet with no gap: the smooth grey top runs into the rim, and an ink line closes the corner below
-    it. Under the top the face is one plain colour, the room's plaster, down to its foot on the floor."""
+    it. Under the top the face is all the room's plaster, down to its foot on the floor, with marks of
+    a darker one scattered over the whole of it."""
     f = FLOORS['sleep']
     whole = ring('sleep')
     g = grid(64, 24)
@@ -1235,8 +1237,19 @@ def bed_wall():
             elif y < 6:
                 c = '5' if y == 1 else '3' if y == 5 else '4'
             else:                                                     # a line of shade under the top, one at the foot
-                c = f['shade'] if y in (7, 22) else f['upper']
+                c = f['shade'] if y in (7, 22) or speck(x, y, 11) > .955 else f['upper']
             g[y][x] = c
+    return g
+
+
+def rug_book():
+    """The rug of the reading corner, 32x16: the study's border and fringe, and a plain teal middle with
+    a few gold stitches, like the large rug of the room."""
+    g = rug_study()
+    for y in range(5, 11):
+        for x in range(6, 26):
+            edge = y in (5, 10) or x in (6, 25)
+            g[y][x] = 'u' if edge else 'Y' if (x, y) in ((9, 8), (10, 8), (15, 7), (16, 7), (21, 8), (22, 8)) else 't'
     return g
 
 
@@ -1289,6 +1302,8 @@ def sprites():
     for kind in ('v', 'v_s'):
         out.append((OUT, sprite_text(f'lh_part_{kind}', 16, 24, [('base', partition(kind))], 'The low partition inside the lighthouse.')))
     out.append((OUT, sprite_text('lh_wall_bed', 64, 24, [('base', bed_wall())], "The wall by Gran's bed, starting from the round wall.")))
+    for k, part in zip('lr', (0, 16)):
+        out.append((OUT, sprite_text(f'lh_rug_book_{k}', 16, 16, [('base', [r[part:part + 16] for r in rug_book()])], 'The rug of the reading corner, half of it.')))
     out.append((OUT, sprite_text('armchair_side_r', 16, 16, [('base', armchair_side())], 'The red armchair from the side, its back on the left.')))
     for floor in FLOORS:
         whole = [a[:] for g in ring_pieces(floor, door=floor == 'living') for a in g]

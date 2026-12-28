@@ -50,8 +50,8 @@ grid = '''
 "2" = "keep_rug_teal_ne"
 "3" = "keep_rug_teal_sw"
 "4" = "keep_rug_teal_se"
-"[" = "keep_rug_study_l"
-"]" = "keep_rug_study_r"
+"[" = "lh_rug_book_l"
+"]" = "lh_rug_book_r"
 
 [[warps]]
 at = [9, 4]
