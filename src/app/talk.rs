@@ -1254,9 +1254,9 @@ impl Talk {
             return;
         }
         let t = &app.ctx.theme;
-        let tall = area.height >= 30;
+        let tall = large_words(area);
         let h = if tall { 10 } else { 7 }.min(area.height);
-        let w = area.width.min(96);
+        let w = area.width.min(BOX_W);
         let rect = Rect::new(
             area.x + (area.width - w) / 2,
             area.bottom().saturating_sub(h),
@@ -1510,7 +1510,7 @@ impl Talk {
             story::STAGE_H - BOX_Y - 4,
         );
         if let Some(sprite) = speaking.and_then(|sp| sp.sprite.as_ref()) {
-            let pw = if area.height >= 30 { 16 } else { 8 };
+            let pw = if large_words(area) { 16 } else { 8 };
             if rect.width > pw + 20 {
                 let face = super::view::portrait_canvas(
                     art,
@@ -1666,6 +1666,8 @@ impl Fit {
 /// few enough to read at a glance.
 pub const PAGE_CHARS: usize = 36;
 pub const PAGE_LINES: usize = 3;
+/// The box over the map is never wider than this, in cells.
+const BOX_W: u16 = 96;
 const CW: i32 = crate::render::png::CW as i32;
 const CH: i32 = crate::render::png::CH as i32;
 
@@ -1714,6 +1716,12 @@ pub fn stage_words(page: &str, shown: usize, cols: usize, rows: usize) -> (i32, 
         out.push(cut);
     }
     (scale, out)
+}
+
+/// Whether a screen of `area` has room for a face and three lines of words at twice the size:
+/// tall ones, and every one as wide as the box, however low.
+fn large_words(area: Rect) -> bool {
+    area.height >= 30 || area.width >= BOX_W
 }
 
 /// A line of dialogue in steps of at most `PAGE_LINES` lines of `cols` characters, broken

@@ -50,17 +50,21 @@ use std::collections::HashMap;
 
 /// The automatic size keeps about the same number of text rows on every screen, so text and
 /// windows take the same share of a laptop and of a 4K monitor: of the whole scales that
-/// leave at least `AIM_MIN_ROWS` rows and `AIM_MIN_COLS` columns (room for the map and the
-/// side panel), the one whose rows come closest to `AIM_ROWS`, the larger on a tie. Never
-/// below one cell pixel per CSS pixel.
-const AIM_ROWS: u32 = 45;
-const AIM_MIN_ROWS: u32 = 34;
+/// leave at least `AIM_MIN_ROWS` rows and `AIM_MIN_COLS` columns (what every screen is laid out
+/// for), the one whose rows come closest to `AIM_ROWS`, the larger on a tie. Never below one
+/// cell pixel per CSS pixel. In a window at least 1280 wide a letter is then no less than a
+/// thirty-eighth of its height, unless it is so narrow for its height that `AIM_MIN_COLS`
+/// columns of such letters do not fit.
+const AIM_ROWS: u32 = 30;
+const AIM_MIN_ROWS: u32 = 24;
 const AIM_MIN_COLS: u32 = 100;
 /// Bounds that keep a frame and the game's layout sensible whatever the window says.
 const MIN_COLS: u16 = MIN_SIZE.0;
 const MIN_ROWS: u16 = MIN_SIZE.1;
 const MAX_COLS: u16 = 480;
 const MAX_ROWS: u16 = 180;
+/// Enough for an 8K screen.
+const MAX_SCALE: u32 = 12;
 /// How many steps the player can make the text smaller or larger than the automatic size.
 pub const MAX_ADJUST: i8 = 4;
 
@@ -71,7 +75,7 @@ pub const MAX_ADJUST: i8 = 4;
 pub fn grid_for(w: u32, h: u32, ratio_pct: u32, adjust: i8) -> (u16, u16, u8) {
     let (cw, ch) = (CW as u32, CH as u32);
     let crisp = ((ratio_pct + 50) / 100).max(1);
-    let auto = (1..=8)
+    let auto = (1..=MAX_SCALE)
         .filter(|&s| h / (ch * s) >= AIM_MIN_ROWS && w / (cw * s) >= AIM_MIN_COLS)
         .min_by_key(|&s| ((h / (ch * s)).abs_diff(AIM_ROWS), std::cmp::Reverse(s)))
         .unwrap_or(crisp)
@@ -83,7 +87,7 @@ pub fn grid_for(w: u32, h: u32, ratio_pct: u32, adjust: i8) -> (u16, u16, u8) {
         .div_ceil(cw * MAX_COLS as u32)
         .max(h.div_ceil(ch * MAX_ROWS as u32));
     let wanted = (auto as i32 + i32::from(adjust)).max(1) as u32;
-    let scale = wanted.min(fits).max(least).clamp(1, 8);
+    let scale = wanted.min(fits).max(least).clamp(1, MAX_SCALE);
     let cols = (w / (cw * scale)).clamp(MIN_COLS.into(), MAX_COLS.into()) as u16;
     let rows = (h / (ch * scale)).clamp(MIN_ROWS.into(), MAX_ROWS.into()) as u16;
     (cols, rows, scale as u8)
@@ -541,16 +545,16 @@ mod tests {
 
     #[test]
     fn grids_scale_by_whole_numbers_and_follow_the_page_zoom() {
-        // A 1440x813 page on a 2x screen, windowed and full screen: text one step larger
-        // than one cell pixel per CSS pixel, with room for the map and the panel.
-        assert_eq!(grid_for(2880, 1626, 200, 0), (160, 45, 3));
-        assert_eq!(grid_for(2880, 1800, 200, 0), (160, 50, 3));
-        // A- gives the finest map (its large tiles); A+ larger text.
-        assert_eq!(grid_for(2880, 1800, 200, -1), (240, 75, 2));
-        assert_eq!(grid_for(2880, 1800, 200, 1), (120, 37, 4));
+        // A 1440x813 page on a 2x screen, windowed and full screen: two cell pixels to a CSS
+        // pixel.
+        assert_eq!(grid_for(2880, 1626, 200, 0), (120, 33, 4));
+        assert_eq!(grid_for(2880, 1800, 200, 0), (120, 37, 4));
+        // A- and A+ go a size down and up.
+        assert_eq!(grid_for(2880, 1800, 200, -1), (160, 50, 3));
+        assert_eq!(grid_for(2880, 1800, 200, 1), (96, 30, 5));
         // A 1920x993 page on a 1x screen.
-        assert_eq!(grid_for(1920, 993, 100, 0), (160, 41, 2));
-        assert_eq!(grid_for(1920, 993, 100, -1), (320, 82, 1));
+        assert_eq!(grid_for(1920, 993, 100, 0), (106, 27, 3));
+        assert_eq!(grid_for(1920, 993, 100, -1), (160, 41, 2));
         // Never smaller than one device pixel per cell pixel, never past the smallest grid.
         assert_eq!(grid_for(1920, 993, 100, -4), (320, 82, 1));
         assert_eq!(grid_for(1920, 993, 100, 4), (106, 27, 3));
@@ -572,7 +576,7 @@ mod tests {
     #[test]
     fn text_takes_the_same_share_of_every_screen() {
         // (device width, height, pixel ratio %): laptops, 1080p, 1440p, 4K at 1x and 2x, a
-        // 4652x2738 display and a nearly square window on it.
+        // 4652x2738 display.
         let screens = [
             (1440, 900, 100),
             (2880, 1800, 200),
@@ -583,19 +587,18 @@ mod tests {
             (3840, 2160, 100),
             (7680, 4320, 200),
             (4652, 2738, 200),
-            (2702, 2276, 200),
         ];
         for (w, h, ratio) in screens {
             let (cols, rows, scale) = grid_for(w, h, ratio, 0);
-            // About 45 rows everywhere, so a row is the same share of the screen's height.
-            assert!((36..=50).contains(&rows), "{w}x{h}: {rows} rows");
-            // Room for the map and the side panel.
+            // About 30 rows everywhere, so a row is the same share of the screen's height, and
+            // never less than a thirty-eighth.
+            assert!((26..=38).contains(&rows), "{w}x{h}: {rows} rows");
             assert!(cols >= 100, "{w}x{h}: {cols} columns");
-            // Text at least 18 CSS pixels a row.
+            // Text at least 24 CSS pixels a row.
             let css_row = CH as u32 * u32::from(scale) * 100 / ratio;
-            assert!(css_row >= 18, "{w}x{h}: rows of {css_row} CSS px");
+            assert!(css_row >= 24, "{w}x{h}: rows of {css_row} CSS px");
         }
-        // The nearly square window from the bug report: 94 rows before, now 47.
+        // A nearly square window: larger letters would leave it only 90 columns.
         assert_eq!(grid_for(2702, 2276, 200, 0), (112, 47, 4));
     }
 

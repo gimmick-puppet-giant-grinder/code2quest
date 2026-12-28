@@ -106,11 +106,8 @@ fn command(app: &mut App, act: Option<Act>) {
             app.queue.push(Mode::Card(help_card(app)));
             return;
         }
-        // Kept for the next game too, like any setting.
         Some(Act::Panel) => {
-            let mut s = app.ctx.settings.clone();
-            s.panel = !s.panel;
-            app.set_settings(s);
+            app.toggle_panel();
             return;
         }
         _ => None,

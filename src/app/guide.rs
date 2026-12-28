@@ -7,6 +7,7 @@ use super::kit::{AMBER, cap, key_cap};
 use super::{App, CardKind, Click, FPS, Mode};
 use crate::input::{Act, MAX_KEYS, display};
 use crate::lang::tr;
+use crate::render::Canvas;
 use crate::render::png::{CH, CW};
 use crate::ui::{self, INK, LEMON, PANEL, TEXT};
 use ratatui::buffer::Buffer;
@@ -129,20 +130,12 @@ pub fn page(app: &App, card: bool) -> Page {
 pub(super) fn draw_card(app: &App, buf: &mut Buffer) {
     let area = buf.area;
     let p = page(app, true);
-    let room = Rect::new(0, 0, area.width, area.height.saturating_sub(1));
-    let rect = paint(app, buf, &p, room, |r| ui::centered(area, r.0, r.1));
+    let at = paint(app, buf, &p, area, |r| ui::centered(area, r.0, r.1));
     // On top of whatever can be clicked behind it.
     if let Some((r, _)) = p.picks.first() {
-        let k = rect.width / (p.canvas.width / CW).max(1) as u16;
-        let r = Rect::new(
-            rect.x + r.x * k,
-            rect.y + r.y * k,
-            r.width * k,
-            r.height * k,
-        );
         app.hits
             .borrow_mut()
-            .insert(0, (r, Click::Key(Act::Confirm)));
+            .insert(0, (at.cells(*r), Click::Key(Act::Confirm)));
     }
 }
 
@@ -152,18 +145,57 @@ pub(super) fn draw_page(app: &App, buf: &mut Buffer, area: Rect) {
     paint(app, buf, &p, area, |(w, h)| Rect::new(area.x, area.y, w, h));
 }
 
-/// Paint `p` as many times larger as fits `room`, where `place` puts it.
+/// Where a page went on the screen.
+struct Placed {
+    area: Rect,
+    /// Device pixels per pixel of the page, per cell, and from the area's corner to the page's.
+    zoom: u32,
+    cell: (u32, u32),
+    pad: (u32, u32),
+}
+
+impl Placed {
+    /// The cells of the screen under cells of the page.
+    fn cells(&self, r: Rect) -> Rect {
+        let span = |from: u16, len: u16, font: usize, pad: u32, cell: u32| {
+            let px = |at: u16| pad + u32::from(at) * font as u32 * self.zoom;
+            let (a, b) = (px(from) / cell, px(from + len).div_ceil(cell));
+            (a as u16, (b - a) as u16)
+        };
+        let (x, w) = span(r.x, r.width, CW, self.pad.0, self.cell.0);
+        let (y, h) = span(r.y, r.height, CH, self.pad.1, self.cell.1);
+        Rect::new(self.area.x + x, self.area.y + y, w, h)
+    }
+}
+
+/// Paint `p` at the largest whole zoom that fits `room`, in the cells where `place` puts it:
+/// its letters do not wait for a whole multiple of the text's.
 fn paint(
     app: &App,
     buf: &mut Buffer,
     p: &Page,
     room: Rect,
     place: impl Fn((u16, u16)) -> Rect,
-) -> Rect {
-    let (w, h) = ((p.canvas.width / CW) as u16, (p.canvas.height / CH) as u16);
-    let k = (room.width / w).min(room.height / h).max(1);
-    let rect = place((w * k, h * k));
-    app.surface
-        .paint_fine(buf, rect, &p.canvas.scaled(usize::from(k)));
-    rect
+) -> Placed {
+    let cell = app.surface.cell();
+    let size = (p.canvas.width as u32, p.canvas.height as u32);
+    let zoom = app.surface.zoom(room, size);
+    let cols = (size.0 * zoom).div_ceil(cell.0);
+    let rows = (size.1 * zoom).div_ceil(cell.1);
+    let area = place((cols as u16, rows as u16));
+    // Whole cells of the page's own ground, the page in the middle of them.
+    let (w, h) = (
+        (cols * cell.0).div_ceil(zoom).max(size.0),
+        (rows * cell.1).div_ceil(zoom).max(size.1),
+    );
+    let (dx, dy) = ((w - size.0) / 2, (h - size.1) / 2);
+    let mut c = Canvas::new(w as usize, h as usize, p.canvas.get(0, 0));
+    c.blit(&p.canvas, dx as i32, dy as i32);
+    app.surface.paint_at(buf, area, zoom, &c);
+    Placed {
+        area,
+        zoom,
+        cell,
+        pad: (dx * zoom, dy * zoom),
+    }
 }

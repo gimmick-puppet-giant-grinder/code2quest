@@ -75,6 +75,37 @@ fn the_choice_and_the_changed_key_are_kept_for_the_next_game() {
     std::fs::remove_dir_all(&dir).unwrap();
 }
 
+/// What today's settings say of the panel once the game closes it on narrow screens: closed
+/// stays closed, open or nothing said follows the size of the screen, and from the first press
+/// of its key the player's choice holds everywhere.
+#[test]
+fn settings_from_before_the_panel_could_start_closed() {
+    let dir = std::env::temp_dir().join(format!("c2q-panel-old-{}", std::process::id()));
+    std::fs::create_dir_all(&dir).unwrap();
+    let (narrow, wide) = (Rect::new(0, 0, 106, 30), Rect::new(0, 0, 160, 45));
+    let mut app = village();
+    for (file, on_narrow, on_wide) in [
+        ("text_speed = \"fast\"\n", false, true),
+        ("panel = true\n", false, true),
+        ("panel = false\n", false, false),
+        ("panel = true\npanel_chosen = true\n", true, true),
+        ("panel = false\npanel_chosen = true\n", false, false),
+    ] {
+        std::fs::write(dir.join("settings.toml"), file).unwrap();
+        app.set_settings(Settings::load(Some(&dir)));
+        assert_eq!(app.panel_shown(narrow), on_narrow, "{file}");
+        assert_eq!(app.panel_shown(wide), on_wide, "{file}");
+        // One press turns it round, and the next game finds it so.
+        demo::render(&app, narrow.width, narrow.height);
+        app.press(Act::Panel);
+        app.ctx.settings.save(Some(&dir));
+        app.set_settings(Settings::load(Some(&dir)));
+        assert_eq!(app.panel_shown(narrow), !on_narrow, "{file}: after the key");
+        assert_eq!(app.panel_shown(wide), !on_narrow, "{file}: after the key");
+    }
+    std::fs::remove_dir_all(&dir).unwrap();
+}
+
 #[test]
 fn hidden_the_map_takes_the_whole_screen() {
     // Wide: the panel is 32 columns on the right.

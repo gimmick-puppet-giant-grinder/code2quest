@@ -60,10 +60,17 @@ fn how_to_play_is_in_the_menu() {
         assert!(text.contains("How to play"), "{w}x{h}\n{text}");
         let p = code2quest::app::guide::page(&app, false);
         let whole = app.surface.take_layers().iter().any(|l| {
-            let k = usize::from(l.area.width) * 6 / p.canvas.width;
-            k > 0
-                && l.canvas.width == p.canvas.width * k
-                && l.canvas.height == p.canvas.height * k
+            let (w, h) = (p.canvas.width, p.canvas.height);
+            let (lw, lh) = (l.canvas.width, l.canvas.height);
+            let whole = |(dx, dy): (usize, usize)| {
+                (0..h).all(|y| (0..w).all(|x| l.canvas.get(x + dx, y + dy) == p.canvas.get(x, y)))
+            };
+            let (cw, ch) = app.surface.cell();
+            lw >= w
+                && lh >= h
+                && whole(((lw - w) / 2, (lh - h) / 2))
+                && w as u32 * l.zoom <= u32::from(l.area.width) * cw
+                && h as u32 * l.zoom <= u32::from(l.area.height) * ch
                 && l.area.right() <= cols
                 && l.area.bottom() < rows
         });

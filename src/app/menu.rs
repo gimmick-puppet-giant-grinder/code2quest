@@ -238,6 +238,8 @@ pub struct Menu {
     member: usize,
     /// The Items page's tab.
     tab: usize,
+    /// The parts the Status page was last drawn in, 0 for all of it at once.
+    parts: std::cell::Cell<usize>,
     sub: Sub,
     note: String,
     /// Opened with a shortcut: Esc closes instead of going back to the list.
@@ -261,6 +263,7 @@ impl Menu {
             cursor: 0,
             member: 0,
             tab: 0,
+            parts: std::cell::Cell::default(),
             sub: Sub::None,
             note: String::new(),
             direct: true,
@@ -472,6 +475,7 @@ impl Menu {
             Page::People => people(app).len(),
             Page::World => listed_factions(&app.ctx.content).count(),
             Page::Save => 5,
+            Page::Status => self.parts.get(),
             _ => 0,
         }
     }
@@ -716,7 +720,7 @@ impl Menu {
             buf.set_stringn(
                 foot.x,
                 foot.y,
-                &self.note,
+                ui::marquee(&self.note, foot.width.into(), app.frame),
                 usize::from(foot.width),
                 t.gold(),
             );
@@ -766,6 +770,10 @@ impl Menu {
             Page::Items => vec![(enter, tr("Use")), (sides, tr("Tab")), back],
             Page::Equip => vec![(enter, tr("Change")), (sides, tr("Party member")), back],
             Page::Skills => vec![(enter, tr("Use")), (sides, tr("Party member")), back],
+            Page::Status if self.parts.get() > 1 => {
+                let turn = vec!["▴".to_string(), "▾".to_string()];
+                vec![(sides, tr("Party member")), (turn, tr("Tab")), back]
+            }
             Page::Status => vec![(sides, tr("Party member")), back],
             Page::Formation => vec![(enter, tr("Pick")), back],
             Page::Quests => match quests(app).get(self.cursor) {
@@ -850,56 +858,12 @@ impl Menu {
             }
         }
         if shape.journey {
-            self.draw_journey(
-                app,
-                buf,
-                Rect::new(rail.x, rail.bottom() - 9, rail.width, 9),
-            );
-        }
-    }
-
-    /// Gold, time played, runes found and pages gathered, on a card.
-    fn draw_journey(&self, app: &App, buf: &mut Buffer, r: Rect) {
-        let content = &app.ctx.content;
-        let s = app.session.as_ref().unwrap();
-        let g = &s.g;
-        buf.set_string(r.x, r.y, tr("Journey"), style(GOLD));
-        let card = Rect::new(r.x, r.y + 1, r.width, r.height - 1);
-        buf.set_style(card, on(TEXT, CARD));
-        let pages: u32 = content
-            .items
-            .values()
-            .filter(|i| i.id.starts_with("tidewright_page_"))
-            .map(|i| g.count(&i.id))
-            .sum();
-        let facts = [
-            (Icon::Coin, tr("Gold"), g.gold.to_string(), LEMON),
-            (Icon::Clock, tr("Played"), play_time(g.play_seconds), TEXT),
-            (
-                Icon::Rune,
-                tr("Runes"),
-                format!("{} / {}", g.runes.len(), content.runes.len()),
-                RUNE,
-            ),
-            (
-                Icon::Page,
-                tr("Tidewright's Pages"),
-                pages.to_string(),
-                TEXT,
-            ),
-        ];
-        for (k, (icon, label, value, col)) in facts.into_iter().enumerate() {
-            let y = card.y + 2 * k as u16;
-            app.surface
-                .paint_fine(buf, Rect::new(card.x + 1, y, 2, 1), &icon.canvas(CARD));
-            let vw = value.chars().count() as u16;
-            let room = card.width.saturating_sub(vw + 6);
-            // A long name takes the line under it too, which is free.
-            let lines = super::kit::wrap(label, usize::from(room));
-            for (y, l) in (y..).zip(lines.iter().take(2)) {
-                buf.set_string(card.x + 4, y, l, on(DIM, CARD));
-            }
-            buf.set_string(card.right() - 1 - vw, y, &value, on(col, CARD));
+            let card = Rect::new(rail.x, rail.bottom() - 9, rail.width, 9);
+            draw_journey(app, buf, card);
+        } else {
+            let inner = shape.inner;
+            let line = Rect::new(rail.x, inner.y, inner.right().saturating_sub(rail.x), 1);
+            journey_line(app, buf, line);
         }
     }
 
@@ -1012,7 +976,7 @@ impl Menu {
                 row_text(&d.name, room, here, app.frame),
                 on(if here { LEMON } else { TEXT }, bg),
             );
-            let kind = row_text(&item_kind_line(d), room, here, app.frame);
+            let kind = row_text(&item_kind_in(d, room), room, here, app.frame);
             buf.set_string(rows.x + 4, y + 1, kind, on(DIM, bg));
             buf.set_string(
                 rows.right() - 1 - q.len() as u16,
@@ -1047,8 +1011,26 @@ impl Menu {
         item_head(app, buf, card, id, worth.as_deref());
         let width = usize::from(card.width.saturating_sub(4));
         let mut y = card.y + 5;
+        let picking = match &self.sub {
+            Sub::Target { cursor, .. } => Some(*cursor),
+            _ => None,
+        };
+        // On a low card the words make way while the party is chosen from.
+        let party = s.g.active_members().len() as u16;
+        let party_rows = |step: u16| 1 + step + step * party - 1;
         let words = s.g.text_now(&d.description, &d.description_when, content);
-        for l in wrap(words, width) {
+        let when = d.bag_use().map(|u| {
+            if u.battle_only || u.damage > 0 || u.escape {
+                tr("Only in battle.")
+            } else if u.only_exploring() {
+                tr("Only while exploring.")
+            } else {
+                tr("Works in battle and while exploring.")
+            }
+        });
+        let text = wrap(words, width).len() + when.map_or(0, |w| wrap(w, width).len() + 1);
+        let alone = picking.is_some() && y + text as u16 + party_rows(2) > card.bottom();
+        for l in wrap(if alone { "" } else { words }, width) {
             if y >= card.bottom() {
                 return;
             }
@@ -1085,18 +1067,16 @@ impl Menu {
             }
             return;
         };
-        let when = if u.battle_only || u.damage > 0 || u.escape {
-            tr("Only in battle.")
-        } else if u.only_exploring() {
-            tr("Only while exploring.")
-        } else {
-            tr("Works in battle and while exploring.")
-        };
-        if y >= card.bottom() {
-            return;
+        for l in wrap(when.filter(|_| !alone).unwrap_or(""), width) {
+            if y >= card.bottom() {
+                return;
+            }
+            buf.set_string(card.x + 2, y, &l, on(RUNE, CARD));
+            y += 1;
         }
-        buf.set_stringn(card.x + 2, y, when, width, on(RUNE, CARD));
-        y += 1;
+        if alone {
+            y = card.y + 5;
+        }
         if u.repel() > 0 && y < card.bottom() {
             let steps = trf(
                 "No battles for {steps} steps.",
@@ -1106,15 +1086,16 @@ impl Menu {
             y += 1;
         }
         let on_members = !(u.battle_only || u.damage > 0 || u.escape || u.no_target());
-        if !on_members || y + 1 >= card.bottom() {
+        // Three lines each where they all fit, or two; the whole party or nobody.
+        let room = card.bottom().saturating_sub(y);
+        let Some(step) = [3, 2].into_iter().find(|&step| party_rows(step) <= room) else {
+            return;
+        };
+        if !on_members {
             return;
         }
         buf.set_string(card.x + 2, y, tr("Use on"), on(GOLD, CARD));
-        y += 2;
-        let picking = match &self.sub {
-            Sub::Target { cursor, .. } => Some(*cursor),
-            _ => None,
-        };
+        y += step - 1;
         for (k, c) in s.g.active_members().iter().enumerate() {
             if y + 2 > card.bottom() {
                 break;
@@ -1153,7 +1134,7 @@ impl Menu {
             let adds = here && gain > 0;
             if !c.alive() && !adds {
                 buf.set_string(band.x + 5, y + 1, in_the_coffin(), on(DIM, bg));
-                y += 3;
+                y += step;
                 continue;
             }
             if adds {
@@ -1174,7 +1155,7 @@ impl Menu {
                 &bar(bar_cols, hp, dd.max_hp, hp_color(hp, dd.max_hp), bg),
             );
             buf.set_string(band.right() - 1 - v.len() as u16, y + 1, &v, on(TEXT, bg));
-            y += 3;
+            y += step;
         }
     }
 
@@ -1182,12 +1163,37 @@ impl Menu {
     /// each, the shown member lit. Returns the page under them.
     fn party_tabs(&self, app: &App, buf: &mut Buffer, area: Rect) -> Rect {
         let s = app.session.as_ref().unwrap();
-        let mut x = area.x;
-        for (k, c) in s.g.party.iter().enumerate() {
-            let class = under_name(app, c);
+        let wide = |c: &crate::game::Character| {
             let name_w = c.name.chars().count() + if c.alive() { 0 } else { 3 };
-            let w = 5 + name_w.max(class.chars().count()) as u16 + 2;
-            if x + w > area.right() || area.height < 3 {
+            5 + name_w.max(under_name(app, c).chars().count()) as u16 + 2
+        };
+        // Those that fit, scrolled to keep the shown member among them; an arrow at either
+        // end where there are more.
+        let widths: Vec<u16> = s.g.party.iter().map(wide).collect();
+        let span = |from: usize, to: usize| widths[from..to].iter().map(|w| w + 1).sum::<u16>();
+        let all = span(0, widths.len()) <= area.width + 1;
+        let room = area.width.saturating_sub(if all { 0 } else { 4 });
+        let first = (0..self.member)
+            .find(|&k| all || span(k, self.member + 1) <= room + 1)
+            .unwrap_or(self.member);
+        let more = |buf: &mut Buffer, x: u16, arrow: &str| {
+            buf.set_string(x, area.y, arrow, style(GOLD));
+        };
+        let mut x = area.x;
+        if !all {
+            if first > 0 {
+                more(buf, x, "◂");
+            }
+            x += 2;
+        }
+        let end = x + room;
+        for (k, c) in s.g.party.iter().enumerate().skip(first) {
+            let class = under_name(app, c);
+            let w = widths[k];
+            if x + w > end || area.height < 3 {
+                if !all {
+                    more(buf, area.right() - 1, "▸");
+                }
                 break;
             }
             let here = k == self.member;
@@ -1326,14 +1332,16 @@ impl Menu {
         let h = (options.len() as u16 + 5).min(rect.height);
         let r = Rect::new(rect.right() - w - 1, rect.y + 2, w, h);
         let inner = t.frame(buf, r, tr("Equip"));
-        for (k, o) in options.iter().enumerate().take(inner.height as usize - 2) {
+        let shown = usize::from(inner.height.saturating_sub(2)).max(1);
+        let start = ui::scroll(cursor, shown);
+        for (k, o) in options.iter().enumerate().skip(start).take(shown) {
             let label = o
                 .as_ref()
                 .map(|i| content.item(i).name.clone())
                 .unwrap_or_else(|| tr("(take off)").into());
             buf.set_line(
                 inner.x,
-                inner.y + k as u16,
+                inner.y + (k - start) as u16,
                 &t.row(label, k == cursor, true),
                 inner.width,
             );
@@ -1428,8 +1436,12 @@ impl Menu {
         } else {
             tr("Only in battle.")
         };
-        buf.set_stringn(card.x + 2, card.y + 2, kind, width, on(DIM, CARD));
-        let mut y = card.y + 4;
+        let mut y = card.y + 2;
+        for l in wrap(kind, width) {
+            buf.set_string(card.x + 2, y, l, on(DIM, CARD));
+            y += 1;
+        }
+        y += 1;
         let mut lines: Vec<(String, Rgb)> = wrap(&sk.description, width)
             .into_iter()
             .map(|l| (l, TEXT))
@@ -1473,42 +1485,71 @@ impl Menu {
                 buf.set_stringn(x, y, text, usize::from(area.right() - x), st);
             }
         };
-        // The party as tabs, a portrait and the name and class on each.
-        let mut x = area.x;
-        for (k, c) in s.g.party.iter().enumerate() {
-            let class = under_name(app, c);
-            let name_w = c.name.chars().count() + if c.alive() { 0 } else { 3 };
-            let w = 5 + name_w.max(class.chars().count()) as u16 + 2;
-            if x + w > area.right() {
-                break;
-            }
-            let here = k == self.member;
-            let bg = if here { CARD_HI } else { CARD };
-            buf.set_style(Rect::new(x, area.y, w, 2), on(TEXT, bg));
-            app.surface
-                .paint_fine(buf, Rect::new(x + 1, area.y, 4, 2), &face_tile(app, c, bg));
-            put(
-                buf,
-                x + 5,
-                area.y,
-                &c.name,
-                on(if here { LEMON } else { TEXT }, bg),
-            );
-            put(buf, x + 5, area.y + 1, class, on(DIM, bg));
-            mark_down(app, buf, (x + 5, area.y), c, bg);
-            if here {
-                let mut line = Canvas::new(usize::from(w) * CW, CH, PANEL);
-                line.fill_rect(0, 0, i32::from(w) * CW as i32, 2, GOLD);
-                app.surface
-                    .paint_fine(buf, Rect::new(x, area.y + 2, w, 1), &line);
-            }
-            x += w + 1;
-        }
+        let rest = self.party_tabs(app, buf, area);
         let c = &s.g.party[self.member];
         let d = c.derive(content);
         let class = c.class_def(content);
-        let top = area.y + 4;
-        let left_w = (area.width * 2 / 5).clamp(36, 50).min(area.width);
+        let top = rest.y;
+        // What there is to read: the class, their story, what ails them.
+        let effects: Vec<&str> = c.statuses.iter().map(|s| s.label()).collect();
+        let mut told = vec![(tr("The class"), class.description.clone(), TEXT)];
+        if let Some(comp) = content.companions.get(&c.id) {
+            let bio = s.g.text_now(&comp.bio, &comp.description_when, content);
+            told.push((tr("Their story"), bio.to_string(), TEXT));
+        }
+        told.push(if effects.is_empty() {
+            (tr("Status effects"), tr("None.").to_string(), DIM)
+        } else {
+            (tr("Status effects"), effects.join(", "), RED)
+        });
+        let told_rows = |width: u16| {
+            let rows = |(_, text, _): &(_, String, _)| wrap(text, width.into()).len() as u16 + 2;
+            told.iter().map(rows).sum::<u16>() - 1
+        };
+        let tell = |buf: &mut Buffer, x: u16, mut y: u16, width: u16| {
+            for (title, text, fg) in &told {
+                put(buf, x, y, title, on(GOLD, CARD));
+                y += 1;
+                for l in wrap(text, width.into()) {
+                    put(buf, x, y, &l, on(*fg, CARD));
+                    y += 1;
+                }
+                y += 1;
+            }
+            y
+        };
+        let narrow = area.width < 84;
+        let left_w = (area.width * 2 / 5)
+            .clamp(if narrow { 32 } else { 36 }, 50)
+            .min(area.width);
+        // All of it on one page, or in parts that Up and Down go through: the numbers, the
+        // words, and the gear with the words where it fits under them.
+        let whole = rest.height >= (15 + told_rows(left_w - 4)).max(FIGHT_ROW + 8 + GEAR_ROWS * 2);
+        if !whole {
+            let words = told_rows(area.width - 4) + 2;
+            let together = words + 1 + GEAR_ROWS <= rest.height;
+            let parts = if together { 2 } else { 3 };
+            self.parts.set(parts);
+            let part = self.cursor.min(parts - 1);
+            if part == 1 {
+                buf.set_style(Rect::new(rest.x, top, rest.width, words), on(TEXT, CARD));
+                tell(buf, rest.x + 2, top + 1, area.width - 4);
+            }
+            let gear = Rect::new(
+                rest.x,
+                if together { top + words + 1 } else { top },
+                rest.width,
+                GEAR_ROWS,
+            );
+            if part == parts - 1 {
+                self.draw_worn(app, buf, gear, 1);
+            }
+            if part > 0 {
+                return;
+            }
+        } else {
+            self.parts.set(0);
+        }
         let left = Rect::new(area.x, top, left_w, area.bottom().saturating_sub(top));
         buf.set_style(left, on(TEXT, CARD));
         // The figure, three times its size.
@@ -1546,17 +1587,19 @@ impl Menu {
         } else {
             tr("In reserve")
         };
+        // Class and place on a line, or on two.
+        let line = format!("{} · {place}", class.name);
+        let fits = tx + line.chars().count() as u16 <= left.right();
+        if fits {
+            put(buf, tx, top + 2, &line, on(DIM, CARD));
+        } else {
+            put(buf, tx, top + 2, &class.name, on(DIM, CARD));
+            put(buf, tx, top + 3, place, on(DIM, CARD));
+        }
         put(
             buf,
             tx,
-            top + 2,
-            &format!("{} · {place}", class.name),
-            on(DIM, CARD),
-        );
-        put(
-            buf,
-            tx,
-            top + 4,
+            top + if fits { 4 } else { 5 },
             &trf("Level {n}", &[("n", &c.level.to_string())]),
             on(TEXT, CARD),
         );
@@ -1620,46 +1663,10 @@ impl Menu {
             .xp_to_next(content)
             .map(|n| trf("Next level in {n}", &[("n", &n.to_string())]))
             .unwrap_or_else(|| tr("The highest level.").to_string());
-        put(buf, left.x + 9, y - 1, &next, on(DIM, CARD));
-        y += 2;
-        let width = usize::from(left.width.saturating_sub(4));
-        let section = |buf: &mut Buffer, y: &mut u16, title: &str, text: &str, st| {
-            put(buf, left.x + 2, *y, title, on(GOLD, CARD));
-            *y += 1;
-            for l in wrap(text, width) {
-                put(buf, left.x + 2, *y, &l, st);
-                *y += 1;
-            }
-            *y += 1;
-        };
-        section(
-            buf,
-            &mut y,
-            tr("The class"),
-            &class.description,
-            on(TEXT, CARD),
-        );
-        if let Some(comp) = content.companions.get(&c.id) {
-            let bio = s.g.text_now(&comp.bio, &comp.description_when, content);
-            section(buf, &mut y, tr("Their story"), bio, on(TEXT, CARD));
-        }
-        let effects: Vec<&str> = c.statuses.iter().map(|s| s.label()).collect();
-        if effects.is_empty() {
-            section(
-                buf,
-                &mut y,
-                tr("Status effects"),
-                tr("None."),
-                on(DIM, CARD),
-            );
-        } else {
-            section(
-                buf,
-                &mut y,
-                tr("Status effects"),
-                &effects.join(", "),
-                on(RED, CARD),
-            );
+        let next_x = (left.x + 9).min(left.right().saturating_sub(1 + next.chars().count() as u16));
+        put(buf, next_x, y - 1, &next, on(DIM, CARD));
+        if whole {
+            tell(buf, left.x + 2, y + 1, left.width - 4);
         }
 
         // Right: attributes, the numbers of battle, and the gear.
@@ -1689,7 +1696,7 @@ impl Menu {
                 );
             }
         }
-        let fy = top + 9;
+        let fy = top + FIGHT_ROW;
         put(buf, gx, fy, tr("In battle"), style(GOLD));
         let fight = [
             (tr("Attack"), d.attack.to_string()),
@@ -1700,26 +1707,49 @@ impl Menu {
             (tr("Critical hit"), format!("{:.0}%", d.crit * 100.0)),
         ];
         let third = right.width / 3;
-        for (k, (label, value)) in fight.iter().enumerate() {
-            let cx = gx + (k as u16 % 3) * third;
-            let ry = fy + 1 + (k as u16 / 3) * 3;
-            if ry + 1 < area.bottom() {
-                buf.set_style(
-                    Rect::new(cx, ry, third.saturating_sub(1), 2),
-                    on(TEXT, CARD),
-                );
+        let widest = fight.iter().map(|(l, _)| l.chars().count()).max();
+        if usize::from(third) < widest.unwrap_or(0) + 3 {
+            // Too narrow for three side by side: two columns, a name and its number on a line.
+            let r = Rect::new(gx, fy + 1, right.width, 5);
+            buf.set_style(r.intersection(area), on(TEXT, CARD));
+            for (k, (label, value)) in fight.iter().enumerate() {
+                let cx = gx + 1 + (k as u16 / 3) * half;
+                let ry = fy + 2 + k as u16 % 3;
+                put(buf, cx, ry, label, on(DIM, CARD));
+                let vx = cx + 17 - value.chars().count() as u16;
+                put(buf, vx, ry, value, on(TEXT, CARD));
             }
-            put(buf, cx + 1, ry, label, on(DIM, CARD));
-            put(buf, cx + 1, ry + 1, value, on(TEXT, CARD));
+        } else {
+            for (k, (label, value)) in fight.iter().enumerate() {
+                let cx = gx + (k as u16 % 3) * third;
+                let ry = fy + 1 + (k as u16 / 3) * 3;
+                let r = Rect::new(cx, ry, third.saturating_sub(1), 2);
+                buf.set_style(r.intersection(area), on(TEXT, CARD));
+                put(buf, cx + 1, ry, label, on(DIM, CARD));
+                put(buf, cx + 1, ry + 1, value, on(TEXT, CARD));
+            }
         }
-        let ey = fy + 8;
-        put(buf, gx, ey, tr("Equipment"), style(GOLD));
+        if whole {
+            let ey = fy + 8;
+            let worn = Rect::new(gx, ey, right.width, area.bottom().saturating_sub(ey));
+            self.draw_worn(app, buf, worn, 2);
+        }
+    }
+
+    /// What the shown member wears, a slot every `step` lines under the title.
+    fn draw_worn(&self, app: &App, buf: &mut Buffer, r: Rect, step: u16) {
+        let content = &app.ctx.content;
+        let c = &app.session.as_ref().unwrap().g.party[self.member];
+        let put = |buf: &mut Buffer, x: u16, y: u16, text: &str, st| {
+            buf.set_stringn(x, y, text, usize::from(r.right().saturating_sub(x)), st);
+        };
+        put(buf, r.x, r.y, tr("Equipment"), style(GOLD));
         for (k, slot) in Slot::ALL.iter().enumerate() {
-            let ry = ey + 1 + k as u16 * 2;
-            if ry >= area.bottom() {
+            let ry = r.y + 1 + k as u16 * step;
+            if ry >= r.bottom() {
                 break;
             }
-            buf.set_style(Rect::new(gx, ry, right.width, 1), on(TEXT, CARD));
+            buf.set_style(Rect::new(r.x, ry, r.width, 1), on(TEXT, CARD));
             let item = c.equipment.get(*slot);
             let pic = match item {
                 Some(i) => {
@@ -1731,25 +1761,19 @@ impl Menu {
             };
             let pw = if item.is_some() { 3 } else { 2 };
             app.surface
-                .paint_fine(buf, Rect::new(gx + 1, ry, pw, 1), &pic);
-            put(buf, gx + 5, ry, slot.label(), on(DIM, CARD));
+                .paint_fine(buf, Rect::new(r.x + 1, ry, pw, 1), &pic);
+            put(buf, r.x + 5, ry, slot.label(), on(DIM, CARD));
             match item {
                 Some(i) => {
                     let def = content.item(i);
-                    put(buf, gx + 16, ry, &def.name, on(TEXT, CARD));
+                    put(buf, r.x + 16, ry, &def.name, on(TEXT, CARD));
                     let plus = def.attack + def.defense + def.magic;
                     if plus != 0 {
                         let v = format!("{plus:+}");
-                        put(
-                            buf,
-                            right.right() - 1 - v.len() as u16,
-                            ry,
-                            &v,
-                            on(GREEN, CARD),
-                        );
+                        put(buf, r.right() - 1 - v.len() as u16, ry, &v, on(GREEN, CARD));
                     }
                 }
-                None => put(buf, gx + 16, ry, tr("none"), on(DIM, CARD)),
+                None => put(buf, r.x + 16, ry, tr("none"), on(DIM, CARD)),
             }
         }
     }
@@ -1908,9 +1932,7 @@ impl Menu {
                     ),
                 ]));
             }
-            Paragraph::new(lines)
-                .wrap(Wrap { trim: true })
-                .render(r, buf);
+            tale(app, buf, r, lines);
         }
     }
 
@@ -1928,13 +1950,12 @@ impl Menu {
         }
         self.list(app, buf, l, &rows, self.cursor);
         if let Some((title, _, text)) = list.get(self.cursor) {
-            Paragraph::new(vec![
-                Line::styled(title.clone(), t.title()),
-                Line::from(""),
-                Line::styled(text.clone(), t.text()),
-            ])
-            .wrap(Wrap { trim: true })
-            .render(r, buf);
+            let mut lines = vec![Line::styled(title.clone(), t.title()), Line::from("")];
+            lines.extend(
+                text.split('\n')
+                    .map(|l| Line::styled(l.to_string(), t.text())),
+            );
+            tale(app, buf, r, lines);
         }
     }
 
@@ -2086,14 +2107,18 @@ impl Menu {
         let t = &app.ctx.theme;
         let content = &app.ctx.content;
         let w = &app.session.as_ref().unwrap().g.world;
-        let (l, r) = Self::split(area, 30);
-        let r = card(buf, r);
         let rows: Vec<(String, String, bool)> = listed_factions(content)
             .map(|f| {
                 let cond = w.faction(&f.id).map_or("", |s| s.condition());
                 (f.name.clone(), cond.to_string(), true)
             })
             .collect();
+        // Wide enough for every name whole beside how it fares.
+        let widest = (rows.iter())
+            .map(|(name, cond, _)| (name.chars().count() + cond.chars().count() + 7) as u16)
+            .max();
+        let (l, r) = Self::split(area, widest.unwrap_or(0).clamp(30, 40));
+        let r = card(buf, r);
         self.list(app, buf, l, &rows, self.cursor);
         let mut lines = Vec::new();
         if let Some(f) = listed_factions(content).nth(self.cursor) {
@@ -2142,9 +2167,7 @@ impl Menu {
                 Span::styled(format!("  ({who})"), t.dim()),
             ]));
         }
-        Paragraph::new(lines)
-            .wrap(Wrap { trim: true })
-            .render(r, buf);
+        tale(app, buf, r, lines);
     }
 
     fn draw_people(&self, app: &App, buf: &mut Buffer, area: Rect) {
@@ -2275,9 +2298,7 @@ impl Menu {
                 lines.push(Line::styled(format!("  {}{how}", m.text), t.text()));
             }
         }
-        Paragraph::new(lines)
-            .wrap(Wrap { trim: true })
-            .render(r, buf);
+        tale(app, buf, r, lines);
     }
 
     fn draw_map(&self, app: &App, buf: &mut Buffer, area: Rect) {
@@ -2515,6 +2536,90 @@ impl Menu {
     }
 }
 
+/// Gold, time played, runes found and pages gathered: icon, name, value and its colour.
+fn journey(app: &App) -> [(Icon, &'static str, String, Rgb); 4] {
+    let content = &app.ctx.content;
+    let g = &app.session.as_ref().unwrap().g;
+    let pages: u32 = content
+        .items
+        .values()
+        .filter(|i| i.id.starts_with("tidewright_page_"))
+        .map(|i| g.count(&i.id))
+        .sum();
+    [
+        (Icon::Coin, tr("Gold"), g.gold.to_string(), LEMON),
+        (Icon::Clock, tr("Played"), play_time(g.play_seconds), TEXT),
+        (
+            Icon::Rune,
+            tr("Runes"),
+            format!("{} / {}", g.runes.len(), content.runes.len()),
+            RUNE,
+        ),
+        (
+            Icon::Page,
+            tr("Tidewright's Pages"),
+            pages.to_string(),
+            TEXT,
+        ),
+    ]
+}
+
+/// The journey so far on a card, a name and its value every other line.
+fn draw_journey(app: &App, buf: &mut Buffer, r: Rect) {
+    buf.set_string(r.x, r.y, tr("Journey"), style(GOLD));
+    let card = Rect::new(r.x, r.y + 1, r.width, r.height - 1);
+    buf.set_style(card, on(TEXT, CARD));
+    for (k, (icon, label, value, col)) in journey(app).into_iter().enumerate() {
+        let y = card.y + 2 * k as u16;
+        app.surface
+            .paint_fine(buf, Rect::new(card.x + 1, y, 2, 1), &icon.canvas(CARD));
+        let vw = value.chars().count() as u16;
+        let room = card.width.saturating_sub(vw + 6);
+        // A long name takes the line under it too, which is free.
+        let lines = super::kit::wrap(label, usize::from(room));
+        for (y, l) in (y..).zip(lines.iter().take(2)) {
+            buf.set_string(card.x + 4, y, l, on(DIM, CARD));
+        }
+        buf.set_string(card.right() - 1 - vw, y, &value, on(col, CARD));
+    }
+}
+
+/// The journey so far on one line, for menus too low for the card: with the icons where they
+/// fit too, and as many of its parts as do.
+fn journey_line(app: &App, buf: &mut Buffer, r: Rect) {
+    let facts = journey(app);
+    let len = |t: &str| t.chars().count() as u16;
+    let title = tr("Journey");
+    let bare = facts
+        .iter()
+        .map(|(_, l, v, _)| len(l) + len(v) + 3)
+        .sum::<u16>()
+        + len(title);
+    let icons = bare + 3 * facts.len() as u16 <= r.width;
+    buf.set_stringn(r.x, r.y, title, usize::from(r.width), style(GOLD));
+    let mut x = r.x + len(title) + 2;
+    for (icon, label, value, col) in facts {
+        let pic = if icons { 3 } else { 0 };
+        if x + pic + len(label) + 1 + len(&value) > r.right() {
+            break;
+        }
+        if icons {
+            app.surface
+                .paint_fine(buf, Rect::new(x, r.y, 2, 1), &icon.canvas(PANEL));
+            x += pic;
+        }
+        buf.set_string(x, r.y, label, style(DIM));
+        x += len(label) + 1;
+        buf.set_string(x, r.y, &value, style(col));
+        x += len(&value) + 2;
+    }
+}
+
+/// Where the numbers of battle start on the Status page, under the attributes, and the rows of
+/// what a member wears: the title and a line a slot.
+const FIGHT_ROW: u16 = 9;
+const GEAR_ROWS: u16 = 1 + Slot::ALL.len() as u16;
+
 /// The menu at its fullest, in cells: what the approved layout was drawn for.
 const FRAME_W: u16 = 166;
 const FRAME_H: u16 = 56;
@@ -2535,6 +2640,7 @@ struct Shape {
     gap: u16,
     /// Room for the keys beside the entries, the journey and the large title.
     caps: bool,
+    /// The journey as a card under the list; without room for it, a line along the top.
     journey: bool,
     big_header: bool,
 }
@@ -2556,7 +2662,9 @@ impl Shape {
         };
         let foot_y = inner.bottom().saturating_sub(1);
         let top = inner.y + 1;
-        let bottom = foot_y.saturating_sub(2).max(top);
+        // On a low screen the page goes down to the rule over the keys.
+        let clear = if inner.height < 35 { 1 } else { 2 };
+        let bottom = foot_y.saturating_sub(clear).max(top);
         let rail = Rect::new(inner.x + 1, top, rail_w, bottom - top);
         let divider = rail.right() + 1;
         let page_x = divider + 2;
@@ -2573,7 +2681,7 @@ impl Shape {
             (2, 1, true)
         } else if rail.height >= groups + entries + 2 + journey_rows {
             (1, 1, true)
-        } else if rail.height >= groups + entries + 2 {
+        } else if rail.height >= 2 * groups + entries {
             (1, 1, false)
         } else {
             (1, 0, false)
@@ -2624,7 +2732,6 @@ fn tab_items(app: &App, tab: usize) -> Vec<String> {
         .collect()
 }
 
-/// What an item is, in a few words: its kind and, for something to use, what it does.
 /// A page's title over `p`, the page area: its icon and name (twice the size when `big`), the
 /// line under them, and under that the body, which it gives back.
 pub(super) fn page_header(
@@ -2776,7 +2883,7 @@ pub(super) fn item_head(app: &App, buf: &mut Buffer, card: Rect, id: &str, third
     let tw = usize::from(card.right().saturating_sub(tx + 1));
     let name = ui::marquee(&d.name, tw, app.frame);
     buf.set_string(tx, card.y + 1, name, on(LEMON, CARD));
-    let kind = ui::marquee(&item_kind_line(d), tw, app.frame);
+    let kind = ui::marquee(&item_kind_in(d, tw), tw, app.frame);
     buf.set_string(tx, card.y + 2, kind, on(DIM, CARD));
     if let Some(text) = third {
         app.surface.paint_fine(
@@ -2804,6 +2911,7 @@ pub(super) fn row_text(text: &str, room: usize, here: bool, frame: u64) -> Strin
     }
 }
 
+/// What an item is, in a few words: its kind and, for something to use, what it does.
 pub(super) fn item_kind_line(d: &crate::content::ItemDef) -> String {
     let kind = match d.kind {
         ItemKind::Consumable => tr("Consumable"),
@@ -2832,6 +2940,15 @@ pub(super) fn item_kind_line(d: &crate::content::ItemDef) -> String {
         tr("helps one ally")
     };
     format!("{kind} · {does}")
+}
+
+/// The same in `room` characters: what it does without its kind where the two do not fit.
+fn item_kind_in(d: &crate::content::ItemDef, room: usize) -> String {
+    let whole = item_kind_line(d);
+    match whole.split_once(" · ") {
+        Some((_, does)) if whole.chars().count() > room => does.to_string(),
+        _ => whole,
+    }
 }
 
 /// The frame of the `items` sprite that pictures an item: its own, else the one for its
@@ -3254,6 +3371,20 @@ fn shorten<'a>(mut lines: Vec<Line<'a>>, at: usize, area: Rect) -> Vec<Line<'a>>
         }
     }
     lines
+}
+
+/// How long a text too tall for its card rests at either end, and shows each line, in frames.
+const TALE_REST: u64 = 4 * super::FPS;
+const TALE_LINE: u64 = super::FPS;
+
+/// The text of a page's card, wrapped. One too tall for it goes up a line at a time to its end
+/// and starts again, as a name too long for its row does sideways.
+fn tale(app: &App, buf: &mut Buffer, r: Rect, lines: Vec<Line>) {
+    let text = Paragraph::new(lines).wrap(Wrap { trim: true });
+    let over = u64::from(text_rows(&text, r.width).saturating_sub(r.height));
+    let at = app.frame % (2 * TALE_REST + over * TALE_LINE);
+    let up = (at.saturating_sub(TALE_REST)).div_ceil(TALE_LINE).min(over);
+    text.scroll((up as u16, 0)).render(r, buf);
 }
 
 /// How many rows a wrapped paragraph takes at this width: drawn on a scratch buffer, so it

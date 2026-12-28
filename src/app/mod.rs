@@ -828,6 +828,8 @@ pub struct App {
     pub page_ask: Option<PageAsk>,
     /// A scene change (another map, a battle, the map after it) fading through black.
     fade: Option<Fade>,
+    /// The screen last drawn, in cells.
+    drawn: std::cell::Cell<Rect>,
 }
 
 impl App {
@@ -852,7 +854,25 @@ impl App {
             hits: std::cell::RefCell::default(),
             page_ask: None,
             fade: None,
+            drawn: std::cell::Cell::default(),
         }
+    }
+
+    /// Whether the panel beside the map shows on a screen of `area`: as the player chose with
+    /// its key, or until then as in the settings, but closed where it would take more than a
+    /// quarter of the width.
+    pub fn panel_shown(&self, area: Rect) -> bool {
+        let s = &self.ctx.settings;
+        s.panel && (s.panel_chosen || !view::panel_crowds(area))
+    }
+
+    /// The panel's key: hide it if it shows on the screen last drawn, or show it. Kept for the
+    /// next game too, like any setting.
+    fn toggle_panel(&mut self) {
+        let mut s = self.ctx.settings.clone();
+        s.panel = !self.panel_shown(self.drawn.get());
+        s.panel_chosen = true;
+        self.set_settings(s);
     }
 
     /// Take new settings; the map's name, kept on the field, follows the language.
@@ -1140,9 +1160,11 @@ impl App {
         self.ctx.enter_lang();
         let t = &self.ctx.theme;
         self.hits.borrow_mut().clear();
+        self.drawn.set(area);
         buf.set_style(area, t.base());
         let start = self.stack.iter().rposition(|m| m.opaque()).unwrap_or(0);
-        // Windows over the field open over the map, never over the sidebar.
+        // Windows over the field open over the map and not over the panel, unless the panel
+        // leaves too little beside it.
         let mut room = area;
         let dark = self.talk_darkness();
         for (k, m) in self.stack[start..].iter().enumerate() {
@@ -1156,8 +1178,8 @@ impl App {
                 crate::ui::dim_cells(buf, room, DIM_BEHIND);
             }
             m.draw(self, buf, room);
-            if matches!(m, Mode::Explore) {
-                room = view::layout(area, self.ctx.settings.panel).0;
+            if matches!(m, Mode::Explore) && !view::panel_crowds(area) {
+                room = view::layout(area, self.panel_shown(area)).0;
             }
         }
         // A scene's fade darkens the whole screen, the panel beside the map too.

@@ -70,37 +70,26 @@ impl Surface {
     }
 
     /// Device pixels per art pixel for an image over `area` that shows at least `aim` art
-    /// pixels (`AIM` or `AIM_WIDE`).
-    fn zoom(&self, area: Rect, (aim_w, aim_h): (u32, u32)) -> u32 {
-        let (cw, ch) = self.cell;
-        let (w, h) = (u32::from(area.width) * cw, u32::from(area.height) * ch);
-        (w / aim_w).min(h / aim_h).max(1)
+    /// pixels (`AIM`, `AIM_WIDE` or a whole room).
+    pub fn zoom(&self, area: Rect, aim: (u32, u32)) -> u32 {
+        self.fitting(area, aim).max(1)
     }
 
-    /// The size in art pixels of the canvas to draw for `area`, aiming at `aim`.
-    pub fn size(&self, area: Rect, aim: (u32, u32)) -> (i32, i32) {
+    /// The largest whole zoom at which `art` pixels fit in `area`; 0 when they never do.
+    pub fn fitting(&self, area: Rect, art: (u32, u32)) -> u32 {
         let (cw, ch) = self.cell;
-        let z = self.zoom(area, aim);
+        let (w, h) = (u32::from(area.width) * cw, u32::from(area.height) * ch);
+        (w / art.0.max(1)).min(h / art.1.max(1))
+    }
+
+    /// The size in art pixels of the canvas to draw for `area` at `zoom`.
+    pub fn size(&self, area: Rect, zoom: u32) -> (i32, i32) {
+        let (cw, ch) = self.cell;
+        let z = zoom.max(1);
         (
             (u32::from(area.width) * cw / z) as i32,
             (u32::from(area.height) * ch / z) as i32,
         )
-    }
-
-    /// `size` rounded up: drawn at this size, a canvas painted over `area` covers all of it,
-    /// running less than an art pixel past its edges.
-    pub fn size_covering(&self, area: Rect) -> (i32, i32) {
-        let (cw, ch) = self.cell;
-        let z = self.zoom(area, AIM);
-        (
-            (u32::from(area.width) * cw).div_ceil(z) as i32,
-            (u32::from(area.height) * ch).div_ceil(z) as i32,
-        )
-    }
-
-    /// Show `canvas`, drawn at `size(area, aim)`, in `area`.
-    pub fn paint(&self, buf: &mut Buffer, area: Rect, aim: (u32, u32), canvas: &Canvas) {
-        self.push(buf, area, self.zoom(area, aim), canvas.clone());
     }
 
     /// Show `canvas` from the top left of `area` with square art pixels half a cell tall,
@@ -260,7 +249,7 @@ mod tests {
         // 339 x 228 art pixels, more than twenty tiles by twelve.
         let area = Rect::new(0, 0, 226, 76);
         assert_eq!(s.zoom(area, AIM), 12);
-        assert_eq!(s.size(area, AIM), (339, 228));
+        assert_eq!(s.size(area, 12), (339, 228));
         // Tiny areas still get one device pixel per art pixel.
         assert_eq!(s.zoom(Rect::new(0, 0, 2, 2), AIM), 1);
     }
@@ -327,9 +316,10 @@ mod tests {
         s.set_cell_size((12, 24));
         let area = Rect::new(0, 0, 4, 2);
         let mut buf = Buffer::empty(Rect::new(0, 0, 6, 3));
-        let (w, h) = s.size(area, AIM);
+        let zoom = s.zoom(area, AIM);
+        let (w, h) = s.size(area, zoom);
         let canvas = Canvas::new(w as usize, h as usize, Rgb(1, 2, 3));
-        s.paint(&mut buf, area, AIM, &canvas);
+        s.paint_at(&mut buf, area, zoom, &canvas);
         assert_eq!(buf[(3, 1)].symbol(), HOLE);
         assert_eq!(buf[(4, 1)].symbol(), " ");
         let layers = s.take_layers();
