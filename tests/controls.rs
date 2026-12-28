@@ -410,6 +410,27 @@ fn a_settings_file_with_a_removed_entry_still_loads() {
     assert_eq!(app.ctx.settings.battle_speed, "slow");
 }
 
+/// A game saved a year ago goes on from the same minute.
+#[test]
+fn the_world_stands_still_while_the_game_is_closed() {
+    let dir = TempDir::new("closed");
+    let mut app = boot(&dir);
+    let g = demo::demo_game(&app.ctx);
+    let minute = g.time.0;
+    let store = app.ctx.store.as_mut().unwrap();
+    store.save(1, &g, "Thornwick").unwrap();
+    drop(app);
+    let db = rusqlite::Connection::open(dir.0.join("saves.db")).unwrap();
+    let year = 365 * 24 * 3600;
+    let old = db.execute("UPDATE saves SET saved_at = saved_at - ?1", [year]);
+    assert_eq!(old.unwrap(), 1);
+    drop(db);
+    let mut app = boot(&dir);
+    title::load(&mut app, 1).expect("slot 1 loads");
+    let g = &app.session.as_ref().unwrap().g;
+    assert_eq!(g.time.0, minute);
+}
+
 #[test]
 fn keys_from_a_file_are_cleaned_up() {
     let dir = TempDir::new("keys-file");
