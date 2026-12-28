@@ -68,8 +68,11 @@ fn assets(yard: &str) -> Assets {
     });
     let files = Assets::embedded()
         .under("", "")
-        .filter(|(_, t)| !t.contains("sprite crate_broken"))
-        .map(|(p, t)| (p.to_string(), t.to_string()))
+        .map(|(p, t)| {
+            let t = t.replace("sprite crate_broken\n", "sprite drawn_crate\n");
+            let t = t.replace("sprite barrel_broken\n", "sprite drawn_barrel\n");
+            (p.to_string(), t)
+        })
         .chain([
             (
                 "assets/sprites/tiles/test_pieces.sprite".to_string(),
