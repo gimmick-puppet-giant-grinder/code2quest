@@ -5044,6 +5044,98 @@ layer = "structure"
 autotile = "overlay"
 glow = 16
 
+# The walls and the windows of the houses of Reedholm. From tools/art/lakewalls.py.
+[[tile]]
+id = "wall_boards"
+sprite = "wall_boards"
+walk = false
+encounter = 0.0
+glyph = "#"
+color = "oak"
+layer = "structure"
+tall = true
+autotile = "wall"
+
+[[tile]]
+id = "wall_blocks"
+sprite = "wall_blocks"
+walk = false
+encounter = 0.0
+glyph = "#"
+color = "stone-3"
+layer = "structure"
+tall = true
+autotile = "wall"
+
+[[tile]]
+id = "window_lake"
+sprite = "window_lake"
+walk = false
+encounter = 0.0
+glyph = "o"
+color = "sky"
+layer = "structure"
+tall = true
+autotile = "overlay"
+glow = 16
+
+[[tile]]
+id = "window_lake_night"
+sprite = "window_lake_night"
+walk = false
+encounter = 0.0
+glyph = "o"
+color = "sky"
+layer = "structure"
+tall = true
+autotile = "overlay"
+
+[[tile]]
+id = "window_lake_shutters"
+sprite = "window_lake_shutters"
+walk = false
+encounter = 0.0
+glyph = "="
+color = "oak"
+layer = "structure"
+tall = true
+autotile = "overlay"
+glow = 16
+
+[[tile]]
+id = "window_lake_shutters_night"
+sprite = "window_lake_shutters_night"
+walk = false
+encounter = 0.0
+glyph = "="
+color = "oak"
+layer = "structure"
+tall = true
+autotile = "overlay"
+
+[[tile]]
+id = "window_lake_pots"
+sprite = "window_lake_pots"
+walk = false
+encounter = 0.0
+glyph = "="
+color = "oak"
+layer = "structure"
+tall = true
+autotile = "overlay"
+glow = 16
+
+[[tile]]
+id = "window_lake_pots_night"
+sprite = "window_lake_pots_night"
+walk = false
+encounter = 0.0
+glyph = "="
+color = "oak"
+layer = "structure"
+tall = true
+autotile = "overlay"
+
 [[tile]]
 id = "wall_painting"
 sprite = "wall_painting"
@@ -7080,6 +7172,17 @@ encounter = 0
 glyph = "="
 color = "oak"
 layer = "object"
+
+[[tile]]
+id = "royal_boots"
+sprite = "royal_boots"
+walk = false
+encounter = 0
+glyph = "u"
+color = "stone-2"
+layer = "object"
+ground = "keep_dais_c"
+shadow = false
 
 [[tile]]
 id = "keep_bed_head"
@@ -10474,6 +10577,28 @@ autotile = "overlay"
 [[tile]]
 id = "wall_portrait"
 sprite = "wall_portrait"
+walk = false
+encounter = 0.0
+glyph = "#"
+color = "plaster-2"
+tall = true
+layer = "structure"
+autotile = "overlay"
+
+[[tile]]
+id = "painting_heron"
+sprite = "painting_heron"
+walk = false
+encounter = 0.0
+glyph = "#"
+color = "plaster-2"
+tall = true
+layer = "structure"
+autotile = "overlay"
+
+[[tile]]
+id = "drawing_duck"
+sprite = "drawing_duck"
 walk = false
 encounter = 0.0
 glyph = "#"

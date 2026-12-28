@@ -3559,3 +3559,24 @@ m54m........m45m
 m4UmmYm..mYmmU4m
 4Um..m....m..mU4
 mm............mm
+
+# The king's boots, still wet, for the dais beside the chair. From tools/art/keep.py.
+sprite royal_boots
+size 16 16
+frame base
+..mmmmm.mmmmm...
+.m34443m34443m..
+.m23332m23332m..
+..m2C21mm2C21m..
+..m2221mm2221m..
+..m2211mm2211m..
+..m2211mm2211m..
+.m22221m22221m..
+.m2C2211m2C221m.
+Am222211222211m.
+AAm1111mm1111m.A
+VAAmmmm..mmmm.AV
+.VACAAAACCAAAAV.
+................
+................
+................

@@ -694,6 +694,30 @@ def keep_dais(part, shade=False):
     return g
 
 
+def royal_boots():
+    """The king's boots beside his chair, 16x16: a pair far too big for anyone, side by side with the
+    toes toward us; black leather, a narrow cuff of grey fur, a shine of water on them and a little
+    pool on the boards round the feet, all of it above the riser of the dais."""
+    g = grid(16, 16)
+    rows_at(g, 2, 1, [
+        '34443.34443.',
+        '23332.23332.',
+        '.2C21..2C21.',
+        '.2221..2221.',
+        '.2211..2211.',
+        '.2211..2211.',
+        '22221.22221.',
+        '2C2211.2C221',
+        '222211222211',
+        '.1111..1111.'])
+    g = ink(g)
+    for y, x0, row in ((9, 0, 'A'), (10, 0, 'AA'), (11, 0, 'VAA'), (12, 1, 'VACAAAACCAAAAV'), (10, 15, 'A'), (11, 14, 'AV')):
+        for i, c in enumerate(row):
+            if g[y][x0 + i] in '.m' and (y == 12 or g[y][x0 + i] == '.'):
+                g[y][x0 + i] = c
+    return g
+
+
 # ---- the long table and its benches, laid north-south -------------------------------------------
 
 TOP = (2, 13)                                  # the table's top, x 2..13
@@ -1518,6 +1542,7 @@ def sprites():
                    + [(f'n{f}', keep_brazier(f, True)) for f in range(3)],
                    'An iron brazier on three legs: low by day, burning high at night.', h=24))
     out.append(one('keep_throne', [('base', keep_throne())], "The king's rustic chair: oak on a block of stone, a pelt over the seat.", h=24))
+    out.append(one('royal_boots', [('base', royal_boots())], "The king's boots, still wet, for the dais beside the chair."))
     for part in 'lcr':
         out.append(one(f'keep_dais_{part}', [('base', keep_dais(part))], f'The low dais of boards, its {part} part.'))
     out.append(one('keep_dais_throne', [('base', keep_dais('c', shade=True))], "The dais's middle under the throne, the chair's soft shadow on it."))

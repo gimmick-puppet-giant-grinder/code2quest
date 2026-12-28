@@ -512,6 +512,21 @@ text = ["Wood cut with care. Every log has a C carved on it."]
 # On day 3 Mira goes nowhere before seeing Nilo: not out of the gate, nor through the doors of
 # her mother, the archivist and the store, whose people no longer know her (the "when" of those
 # warps, where the line is hers).
+# Outside Aldren's door, coming out of it or walking up to it: with the four shells of his family
+# at home, his chairs go back to the table while nobody is looking.
+[[triggers]]
+id = "aldren_chairs_out"
+at = [[54, 16]]
+when = ["flag:shell_1_home", "flag:shell_2_home", "flag:shell_3_home", "flag:shell_4_home", "!flag:aldren_chairs"]
+scene = "aldren_chairs"
+on_arrive = true
+
+[[triggers]]
+id = "aldren_chairs_in"
+at = [[54, 16]]
+when = ["flag:shell_1_home", "flag:shell_2_home", "flag:shell_3_home", "flag:shell_4_home", "!flag:aldren_chairs"]
+scene = "aldren_chairs"
+
 [[triggers]]
 id = "mira_gate"
 at = [[44, 58], [45, 58], [46, 58]]

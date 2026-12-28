@@ -74,6 +74,12 @@ at = [11, 3]
 to = "aldren_house"
 pos = [10, 3]
 
+# The stack goes down to the table (data/maps/aldren_house.toml).
+[[patches]]
+at = [15, 6]
+tile = "floor_wood"
+when = ["flag:aldren_chairs"]
+
 [[signs]]
 at = [7, 5]
 scene = "aldren_desk"
@@ -92,7 +98,8 @@ text = ["From up here you can see all of Thornwick. Low down on the glass there 
 
 [[signs]]
 at = [15, 6]
-text = ["Four chairs, one on top of the other. They are the same as the one that stands alone at the big table."]
+scene = "aldren_stack"
+when = ["!flag:aldren_chairs"]
 
 [[chests]]
 id = "aldren_study_long_chest"

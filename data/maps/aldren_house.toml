@@ -89,6 +89,28 @@ at = [11, 3]
 to = "aldren_upstairs"
 pos = [10, 3]
 
+# With his family's four shells home, the four chairs from upstairs stand at the table again. The
+# flag is set outside the door (data/maps/thornwick.toml), so they never move in front of anyone.
+[[patches]]
+at = [2, 7]
+tile = "chair_side_r"
+when = ["flag:aldren_chairs"]
+
+[[patches]]
+at = [2, 9]
+tile = "chair_side_r"
+when = ["flag:aldren_chairs"]
+
+[[patches]]
+at = [4, 6]
+tile = "chair_side_l"
+when = ["flag:aldren_chairs"]
+
+[[patches]]
+at = [4, 8]
+tile = "chair_side_l"
+when = ["flag:aldren_chairs"]
+
 [[signs]]
 at = [16, 2]
 text = ["One big bed and three small ones. The small ones are made up, as if nobody had ever slept in them."]
@@ -124,30 +146,44 @@ text = ["One big bed and three small ones. The small ones are made up, as if nob
 [[signs]]
 at = [3, 4]
 text = ["It is very long. There is only one chair."]
+scene = "aldren_table"
+when = ["flag:aldren_chairs"]
 
 [[signs]]
 at = [3, 5]
 text = ["It is very long. There is only one chair."]
+scene = "aldren_table"
+when = ["flag:aldren_chairs"]
 
 [[signs]]
 at = [3, 6]
 text = ["It is very long. There is only one chair."]
+scene = "aldren_table"
+when = ["flag:aldren_chairs"]
 
 [[signs]]
 at = [3, 7]
 text = ["It is very long. There is only one chair."]
+scene = "aldren_table"
+when = ["flag:aldren_chairs"]
 
 [[signs]]
 at = [3, 8]
 text = ["It is very long. There is only one chair."]
+scene = "aldren_table"
+when = ["flag:aldren_chairs"]
 
 [[signs]]
 at = [3, 9]
 text = ["It is very long. There is only one chair."]
+scene = "aldren_table"
+when = ["flag:aldren_chairs"]
 
 [[signs]]
 at = [3, 10]
 text = ["It is very long. There is only one chair."]
+scene = "aldren_table"
+when = ["flag:aldren_chairs"]
 
 [[signs]]
 at = [9, 1]

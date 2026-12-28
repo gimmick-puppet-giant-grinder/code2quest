@@ -899,6 +899,9 @@ choices = [
   { text = "Arrivederci." },
 ]
 
+[npc.nodes.dopo_sedie]
+say = [["Le ho rimesse a tavola. Non so per chi. Però adesso si mangia meglio."]]
+
 [npc.nodes.shells_home]
 say = [["Sento il mare."]]
 
@@ -1110,6 +1113,21 @@ occupation = "Madre di due cuccioli"
 [npc.nodes.meet]
 say = [["Dietro il mulino qualcosa ringhia."]]
 
+[npc.nodes.wolves_1]
+say = [["La lupa alza la testa, ti guarda, e la riabbassa."]]
+
+[npc.nodes.wolves_2]
+say = [["Uno dei cuccioli ti morde lo stivale, per abitudine."]]
+
+[npc.nodes.wolves_3]
+say = [["Amici tuoi?"]]
+
+[npc.nodes.wolves_4]
+say = [["Ci siamo conosciuti a morsi."]]
+
+[npc.nodes.wolves_again]
+say = [["I cuccioli giocano a chi ulula peggio. Vincono tutti e due."]]
+
 [[npc]]
 id = "mill_pup_a"
 name = "Wolfetto"
@@ -1119,6 +1137,21 @@ occupation = "Cucciolo"
 [npc.nodes.meet]
 say = [["Dietro il mulino qualcosa ringhia."]]
 
+[npc.nodes.wolves_1]
+say = [["La lupa alza la testa, ti guarda, e la riabbassa."]]
+
+[npc.nodes.wolves_2]
+say = [["Uno dei cuccioli ti morde lo stivale, per abitudine."]]
+
+[npc.nodes.wolves_3]
+say = [["Amici tuoi?"]]
+
+[npc.nodes.wolves_4]
+say = [["Ci siamo conosciuti a morsi."]]
+
+[npc.nodes.wolves_again]
+say = [["I cuccioli giocano a chi ulula peggio. Vincono tutti e due."]]
+
 [[npc]]
 id = "mill_pup_b"
 name = "Wolfetto"
@@ -1127,3 +1160,18 @@ occupation = "Cucciolo"
 
 [npc.nodes.meet]
 say = [["Dietro il mulino qualcosa ringhia."]]
+
+[npc.nodes.wolves_1]
+say = [["La lupa alza la testa, ti guarda, e la riabbassa."]]
+
+[npc.nodes.wolves_2]
+say = [["Uno dei cuccioli ti morde lo stivale, per abitudine."]]
+
+[npc.nodes.wolves_3]
+say = [["Amici tuoi?"]]
+
+[npc.nodes.wolves_4]
+say = [["Ci siamo conosciuti a morsi."]]
+
+[npc.nodes.wolves_again]
+say = [["I cuccioli giocano a chi ulula peggio. Vincono tutti e due."]]
