@@ -66,9 +66,7 @@ fn watch(app: &mut App, d: Dir) -> Vec<(String, Option<(i32, i32)>)> {
             "explore" if app.session.as_ref().unwrap().walk.is_none() => return seen,
             "talk" => {
                 let page = demo::said(app);
-                if !page.trim().is_empty()
-                    && seen.last().is_none_or(|(last, _)| *last != page)
-                {
+                if !page.trim().is_empty() && seen.last().is_none_or(|(last, _)| *last != page) {
                     seen.push((page, nilo(app)));
                 }
                 let Some(Mode::Talk(t)) = app.stack.last() else {
