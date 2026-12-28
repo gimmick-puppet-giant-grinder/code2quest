@@ -139,7 +139,7 @@ when = ["flag:massacre"]
 
 [[patches]]
 at = [3, 3]
-tile = "covered_body"
+tile = "covered_body_flag"
 when = ["flag:farewell"]
 
 [[patches]]
@@ -149,7 +149,7 @@ when = ["flag:farewell"]
 
 [[patches]]
 at = [4, 6]
-tile = "covered_body"
+tile = "covered_body_flag"
 when = ["flag:farewell"]
 
 [[signs]]
