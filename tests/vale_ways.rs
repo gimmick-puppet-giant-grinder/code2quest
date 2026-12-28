@@ -1,5 +1,5 @@
-//! The wayside shrines of the Vale open from the four cells beside them, with the road past them
-//! free.
+//! The places of the Vale open from any side: Thornwick from every cell round it, and the wayside
+//! shrines from the four cells beside them, with the road past them free.
 
 mod player;
 
@@ -23,6 +23,32 @@ fn put(app: &mut App, at: Cell) {
     settle(app);
     app.session.as_mut().unwrap().banner = None;
     assert_eq!((map_id(app), pos(app)), ("vale", at));
+}
+
+#[test]
+fn thornwick_is_entered_from_every_free_cell_beside_it() {
+    let dir = TempDir::new("village-sides");
+    let mut app = on_the_vale(&dir);
+    let mut tried = 0;
+    for k in 65..=67 {
+        for (from, act) in [
+            ((k, 73), Act::Down),
+            ((k, 77), Act::Up),
+            ((64, k + 9), Act::Right),
+            ((68, k + 9), Act::Left),
+        ] {
+            put(&mut app, from);
+            app.press(act);
+            ticks(&mut app, 8);
+            settle(&mut app);
+            assert_eq!(map_id(&app), "thornwick", "from {from:?}");
+            assert_eq!(pos(&app), (45, 57), "from {from:?}");
+            tried += 1;
+        }
+    }
+    assert_eq!(tried, 12);
+    leave_by(&mut app, (45, 57), Act::Down);
+    assert_eq!((map_id(&app), pos(&app)), ("vale", (66, 77)));
 }
 
 #[test]

@@ -517,7 +517,7 @@ The broadleaf trees and the firs come from `tree()` and `pine()` in `tools/art/o
 | `hill` | 32x24 | |
 | `cliff` | 16x16 | rock face (a wall of rock) |
 | `ow_village`, `ow_ruins`, `ow_cave`, `ow_shrine`, `ow_signpost`, `ow_tower`, `ow_harbor`, `ow_weir`, `ow_mill` | up to 32x32 | overworld landmarks; `ow_shrine` is an obstacle, used with Confirm from any side |
-| `ow_village_big` | 48x48 | Thornwick on the Vale, over 3x3 cells: the anchor (middle of the front row) is the way in, the rest `block` |
+| `ow_village_big` | 48x48 | Thornwick on the Vale, over 3x3 cells: the anchor is the middle of the front row, the cells round it are `ow_village_edge`, which draws nothing. Every border cell is a way in, only the middle one is `block` |
 | `barrel`, `crate`, `pot`, `barrel_broken`, `crate_broken` | 16x16 | the broken ones lie low in the cell |
 | `crates` | 16x24 | stacked crates |
 | `well` | 24x28 | stone well with a little roof and a bucket |
