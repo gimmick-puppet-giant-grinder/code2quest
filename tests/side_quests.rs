@@ -142,6 +142,8 @@ fn beat_skarrow(app: &mut App) -> String {
 /// Every shell to its place, those the hero still has.
 fn shells_home(app: &mut App) {
     for who in ["aldren", "grumbolt", "twinda"] {
+        // The first words with each of them are their own.
+        ask(app, who, &[]);
         ask(app, who, &["Leave the shell"]);
     }
     let table = Talk::scene(app, "empty_house_table");
@@ -198,9 +200,11 @@ fn all_four_are_played_in_one_game() {
     set(&mut app, &["heard_nilo", "heard_cave"]);
     free(&mut app);
     assert_eq!(goal(&mut app, "seven_shells"), "Take the shells home (0/7)");
+    ask(&mut app, "aldren", &[]);
     ask(&mut app, "aldren", &["Leave the shell"]);
     assert_eq!(goal(&mut app, "seven_shells"), "Take the shells home (4/7)");
     for who in ["grumbolt", "twinda"] {
+        ask(&mut app, who, &[]);
         ask(&mut app, who, &["Leave the shell"]);
     }
     let table = Talk::scene(&mut app, "empty_house_table");
@@ -316,8 +320,12 @@ fn a_game_that_already_has_everything_starts_each_once() {
     let mut app = reopen(app, &dir, 0);
     ticks(&mut app, 60);
     let said = settle_reading(&mut app, true);
+    // A page still being written is read again once it is whole.
+    let mut lines: Vec<&str> = said.lines().collect();
+    lines.dedup();
     for title in ["For C.", "Seven Shells", "Post from the Sea"] {
-        assert_eq!(said.matches(title).count(), 1, "{title}: {said}");
+        let new = format!("New side quest: {title}");
+        assert_eq!(lines.iter().filter(|l| **l == new).count(), 1, "{said}");
     }
     app.autosave(true);
     let mut app = reopen(app, &dir, 0);
@@ -360,10 +368,7 @@ fn a_main_and_a_side_quest_share_the_panel_and_the_journal() {
     g.add_item("wooden_ring", 1);
     ticks(&mut app, 3);
     let said = settle_reading(&mut app, true);
-    assert!(
-        said.contains("Side quest") && said.contains("For C."),
-        "{said}"
-    );
+    assert!(said.contains("New side quest: For C."), "{said}");
     let screen = |app: &App| demo::text(&demo::render(app, 160, 45));
     let panel = |app: &App| {
         let lines = screen(app);

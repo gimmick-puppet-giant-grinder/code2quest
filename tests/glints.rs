@@ -80,7 +80,8 @@ fn everything_that_glints_is_picked_up_from_beside_it_and_from_on_top() {
     let on = |map: &str| all.iter().filter(|(m, ..)| m == map).count();
     assert_eq!(
         (on("coast"), on("saltmere"), on("thornwick"), all.len()),
-        (9, 1, 1, 11)
+        (9, 1, 1, 12),
+        "and Skrimpa's pot, on the throne of the Warren"
     );
     for (map, at, when) in &all {
         for on_top in [false, true] {
