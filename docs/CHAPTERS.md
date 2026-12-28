@@ -2,7 +2,7 @@
 
 Every chapter is measured against the same list before it is called finished. The numbers are minimums. A chapter can go over them; it should not go under them without a written reason in this file.
 
-An **area** is one named place on the way through a chapter: a town with its interiors, an overworld region with its small sites, or a dungeon with all its floors. Chapter 1 has five: Saltmere, Thornwick, Thornwick Vale, the Goblin Warren and the Sunken Archive. A prologue area like Saltmere only has to meet A3, with one piece of lore.
+An **area** is one named place on the way through a chapter: a town with its interiors, an overworld region with its small sites, or a dungeon with all its floors. Chapter 1 has three: Saltmere, Thornwick and Thornwick Vale. Chapter 2 starts on the road east of the Drownway and ends in the Sunken Archive; the Goblin Warren opens between the two and is not needed for either. A prologue area like Saltmere only has to meet A3, with one piece of lore.
 
 ## Per area
 
@@ -41,9 +41,18 @@ A chapter passes C10 when:
 - gear found in an area is no more than one tier above what the nearest shop sells;
 - every Codex entry, rune and item the chapter refers to exists (checked by `--check` and `tests/content.rs`).
 
-## Chapter 1 today
+## Where the chapters end
 
-Measured on main at 20b9eb2, 2026-12-18.
+| Chapter | Name | Ends | Its scene |
+|---|---|---|---|
+| 1 | Where Three Can Eat | on the road east, past the Drownway, with Mira | `leaving` |
+| 2 | The Eternal Codex | in the Sunken Archive, with the First Codex Leaf (the Archive is shut for now) | `first_leaf` |
+
+Chapter 2 has no opening: after the card of chapter 1 the party walks on from the same spot, and there are no credits. A save that was already past the Drownway wakes in chapter 2 without a card, and one that already had the leaf wakes in chapter 3.
+
+## Chapter 1 before the split
+
+Measured on main at 20b9eb2, 2026-12-18, when Thornwick and the Archive were one chapter.
 
 | # | Item | Saltmere | Thornwick | Vale | Warren | Archive |
 |---|---|---|---|---|---|---|
@@ -105,15 +114,15 @@ Every region keeps its own climate all year. The calendar (Thaw, Bloom, Harvest,
 | tallyweir_1, tallyweir_2, tallyweir_3 | Scribes' dam | Wet stone, cold, green light |
 | hermit_cave | Cave behind the falls | Neutral, old smoke, cold |
 
-The story runs from the summer sea in the west to the spring farmland, north and east to the autumn wood and the ruins, and into the first winter in the Narrows. Chapter 2 comes down to the summer sea again, in the east.
+The story runs from the summer sea in the west to the spring farmland, north and east to the autumn wood and the ruins, and into the first winter in the Narrows. Chapter 3 comes down to the summer sea again, in the east.
 
 ### Biomes for later chapters
 
 | Biome | Chapter | Look |
 |---|---|---|
-| Salt coast and Gullmouth | 2 | Summer sea, white salt pans, wooden piers, a teal fog bank offshore |
-| The Brinecut | 2 | Salt caves: white and pink crystal, dripping water, damp cold |
-| The Ninefathom Light | 2 | Half-drowned lighthouse, barnacles and weed; a lantern room where the light and the dust hang still |
-| Northern highlands | 3 | Deep winter: snow-heavy pines, a frozen lake, the third archive under the ice |
-| The turning wood | 3 | A wood tied to MUTATIO where the season changes from one stretch to the next |
+| Salt coast and Gullmouth | 3 | Summer sea, white salt pans, wooden piers, a teal fog bank offshore |
+| The Brinecut | 3 | Salt caves: white and pink crystal, dripping water, damp cold |
+| The Ninefathom Light | 3 | Half-drowned lighthouse, barnacles and weed; a lantern room where the light and the dust hang still |
+| Northern highlands | 4 | Deep winter: snow-heavy pines, a frozen lake, the third archive under the ice |
+| The turning wood | 4 | A wood tied to MUTATIO where the season changes from one stretch to the next |
 | The hot south (optional) | later | Red canyons, volcanic ground and hot springs, tied to IGNIS |

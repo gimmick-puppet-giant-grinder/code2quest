@@ -1354,6 +1354,11 @@ go = "e"
 speaker = ""
 say = [["From far off, tiny, a crooked, tuneless whistle.", "Mira doesn't turn round. She only slows down."]]
 do = ["set:thornwick_done", "clear:clock_still"]
+go = "end"
+
+# The chapter's card. Chapter 2 has no opening: the road goes on from here.
+[scene.nodes.end]
+do = ["end_chapter:1"]
 
 # --- Places in Thornwick whose text changes -----------------------------------------------------
 

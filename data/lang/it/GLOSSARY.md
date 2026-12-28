@@ -50,8 +50,9 @@ Bozza del 2026-12-19. Ogni nome si traduce una volta sola, qui, e poi si usa sem
 ## Storia e mondo
 | Inglese | Italiano | Nota |
 |---|---|---|
-| The Eternal Codex (capitolo 1) | Il Codice Eterno | |
-| End of Chapter One | Fine del capitolo uno | |
+| Where Three Can Eat (capitolo 1) | Dove mangiano in tre | come dice Ommelda: "dove mangiano in due mangiano in tre" |
+| The Eternal Codex (capitolo 2) | Il Codice Eterno | |
+| End of Chapter One, Two | Fine del capitolo uno, due | |
 | First Runes | Prime Rune | |
 | First Codex Leaf | Primo Foglio del Codice | |
 | The Crossing (era The Rune Surge) | La Traversata | |
