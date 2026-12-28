@@ -210,7 +210,9 @@ fn each_story_boss_changes_form_below_two_fifths_of_its_health_and_acts_twice() 
         assert_eq!(p.sprite, format!("{id}_p2"));
         assert_eq!(p.actions_per_round, 2);
         assert_eq!(p.heal, 0.0, "{id}: no health back");
-        assert!(p.say.is_some() && p.name.is_some());
+        assert!(p.say.is_some(), "{id}: a line for the change");
+        // Skarrow loses his crown and keeps his name.
+        assert_eq!(p.name.is_some(), id != "mudscrap_king", "{id}");
     }
     let skills = |id: &str| -> Vec<String> {
         c.enemy(id).phases[0]

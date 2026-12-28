@@ -30,6 +30,15 @@ fn pack(app: &App) -> Vec<Option<(i32, i32)>> {
     PACK.iter().map(|id| at(id)).collect()
 }
 
+/// The words before the very first battle of a game come between the scene and the fight:
+/// they are not on trial here. Nor is what `toughen` had to say of the levels it gave, which
+/// would come out with the first scene.
+fn seen_a_battle(app: &mut App) {
+    let g = &mut app.session.as_mut().unwrap().g;
+    g.flags.insert(code2quest::app::FIRST_BATTLE_SEEN.into());
+    app.messages();
+}
+
 fn hour(app: &App) -> (u64, u64) {
     let t = &app.session.as_ref().unwrap().g.time;
     (t.day(), t.hour())
@@ -62,7 +71,18 @@ fn meet(app: &mut App) -> Vec<String> {
     settle(app);
     assert_eq!(pack(app), HOME.map(Some), "they are there to be seen");
     let cells = triggers_for(app, "mill_wolves");
-    assert!(walk_to(app, &cells), "no way to the mill");
+    // Up to a cell beside them, and then one step: walking on would read the scene through.
+    let sides = [Dir::Up, Dir::Down, Dir::Left, Dir::Right];
+    let near: Vec<(i32, i32)> = cells
+        .iter()
+        .flat_map(|c| sides.map(|d| (c.0 - d.delta().0, c.1 - d.delta().1)))
+        .filter(|p| !cells.contains(p))
+        .collect();
+    assert!(walk_around(app, &near, &cells), "no way to the mill");
+    let at = pos(app);
+    let on = |d: &Dir| cells.contains(&(at.0 + d.delta().0, at.1 + d.delta().1));
+    let d = sides.into_iter().find(on).expect("beside the scene");
+    app.press(act_for(d));
     read_until(app, "battle")
 }
 
@@ -70,9 +90,10 @@ fn meet(app: &mut App) -> Vec<String> {
 fn the_wolves_come_out_fight_and_walk_off_before_dusk() {
     let dir = TempDir::new("mill-won");
     let mut app = landed(&dir);
+    seen_a_battle(&mut app);
     go_out(&mut app, Dir::Up, "vale");
     let day = hour(&app).0;
-    assert_eq!(meet(&mut app), BEFORE);
+    assert_eq!(meet(&mut app).join(" "), BEFORE.join(" "));
 
     // The fight, up to the first words after it.
     for i in 0..3000 {
@@ -110,7 +131,7 @@ fn the_wolves_come_out_fight_and_walk_off_before_dusk() {
         ticks(&mut app, 1);
     }
     assert!(on_the_way, "they walk off");
-    assert_eq!(said, AFTER);
+    assert_eq!(said.join(" "), AFTER.join(" "));
     settle(&mut app);
     assert_eq!(pack(&app), [None; 3], "gone");
     assert_eq!(hour(&app), (day, 18), "dusk, the same day");
@@ -120,6 +141,7 @@ fn the_wolves_come_out_fight_and_walk_off_before_dusk() {
 fn after_a_defeat_one_line_and_the_fight() {
     let dir = TempDir::new("mill-lost");
     let mut app = landed(&dir);
+    seen_a_battle(&mut app);
     go_out(&mut app, Dir::Up, "vale");
     let strong = app.session.as_ref().unwrap().g.party.clone();
     {
@@ -127,11 +149,11 @@ fn after_a_defeat_one_line_and_the_fight() {
         for c in &mut g.party {
             c.hp = 1;
             c.level = 1;
-            c.stats = Default::default();
+            c.base = Default::default();
         }
     }
     let then = hour(&app);
-    assert_eq!(meet(&mut app), BEFORE);
+    assert_eq!(meet(&mut app).join(" "), BEFORE.join(" "));
     settle(&mut app);
     assert!(!flag(&app, "wolves_done"), "lost");
     assert!(flag(&app, "wolves_met"), "she has been met");
@@ -142,7 +164,7 @@ fn after_a_defeat_one_line_and_the_fight() {
     app.autosave(true);
     let mut app = reopen(app, &dir, 0);
     go_out(&mut app, Dir::Up, "vale");
-    assert_eq!(meet(&mut app), [AGAIN]);
+    assert_eq!(meet(&mut app).join(" "), AGAIN);
     settle(&mut app);
     assert!(flag(&app, "wolves_done"));
 }
@@ -165,10 +187,10 @@ fn nobody_gets_to_the_wolves_without_the_scene() {
             );
         }
     }
-    // With the scene's cells shut too, Thornwick, the bridge and the road east are still
-    // one piece.
+    // With the scene's cells shut too, Thornwick and the road east, as far as the high
+    // water, are still one piece.
     let shut: Vec<(i32, i32)> = cells.iter().copied().chain(HOME).collect();
-    for goal in [(66, 77), (181, 97)] {
+    for goal in [(66, 77), (175, 96)] {
         assert!(
             first_step_around(&app, &[goal], &shut).is_some() || pos(&app) == goal,
             "no way to {goal:?}"

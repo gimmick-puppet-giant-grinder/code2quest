@@ -1954,6 +1954,13 @@ def bedroom():
                             f[y][x] = 'T' if down < 4 else 't'
             for _ in range(k * 3):
                 put(f, bx + r.randint(-k * 3, k * 3), by - r.randint(2, tall + 6), 'D')
+            for y in range(wy1 - wy0):                                # a halo in the air and on the sea
+                for x in range(wx1 - wx0):
+                    if f[y][x] != '.':
+                        continue
+                    d = math.hypot(x - bx, (y - by + tall * 0.45) * 1.15) / (10 + 11 * k)
+                    if d < 1 and bayer(x, y) < (1 - d) ** 1.3 * (0.3 + 0.15 * k):
+                        f[y][x] = 'T' if d < 0.3 and k > 1 else 't'
         flash.append((f'f{i}', f))
     frame_ = grid(SW, SH)                                             # oak mullions, a cross, dark against the night
     grain = PNoise(SW, 5, 91)
@@ -2044,16 +2051,16 @@ def bedroom():
                     if a != '.':
                         if a in 'bpmuK1':
                             continue                                  # only what the moon already lights
-                        c, weight = a, 0.7
+                        c, weight = a, 0.3 if a in 'wsSxk' else 0.7
                     elif frame_[y][x] != '.':
                         c, weight = frame_[y][x], 0.9
                     else:
-                        c, weight = wall[y][x], 0.85 if (x, y) in reveal else 0.0
+                        c, weight = wall[y][x], 0.85 if (x, y) in reveal else 0.45 * max(0.0, 1 - math.hypot(x - ex, y - hz) / 150)
                     if c == 'K':
                         continue
-                    d = math.hypot(x - ex, (y - hz) * 1.1) / (100 + 45 * k)
-                    if d < 1 and bayer(x, y) < (1 - d) * 0.32 * k * weight:
-                        g[y][x] = 'T' if c in '345lUWBv' and d < 0.4 else 't'
+                    d = math.hypot(x - ex, (y - hz) * 1.1) / (110 + 50 * k)
+                    if d < 1 and bayer(x, y) < (1 - d) * 0.38 * k * weight:
+                        g[y][x] = 'T' if c in '345lUWBv' and d < 0.45 else 't'
         wash.append((f'f{i}', g))
     # It rises within half a second, flickers for a second and a half and sinks: seen while the
     # frame holds without words. Then the night is dark for a while.

@@ -825,6 +825,11 @@ pub struct EncounterTable {
     pub groups: Vec<EncounterGroup>,
     #[serde(default)]
     pub backdrop: Option<String>,
+    /// Enemies of its groups that draw their moves by weight in the battles fought where this
+    /// table holds, as [`EnemyDef::moves_by_weight`] has them do everywhere. By id: a rare form
+    /// goes by its own.
+    #[serde(default)]
+    pub moves_by_weight: Vec<String>,
 }
 
 impl EncounterTable {
@@ -1010,6 +1015,24 @@ pub struct TileDef {
     /// in the same two warm colours, so on a street lamp it has no effect.
     #[serde(default)]
     pub glow_color: Option<String>,
+}
+
+impl TileDef {
+    /// Whether the tile's id names it as one of these, in a word of its own: `chair_side_l`
+    /// is a "chair", `workbench_l` is no "bench".
+    fn named(&self, words: &[&str]) -> bool {
+        self.id.split('_').any(|w| words.contains(&w))
+    }
+
+    /// A chair or a stool, whatever its colour and side.
+    pub fn is_seat(&self) -> bool {
+        self.named(&["chair", "stool"])
+    }
+
+    /// A table, or a piece of one.
+    pub fn is_table(&self) -> bool {
+        self.named(&["table"])
+    }
 }
 
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Deserialize)]
@@ -1207,6 +1230,35 @@ pub struct Chest {
     /// that it held nothing.
     #[serde(default)]
     pub scene: Option<String>,
+    /// Said as it opens, in place of the words that it opens and that it is empty.
+    #[serde(default)]
+    pub text: Vec<String>,
+    /// Locked: said in place of opening it.
+    #[serde(default)]
+    pub blocked: Vec<String>,
+    /// Locked only the first time: it opens from the second on.
+    #[serde(default)]
+    pub blocked_once: bool,
+    /// Two cells wide, `at` being the left one. Its looks are the tiles of the left half
+    /// (`long_chest_l`), and the right half is the same name with an `r` (`long_chest_r`).
+    #[serde(default)]
+    pub wide: bool,
+}
+
+impl Chest {
+    /// The cells it stands on.
+    pub fn cells(&self) -> impl Iterator<Item = (i32, i32)> + use<> {
+        let (x, y) = self.at;
+        (x..=x + i32::from(self.wide)).map(move |x| (x, y))
+    }
+}
+
+/// The tile of the right half of a wide chest, from the one of its left half: the `l` in its
+/// name becomes an `r`. None if the name has none.
+pub fn right_half(left: &str) -> Option<String> {
+    let mut parts: Vec<&str> = left.split('_').collect();
+    *parts.iter_mut().rfind(|p| **p == "l")? = "r";
+    Some(parts.join("_"))
 }
 
 fn one_item() -> u32 {
@@ -1443,6 +1495,9 @@ pub struct MapFile {
     /// earlier one; outside every zone the map's `encounters` hold.
     #[serde(default)]
     pub zones: Vec<Zone>,
+    /// Where the sand is no beach: the scene its battles take instead of the coast's.
+    #[serde(default)]
+    pub sand_scenes: Vec<SandScene>,
 }
 
 /// A named part of a map: a meadow, a marsh, the foot of the hills.
@@ -1471,10 +1526,30 @@ pub struct ZoneAfter {
 
 impl Zone {
     pub fn contains(&self, x: i32, y: i32) -> bool {
-        self.area
-            .iter()
-            .any(|&[x0, y0, x1, y1]| (x0..=x1).contains(&x) && (y0..=y1).contains(&y))
+        within(&self.area, x, y)
     }
+}
+
+/// The scene of the battles on the sand of a place from which no sea is seen. Any other ground
+/// there keeps its own.
+#[derive(Clone, Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct SandScene {
+    pub backdrop: String,
+    /// Rectangles as in [`Zone::area`].
+    pub area: Vec<[i32; 4]>,
+}
+
+impl SandScene {
+    pub fn contains(&self, x: i32, y: i32) -> bool {
+        within(&self.area, x, y)
+    }
+}
+
+/// Whether a tile is in one of the rectangles, each `[x0, y0, x1, y1]`.
+fn within(area: &[[i32; 4]], x: i32, y: i32) -> bool {
+    area.iter()
+        .any(|&[x0, y0, x1, y1]| (x0..=x1).contains(&x) && (y0..=y1).contains(&y))
 }
 
 #[derive(Clone, Debug, Deserialize)]

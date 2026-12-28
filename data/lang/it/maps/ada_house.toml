@@ -2,3 +2,7 @@
 id = "ada_house"
 name = "Armature di Bucklara"
 region = "Valle di Thornwick"
+
+[[chests]]
+id = "ada_chest"
+text = ["Sopra c'è un biglietto di Bucklara: 'Se rubi, almeno mettitelo.'"]

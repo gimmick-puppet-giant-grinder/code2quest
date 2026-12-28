@@ -192,7 +192,7 @@ description = "x"
 }
 
 fn hero(content: &Content) -> Character {
-    let class = content.class("fighter").unwrap();
+    let class = &content.classes[0];
     Character::new("hero", "Ada", class, "guy", class.base, content)
 }
 

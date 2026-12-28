@@ -6,6 +6,7 @@ use code2quest::app::controls::{Ask, Controls};
 use code2quest::app::guide::{self, GUIDE_DUE, HOLD};
 use code2quest::app::menu::{Menu, Page};
 use code2quest::app::options::{Section, SettingsUi};
+use code2quest::app::settings::{BATTLE_SPEEDS, TEXT_SPEEDS};
 use code2quest::app::{App, Card, CardKind, Click, Ctx, Mode, Settings, demo, explore, title};
 use code2quest::input::{Act, Keymap, MAX_KEYS};
 use code2quest::key::{KeyCode, KeyEvent, KeyEventKind, KeyModifiers};
@@ -410,6 +411,27 @@ fn a_settings_file_with_a_removed_entry_still_loads() {
     assert_eq!(app.ctx.settings.battle_speed, "slow");
 }
 
+/// A game saved a year ago goes on from the same minute.
+#[test]
+fn the_world_stands_still_while_the_game_is_closed() {
+    let dir = TempDir::new("closed");
+    let mut app = boot(&dir);
+    let g = demo::demo_game(&app.ctx);
+    let minute = g.time.0;
+    let store = app.ctx.store.as_mut().unwrap();
+    store.save(1, &g, "Thornwick").unwrap();
+    drop(app);
+    let db = rusqlite::Connection::open(dir.0.join("saves.db")).unwrap();
+    let year = 365 * 24 * 3600;
+    let old = db.execute("UPDATE saves SET saved_at = saved_at - ?1", [year]);
+    assert_eq!(old.unwrap(), 1);
+    drop(db);
+    let mut app = boot(&dir);
+    title::load(&mut app, 1).expect("slot 1 loads");
+    let g = &app.session.as_ref().unwrap().g;
+    assert_eq!(g.time.0, minute);
+}
+
 #[test]
 fn keys_from_a_file_are_cleaned_up() {
     let dir = TempDir::new("keys-file");
@@ -743,6 +765,67 @@ fn nothing_of_the_settings_is_cut_at_any_size() {
             }
         }
     }
+}
+
+/// Click on the choice `word` in the row called `label`.
+fn click_choice(app: &mut App, label: &str, word: &str) {
+    let (cols, rows) = (160, 45);
+    let buf = demo::render(app, cols, rows);
+    let choice = format!(" {word} ");
+    let at = (0..rows).find_map(|y| {
+        let row: Vec<&str> = (0..cols).map(|x| buf[(x, y)].symbol()).collect();
+        let starts = |x: usize, what: &str| row[x..].concat().starts_with(what);
+        let from = (0..row.len()).find(|&x| starts(x, label))?;
+        let x = (from + label.len()..row.len()).find(|&x| starts(x, &choice))?;
+        Some((x as u16 + 1, y))
+    });
+    let (x, y) = at.unwrap_or_else(|| panic!("no {word} for {label}\n{}", demo::text(&buf)));
+    app.click(x, y);
+    app.tick();
+}
+
+/// From every choice of a row, a click on any of them picks that one and changes nothing
+/// else: from the title and over the menu.
+fn assert_clicks(section: Section, label: &str, words: &[&str], set: fn(&mut Settings, usize)) {
+    for full in [true, false] {
+        let mut app = demo::village(Ctx::boot(None).expect("content loads"));
+        if !full {
+            let menu = Menu::open(&app, Page::Settings);
+            app.stack.push(Mode::Menu(Box::new(menu)));
+        }
+        let s = SettingsUi::at(&app, section, full);
+        app.stack.push(Mode::Settings(Box::new(s)));
+        for (from, before) in words.iter().enumerate() {
+            for (to, word) in words.iter().enumerate() {
+                let mut want = app.ctx.settings.clone();
+                set(&mut want, from);
+                app.set_settings(want.clone());
+                click_choice(&mut app, label, word);
+                set(&mut want, to);
+                assert_eq!(
+                    app.ctx.settings, want,
+                    "{label}, full {full}: from {before} a click on {word}"
+                );
+            }
+        }
+    }
+}
+
+#[test]
+fn a_click_on_a_speed_picks_that_speed() {
+    assert_clicks(Section::Game, "Text speed", &TEXT_SPEEDS, |s, i| {
+        s.text_speed = TEXT_SPEEDS[i].into();
+    });
+    assert_clicks(Section::Game, "Battle speed", &BATTLE_SPEEDS, |s, i| {
+        s.battle_speed = BATTLE_SPEEDS[i].into();
+    });
+}
+
+#[test]
+fn a_click_on_the_effects_on_or_off_picks_it() {
+    assert_clicks(Section::Picture, "Effects", &["on", "off"], |s, i| {
+        s.effects = i == 0;
+    });
 }
 
 /// Every action is looked up in one keymap, whatever the screen: a key of two actions would

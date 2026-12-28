@@ -5,8 +5,8 @@ pub mod adapt;
 pub mod ai;
 
 use crate::content::{
-    Behavior, BuffStat, Content, Drop, Element, EnemyAction, EnemyDef, EnemyPhase, ItemKind,
-    SkillDef, SkillKind, Status, Target,
+    Behavior, BuffStat, Content, Drop, Element, EncounterTable, EnemyAction, EnemyDef, EnemyPhase,
+    ItemKind, SkillDef, SkillKind, Status, Target,
 };
 use crate::game::Character;
 use crate::lang::{tr, trf};
@@ -272,13 +272,13 @@ impl Cmd {
 
     /// What is said when `unit` forgets it.
     fn forgotten(self, unit: &str) -> String {
-        let line = match self {
-            Cmd::Fight => "{unit} can't remember how to attack.",
-            Cmd::Skills => "{unit} can't remember a single skill.",
-            Cmd::Items => "{unit} can't remember where the bag went.",
-            Cmd::Defend => "{unit} can't remember how to defend.",
-        };
-        trf(line, &[("unit", unit)])
+        let who = &[("unit", unit)];
+        match self {
+            Cmd::Fight => trf("{unit} can't remember how to attack.", who),
+            Cmd::Skills => trf("{unit} can't remember a single skill.", who),
+            Cmd::Items => trf("{unit} can't remember where the bag went.", who),
+            Cmd::Defend => trf("{unit} can't remember how to defend.", who),
+        }
     }
 }
 
@@ -437,6 +437,16 @@ impl Battle {
         };
         b.roll();
         b
+    }
+
+    /// The battle is fought where `table` holds: the enemies it names draw their moves by
+    /// weight.
+    pub fn fought_on(&mut self, table: &EncounterTable) {
+        for u in &mut self.units {
+            if u.side == Side::Enemy && table.moves_by_weight.contains(&u.id) {
+                u.moves_by_weight = true;
+            }
+        }
     }
 
     pub fn side(&self, side: Side) -> Vec<usize> {

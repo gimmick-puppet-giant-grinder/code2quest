@@ -110,11 +110,14 @@ fn speed_name(speed: &str) -> &'static str {
     }
 }
 
-/// What a click picks (see `Click::Pick`): a section, one of a row's sides, a key of the
-/// table, an answer to what the page asks, or Back.
+/// What a click picks (see `Click::Pick`): a section, one of a row's arrows, one of its
+/// choices (`CHOICES` numbers to a row), a key of the table, an answer to what the page
+/// asks, or Back.
 const SECTION: usize = 0;
 const LESS: usize = 100;
 const MORE: usize = 200;
+const CHOICE: usize = 300;
+const CHOICES: usize = 10;
 pub(super) const TABLE: usize = 1000;
 const ANSWER: usize = 9000;
 const BACK: usize = 9999;
@@ -244,7 +247,12 @@ impl SettingsUi {
             TABLE..ANSWER => {
                 self.cursor = Some(self.controls.pick(app, what - TABLE));
             }
-            MORE..TABLE => {
+            CHOICE..TABLE => {
+                let (k, i) = ((what - CHOICE) / CHOICES, (what - CHOICE) % CHOICES);
+                self.cursor = Some(k);
+                self.choose(app, k, i);
+            }
+            MORE..CHOICE => {
                 self.cursor = Some(what - MORE);
                 self.change(app, what - MORE, 1);
             }
@@ -261,6 +269,20 @@ impl SettingsUi {
         }
         self.keep_in(app);
         Flow::Stay
+    }
+
+    /// Row `k` is the `i`th of its choices.
+    fn choose(&self, app: &mut App, k: usize, i: usize) {
+        let mut s = app.ctx.settings.clone();
+        match self.section.rows().get(k) {
+            Some(Row::TextSpeed) if i < TEXT_SPEEDS.len() => s.text_speed = TEXT_SPEEDS[i].into(),
+            Some(Row::BattleSpeed) if i < BATTLE_SPEEDS.len() => {
+                s.battle_speed = BATTLE_SPEEDS[i].into()
+            }
+            Some(Row::Effects) => s.effects = i == 0,
+            _ => return,
+        }
+        app.set_settings(s);
     }
 
     /// The next (or the one before) of what row `k` can be, or what its button does.
@@ -451,7 +473,6 @@ impl SettingsUi {
             let ink = if here { LEMON } else { TEXT };
             buf.set_string(area.x + 2, y, row.label(), on(ink, bg));
             let choices = |buf: &mut Buffer, opts: &[(&str, bool)]| {
-                let chosen = opts.iter().position(|(_, on_it)| *on_it).unwrap_or(0);
                 let mut x = val_x;
                 for (i, (name, on_it)) in opts.iter().enumerate() {
                     let text = format!(" {name} ");
@@ -465,10 +486,8 @@ impl SettingsUi {
                         on(TEXT, LINE)
                     };
                     buf.set_string(x, y, &text, st);
-                    // A click goes one step towards the choice it lands on.
-                    if focused && i != chosen {
-                        let side = if i < chosen { LESS } else { MORE };
-                        hit(app, Rect::new(x, y, w, 1), side + k);
+                    if focused {
+                        hit(app, Rect::new(x, y, w, 1), CHOICE + k * CHOICES + i);
                     }
                     x += w + 1;
                 }

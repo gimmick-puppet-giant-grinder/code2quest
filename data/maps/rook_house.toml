@@ -15,7 +15,7 @@ grid = '''
 #Y.#.w.B#~~~~~
 #G.#....#~~~~~
 #.......######
-#s..euvl######
+#...euvl######
 #......,nOUnf#
 #g.....,,,,,a#
 #c.....,,,,,c#
@@ -25,7 +25,7 @@ grid = '''
 [legend]
 "~" = "room_dark"
 "#" = "wall_wood"
-"&" = "hearth"
+"&" = "hearth_inn"
 "," = "floor_stone"
 "." = "floor_wood"
 "B" = "sideboard_tall"
@@ -41,8 +41,7 @@ grid = '''
 "g" = "basket"
 "l" = "chair_side_l"
 "n" = "net_rack"
-"o" = "window"
-"s" = "sea_chest"
+"o" = "window_inn"
 "u" = "table_cups_l"
 "v" = "table_cups_r"
 "w" = "woodpile"
@@ -74,3 +73,10 @@ scene = "grumbolt_table"
 [[npcs]]
 npc = "grumbolt"
 at = [6, 4]
+
+[[chests]]
+id = "rook_sea_chest"
+at = [1, 5]
+look = "sea_chest"
+look_open = "sea_chest_open"
+text = ["Nets, corks and two fisherman's caps. One is smaller."]

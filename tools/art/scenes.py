@@ -1054,6 +1054,35 @@ def trunk(g, cx, top, by, w, keys='uUn', outline='m', roots=True):
                 g[y][x] = outline
 
 
+def bark(g, x0, x1, seed):
+    """Bark on the near trunks at the edges of the frame, whose columns would be flat bands: a few
+    long furrows that waver, with a lit lip here and there on their right. Drawn from x0 to x1 on the
+    wood already there, in keys that stay apart at night too."""
+    r = random.Random(seed)
+    wood = [row[:] for row in g]
+    furrow = {'n': 'u', 'U': 'u', 'u': 'K'}
+
+    def on(x, y, lip=False):
+        if x0 <= x <= x1 and 0 <= y < H and wood[y][x] in furrow:
+            g[y][x] = ('U' if wood[y][x] == 'u' and y % 2 else 'n') if lip else furrow[wood[y][x]]
+    for x in range(x0 + 1, x1 + 1, 4):
+        y = r.randrange(-10, 20)
+        while y < H:
+            n, xx = r.randint(14, 34), x + r.randint(-1, 1)
+            lip = r.randint(4, n - 7)
+            for k in range(n):
+                if k in (n // 3, 2 * n // 3):
+                    xx += r.choice((-1, 1))
+                on(xx, y + k)
+                if lip <= k < lip + 6:
+                    on(xx + 1, y + k, lip=True)
+            y += n + r.randint(10, 26)
+    for x in range(x0, x1 + 1):                                   # a short nick in every column, none left plain
+        y = r.randrange(60, 190)
+        for k in range(r.randint(3, 6)):
+            on(x, y + k, lip=wood[y][x] == 'U' and x % 3 == 0)
+
+
 def shafts(g, keys='J', strength=0.22, seed=91, region=(0, HZ + 40)):
     """Light falling in slanted bands from the top left, dithered over whatever is there."""
     r = random.Random(seed)
@@ -1105,6 +1134,8 @@ def forest(night=False, middle=112):
     f = grid(W, H)
     trunk(f, 8, 0, H + 6, 26)
     trunk(f, 378, 0, H + 6, 22)
+    bark(f, 0, 20, 191)
+    bark(f, 370, 383, 192)
     puffs(f, [(30, 0, 30), (70, -4, 22), (350, 2, 28), (310, -6, 20)], 95, dark=0.3, keys='IiigK', outline='m')
     for (cx, s) in ((50, 2.2), (90, 1.6), (300, 1.8), (346, 2.4)):
         ferns(f, cx, H - 1, s)

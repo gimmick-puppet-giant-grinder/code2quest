@@ -32,7 +32,7 @@ pub mod view;
 use crate::content::Content;
 use crate::content::script::Spot;
 use crate::field::Field;
-use crate::game::{Dir, GameState, Note, Request};
+use crate::game::{Dir, GameState, Mark, Note, Request};
 use crate::input::{Act, Keymap, is_force_quit};
 use crate::key::KeyEvent;
 use crate::lang::{self, Lang, tr, trf};
@@ -271,6 +271,9 @@ pub struct Session {
     pub queued: Option<Dir>,
     /// The last other key pressed during the step in progress, done at its end; not saved.
     pub command: Option<Act>,
+    /// The last of several like things listened to from the bag (the shells), where the next
+    /// one goes on from. Not saved.
+    pub heard: Option<String>,
     /// Directions down when walking opened a scene or a message: they count no more until
     /// they are let go. Not saved.
     pub spent: Vec<Dir>,
@@ -294,12 +297,17 @@ pub struct Session {
     /// What the player has chosen so far while the story makes the hero, between one
     /// `create:` and the next; not saved.
     pub creator: Option<Box<title::Create>>,
+    /// The opening of a new game is on: until the map is the player's, nothing is saved over
+    /// the game before (see `App::autosave`). Not saved.
+    opening: bool,
     /// Someone hopping with a "!" over their head; not saved.
     pub emote: Option<talk::Emote>,
     /// The party members walking behind the hero; not saved.
     pub line: Vec<follow::Follower>,
     /// Who has just stood up from the coffin, while it opens; not saved.
     pub rising: Option<coffin::Rising>,
+    /// The chest whose lid is going up; not saved.
+    pub lid: Option<explore::Lid>,
     /// While a scene with people walking (`walk:`, `appear:`) or with `save_before` plays:
     /// the game from before it, which the autosave writes instead, so a game left in the
     /// middle plays the scene again from the start. Only the end of that same scene, or a
@@ -357,6 +365,7 @@ impl Session {
             walk: None,
             queued: None,
             command: None,
+            heard: None,
             spent: Vec::new(),
             carried: Vec::new(),
             left: String::new(),
@@ -368,9 +377,11 @@ impl Session {
             clock: 0,
             banner: None,
             creator: None,
+            opening: false,
             emote: None,
             line: Vec::new(),
             rising: None,
+            lid: None,
             scene_save: None,
             battle_after: None,
             ground: Default::default(),
@@ -379,7 +390,7 @@ impl Session {
 
     /// Move the new game messages into the history and return them.
     pub fn take_messages(&mut self) -> Vec<String> {
-        self.g.received.clear();
+        self.g.marks.clear();
         let msgs = std::mem::take(&mut self.g.messages);
         for m in &msgs {
             self.keep(m);
@@ -388,14 +399,19 @@ impl Session {
     }
 
     /// The new game messages to show, with a window in place of each line that says
-    /// something was received. The other lines go into the history.
+    /// something was received. The other lines go into the history, and those on a quest keep
+    /// its colour.
     pub fn take_notes(&mut self) -> Vec<Note> {
-        let mut received = std::mem::take(&mut self.g.received).into_iter().peekable();
+        let mut marks = std::mem::take(&mut self.g.marks).into_iter().peekable();
         let msgs = std::mem::take(&mut self.g.messages);
         msgs.into_iter()
             .enumerate()
-            .map(|(i, m)| match received.next_if(|(at, _)| *at == i) {
-                Some((_, what)) => Note::Got(what),
+            .map(|(i, m)| match marks.next_if(|(at, _)| *at == i) {
+                Some((_, Mark::Got(what))) => Note::Got(what),
+                Some((_, Mark::Quest(main))) => {
+                    self.keep(&m);
+                    Note::Quest(m, main)
+                }
                 None => {
                     self.keep(&m);
                     Note::Line(m)
@@ -602,8 +618,12 @@ impl Card {
             CardKind::Defeat => {
                 let content = &app.ctx.content;
                 if let Some(s) = app.session.as_mut() {
-                    // The scene the battle was in is over: what is saved is the waking.
-                    s.scene_save = None;
+                    // The scene the battle was in is over: what is saved is the waking. It never
+                    // came to its end, so a trigger that plays it once can play it again.
+                    if let Some(was) = s.scene_save.take() {
+                        let done = |f: &String| was.flags.contains(f);
+                        s.g.flags.retain(|f| !f.starts_with("trigger:") || done(f));
+                    }
                     let line = s.g.wake_after_defeat(content);
                     s.field = Field::enter(&s.g.map, &s.g, content);
                     s.walk = None;
@@ -1092,7 +1112,23 @@ impl App {
         if self.stack.is_empty() {
             self.quit = true;
         }
+        self.end_opening();
         self.open_guide();
+    }
+
+    /// The opening of a new game has left the map to the player: the game begins here, and
+    /// takes the autosave at once.
+    fn end_opening(&mut self) {
+        if !matches!(self.stack.last(), Some(Mode::Explore)) || self.closing() {
+            return;
+        }
+        let Some(s) = self.session.as_mut().filter(|s| s.opening) else {
+            return;
+        };
+        s.opening = false;
+        // No scene of the opening is left to play again: what is saved is the game as it is.
+        s.scene_save = None;
+        self.autosave(true);
     }
 
     pub fn draw(&self, f: &mut Frame) {
@@ -1313,7 +1349,8 @@ impl App {
         self.ai.summaries.clear();
         self.ai.tales.clear();
         self.ai_warm = true;
-        let s = Session::new(g, &self.ctx.content);
+        let mut s = Session::new(g, &self.ctx.content);
+        s.opening = opening.is_some();
         self.session = Some(s);
         self.stack.clear();
         self.reset = false;
@@ -1724,12 +1761,17 @@ impl App {
         self.quit = true;
     }
 
-    /// Write the autosave slot. `force` ignores the time gap.
+    /// Write the autosave slot, but not during the opening of a new game: whoever leaves it
+    /// there, or goes back to the title from the making of the hero, finds the game from
+    /// before. `force` ignores the time gap.
     pub fn autosave(&mut self, force: bool) {
         let now = crate::clock::unix_ms().saturating_sub(self.started) / 1000;
         let Some(s) = self.session.as_mut() else {
             return;
         };
+        if s.opening {
+            return;
+        }
         if !force && s.last_autosave > 0 && now < s.last_autosave + AUTOSAVE_GAP {
             return;
         }

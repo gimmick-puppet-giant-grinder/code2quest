@@ -11,7 +11,27 @@ What changed in each version, as a player sees it.
 - **The lighthouse.** The rooms are arranged again, the stairs meet from one floor to the next, and Grandpa's door is at the top. The night of the green light starts like any other.
 - **The headland.** Longer and cleaner cliffs, and a wide stair up to the lighthouse.
 - **Things that answer.** Trees, rocks, fences and most furniture keep quiet now. What answers has something to tell you, to give you or to do.
-- **Your saves.** Games from 0.1.3.1 go on where you left them.
+- **Making your hero.** Each choice has a screen of its own, with a summary at the end, and Esc always takes you back to the one before. The question over the classes is now "Who did you want to be when you grew up?", and the classes and the origins are told in new words. Your class no longer changes your hair.
+- **How to play.** Every new game starts with a card that shows the keys, and you can read it again from the menu.
+- **Settings.** They are in three sections: the game, audio and graphics, and the controls, with every key in sight at once.
+- **Time.** The world stands still while the game is closed.
+- **Thornwick's rooms.** Windows and chimneys are drawn anew, four homes have colours of their own, and the empty house has a wall between the kitchen and the bedroom.
+- **What blocks the way.** Indoors, what stops you now shows it. You can walk over the small stools, and read a table over its chair.
+- **Hidden on the Coast.** Two things you could see and not take can be taken now.
+- **When someone falls.** Whoever is left at 0 HP after a battle no longer walks beside you: a coffin follows the party until they are raised. The Kindling Feather, which raises them, costs much less. If everyone falls, you wake where you last rested.
+- **Rest on the road.** Wayside shrines open when you ask, from any side, and there is a second one by the east bridge.
+- **More battles.** Creatures come out more often in the first meadows, in Thornwick's fields and on the Vale, and the first ones are worth more experience. Three are new: Crabboot, Snorehay and Toadbrella.
+- **The road to Reedholm.** It has its own creatures now.
+- **Battles.** Each one is set in the place and at the hour where it starts, on the beach too, and fills every window without repeating its edges. The turn order shows everyone once, and descriptions are read whole.
+- **Quests.** Main and side quests differ everywhere by colour, sign and word.
+- **The bag.** Nothing is used up before you choose "Use", and what is no help at that moment says why. Shells that look alike share one row and are listened to in turn.
+- **New things to find and buy.** Twenty-one new items in Thornwick's shops, among the first creatures, and in a few chests, crates and barrels.
+- **Chests.** Chests lift their lids, and the ones that stay shut say why.
+- **Thornwick.** You can enter it from every side on the Vale. The wolves of the old mill are there to be seen before the fight. Aldren's house has its study upstairs.
+- **The seven days.** They are named after seven sisters now, and the school has a poster of them.
+- **Birds and broken things.** Gulls and crows really fly, and the pieces of a broken crate or barrel stay on the ground.
+- **Light and shade.** Buildings no longer throw a dark strip in front of their walls, the lighthouse's windows follow the hour on every floor, and the title's sea no longer splits as the camera comes down.
+- **Your saves.** Games from 0.1.3.1 go on where you left them. Starting a new game replaces your autosave only when the new hero is on the map, so you can look at the hero screens and go back.
 
 ## 0.1.3.1 (2026-12-26)
 

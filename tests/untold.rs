@@ -178,7 +178,8 @@ fn without_the_field_people_remember_and_talk_as_ever() {
             "{source} {name}: {m:?}"
         );
     }
-    assert!(told.contains(&format!("{} is ", giver(&app))), "{told}");
+    // What the giver feels about it shows in how they talk: it is never written out.
+    assert!(!told.contains(&format!("{} is ", giver(&app))), "{told}");
     assert!(told.contains(&format!("{FRIEND} looks pleased")), "{told}");
 }
 

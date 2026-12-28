@@ -39,9 +39,14 @@ fn put(app: &mut App, map: &str, cell: (i32, i32), when: &[String]) {
     }
     app.messages();
     toughen(app);
+    // Going to the map the party is on already does not look at the conditions again.
+    let s = app.session.as_mut().unwrap();
+    s.field.refresh(&s.g, &content);
     app.warp(map, cell.0, cell.1);
     ticks(app, 40);
     settle(app);
+    // The first Confirm would only take the name of the place away.
+    app.session.as_mut().unwrap().banner = None;
 }
 
 fn shows(app: &App, at: (i32, i32)) -> bool {
@@ -83,6 +88,7 @@ fn everything_that_glints_is_picked_up_from_beside_it_and_from_on_top() {
             let dir = TempDir::new("glints-one");
             let mut app = landed(&dir);
             put(&mut app, map, *at, when);
+            assert!(shows(&app, *at), "{what}: nothing picks it up by itself");
             let (cell, d) = beside(&app, *at);
             put(&mut app, map, cell, when);
             assert!(shows(&app, *at), "{what}: it glints");

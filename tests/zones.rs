@@ -23,6 +23,14 @@ groups = [
 ]
 "#;
 
+/// The Vale's file without the zones of its own, everything else in it kept.
+fn without_zones(vale: &str) -> String {
+    vale.split("\n[[")
+        .filter(|block| !block.starts_with("zones]]"))
+        .collect::<Vec<_>>()
+        .join("\n[[")
+}
+
 fn files(extra: &[(&str, String)]) -> Assets {
     let files = Assets::embedded()
         .under("", "")
@@ -32,11 +40,11 @@ fn files(extra: &[(&str, String)]) -> Assets {
                 .filter(|(e, _)| *e == p)
                 .map(|(_, x)| x.as_str())
                 .collect::<String>();
-            // A test that lays its own zones over the Vale sees only those: the Vale's own
-            // come last in its file and are cut off.
+            // A test that lays its own zones over the Vale sees only those, not
+            // the Vale's own.
             let t = match more.is_empty() || !p.ends_with("maps/vale.toml") {
-                true => t,
-                false => t.split("\n[[zones]]").next().unwrap(),
+                true => t.to_string(),
+                false => without_zones(t),
             };
             (p.to_string(), format!("{t}{more}"))
         })
@@ -64,7 +72,8 @@ fn game(c: &Content, x: i32, y: i32) -> GameState {
     g
 }
 
-/// Two walkable tiles of the Vale where battles can happen, far apart.
+/// Two walkable tiles of the Vale where battles can happen, far apart. The second is on grass:
+/// a wood or a beach underfoot has a scene of its own, whatever the zone's.
 fn two_places() -> ((i32, i32), (i32, i32)) {
     let c = Content::load(
         &Assets::embedded(),
@@ -80,7 +89,10 @@ fn two_places() -> ((i32, i32), (i32, i32)) {
         })
         .collect();
     let a = open[0];
-    let b = *open.iter().rev().find(|p| p.0 > a.0 + 3).unwrap();
+    let grass = |&(x, y): &(i32, i32)| c.tile(m.tile_at(x, y).unwrap()).id == "grass";
+    let b = (open.iter().rev().copied())
+        .find(|p| p.0 > a.0 + 3 && grass(p))
+        .unwrap();
     (a, b)
 }
 
@@ -251,6 +263,30 @@ area = []
     ] {
         assert!(errs.contains(want), "missing {want:?} in:\n{errs}");
     }
+}
+
+#[test]
+fn the_scenes_of_the_sand_are_checked() {
+    let bad = r#"
+
+[[sand_scenes]]
+backdrop = "bs_nowhere"
+area = [[0, 0, 3, 3]]
+
+[[sand_scenes]]
+backdrop = "bs_forest"
+area = [[250, 186, 256, 191]]
+"#;
+    let (_, c) = load(bad);
+    let errs = c.unwrap_err();
+    assert_eq!(
+        errs,
+        [
+            "map vale: sand scene bs_nowhere: no such backdrop sprite",
+            "map vale: sand scene bs_forest: [250, 186, 256, 191] is not a rectangle inside \
+             the map, top-left corner first",
+        ]
+    );
 }
 
 #[test]

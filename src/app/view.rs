@@ -9,8 +9,8 @@ use crate::game::{Character, DayPhase, Dir};
 use crate::lang::{tr, trf};
 use crate::render::Light;
 use crate::render::{Art, Canvas, DrawOpts, Rgb, Sky, Sprite};
-use crate::ui::INK;
 use crate::ui::icons::Icon;
+use crate::ui::{GOLD, INK, RUNE};
 use ratatui::buffer::Buffer;
 use ratatui::layout::Rect;
 use ratatui::text::{Line, Span};
@@ -344,7 +344,9 @@ pub fn map_canvas(app: &App, s: &Session, area: Rect) -> Canvas {
         }
     }
     for chest in &f.chests {
-        let opened = g.chests.contains(&chest.id);
+        // While its lid goes up it is the open drawing, in one of the frames on the way.
+        let lid = (s.lid.as_ref()).filter(|l| l.chest == chest.id);
+        let opened = lid.is_some() || g.chests.contains(&chest.id);
         let Some(name) = chest_sprite(content, chest, opened) else {
             continue;
         };
@@ -357,8 +359,9 @@ pub fn map_canvas(app: &App, s: &Session, area: Rect) -> Canvas {
                 .as_ref()
                 .and_then(|l| content.tile_index.get(l))
                 .map(|&t| content.tile(t));
-            let frame = look
-                .and_then(|_| painter.anim_frame(sp, chest.at.0, chest.at.1))
+            let frame = lid
+                .and_then(|l| sp.frame(l.frame()))
+                .or_else(|| look.and_then(|_| painter.anim_frame(sp, chest.at.0, chest.at.1)))
                 .or_else(|| sp.frame("base"))
                 .unwrap_or(&sp.frames[0])
                 .name
@@ -635,6 +638,11 @@ pub fn map_canvas(app: &App, s: &Session, area: Rect) -> Canvas {
 /// A star for a main quest, a scroll for a side quest, in the panel and the journal alike.
 pub fn quest_icon(main: bool) -> Icon {
     if main { Icon::Star } else { Icon::Scroll }
+}
+
+/// Its colour everywhere: gold for a main quest, sea green for a side quest.
+pub fn quest_color(main: bool) -> Rgb {
+    if main { GOLD } else { RUNE }
 }
 
 /// The quest the panel beside the map shows, and what to do next in it.

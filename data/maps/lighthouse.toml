@@ -19,8 +19,8 @@ kkkkkj#######
 kkkkkj#######
 kkkA&w_SEY###
 kkC,,;....R##
-kc,,,;...[]N#
-kqnl,;.....M#
+kc,,,;...[].#
+kqnl,;...N.M#
 kqsl,;.....T#
 kk,,,;....P##
 kkkBF;m...###
@@ -50,7 +50,7 @@ kkkkkjZ######
 "s" = "table_long_s"
 "q" = "chair_side_r"
 "l" = "chair_side_l"
-"R" = "bookshelf"
+"R" = "lh_bookshelf"
 "M" = "sea_chart"
 "T" = "compass_wall"
 "B" = "barrel"
@@ -98,6 +98,17 @@ npc = "gran"
 at = [4, 6]
 when = ["flag:massacre", "!flag:farewell"]
 pose = "fallen"
+
+# The morning after the green light, grey and still at every window until the hero sails.
+[[patches]]
+at = [3, 2]
+tile = "lh_living_top_grey"
+when = ["flag:massacre", "!flag:left_saltmere"]
+
+[[patches]]
+at = [9, 2]
+tile = "lh_living_top_e_grey"
+when = ["flag:massacre", "!flag:left_saltmere"]
 
 # Nobody kept the fire in.
 [[patches]]

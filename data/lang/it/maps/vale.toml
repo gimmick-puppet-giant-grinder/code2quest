@@ -23,6 +23,9 @@ text = [
   "GOBLIN QUI SOTTO. IL LORO RE TIENE LA SALA PROFONDA E COLPISCE DURO. ENTRATE DOPO UN BUON RIPOSO, CON LE ERBE. VI HANNO RESPINTO? LE COLLINE VI DARANNO LA FORZA CHE MANCA.",
 ]
 
+[[signs]]
+text = ["Reedholm, seguendo la strada. Nei prati ci sono i montoni. I prati sono loro."]
+
 [[zones]]
 id = "fields"
 name = "I campi di Thornwick"

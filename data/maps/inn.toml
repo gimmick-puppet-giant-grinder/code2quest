@@ -14,7 +14,7 @@ exit = { at = [0, 0], to = "thornwick", pos = [10, 32] }
 
 grid = '''
 ####################
-##pco#w#o######HIJ##
+##Sco#w#o######HIJ##
 #e...0...kABC#a...a#
 #G=~)0...KDEF#.123.#
 #.ss...........789.#
@@ -56,7 +56,7 @@ grid = '''
 "U" = "table_sq_ne"
 "V" = "table_sq_sw"
 "W" = "table_sq_se"
-"X" = "stool"
+"X" = "stool_up"
 "Y" = "lute_stand"
 "_" = "rug"
 "a" = "armchair"
@@ -66,7 +66,7 @@ grid = '''
 "h" = "chair_side_r"
 "l" = "chair_side_r_rug"
 "o" = "window_inn"
-"p" = "shelf_pantry"
+"S" = "shelf_pantry_full"
 "q" = "inn_table_l"
 "r" = "chair_side_l_rug"
 "s" = "bar_stool"

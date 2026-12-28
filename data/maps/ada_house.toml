@@ -15,7 +15,7 @@ grid = '''
 ##o#####o##
 #H.DT.bYWV#
 #B........#
-#C........#
+#.........#
 ####..#####
 ##i#..##a##
 #g......sM#
@@ -30,10 +30,9 @@ grid = '''
 "#" = "wall_wood"
 "." = "floor_wood"
 "_" = "rug"
-"o" = "window"
+"o" = "window_inn"
 "H" = "bed_head"
 "B" = "bed"
-"C" = "blanket_chest"
 "D" = "dresser_low"
 "T" = "wardrobe_wall"
 "Y" = "stove"
@@ -54,3 +53,11 @@ grid = '''
 npc = "bucklara"
 at = [5, 8]
 facing = "down"
+
+[[chests]]
+id = "ada_chest"
+at = [1, 4]
+look = "blanket_chest"
+look_open = "blanket_chest_open"
+text = ["On top there is a note from Bucklara: 'If you must steal, at least wear it.'"]
+item = "padded_vest"

@@ -153,10 +153,10 @@ pub struct GameState {
     /// Lines for the message log, newest last; not saved.
     #[serde(skip)]
     pub messages: Vec<String>,
-    /// What the party received since the messages were last taken, each with the place in
-    /// `messages` of the line that says so; not saved.
+    /// The lines among `messages` that show in a way of their own, each with its place there;
+    /// not saved.
     #[serde(skip)]
-    pub received: Vec<(usize, Received)>,
+    pub marks: Vec<(usize, Mark)>,
     /// Who has just stood up from the coffin, for the map to show; not saved.
     #[serde(skip)]
     pub risen: Vec<Risen>,
@@ -201,10 +201,21 @@ impl Received {
     }
 }
 
+/// What a line of the messages is about, when it is not told as plain words.
+#[derive(Clone, Debug, PartialEq)]
+pub enum Mark {
+    /// Something received: a window shows it in place of the line.
+    Got(Received),
+    /// How a quest stands, a main one or not.
+    Quest(bool),
+}
+
 /// Something to tell the player: a line, or the window of a thing received.
 #[derive(Clone, Debug, PartialEq)]
 pub enum Note {
     Line(String),
+    /// A line on a quest, a main one or not, in its colour and with its sign.
+    Quest(String, bool),
     Got(Received),
 }
 
@@ -291,7 +302,7 @@ impl GameState {
             followed: None,
             pending: Vec::new(),
             messages: Vec::new(),
-            received: Vec::new(),
+            marks: Vec::new(),
             risen: Vec::new(),
         };
         for i in &s.items {
@@ -313,12 +324,18 @@ impl GameState {
         self.messages.push(text.into());
         if self.messages.len() > 200 {
             self.messages.drain(..50);
-            self.received.retain_mut(|(at, _)| {
+            self.marks.retain_mut(|(at, _)| {
                 let kept = *at >= 50;
                 *at = at.saturating_sub(50);
                 kept
             });
         }
+    }
+
+    /// Say how a quest stands, a main one or not.
+    fn say_quest(&mut self, line: String, main: bool) {
+        self.marks.push((self.messages.len(), Mark::Quest(main)));
+        self.say(line);
     }
 
     pub fn emit(&mut self, kind: EventKind) {
@@ -397,15 +414,16 @@ impl GameState {
                 &[("item", name), ("n", &fit.to_string())],
             ),
         };
-        self.received
-            .push((self.messages.len(), Received::item(item, fit, content)));
+        let got = Mark::Got(Received::item(item, fit, content));
+        self.marks.push((self.messages.len(), got));
         self.say(line);
     }
 
     /// Add gold and tell the player.
     fn receive_gold(&mut self, n: u32) {
         self.gold = self.gold.saturating_add(n);
-        self.received.push((self.messages.len(), Received::gold(n)));
+        self.marks
+            .push((self.messages.len(), Mark::Got(Received::gold(n))));
         self.say(trf("Received {gold} gold.", &[("gold", &n.to_string())]));
     }
 
@@ -769,10 +787,9 @@ impl GameState {
             Action::QuestFail(q) => {
                 if self.quest_phase(q) == QuestPhase::Active {
                     self.quests.entry(q.clone()).or_default().phase = Some(QuestPhase::Failed);
-                    self.say(trf(
-                        "Quest failed: {quest}",
-                        &[("quest", &content.quests[q].title)],
-                    ));
+                    let def = &content.quests[q];
+                    let line = trf("Quest failed: {quest}", &[("quest", &def.title)]);
+                    self.say_quest(line, def.is_main());
                     self.emit(EventKind::QuestFailed(q.clone()));
                 }
             }
@@ -927,10 +944,14 @@ impl GameState {
             st.phase = Some(QuestPhase::Active);
             st.started = started;
             st.progress.clear();
-            self.say(trf(
-                "New quest: {quest}",
-                &[("quest", &content.quests[q].title)],
-            ));
+            let def = &content.quests[q];
+            let title = [("quest", def.title.as_str())];
+            let line = if def.is_main() {
+                trf("New main quest: {quest}", &title)
+            } else {
+                trf("New side quest: {quest}", &title)
+            };
+            self.say_quest(line, def.is_main());
             self.emit(EventKind::QuestStarted(q.to_string()));
         }
     }
@@ -941,7 +962,13 @@ impl GameState {
         }
         let def = content.quests[q].clone();
         self.quests.entry(q.to_string()).or_default().phase = Some(QuestPhase::Done);
-        self.say(trf("Quest complete: {quest}", &[("quest", &def.title)]));
+        let title = [("quest", def.title.as_str())];
+        let line = if def.is_main() {
+            trf("Main quest complete: {quest}", &title)
+        } else {
+            trf("Side quest complete: {quest}", &title)
+        };
+        self.say_quest(line, def.is_main());
         if def.reward.gold > 0 {
             self.receive_gold(def.reward.gold);
         }
@@ -1084,7 +1111,8 @@ impl GameState {
             let def = &content.quests[&q];
             if !def.fail_when.is_empty() && def.fail_when.iter().any(|c| self.check(c, content)) {
                 self.quests.get_mut(&q).unwrap().phase = Some(QuestPhase::Failed);
-                self.say(trf("Quest failed: {quest}", &[("quest", &def.title)]));
+                let line = trf("Quest failed: {quest}", &[("quest", &def.title)]);
+                self.say_quest(line, def.is_main());
                 self.emit(EventKind::QuestFailed(q.clone()));
                 continue;
             }
@@ -1094,7 +1122,8 @@ impl GameState {
                     > started + u64::from(def.deadline_days) * super::time::MINUTES_PER_DAY
                 {
                     self.quests.get_mut(&q).unwrap().phase = Some(QuestPhase::Expired);
-                    self.say(trf("Quest expired: {quest}", &[("quest", &def.title)]));
+                    let line = trf("Quest expired: {quest}", &[("quest", &def.title)]);
+                    self.say_quest(line, def.is_main());
                     self.emit(EventKind::QuestFailed(q.clone()));
                 }
             }

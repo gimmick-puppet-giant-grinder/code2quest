@@ -104,6 +104,8 @@ pub struct BattleUi {
     changing: Option<(usize, u32, String)>,
     shake: u32,
     result: Vec<String>,
+    /// Which of those lines are on a quest, and whether it is a main one.
+    quests: Vec<(usize, bool)>,
     /// What the monsters left, to show once the result is read.
     got: VecDeque<Received>,
     age: u64,
@@ -169,15 +171,17 @@ impl BattleUi {
         let seed = g.rng.next_u64();
         let mut b = Battle::new(party, &defs, Rng::new(seed));
         b.purse = g.gold;
-        let place = (s.field.table(content, g, (g.x, g.y)))
-            .and_then(|t| t.backdrop.clone())
-            .unwrap_or_else(|| {
-                match s.field.kind {
-                    crate::content::MapKind::Dungeon => "bs_ruins",
-                    _ => "bs_vale",
-                }
-                .into()
-            });
+        let table = s.field.table(content, g, (g.x, g.y));
+        if let Some(t) = table {
+            b.fought_on(t);
+        }
+        let place = table.and_then(|t| t.backdrop.clone()).unwrap_or_else(|| {
+            match s.field.kind {
+                crate::content::MapKind::Dungeon => "bs_ruins",
+                _ => "bs_vale",
+            }
+            .into()
+        });
         let art = &app.ctx.art;
         let ground = underfoot(content, &s.field, (g.x, g.y))
             .filter(|id| art.sprite(id).is_some())
@@ -243,6 +247,7 @@ impl BattleUi {
             fading: Vec::new(),
             shake: 0,
             result: Vec::new(),
+            quests: Vec::new(),
             got: VecDeque::new(),
             age: 0,
             resolve_pending: false,
@@ -1007,6 +1012,10 @@ impl BattleUi {
         for n in s.take_notes() {
             match n {
                 Note::Line(l) => lines.push(l),
+                Note::Quest(l, main) => {
+                    self.quests.push((lines.len(), main));
+                    lines.push(l);
+                }
                 Note::Got(what) => self.got.push_back(what),
             }
         }
@@ -1058,7 +1067,8 @@ impl BattleUi {
                 .map(|l| l.chars().count())
                 .max()
                 .unwrap_or(10) as u16
-                + 6;
+                + 6
+                + if self.quests.is_empty() { 0 } else { 3 };
             let h = self.result.len() as u16 + 2;
             let rect = ui::centered(area, w.min(area.width), h.min(area.height));
             super::title::veiled(app, buf, rect);
@@ -1070,12 +1080,21 @@ impl BattleUi {
                 .map(|(i, l)| {
                     if i == 0 {
                         Line::styled(l.clone(), t.title()).centered()
+                    } else if let Some((_, main)) = self.quests.iter().find(|(at, _)| *at == i) {
+                        // Clear of its sign.
+                        let ink = t.color(super::view::quest_color(*main));
+                        Line::styled(format!("   {l}"), t.text().fg(ink))
                     } else {
                         Line::styled(l.clone(), t.text())
                     }
                 })
                 .collect();
             Paragraph::new(lines).render(inner, buf);
+            for (at, main) in &self.quests {
+                let sign = super::view::quest_icon(*main).canvas(ui::PANEL);
+                let at = Rect::new(inner.x, inner.y + *at as u16, 2, 1);
+                app.surface.paint_fine(buf, at.intersection(inner), &sign);
+            }
         } else if let (Phase::Won, Some(what)) = (&self.phase, self.got.front()) {
             super::received::draw(app, buf, what);
         }
@@ -1983,12 +2002,14 @@ fn defeat() -> Flow {
 
 /// "Gullrak takes 5 damage.", in the words the amount asks for.
 fn hurt(name: &str, amount: i32) -> String {
-    let line = match amount {
-        0 => "{name} is unhurt.",
-        1 => "{name} takes 1 damage.",
-        _ => "{name} takes {amount} damage.",
-    };
-    trf(line, &[("name", name), ("amount", &amount.to_string())])
+    match amount {
+        0 => trf("{name} is unhurt.", &[("name", name)]),
+        1 => trf("{name} takes 1 damage.", &[("name", name)]),
+        _ => trf(
+            "{name} takes {amount} damage.",
+            &[("name", name), ("amount", &amount.to_string())],
+        ),
+    }
 }
 
 fn join_names(names: &[String]) -> String {
@@ -2013,13 +2034,14 @@ fn night_scene(day: &str) -> String {
     }
 }
 
-/// The scene of the ground at `at` outdoors, whatever the zone: a wood or a beach. None on any
-/// other ground, where the zone's holds, and under a roof.
-fn underfoot(
-    content: &crate::content::Content,
+/// The scene of the ground at `at` outdoors, whatever the zone: a wood or a beach, or what the
+/// map says of sand that is no beach. None on any other ground, where the zone's holds, and
+/// under a roof.
+fn underfoot<'c>(
+    content: &'c crate::content::Content,
     field: &crate::field::Field,
     at: (i32, i32),
-) -> Option<&'static str> {
+) -> Option<&'c str> {
     if !field.open_sky() {
         return None;
     }
@@ -2030,7 +2052,7 @@ fn underfoot(
     if ground.forest.is_some() || ground.id == "forest_floor" {
         Some("bs_forest")
     } else if ground.id == "sand" || ground.id.starts_with("sand_") || ground.id == "dune_grass" {
-        Some("bs_coast")
+        Some(field.sand_scene(content, at.0, at.1).unwrap_or("bs_coast"))
     } else {
         None
     }
@@ -2103,11 +2125,40 @@ mod tests {
     }
 
     #[test]
+    fn only_the_stiltwader_of_the_road_east_draws_its_moves_by_weight() {
+        let (mut app, _) = battle(&["gnawer"], 12);
+        let foes = ["stiltwader", "stiltwader_rare", "copperbeak"].map(String::from);
+        for (at, table, want) in [
+            ((170, 94), "east_road", vec!["stiltwader"]),
+            ((150, 60), "vale_marsh", vec![]),
+        ] {
+            app.warp("vale", at.0, at.1);
+            let s = app.session.as_ref().unwrap();
+            let here = s.field.table(&app.ctx.content, &s.g, at).unwrap();
+            assert_eq!(here.id, table);
+            let ui = BattleUi::new(&mut app, &foes, None, None).unwrap();
+            let drawn: Vec<&str> = (ui.b.units.iter())
+                .filter(|u| u.moves_by_weight)
+                .map(|u| u.id.as_str())
+                .collect();
+            assert_eq!(drawn, want, "{table}");
+        }
+    }
+
+    #[test]
     fn battles_take_their_scene_and_bosses_their_arena() {
-        let (_, b) = battle(&["gnawer"], 12);
-        assert_eq!(b.backdrop(), "bs_vale");
-        let (_, b) = battle(&["gnawer"], 23);
-        assert_eq!(b.backdrop(), "bs_night");
+        // In the open the night has its own scene; under a roof the light is always the same.
+        for (map, at, hour, want) in [
+            ("vale", (77, 60), 12, "bs_vale"),
+            ("vale", (77, 60), 23, "bs_night"),
+            ("lighthouse_upstairs", (5, 3), 12, "bs_vale"),
+            ("lighthouse_upstairs", (5, 3), 23, "bs_vale"),
+        ] {
+            let (mut app, _) = battle(&["gnawer"], hour);
+            app.warp(map, at.0, at.1);
+            let b = BattleUi::new(&mut app, &["gnawer".into()], None, None).unwrap();
+            assert_eq!(b.backdrop(), want, "{map} at {hour}:00");
+        }
         // Every boss fights in its arena, which wins over any scene asked for, by night as by
         // day.
         let (app, _) = battle(&["gnawer"], 12);
@@ -2740,6 +2791,44 @@ mod tests {
     }
 
     #[test]
+    fn no_scene_repeats_a_column_at_the_edge_of_a_window() {
+        let (mut app, _) = battle(&["gnawer"], 12);
+        let mut again = Vec::new();
+        for size in WINDOWS {
+            let v = window(&mut app, size);
+            let art = &app.ctx.art;
+            let scenes = (art.sprites.sprites.values()).filter(|s| s.name.starts_with("bs_"));
+            let mut seen = 0;
+            for scene in scenes {
+                seen += 1;
+                let name = &scene.name;
+                assert_eq!(
+                    (scene.width as i32, scene.height as i32),
+                    (STAGE_W, STAGE_H),
+                    "{name}"
+                );
+                let frame = scene.frame_or_first("base");
+                // A column of the canvas, as the scene is laid on it.
+                let col = |x: i32| -> Vec<Rgb> {
+                    (0..v.h)
+                        .map(|y| {
+                            let k = scene.pixel(frame, (x - v.ox) as usize, (y - v.oy) as usize);
+                            art.palette.colors[k.expect("a scene has no holes") as usize]
+                        })
+                        .collect()
+                };
+                for x in (0..8).chain(v.w - 9..v.w - 1) {
+                    if col(x) == col(x + 1) {
+                        again.push(format!("{name} at {size:?}: column {}", x - v.ox));
+                    }
+                }
+            }
+            assert!(seen >= 19, "only {seen} scenes");
+        }
+        assert!(again.is_empty(), "{}", again.join("\n"));
+    }
+
+    #[test]
     fn a_battle_has_the_light_and_the_ground_of_where_it_starts() {
         let (mut app, _) = battle(&["gnawer"], 12);
         let zones = app.ctx.content.map("vale").def.zones.clone();
@@ -2823,6 +2912,57 @@ mod tests {
                     &map_look.scene.colors
                 };
                 assert_eq!(&b.look.scene.colors, colours, "{told}");
+            }
+        }
+    }
+
+    #[test]
+    fn sand_with_no_sea_in_sight_has_the_scene_of_the_wood() {
+        // West of the pond on the road to the Hollow.
+        let rows = [
+            (143, 135..=135),
+            (144, 134..=134),
+            (145, 133..=134),
+            (146, 133..=134),
+            (147, 132..=134),
+            (148, 132..=134),
+            (149, 133..=134),
+            (150, 134..=134),
+        ];
+        let inland: Vec<(i32, i32)> = (rows.into_iter())
+            .flat_map(|(y, xs)| xs.map(move |x| (x, y)))
+            .collect();
+        assert_eq!(inland.len(), 15);
+        let (mut app, _) = battle(&["gnawer"], 12);
+        // The same maps, saying nothing of their sand.
+        let mut plain = app.ctx.content.clone();
+        for m in plain.maps.values_mut() {
+            m.def.sand_scenes.clear();
+        }
+        for (map, want) in [("vale", &inland[..]), ("coast", &[][..])] {
+            app.warp(map, 5, 5);
+            let f = &app.session.as_ref().unwrap().field;
+            let (mut changed, mut beach) = (Vec::new(), 0);
+            for (x, y) in (0..f.height).flat_map(|y| (0..f.width).map(move |x| (x, y))) {
+                let before = underfoot(&plain, f, (x, y));
+                let now = underfoot(&app.ctx.content, f, (x, y));
+                if now == before {
+                    beach += usize::from(now == Some("bs_coast"));
+                } else {
+                    assert_eq!((before, now), (Some("bs_coast"), Some("bs_forest")));
+                    changed.push((x, y));
+                }
+            }
+            assert_eq!(changed, want, "{map}");
+            assert!(beach > 0, "{map}: the rest of the sand is a beach");
+        }
+        for (x, y) in inland {
+            for (hour, light) in [(12, Hour::Day), (0, Hour::Night)] {
+                app.warp("vale", x, y);
+                app.session.as_mut().unwrap().g.time = GameTime((24 + hour) * 60);
+                let b = BattleUi::new(&mut app, &["gnawer".into()], None, None).unwrap();
+                assert_eq!(b.backdrop(), "bs_forest", "({x}, {y}) at {hour}:00");
+                assert_eq!(b.sky().from, light);
             }
         }
     }

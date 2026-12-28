@@ -129,6 +129,8 @@ fn using_a_key_item_leaves_the_menu_for_its_scene_and_keeps_the_item() {
     let depth = app.stack.len();
     for _ in 0..2 {
         app.press(Act::Confirm);
+        assert!(matches!(app.stack.last(), Some(Mode::Menu(_))), "it asks");
+        app.press(Act::Confirm);
         assert_eq!(app.stack.len(), depth, "the scene in place of the menu");
         assert_eq!(demo::said(&app), "You hold it to your ear.");
         let g = &app.session.as_ref().unwrap().g;

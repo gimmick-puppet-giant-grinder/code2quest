@@ -482,6 +482,10 @@ fn defeats_in_a_row_and_scenes_closed_in_the_middle_never_stop_the_story() {
         lose(&mut app, "keeper", "keeper_beaten", &weak);
         assert!(flag(&app, "keeper_met"), "he remembers the hero");
         assert!(with_mira(&app));
+        // Back on foot from the bed they last slept in.
+        enter(&mut app, "inn");
+        go_out(&mut app, Dir::Down, "thornwick");
+        to_the_coast(&mut app);
         to_the_lair(&mut app);
     }
     let mut app = close_inside(app, &dir, "keeper", "battle", "keeper_beaten");

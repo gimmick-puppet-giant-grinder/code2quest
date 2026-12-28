@@ -280,7 +280,7 @@ fn lost_since((c, texts): &(Content, String), v: &Version) -> Vec<String> {
                 "moves out of reach"
             } else if def.warps.iter().any(|w| w.at == to) {
                 "moves onto a door"
-            } else if def.chests.iter().any(|h| h.at == to) {
+            } else if def.chests.iter().any(|h| h.cells().any(|at| at == to)) {
                 "moves onto a chest"
             } else if def.npcs.iter().any(|n| n.at == to) || spots.contains(&(id, to)) {
                 "moves onto someone"
@@ -736,6 +736,13 @@ fn states(c: &Content, map: &str, stood: &[Stood], game: &GameState) -> Vec<Game
                         g.add_item(i, 1);
                     }
                 }
+                ("quest", q) if q.ends_with("=active") => {
+                    let q = q.trim_end_matches("=active");
+                    g.quests.remove(q);
+                    if on {
+                        g.start_quest(q, c);
+                    }
+                }
                 ("party", m) => {
                     assert!(g.member(m).is_some(), "the game has {m} along");
                     if !on {
@@ -885,13 +892,15 @@ fn only_who_saved_before_the_shell_moves_off_its_cell() {
     }
 }
 
-/// Without their rows, the cells taken since are told, each with who or what is there now.
+/// Without their rows, the cells taken since are told, each with who or what is there now. The
+/// shell of the island is not one of them: it is walked over, like all that glints.
 #[test]
 fn a_cell_taken_since_without_a_move_is_told() {
     let rows = [
         ("brannock_house", "[9, 4, 9, 4]"),
         ("rook_house", "[6, 4, 6, 4]"),
         ("saltmere", "[34, 21, 34, 21]"),
+        ("boathouse", "[1, 4, 1, 4]"),
     ];
     let (c, _) = load(|p, t| {
         let mut t = t.to_string();
@@ -915,7 +924,7 @@ fn a_cell_taken_since_without_a_move_is_told() {
     );
     assert_eq!(
         in_somebodys_place(&c, &V0_1_2_1, &maps).1,
-        ["saltmere (34, 21) -> (34, 21): is no ground"]
+        ["boathouse (1, 4) -> (1, 4): is no ground"]
     );
 }
 

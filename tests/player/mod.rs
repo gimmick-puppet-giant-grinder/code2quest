@@ -116,11 +116,16 @@ pub fn first_step(app: &App, goals: &[(i32, i32)]) -> Option<Dir> {
     first_step_around(app, goals, &[])
 }
 
-/// The same, on a path that keeps off the tiles in `avoid`.
+/// The same, on a path that keeps off the tiles in `avoid`. It never goes across a warp that
+/// is open, which would take the party away: one can only be where the path ends.
 pub fn first_step_around(app: &App, goals: &[(i32, i32)], avoid: &[(i32, i32)]) -> Option<Dir> {
     let s = app.session.as_ref().unwrap();
     let content = &app.ctx.content;
     let start = (s.g.x, s.g.y);
+    let away: Vec<(i32, i32)> = (content.map(&s.g.map).def.warps.iter())
+        .filter(|w| s.g.check_all(&w.when, content))
+        .map(|w| w.at)
+        .collect();
     let mut came: HashMap<(i32, i32), (i32, i32)> = HashMap::new();
     let mut q = VecDeque::from([start]);
     came.insert(start, start);
@@ -133,6 +138,9 @@ pub fn first_step_around(app: &App, goals: &[(i32, i32)], avoid: &[(i32, i32)]) 
             return [Dir::Up, Dir::Down, Dir::Left, Dir::Right]
                 .into_iter()
                 .find(|d| (start.0 + d.delta().0, start.1 + d.delta().1) == cur);
+        }
+        if p != start && away.contains(&p) {
+            continue;
         }
         for d in [Dir::Up, Dir::Down, Dir::Left, Dir::Right] {
             let n = (p.0 + d.delta().0, p.1 + d.delta().1);
@@ -301,7 +309,19 @@ pub fn enter(app: &mut App, to: &str) {
 /// Walk beside a tile, face it and press Confirm, then read through what it says.
 pub fn use_at(app: &mut App, t: (i32, i32)) {
     face_and_use(app, t);
+    lid_up(app);
     settle(app);
+}
+
+/// Wait for the lid of a chest on its way up, if there is one: the chest opens after it.
+fn lid_up(app: &mut App) {
+    for _ in 0..60 {
+        if app.session.as_ref().is_none_or(|s| s.lid.is_none()) {
+            return;
+        }
+        app.tick();
+    }
+    panic!("the lid never stops");
 }
 
 /// Walk up to a tile, face it and press confirm, leaving whatever starts there running.
@@ -441,7 +461,8 @@ pub fn signs_for(app: &App, scene: &str) -> Vec<(i32, i32)> {
         .collect()
 }
 
-/// Use a key item from the bag, as a player does: the Items page, its last tab, Confirm.
+/// Use a key item from the bag, as a player does: the Items page, its last tab, Confirm, and
+/// "Use" in the window that asks.
 pub fn use_key_item(app: &mut App, item: &str) {
     settle(app);
     let place = {
@@ -458,9 +479,11 @@ pub fn use_key_item(app: &mut App, item: &str) {
             .map(|(i, d)| (d.kind == ItemKind::Key, d.name.as_str(), i.as_str()))
             .collect();
         keys.sort();
-        keys.iter()
-            .position(|k| k.2 == item)
-            .unwrap_or_else(|| panic!("no {item} in the bag"))
+        assert!(keys.iter().any(|k| k.2 == item), "no {item} in the bag");
+        // Things with the same name are one row.
+        keys.dedup_by_key(|k| (k.0, k.1));
+        let name = content.item(item).name.as_str();
+        keys.iter().position(|k| k.1 == name).unwrap()
     };
     app.press(Act::Inventory);
     ticks(app, 2);
@@ -471,6 +494,7 @@ pub fn use_key_item(app: &mut App, item: &str) {
     for _ in 0..place {
         app.press(Act::Down);
     }
+    app.press(Act::Confirm);
     app.press(Act::Confirm);
     ticks(app, 2);
     for _ in 0..4 {

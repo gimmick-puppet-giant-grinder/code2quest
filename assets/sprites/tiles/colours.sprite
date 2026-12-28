@@ -1,0 +1,1008 @@
+# The zone carpet in blue, nine pieces.
+sprite carpet_blue_nw
+size 16 16
+frame base
+bbbbbbbbbbbbbbbb
+bccccccccccccccc
+bcbbbbbbbbbbbbbb
+bcbBBBBBBBBBBBBB
+bcbBBBBBBBBBBBBB
+bcbBBBBBBBBBBBBB
+bcbBBBBbBBBBBBBB
+bcbBBBbcbBBBBBBB
+bcbBBBBbBBBBBBBB
+bcbBBBBBBBBBBBBB
+bcbBBBBBBBBBBBBB
+bcbBBBBBBBBBBBBB
+bcbBBBBBBBBBBBBB
+bcbBBBBBBBBBBBBB
+bcbBBBBBBBBBBBBB
+bcbBBBBBBBBBBBBB
+
+sprite carpet_blue_n
+size 16 16
+frame base
+bbbbbbbbbbbbbbbb
+cccccccccccccccc
+bbbbbbbbbbbbbbbb
+BBBBBBBBBBBBBBBB
+BBBBBBBBBBBBBBBB
+BBBBBBBBBBBBBBBB
+BBBBBBBbBBBBBBBB
+BBBBBBbcbBBBBBBB
+BBBBBBBbBBBBBBBB
+BBBBBBBBBBBBBBBB
+BBBBBBBBBBBBBBBB
+BBBBBBBBBBBBBBBB
+BBBBBBBBBBBBBBBB
+BBBBBBBBBBBBBBBB
+BBBBBBBBBBBBBBBB
+BBBBBBBBBBBBBBBB
+
+sprite carpet_blue_ne
+size 16 16
+frame base
+bbbbbbbbbbbbbbbb
+cccccccccccccccb
+bbbbbbbbbbbbbbcb
+BBBBBBBBBBBBBbcb
+BBBBBBBBBBBBBbcb
+BBBBBBBBBBBBBbcb
+BBBBBBBbBBBBBbcb
+BBBBBBbcbBBBBbcb
+BBBBBBBbBBBBBbcb
+BBBBBBBBBBBBBbcb
+BBBBBBBBBBBBBbcb
+BBBBBBBBBBBBBbcb
+BBBBBBBBBBBBBbcb
+BBBBBBBBBBBBBbcb
+BBBBBBBBBBBBBbcb
+BBBBBBBBBBBBBbcb
+
+sprite carpet_blue_w
+size 16 16
+frame base
+bcbBBBBBBBBBBBBB
+bcbBBBBBBBBBBBBB
+bcbBBBBBBBBBBBBB
+bcbBBBBBBBBBBBBB
+bcbBBBBBBBBBBBBB
+bcbBBBBBBBBBBBBB
+bcbBBBBbBBBBBBBB
+bcbBBBbcbBBBBBBB
+bcbBBBBbBBBBBBBB
+bcbBBBBBBBBBBBBB
+bcbBBBBBBBBBBBBB
+bcbBBBBBBBBBBBBB
+bcbBBBBBBBBBBBBB
+bcbBBBBBBBBBBBBB
+bcbBBBBBBBBBBBBB
+bcbBBBBBBBBBBBBB
+
+sprite carpet_blue_c
+size 16 16
+frame base
+BBBBBBBBBBBBBBBB
+BBBBBBBBBBBBBBBB
+BBBBBBBBBBBBBBBB
+BBBBBBBBBBBBBBBB
+BBBBBBBBBBBBBBBB
+BBBBBBBBBBBBBBBB
+BBBBBBBbBBBBBBBB
+BBBBBBbcbBBBBBBB
+BBBBBBBbBBBBBBBB
+BBBBBBBBBBBBBBBB
+BBBBBBBBBBBBBBBB
+BBBBBBBBBBBBBBBB
+BBBBBBBBBBBBBBBB
+BBBBBBBBBBBBBBBB
+BBBBBBBBBBBBBBBB
+BBBBBBBBBBBBBBBB
+
+sprite carpet_blue_e
+size 16 16
+frame base
+BBBBBBBBBBBBBbcb
+BBBBBBBBBBBBBbcb
+BBBBBBBBBBBBBbcb
+BBBBBBBBBBBBBbcb
+BBBBBBBBBBBBBbcb
+BBBBBBBBBBBBBbcb
+BBBBBBBbBBBBBbcb
+BBBBBBbcbBBBBbcb
+BBBBBBBbBBBBBbcb
+BBBBBBBBBBBBBbcb
+BBBBBBBBBBBBBbcb
+BBBBBBBBBBBBBbcb
+BBBBBBBBBBBBBbcb
+BBBBBBBBBBBBBbcb
+BBBBBBBBBBBBBbcb
+BBBBBBBBBBBBBbcb
+
+sprite carpet_blue_sw
+size 16 16
+frame base
+bcbBBBBBBBBBBBBB
+bcbBBBBBBBBBBBBB
+bcbBBBBBBBBBBBBB
+bcbBBBBBBBBBBBBB
+bcbBBBBBBBBBBBBB
+bcbBBBBBBBBBBBBB
+bcbBBBBbBBBBBBBB
+bcbBBBbcbBBBBBBB
+bcbBBBBbBBBBBBBB
+bcbBBBBBBBBBBBBB
+bcbBBBBBBBBBBBBB
+bcbBBBBBBBBBBBBB
+bcbBBBBBBBBBBBBB
+bcbbbbbbbbbbbbbb
+bccccccccccccccc
+bbbbbbbbbbbbbbbb
+
+sprite carpet_blue_s
+size 16 16
+frame base
+BBBBBBBBBBBBBBBB
+BBBBBBBBBBBBBBBB
+BBBBBBBBBBBBBBBB
+BBBBBBBBBBBBBBBB
+BBBBBBBBBBBBBBBB
+BBBBBBBBBBBBBBBB
+BBBBBBBbBBBBBBBB
+BBBBBBbcbBBBBBBB
+BBBBBBBbBBBBBBBB
+BBBBBBBBBBBBBBBB
+BBBBBBBBBBBBBBBB
+BBBBBBBBBBBBBBBB
+BBBBBBBBBBBBBBBB
+bbbbbbbbbbbbbbbb
+cccccccccccccccc
+bbbbbbbbbbbbbbbb
+
+sprite carpet_blue_se
+size 16 16
+frame base
+BBBBBBBBBBBBBbcb
+BBBBBBBBBBBBBbcb
+BBBBBBBBBBBBBbcb
+BBBBBBBBBBBBBbcb
+BBBBBBBBBBBBBbcb
+BBBBBBBBBBBBBbcb
+BBBBBBBbBBBBBbcb
+BBBBBBbcbBBBBbcb
+BBBBBBBbBBBBBbcb
+BBBBBBBBBBBBBbcb
+BBBBBBBBBBBBBbcb
+BBBBBBBBBBBBBbcb
+BBBBBBBBBBBBBbcb
+bbbbbbbbbbbbbbcb
+cccccccccccccccb
+bbbbbbbbbbbbbbbb
+
+# The zone carpet in green, nine pieces.
+sprite carpet_green_nw
+size 16 16
+frame base
+gggggggggggggggg
+gGGGGGGGGGGGGGGG
+gGgggggggggggggg
+gGgGGGGGGGGGGGGG
+gGgGGGGGGGGGGGGG
+gGgGGGGGGGGGGGGG
+gGgGGGGgGGGGGGGG
+gGgGGGgGgGGGGGGG
+gGgGGGGgGGGGGGGG
+gGgGGGGGGGGGGGGG
+gGgGGGGGGGGGGGGG
+gGgGGGGGGGGGGGGG
+gGgGGGGGGGGGGGGG
+gGgGGGGGGGGGGGGG
+gGgGGGGGGGGGGGGG
+gGgGGGGGGGGGGGGG
+
+sprite carpet_green_n
+size 16 16
+frame base
+gggggggggggggggg
+GGGGGGGGGGGGGGGG
+gggggggggggggggg
+GGGGGGGGGGGGGGGG
+GGGGGGGGGGGGGGGG
+GGGGGGGGGGGGGGGG
+GGGGGGGgGGGGGGGG
+GGGGGGgGgGGGGGGG
+GGGGGGGgGGGGGGGG
+GGGGGGGGGGGGGGGG
+GGGGGGGGGGGGGGGG
+GGGGGGGGGGGGGGGG
+GGGGGGGGGGGGGGGG
+GGGGGGGGGGGGGGGG
+GGGGGGGGGGGGGGGG
+GGGGGGGGGGGGGGGG
+
+sprite carpet_green_ne
+size 16 16
+frame base
+gggggggggggggggg
+GGGGGGGGGGGGGGGg
+ggggggggggggggGg
+GGGGGGGGGGGGGgGg
+GGGGGGGGGGGGGgGg
+GGGGGGGGGGGGGgGg
+GGGGGGGgGGGGGgGg
+GGGGGGgGgGGGGgGg
+GGGGGGGgGGGGGgGg
+GGGGGGGGGGGGGgGg
+GGGGGGGGGGGGGgGg
+GGGGGGGGGGGGGgGg
+GGGGGGGGGGGGGgGg
+GGGGGGGGGGGGGgGg
+GGGGGGGGGGGGGgGg
+GGGGGGGGGGGGGgGg
+
+sprite carpet_green_w
+size 16 16
+frame base
+gGgGGGGGGGGGGGGG
+gGgGGGGGGGGGGGGG
+gGgGGGGGGGGGGGGG
+gGgGGGGGGGGGGGGG
+gGgGGGGGGGGGGGGG
+gGgGGGGGGGGGGGGG
+gGgGGGGgGGGGGGGG
+gGgGGGgGgGGGGGGG
+gGgGGGGgGGGGGGGG
+gGgGGGGGGGGGGGGG
+gGgGGGGGGGGGGGGG
+gGgGGGGGGGGGGGGG
+gGgGGGGGGGGGGGGG
+gGgGGGGGGGGGGGGG
+gGgGGGGGGGGGGGGG
+gGgGGGGGGGGGGGGG
+
+sprite carpet_green_c
+size 16 16
+frame base
+GGGGGGGGGGGGGGGG
+GGGGGGGGGGGGGGGG
+GGGGGGGGGGGGGGGG
+GGGGGGGGGGGGGGGG
+GGGGGGGGGGGGGGGG
+GGGGGGGGGGGGGGGG
+GGGGGGGgGGGGGGGG
+GGGGGGgGgGGGGGGG
+GGGGGGGgGGGGGGGG
+GGGGGGGGGGGGGGGG
+GGGGGGGGGGGGGGGG
+GGGGGGGGGGGGGGGG
+GGGGGGGGGGGGGGGG
+GGGGGGGGGGGGGGGG
+GGGGGGGGGGGGGGGG
+GGGGGGGGGGGGGGGG
+
+sprite carpet_green_e
+size 16 16
+frame base
+GGGGGGGGGGGGGgGg
+GGGGGGGGGGGGGgGg
+GGGGGGGGGGGGGgGg
+GGGGGGGGGGGGGgGg
+GGGGGGGGGGGGGgGg
+GGGGGGGGGGGGGgGg
+GGGGGGGgGGGGGgGg
+GGGGGGgGgGGGGgGg
+GGGGGGGgGGGGGgGg
+GGGGGGGGGGGGGgGg
+GGGGGGGGGGGGGgGg
+GGGGGGGGGGGGGgGg
+GGGGGGGGGGGGGgGg
+GGGGGGGGGGGGGgGg
+GGGGGGGGGGGGGgGg
+GGGGGGGGGGGGGgGg
+
+sprite carpet_green_sw
+size 16 16
+frame base
+gGgGGGGGGGGGGGGG
+gGgGGGGGGGGGGGGG
+gGgGGGGGGGGGGGGG
+gGgGGGGGGGGGGGGG
+gGgGGGGGGGGGGGGG
+gGgGGGGGGGGGGGGG
+gGgGGGGgGGGGGGGG
+gGgGGGgGgGGGGGGG
+gGgGGGGgGGGGGGGG
+gGgGGGGGGGGGGGGG
+gGgGGGGGGGGGGGGG
+gGgGGGGGGGGGGGGG
+gGgGGGGGGGGGGGGG
+gGgggggggggggggg
+gGGGGGGGGGGGGGGG
+gggggggggggggggg
+
+sprite carpet_green_s
+size 16 16
+frame base
+GGGGGGGGGGGGGGGG
+GGGGGGGGGGGGGGGG
+GGGGGGGGGGGGGGGG
+GGGGGGGGGGGGGGGG
+GGGGGGGGGGGGGGGG
+GGGGGGGGGGGGGGGG
+GGGGGGGgGGGGGGGG
+GGGGGGgGgGGGGGGG
+GGGGGGGgGGGGGGGG
+GGGGGGGGGGGGGGGG
+GGGGGGGGGGGGGGGG
+GGGGGGGGGGGGGGGG
+GGGGGGGGGGGGGGGG
+gggggggggggggggg
+GGGGGGGGGGGGGGGG
+gggggggggggggggg
+
+sprite carpet_green_se
+size 16 16
+frame base
+GGGGGGGGGGGGGgGg
+GGGGGGGGGGGGGgGg
+GGGGGGGGGGGGGgGg
+GGGGGGGGGGGGGgGg
+GGGGGGGGGGGGGgGg
+GGGGGGGGGGGGGgGg
+GGGGGGGgGGGGGgGg
+GGGGGGgGgGGGGgGg
+GGGGGGGgGGGGGgGg
+GGGGGGGGGGGGGgGg
+GGGGGGGGGGGGGgGg
+GGGGGGGGGGGGGgGg
+GGGGGGGGGGGGGgGg
+ggggggggggggggGg
+GGGGGGGGGGGGGGGg
+gggggggggggggggg
+
+# The zone carpet in teal, nine pieces.
+sprite carpet_teal_nw
+size 16 16
+frame base
+tttttttttttttttt
+tTTTTTTTTTTTTTTT
+tTtttttttttttttt
+tTtVVVVVVVVVVVVV
+tTtVVVVVVVVVVVVV
+tTtVVVVVVVVVVVVV
+tTtVVVVtVVVVVVVV
+tTtVVVtTtVVVVVVV
+tTtVVVVtVVVVVVVV
+tTtVVVVVVVVVVVVV
+tTtVVVVVVVVVVVVV
+tTtVVVVVVVVVVVVV
+tTtVVVVVVVVVVVVV
+tTtVVVVVVVVVVVVV
+tTtVVVVVVVVVVVVV
+tTtVVVVVVVVVVVVV
+
+sprite carpet_teal_n
+size 16 16
+frame base
+tttttttttttttttt
+TTTTTTTTTTTTTTTT
+tttttttttttttttt
+VVVVVVVVVVVVVVVV
+VVVVVVVVVVVVVVVV
+VVVVVVVVVVVVVVVV
+VVVVVVVtVVVVVVVV
+VVVVVVtTtVVVVVVV
+VVVVVVVtVVVVVVVV
+VVVVVVVVVVVVVVVV
+VVVVVVVVVVVVVVVV
+VVVVVVVVVVVVVVVV
+VVVVVVVVVVVVVVVV
+VVVVVVVVVVVVVVVV
+VVVVVVVVVVVVVVVV
+VVVVVVVVVVVVVVVV
+
+sprite carpet_teal_ne
+size 16 16
+frame base
+tttttttttttttttt
+TTTTTTTTTTTTTTTt
+ttttttttttttttTt
+VVVVVVVVVVVVVtTt
+VVVVVVVVVVVVVtTt
+VVVVVVVVVVVVVtTt
+VVVVVVVtVVVVVtTt
+VVVVVVtTtVVVVtTt
+VVVVVVVtVVVVVtTt
+VVVVVVVVVVVVVtTt
+VVVVVVVVVVVVVtTt
+VVVVVVVVVVVVVtTt
+VVVVVVVVVVVVVtTt
+VVVVVVVVVVVVVtTt
+VVVVVVVVVVVVVtTt
+VVVVVVVVVVVVVtTt
+
+sprite carpet_teal_w
+size 16 16
+frame base
+tTtVVVVVVVVVVVVV
+tTtVVVVVVVVVVVVV
+tTtVVVVVVVVVVVVV
+tTtVVVVVVVVVVVVV
+tTtVVVVVVVVVVVVV
+tTtVVVVVVVVVVVVV
+tTtVVVVtVVVVVVVV
+tTtVVVtTtVVVVVVV
+tTtVVVVtVVVVVVVV
+tTtVVVVVVVVVVVVV
+tTtVVVVVVVVVVVVV
+tTtVVVVVVVVVVVVV
+tTtVVVVVVVVVVVVV
+tTtVVVVVVVVVVVVV
+tTtVVVVVVVVVVVVV
+tTtVVVVVVVVVVVVV
+
+sprite carpet_teal_c
+size 16 16
+frame base
+VVVVVVVVVVVVVVVV
+VVVVVVVVVVVVVVVV
+VVVVVVVVVVVVVVVV
+VVVVVVVVVVVVVVVV
+VVVVVVVVVVVVVVVV
+VVVVVVVVVVVVVVVV
+VVVVVVVtVVVVVVVV
+VVVVVVtTtVVVVVVV
+VVVVVVVtVVVVVVVV
+VVVVVVVVVVVVVVVV
+VVVVVVVVVVVVVVVV
+VVVVVVVVVVVVVVVV
+VVVVVVVVVVVVVVVV
+VVVVVVVVVVVVVVVV
+VVVVVVVVVVVVVVVV
+VVVVVVVVVVVVVVVV
+
+sprite carpet_teal_e
+size 16 16
+frame base
+VVVVVVVVVVVVVtTt
+VVVVVVVVVVVVVtTt
+VVVVVVVVVVVVVtTt
+VVVVVVVVVVVVVtTt
+VVVVVVVVVVVVVtTt
+VVVVVVVVVVVVVtTt
+VVVVVVVtVVVVVtTt
+VVVVVVtTtVVVVtTt
+VVVVVVVtVVVVVtTt
+VVVVVVVVVVVVVtTt
+VVVVVVVVVVVVVtTt
+VVVVVVVVVVVVVtTt
+VVVVVVVVVVVVVtTt
+VVVVVVVVVVVVVtTt
+VVVVVVVVVVVVVtTt
+VVVVVVVVVVVVVtTt
+
+sprite carpet_teal_sw
+size 16 16
+frame base
+tTtVVVVVVVVVVVVV
+tTtVVVVVVVVVVVVV
+tTtVVVVVVVVVVVVV
+tTtVVVVVVVVVVVVV
+tTtVVVVVVVVVVVVV
+tTtVVVVVVVVVVVVV
+tTtVVVVtVVVVVVVV
+tTtVVVtTtVVVVVVV
+tTtVVVVtVVVVVVVV
+tTtVVVVVVVVVVVVV
+tTtVVVVVVVVVVVVV
+tTtVVVVVVVVVVVVV
+tTtVVVVVVVVVVVVV
+tTtttttttttttttt
+tTTTTTTTTTTTTTTT
+tttttttttttttttt
+
+sprite carpet_teal_s
+size 16 16
+frame base
+VVVVVVVVVVVVVVVV
+VVVVVVVVVVVVVVVV
+VVVVVVVVVVVVVVVV
+VVVVVVVVVVVVVVVV
+VVVVVVVVVVVVVVVV
+VVVVVVVVVVVVVVVV
+VVVVVVVtVVVVVVVV
+VVVVVVtTtVVVVVVV
+VVVVVVVtVVVVVVVV
+VVVVVVVVVVVVVVVV
+VVVVVVVVVVVVVVVV
+VVVVVVVVVVVVVVVV
+VVVVVVVVVVVVVVVV
+tttttttttttttttt
+TTTTTTTTTTTTTTTT
+tttttttttttttttt
+
+sprite carpet_teal_se
+size 16 16
+frame base
+VVVVVVVVVVVVVtTt
+VVVVVVVVVVVVVtTt
+VVVVVVVVVVVVVtTt
+VVVVVVVVVVVVVtTt
+VVVVVVVVVVVVVtTt
+VVVVVVVVVVVVVtTt
+VVVVVVVtVVVVVtTt
+VVVVVVtTtVVVVtTt
+VVVVVVVtVVVVVtTt
+VVVVVVVVVVVVVtTt
+VVVVVVVVVVVVVtTt
+VVVVVVVVVVVVVtTt
+VVVVVVVVVVVVVtTt
+ttttttttttttttTt
+TTTTTTTTTTTTTTTt
+tttttttttttttttt
+
+# The single bed under a blanket in green: the head, and the foot.
+sprite bed_green_head
+size 16 16
+frame base
+.mmmmmmmmmmmmmm.
+mSnnnnnnnnnnnnUm
+mnUUUUUUUUUUUUum
+mnUnnnnnnnnnnUum
+mnUuuuuuuuuuuUum
+mnUUUUUUUUUUUUum
+mnuuuuuuuuuuuuum
+mnmmmmmmmmmmmmum
+mnm5WWWWWWWW5mum
+mnmWWWWWWWWW5mum
+mnmWWWWWWWWW5mum
+mnm55555555555um
+mnW5555555555Wum
+mnWWWWWWWWWWWWum
+mnWWWWWWWWWWW5um
+mn555555555555um
+
+sprite bed_green
+size 16 16
+frame base
+mnGGGGGGGGGGGgum
+mnGgGGGGGgGGGgum
+mnGGGGGGGGGGGgum
+mnGGGGgGGGGGggum
+mnGGGGGGGGGGGgum
+mnGGgGGGGgGGGgum
+mnGGGGGGGGGGGgum
+mnGGGGGgGGGGggum
+mnGGGGGGGGGGGgum
+mnggggggggggggum
+mngggggggggggggm
+mnGGGGGGGGGGGGgm
+mSnnnnnnnnnnnnUm
+mnUUUUUUUUUUUUum
+mumm........mmum
+.mm..........mm.
+
+# The single bed under a blanket in ochre: the head, and the foot.
+sprite bed_ochre_head
+size 16 16
+frame base
+.mmmmmmmmmmmmmm.
+mSnnnnnnnnnnnnUm
+mnUUUUUUUUUUUUum
+mnUnnnnnnnnnnUum
+mnUuuuuuuuuuuUum
+mnUUUUUUUUUUUUum
+mnuuuuuuuuuuuuum
+mnmmmmmmmmmmmmum
+mnm5WWWWWWWW5mum
+mnmWWWWWWWWW5mum
+mnmWWWWWWWWW5mum
+mnm55555555555um
+mnW5555555555Wum
+mnWWWWWWWWWWWWum
+mnWWWWWWWWWWW5um
+mn555555555555um
+
+sprite bed_ochre
+size 16 16
+frame base
+mnYYYYYYYYYYYyum
+mnYLYYYYYLYYYyum
+mnYYYYYYYYYYYyum
+mnYYYYLYYYYYLyum
+mnYYYYYYYYYYYyum
+mnYYLYYYYLYYYyum
+mnYYYYYYYYYYYyum
+mnYYYYYLYYYYLyum
+mnYYYYYYYYYYYyum
+mnyyyyyyyyyyyyum
+mnLLLLLLLLLLLLym
+mnYYYYYYYYYYYYym
+mSnnnnnnnnnnnnUm
+mnUUUUUUUUUUUUum
+mumm........mmum
+.mm..........mm.
+
+# The single bed under a blanket in teal: the head, and the foot.
+sprite bed_teal_head
+size 16 16
+frame base
+.mmmmmmmmmmmmmm.
+mSnnnnnnnnnnnnUm
+mnUUUUUUUUUUUUum
+mnUnnnnnnnnnnUum
+mnUuuuuuuuuuuUum
+mnUUUUUUUUUUUUum
+mnuuuuuuuuuuuuum
+mnmmmmmmmmmmmmum
+mnm5WWWWWWWW5mum
+mnmWWWWWWWWW5mum
+mnmWWWWWWWWW5mum
+mnm55555555555um
+mnW5555555555Wum
+mnWWWWWWWWWWWWum
+mnWWWWWWWWWWW5um
+mn555555555555um
+
+sprite bed_teal
+size 16 16
+frame base
+mnVVVVVVVVVVVtum
+mnVTVVVVVTVVVtum
+mnVVVVVVVVVVVtum
+mnVVVVTVVVVVTtum
+mnVVVVVVVVVVVtum
+mnVVTVVVVTVVVtum
+mnVVVVVVVVVVVtum
+mnVVVVVTVVVVTtum
+mnVVVVVVVVVVVtum
+mnttttttttttttum
+mnTTTTTTTTTTTTtm
+mnVVVVVVVVVVVVtm
+mSnnnnnnnnnnnnUm
+mnUUUUUUUUUUUUum
+mumm........mmum
+.mm..........mm.
+
+# The double bed in blue, four cells.
+sprite bed_double_blue_nw
+size 16 16
+frame base
+.mmmmmmmmmmmmmmm
+mSnnnnnnnnnnnnnn
+mnUUUUUUUUUUUUUU
+mnUnnnnnnnnnnnnn
+mnUuuuuuuuuuuuuu
+mnUUUUUUUUUUUUUU
+mnuuuuuuuuuuuuuu
+mnmmmmmmmmmmmmmm
+mnm5WWWWWWWW5m55
+mnmWWWWWWWWW5m55
+mnmWWWWWWWWW5m55
+mnm5555555555m55
+mnW5555555555555
+mnWWWWWWWWWWWWWW
+mnWWWWWWWWWWWWWW
+mn55555555555555
+
+sprite bed_double_blue_ne
+size 16 16
+frame base
+mmmmmmmmmmmmmmm.
+nnnnnnnnnnnnnnUm
+UUUUUUUUUUUUUUum
+nnnnnnnnnnnnnUum
+uuuuuuuuuuuuuUum
+UUUUUUUUUUUUUUum
+uuuuuuuuuuuuuuum
+mmmmmmmmmmmmmmum
+55m5WWWWWWWW5mum
+55mWWWWWWWWW5mum
+55mWWWWWWWWW5mum
+55m5555555555mum
+5555555555555Wum
+WWWWWWWWWWWWWWum
+WWWWWWWWWWWWW5um
+55555555555555um
+
+sprite bed_double_blue_sw
+size 16 16
+frame base
+mnBBBBBBBBBBBBBB
+mnBcBBBBBcBBBBcB
+mnBBBBBBBBBBBBBB
+mnBBBBcBBBBBcBBB
+mnBBBBBBBBBBBBBB
+mnBBcBBBBcBBBBBc
+mnBBBBBBBBBBBBBB
+mnBBBBBcBBBBcBBB
+mnBBBBBBBBBBBBBB
+mnbbbbbbbbbbbbbb
+mncccccccccccccc
+mnBBBBBBBBBBBBBB
+mSnnnnnnnnnnnnnn
+mnUUUUUUUUUUUUUU
+mumm............
+.mm.............
+
+sprite bed_double_blue_se
+size 16 16
+frame base
+BBBBBBBBBBBBBbum
+BBBBcBBBBcBBBbum
+BBBBBBBBBBBBBbum
+BcBBBBBcBBBBcbum
+BBBBBBBBBBBBBbum
+BBBBcBBBBBcBBbum
+BBBBBBBBBBBBBbum
+BBcBBBBcBBBBBbum
+BBBBBBBBBBBBBbum
+bbbbbbbbbbbbbbum
+ccccccccccccccbm
+BBBBBBBBBBBBBBbm
+nnnnnnnnnnnnnnUm
+UUUUUUUUUUUUUUum
+............mmum
+.............mm.
+
+# The double bed in teal, four cells.
+sprite bed_double_teal_nw
+size 16 16
+frame base
+.mmmmmmmmmmmmmmm
+mSnnnnnnnnnnnnnn
+mnUUUUUUUUUUUUUU
+mnUnnnnnnnnnnnnn
+mnUuuuuuuuuuuuuu
+mnUUUUUUUUUUUUUU
+mnuuuuuuuuuuuuuu
+mnmmmmmmmmmmmmmm
+mnm5WWWWWWWW5m55
+mnmWWWWWWWWW5m55
+mnmWWWWWWWWW5m55
+mnm5555555555m55
+mnW5555555555555
+mnWWWWWWWWWWWWWW
+mnWWWWWWWWWWWWWW
+mn55555555555555
+
+sprite bed_double_teal_ne
+size 16 16
+frame base
+mmmmmmmmmmmmmmm.
+nnnnnnnnnnnnnnUm
+UUUUUUUUUUUUUUum
+nnnnnnnnnnnnnUum
+uuuuuuuuuuuuuUum
+UUUUUUUUUUUUUUum
+uuuuuuuuuuuuuuum
+mmmmmmmmmmmmmmum
+55m5WWWWWWWW5mum
+55mWWWWWWWWW5mum
+55mWWWWWWWWW5mum
+55m5555555555mum
+5555555555555Wum
+WWWWWWWWWWWWWWum
+WWWWWWWWWWWWW5um
+55555555555555um
+
+sprite bed_double_teal_sw
+size 16 16
+frame base
+mnVVVVVVVVVVVVVV
+mnVTVVVVVTVVVVTV
+mnVVVVVVVVVVVVVV
+mnVVVVTVVVVVTVVV
+mnVVVVVVVVVVVVVV
+mnVVTVVVVTVVVVVT
+mnVVVVVVVVVVVVVV
+mnVVVVVTVVVVTVVV
+mnVVVVVVVVVVVVVV
+mntttttttttttttt
+mnTTTTTTTTTTTTTT
+mnVVVVVVVVVVVVVV
+mSnnnnnnnnnnnnnn
+mnUUUUUUUUUUUUUU
+mumm............
+.mm.............
+
+sprite bed_double_teal_se
+size 16 16
+frame base
+VVVVVVVVVVVVVtum
+VVVVTVVVVTVVVtum
+VVVVVVVVVVVVVtum
+VTVVVVVTVVVVTtum
+VVVVVVVVVVVVVtum
+VVVVTVVVVVTVVtum
+VVVVVVVVVVVVVtum
+VVTVVVVTVVVVVtum
+VVVVVVVVVVVVVtum
+ttttttttttttttum
+TTTTTTTTTTTTTTtm
+VVVVVVVVVVVVVVtm
+nnnnnnnnnnnnnnUm
+UUUUUUUUUUUUUUum
+............mmum
+.............mm.
+
+# The bailiff's dresser for the plates: dark wood, a cornice, brass.
+sprite sideboard_rich
+size 16 40
+frame base
+................
+................
+................
+.mmmmmmmmmmmmmm.
+mnnnnnnnnnnnnnnm
+mUUUUUUUUUUUUUUm
+.mu444444444uumx
+.m4WW4WW4WW54umx
+.m4WW4WW4WW54umx
+.m45545545554umx
+.mu444444444uumx
+.mUUUUUUUUUUUUmx
+.muuuuuuuuuuuumx
+.muqquqqunnnnumx
+.muQQuQQuyUUyumx
+.muQQuQQuuyyuumx
+.muuuuuuuuuuuumx
+mUUUUUUUUUUUUUUm
+mUUUUUUUUUUUUUUm
+mnnnnnnnnnnnnnnm
+muuuuuuuuuuuuuum
+muUUUUUUUUUUUUum
+muUuuuuUUuuuuUum
+muUuuuuUUuuuuUum
+muUuuuuUUuuuuUum
+muUuuuLUUYuuuUum
+muUuuuYUUYuuuUum
+muUuuuuUUuuuuUum
+muUuuuuUUuuuuUum
+muUuuuuUUuuuuUum
+muUuuuuUUuuuuUum
+muUuuuuUUuuuuUum
+muUUUUUUUUUUUUum
+muuuuuuuuuuuuuum
+.mmmmmmmmmmmmmm.
+................
+................
+................
+................
+................
+
+# His chest of drawers.
+sprite dresser_rich
+size 16 32
+frame base
+................
+................
+................
+................
+................
+.mmmmmmmmmmmmmm.
+mnnnnnnnnnnnnnnm
+mUUUUUUUUUUUUUUm
+mUUUUUUUUUUUUUUm
+mUUUUUUUUUUUUUUm
+mUUUUUUUUUUUUUUm
+mnnnnnnnnnnnnnnm
+muUUUUUUUUUUUUum
+muUuuLuuuuYuuUum
+muUuuuuuuuuuuUum
+muUUUUUUUUUUUUum
+muuuuuuuuuuuuuum
+muUUUUUUUUUUUUum
+muUuuYuuuuYuuUum
+muUuuuuuuuuuuUum
+muUUUUUUUUUUUUum
+muuuuuuuuuuuuuum
+muUUUUUUUUUUUUum
+muUuuYuuuuYuuUum
+muUuuuuuuuuuuUum
+muUUUUUUUUUUUUum
+.mmmmmmmmmmmmmm.
+................
+................
+................
+................
+................
+
+# His wardrobe.
+sprite wardrobe_rich
+size 16 40
+frame base
+................
+................
+................
+.mmmmmmmmmmmmmm.
+mnnnnnnnnnnnnnnm
+mUUUUUUUUUUUUUUm
+.muuuuuuuuuuuumx
+.mUUUUUUUUUUUUmx
+.mUuuuuUUuuuuUmx
+.mUuuuuUUuuuuUmx
+.mUuuuuUUuuuuUmx
+.mUuuuuUUuuuuUmx
+.mUuuuuUUuuuuUmx
+.mUuuuuUUuuuuUmx
+.mUuuuuUUuuuuUmx
+.mUuuuuUUuuuuUmx
+.mUuuuuUUuuuuUmx
+.mUuuuuUUuuuuUmx
+.mUUUUUUUUUUUUmx
+.muuuuLuuYuuuumx
+.mUUUUYUUYUUUUmx
+.mUuuuuUUuuuuUm2
+.mUuuuuUUuuuuUm2
+.mUuuuuUUuuuuUm2
+.mUuuuuUUuuuuUm.
+.mUuuuuUUuuuuUm.
+.mUuuuuUUuuuuUm.
+.mUuuuuUUuuuuUm.
+.mUuuuuUUuuuuUm.
+.mUuuuuUUuuuuUm.
+.mUuuuuUUuuuuUm.
+.mUUUUUUUUUUUUm.
+.muuuuuuuuuuuum.
+mUUUUUUUUUUUUUUm
+.mmmmmmmmmmmmmm.
+................
+................
+................
+................
+................
+
+# His bedside table, its candle out.
+sprite nightstand_rich
+size 16 24
+frame base
+................
+................
+................
+.......m........
+......mWm.......
+......mxm.......
+.mmmmmYYymmmmm..
+mnnnnnnnnnnnnnm.
+mUUUUUUUUUUUUUm.
+mUUUUUUUUUUUUUm.
+.muuuuuuuuuuum..
+.muUUUUUUUUUum..
+.muUuuuuuuuUum..
+.muUuuuLuuuUum..
+.muUuuuYuuuUum..
+.muUuuuuuuuUum..
+.muUuuuuuuuUum..
+.muUUUUUUUUUum..
+.muuuuuuuuuuum..
+..mmmmmmmmmmm...
+................
+................
+................
+................
+
+# A low boarded partition for a stall, repeated in a row.
+sprite stall_rail
+size 16 20
+frame base
+................
+......mmmm......
+.....mSSSUm.....
+mmmmmmnnnUmmmmmm
+SSSSSmnnnUmSSSSS
+nnnnnmnnnUmnnnnn
+UUUUUmnnnUmUUUUU
+mmmmmmnnnUmmmmmm
+nnnnnmnnnUmnnnnn
+nnnUUmnnnUmnnnnn
+UUUUUmnnnUmUUUUU
+uuuuumnnnUmuuuuu
+nnnnnmnnnUmnnnnn
+nnnnnmnnnUmUUnnn
+UUUUUmnnnUmUUUUU
+uuuuumnnnUmuuuuu
+UUUUUmnnnUmUUUUU
+uuuuumnnnUmuuuuu
+mmmmmmnnnUmmmmmm
+......mmmm......

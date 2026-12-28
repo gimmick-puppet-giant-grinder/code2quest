@@ -412,7 +412,8 @@ fn satisfy(g: &mut GameState, conds: &[String], c: &Content) -> bool {
             Some(what) => (true, what),
             None => (false, one),
         };
-        match (what.split_once(':').unwrap(), no) {
+        // `down` stands alone: nobody is in the coffin here, which `!down` asks for.
+        match (what.split_once(':').unwrap_or((what, "")), no) {
             (("flag", f), false) => {
                 g.flags.insert(f.to_string());
             }

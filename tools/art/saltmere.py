@@ -23,6 +23,7 @@ import os
 import scenery
 from buildings import DARKER, LIGHTER, glass
 from common import ROOT, bayer, grid, sprite_text
+from keep import rug_study
 
 OUT = 'assets/sprites/tiles/saltmere.sprite'
 TW, TH = 13, 10                    # the round room in tiles
@@ -68,17 +69,35 @@ def window_box(wx, x):
 
 FLOORS = {
     # wall face: (upper key, lower key, trim), windows at these x (over the middle of columns 2 and
-    # 6, or 4), how the windows look
-    'living': dict(floor='2', upper='w', shade='x', lower='U', lower_shade='u', trim='n', windows=(56, 151), glass='c'),
-    'sleep': dict(floor='x', upper='f', shade='E', lower='l', lower_shade='m', trim='4', windows=(56, 151), glass='b'),
-    'stairs': dict(floor='X', upper='w', shade='x', lower='V', lower_shade='Q', trim='4', windows=(56, 155), glass='b'),
-    'parents': dict(floor='U', upper='w', shade='x', lower='M', lower_shade='k', trim='n', windows=(56,), glass='b'),
-    'attic': dict(floor='z', upper='U', shade='u', lower='U', lower_shade='u', trim='u', windows=(125,), glass='C'),
+    # 6, or 4)
+    'living': dict(floor='2', upper='w', shade='x', lower='U', lower_shade='u', trim='n', windows=(56, 151)),
+    'sleep': dict(floor='x', upper='f', shade='E', lower='l', lower_shade='m', trim='4', windows=(56, 151)),
+    'stairs': dict(floor='X', upper='w', shade='x', lower='V', lower_shade='Q', trim='4', windows=(56, 155)),
+    'parents': dict(floor='U', upper='w', shade='x', lower='M', lower_shade='k', trim='n', windows=(56,)),
+    'attic': dict(floor='z', upper='U', shade='u', lower='U', lower_shade='u', trim='u', windows=(125,)),
 }
 
 
-def ring(floor, door=False):
-    """The whole round wall of a floor, 176x144."""
+# What every window of the lighthouse shows: sky, its corner in the light, sea, the gleam on it.
+GLASS = {
+    'day': 'cCBc',
+    'night': 'blmb',
+    'grey': '3423',                                                   # the morning after the night of the green light
+}
+
+
+def pane(hour, x, y, wx, y0, h):
+    """The glass at (x, y) of the window at wx: the sky over the sea, which lies below the bar."""
+    sky, corner, sea, gleam = GLASS[hour]
+    if y > y0 + h // 2:
+        return gleam if (x + y * 3) % 7 < 2 and y < y0 + h - 2 else sea
+    if hour == 'night':
+        return '5' if (x - wx, y - y0) in ((-3, 1), (3, 2)) else sky  # stars
+    return corner if x - wx < -1 and y < y0 + 4 else sky
+
+
+def ring(floor, door=False, hour='day'):
+    """The whole round wall of a floor, 176x144, its windows at an hour of GLASS."""
     f = FLOORS[floor]
     g = grid(RW, RH)
     for y in range(RH):
@@ -146,11 +165,9 @@ def ring(floor, door=False):
             arch = y0 + 3 - int(math.sqrt(max(0, 25 - d * d)) * 0.6)
             for y in range(arch, y0 + h):
                 edge = d == 5 or y == y0 + h - 1 or y == arch
-                c = 'm' if edge else f['glass']
+                c = 'm' if edge else pane(hour, x, y, wx, y0, h)
                 if not edge and (x == wx or y == y0 + h // 2):
                     c = f['trim']                                     # glazing bars
-                if not edge and c == f['glass'] and (x - wx) < -1 and y < y0 + 5:
-                    c = 'C' if f['glass'] != 'C' else 'W'
                 g[y][x] = c
         for x in range(wx - 6, wx + 7):                               # the sill
             y0, h = window_box(wx, x)
@@ -1160,7 +1177,7 @@ def covered_body():
     return [[BLANKET.get(c, '.') for c in r] for r in COVERED]
 
 
-# ---- the floors, one kind for each storey -----------------------------
+# ---- the floors, one kind for each storey, the low partition and the wall by Gran's bed --------
 
 FLOOR_KEYS = {
     'flag': ('floor_stone', dict(zip('W54', '443'))),     # the kitchen: dark flagstones
@@ -1199,6 +1216,88 @@ def floors():
     return out
 
 
+def partition(kind):
+    """A partition as high as a person's waist, 16x24, standing on its cell: `v` runs away from the
+    viewer and shows only its cap; `v_s` is the near end of a `v`."""
+    g = grid(16, 24)
+    for y in range(24):
+        for x in range(3, 14):                                        # the cap, then its side falling to the floor
+            front = kind == 'v_s' and y > 11
+            edge = x in (3, 13) or (kind == 'v_s' and (y == 23 or (y == 11 and x < 10)))
+            if front:
+                c = 'u' if y == 22 or x > 9 else 'n' if x == 4 else 'U'
+            else:
+                c = 'X' if x < 6 else 'n' if x < 9 else 'm' if x == 9 else 'u' if (y % 6) == 5 else 'U'
+            g[y][x] = 'm' if edge else c
+    return g
+
+
+BED_X, BED_Y = 8, 56                                                  # where the wall by Gran's bed lies on the floor's pixels
+
+
+def bed_face(x, y, rim, end, f):
+    """The face of the wall by the bed at (x, y): the round wall's own plaster, with its grain, dithered
+    into shade by the corner as the round wall is where it turns away."""
+    if y == 7 or x - rim < 3 + bayer(x, y) * 13:
+        return f['shade']
+    return f['shade'] if speck(x + 72, y + 5, 7) > .97 else f['upper']
+
+
+def bed_wall():
+    """The wall by Gran's bed, 64x24, standing on cell (2, 4) of her room and reaching from the round
+    wall to the end of cell 3. Its left end is cut along the light rim of the round wall, so the two
+    meet with no gap: the smooth grey top runs into the rim, and an ink line closes the corner below
+    it. Under the top the face is the
+    round wall's plaster, down to its foot on the floor."""
+    f = FLOORS['sleep']
+    whole = ring('sleep')
+    g = grid(64, 24)
+    x0, y0, end = BED_X, BED_Y, 55
+    for y in range(24):
+        rim = max(x for x in range(24) if whole[y0 + y][x] == '5') + 1 - x0
+        for x in range(rim, end + 1):
+            if y in (0, 6, 23) or x == end or (x == rim and y > 6):
+                c = 'm'
+            elif y < 6:
+                c = '5' if y == 1 else '3' if y == 5 else '4'
+            else:
+                c = bed_face(x, y, rim, end, f)
+            g[y][x] = c
+    return g
+
+
+def rug_book():
+    """The rug of the reading corner, 32x16: the study's border and fringe, and a plain teal middle with
+    a few gold stitches, like the large rug of the room."""
+    g = rug_study()
+    for y in range(5, 11):
+        for x in range(6, 26):
+            edge = y in (5, 10) or x in (6, 25)
+            g[y][x] = 'u' if edge else 'Y' if (x, y) in ((9, 8), (10, 8), (15, 7), (16, 7), (21, 8), (22, 8)) else 't'
+    return g
+
+
+def armchair_side():
+    """The red armchair seen from the side, 16x16: its back on the left, its seat to the right."""
+    return [list(r) for r in (
+        '................',
+        '..mmmmm.........',
+        '.mUqqqUm........',
+        '.mqRRRRrm.......',
+        '.mqRRRRrmmmmmm..',
+        '.mqRRRRrqqqqqNm.',
+        '.mqRRRRrrrrrrrm.',
+        '.mqRRRRrNqqNNNm.',
+        '.mNRRRRrNNNNNNm.',
+        '.mqqqqqqqqqqqNNm',
+        '.mqRRRRRRRRRRNrm',
+        '.mNRRRRRRRRRRrrm',
+        '.mUUUUUUUUUUUuum',
+        '..mUmmmmmmmmmum.',
+        '..mum.......mum.',
+        '...m.........m..')]
+
+
 def desk_hutch(dusty=False):
     """A writing desk against the wall, 16x24: the town's desk with a row of pigeonholes on its back."""
     g = grid(16, 24)
@@ -1224,16 +1323,30 @@ def sprites():
     out.append((OUT, sprite_text('lh_desk_dusty', 16, 24, [('base', desk_hutch(True))], "The grandfather's desk, dust on its shelf.")))
     for kind, frames in floors():
         out.append((OUT, sprite_text(f'lh_floor_{kind}', 16, 16, frames, 'A floor of the lighthouse (tools/art/saltmere.py).')))
+    for kind in ('v', 'v_s'):
+        out.append((OUT, sprite_text(f'lh_part_{kind}', 16, 24, [('base', partition(kind))], 'The low partition inside the lighthouse.')))
+    out.append((OUT, sprite_text('lh_wall_bed', 64, 24, [('base', bed_wall())], "The wall by Gran's bed, starting from the round wall.")))
+    for k, part in zip('lr', (0, 16)):
+        out.append((OUT, sprite_text(f'lh_rug_book_{k}', 16, 16, [('base', [r[part:part + 16] for r in rug_book()])], 'The rug of the reading corner, half of it.')))
+    out.append((OUT, sprite_text('armchair_side_r', 16, 16, [('base', armchair_side())], 'The red armchair from the side, its back on the left.')))
     for floor in FLOORS:
         whole = [a[:] for g in ring_pieces(floor, door=floor == 'living') for a in g]
+        if floor == 'sleep':                                          # the wall by the bed covers its own corner
+            for y, r in enumerate(bed_wall()):
+                for x, c in enumerate(r):
+                    if c != '.':
+                        whole[BED_Y + y][BED_X + x] = '.'
         # The back wall stands on row 2, on the blocking cells 3 and 9, so the furniture of that row
         # is drawn over it; what falls below row 2 stays with the near band.
-        left = [['.'] * 32 + r[:144] for r in whole[:48]]
-        right = [['.'] * 48 + r[144:] for r in whole[:48]]
-        out.append((OUT, sprite_text(f'lh_{floor}_top', 176, 48, [('base', left)],
-                                     f'The lighthouse, {floor} floor: the back of the round wall, rows 0-2, up to column 8 (tools/art/saltmere.py).')))
-        out.append((OUT, sprite_text(f'lh_{floor}_top_e', 112, 48, [('base', right)],
-                                     f'The lighthouse, {floor} floor: the back of the round wall, rows 0-2, from column 9.')))
+        # A piece with a window has the night's as `n0`, and the grey morning's as a sprite of its own.
+        tops = {h: ring(floor, floor == 'living', h)[:48] for h in GLASS}
+        for end, w, about, cut in (('', 176, 'up to column 8 (tools/art/saltmere.py)', lambda g: [['.'] * 32 + r[:144] for r in g]),
+                                   ('_e', 112, 'from column 9', lambda g: [['.'] * 48 + r[144:] for r in g])):
+            day, night, grey = (cut(tops[h]) for h in ('day', 'night', 'grey'))
+            name, about = f'lh_{floor}_top{end}', f'The lighthouse, {floor} floor: the back of the round wall, rows 0-2, {about}'
+            out.append((OUT, sprite_text(name, w, 48, [('base', day)] + [('n0', night)] * (night != day), about + '.')))
+            if grey != day:
+                out.append((OUT, sprite_text(name + '_grey', w, 48, [('base', grey)], about + ', on the grey morning.')))
         out.append((OUT, sprite_text(f'lh_{floor}_low', RW, RH - 48, [('base', whole[48:])],
                                      f'The lighthouse, {floor} floor: the sides and the near band of the round wall, rows 3-9.')))
     out.append((OUT, sprite_text('lh_hearth', 32, 40, hearth_round(), 'The living floor hearth against the round wall, fire f0 f1 f2.')))

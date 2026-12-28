@@ -34,7 +34,8 @@ def console():
     g = ink(g)
     for y in range(9, 16):                                          # its shadow on the wall, as on_wall()
         put(g, 31, y, 'x' if y < 13 else '2')
-    rows_at(g, 5, 0, ['.mmmm.', 'm5WW4m', '.m54m.', 'mWW54m', 'mW554m', 'mBcBBm', 'm5544m', '.m43m.', '.mmmm.'])   # the vase
+    g = grid(32, 3) + g[:29]                                        # as low as the others
+    rows_at(g, 5, 3, ['.mmmm.', 'm5WW4m', '.m54m.', 'mWW54m', 'mW554m', 'mBcBBm', 'm5544m', '.m43m.', '.mmmm.'])   # the vase
     return g
 
 
@@ -43,16 +44,13 @@ def mirror():
     g = grid(16, 32)
     rect(g, 2, 1, 12, 20, 'U')
     rect(g, 2, 1, 12, 1, 'n'); rect(g, 2, 1, 2, 20, 'n'); rect(g, 12, 2, 12, 20, 'u')
-    rect(g, 2, 20, 12, 20, 'u')
     rect(g, 3, 2, 11, 19, 'Y'); rect(g, 11, 3, 11, 19, 'y'); rect(g, 3, 19, 11, 19, 'y')   # the thread of gold
     for y in range(3, 19):                                          # the glass, a slant of light across it
         for x in range(4, 11):
             d = x + y
             g[y][x] = 'W' if d in (12, 13) else '5' if d in (11, 14, 17) else 'C' if d < 21 else 'c' if d > 26 else 'C'
     put(g, 3, 2, 'L')
-    for x in (2, 3, 12, 13):                                        # its feet
-        put(g, x, 21, 'U' if x < 8 else 'u')
-    put(g, 1, 22, 'U'); put(g, 2, 22, 'u'); put(g, 12, 22, 'u'); put(g, 13, 22, 'u')
+    rect(g, 1, 20, 13, 20, 'n'); rect(g, 1, 21, 13, 22, 'U'); rect(g, 12, 21, 13, 22, 'u')   # the block that it stands on
     return on_wall(g)
 
 

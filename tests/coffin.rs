@@ -454,3 +454,46 @@ fn after_the_keeper_whoever_fell_is_back_for_the_end() {
         }
     }
 }
+
+#[test]
+fn each_ribbon_has_the_colour_of_who_is_inside() {
+    use code2quest::app::coffin::ribbon;
+    let own = ["oswin", "ilka", "maelis", "corvin", "mira"].map(|id| ribbon(id, &[]));
+    assert_eq!(own, ['Y', 'H', 'W', 'B', 'o']);
+    // The hero's is the light shade of the tunic they chose.
+    let teal = [('u', 'm'), ('b', 't'), ('B', 'T'), ('c', 'C')];
+    assert_eq!(ribbon("hero", &teal), 'C');
+}
+
+#[test]
+fn no_ribbon_is_lost_on_the_wood() {
+    use code2quest::app::coffin::{RIBBON, SPRITE, ribbon};
+    let dir = TempDir::new("coffin-wood");
+    let app = boot(&dir);
+    let art = &app.ctx.art;
+    let index = |key: char| art.palette.index(key).expect("a key of the palette");
+    let wood = ['K', 'm', 'n', 'u', 'U'].map(index);
+    // The coffin itself, once it is drawn, has no other colour but the ribbon's.
+    if let Some(coffin) = art.sprite(SPRITE) {
+        for f in &coffin.frames {
+            let mut keys = f.pixels.iter().flatten();
+            assert!(
+                keys.all(|k| wood.contains(k) || *k == index(RIBBON)),
+                "{}: a colour that is not in the list",
+                f.name
+            );
+        }
+    }
+    let tunics: Vec<_> = (app.ctx.content.appearances.iter())
+        .filter(|a| a.part == "tunic")
+        .collect();
+    assert_eq!(tunics.len(), 6);
+    for t in tunics {
+        let key = ribbon("hero", &t.recolor);
+        assert!(!wood.contains(&index(key)), "{}: {key} is the wood's", t.id);
+        assert_eq!(key == 'L', t.id == "tunic_brown", "{}", t.id);
+    }
+    for id in ["hero", "mira", "oswin", "ilka", "maelis", "corvin"] {
+        assert!(!wood.contains(&index(ribbon(id, &[]))), "{id}");
+    }
+}

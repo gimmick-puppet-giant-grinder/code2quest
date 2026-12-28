@@ -7,7 +7,7 @@ stone for the forge.
   furniture that opens (closed and _open, for loot in drawers and cupboards):
     dresser        16x24  a chest of drawers; open, the top drawer pulled out, a cloth and a purse in it
     sideboard      16x24  a low cupboard with plates on its rack; open, the doors wide, jars and bread
-    blanket_chest  16x16  a painted chest for a wall or a bed's foot; open, the lid up, a folded blanket
+    blanket_chest  16x16  a painted chest for a wall or a bed's foot; open, the lid up, a plain cloth inside
   the tavern       bar_taps (a counter piece with two brass taps), keg_rack, stool
   the Warmwell     bath_bench, bath_bench_side_l/_r_top over _bottom (in profile, two cells), wash_basin, cubbies
   benches          bench_side_l + bench_side_r: the wooden bench in profile, for the side of a table
@@ -28,6 +28,7 @@ from interior import COUNTER
 import topdown
 import walls
 
+TOWN = 'assets/sprites/tiles/town.sprite'
 OUT = 'assets/sprites/tiles/rooms.sprite'
 E = '.'
 
@@ -146,10 +147,20 @@ def sideboard(open_=False):
     return ink(g)
 
 
+def chest_inside(g, top):
+    """What one sees over the rim of the painted chest from row `top` down: its dark boards, and at the
+    bottom an unbleached cloth, whatever it covers."""
+    rect(g, 1, top, 14, 8, 'K')
+    rect(g, 2, top, 13, 5, 'u')
+    for x in (5, 10):
+        rect(g, x, top, x, 5, 'K')                                    # the seams between the boards
+    rect(g, 2, 6, 13, 7, 'z'); rect(g, 3, 6, 8, 6, 'X'); put(g, 11, 6, 'X'); put(g, 9, 7, 'u')
+
+
 def blanket_chest(open_=False):
     """A painted chest seen from above at three quarters: its green lid deep, with two iron bands
-    across it, a short front with the lock and a painted flower. Open, we look down into it, at a
-    folded blanket, the lid standing up behind."""
+    across it, a short front with the lock and a painted flower. Open, we look down into its dark
+    wood, a plain cloth at the bottom, the lid standing up behind."""
     g = grid(16, 16)
     box(g, 1, 14, 3, 6, 7, top='h', front='G', side='g', lip='H')
     for x in range(1, 15):                                            # the iron band at the lid's edge
@@ -161,9 +172,7 @@ def blanket_chest(open_=False):
     if open_:
         rect(g, 1, 0, 14, 2, 'u')                                     # the lid raised behind: dark oak inside
         rect(g, 2, 1, 13, 1, 'U')
-        rect(g, 1, 3, 14, 8, 'K')                                     # the chest open, seen from above
-        rect(g, 2, 4, 13, 7, 'C')                                     # a folded blanket, cream
-        rect(g, 2, 6, 13, 6, 'c'); rect(g, 2, 7, 13, 7, 'c')
+        chest_inside(g, 3)
     return ink(g)
 
 
@@ -196,19 +205,11 @@ def keg_rack():
     return ink(g)
 
 
-def stool():
-    g = grid(16, 16)
-    for y in range(5, 9):                                             # the round seat
-        for x in range(3, 13):
-            dx, dy = (x - 7.5) / 5, (y - 6.5) / 2
-            if dx * dx + dy * dy <= 1:
-                put(g, x, y, 'n' if y < 7 else 'U')
-    for x in range(4, 12):
-        put(g, x, 9, 'u')
-    for x, d in ((4, -1), (7, 0), (11, 1)):                           # three legs, splayed
-        for k in range(6):
-            put(g, x + (d if k > 3 else 0), 10 + k, 'U' if d <= 0 else 'u')
-    return ink(g)
+def stool(up=False):
+    """A small stool to walk over (tools/art/topdown.py): on the row above its table it stands at the
+    bottom of the cell, and `up`, on the row below, at the top, so that it is always by the table."""
+    g = topdown.grid('stool')
+    return g[5:] + grid(16, 5) if up else g
 
 
 # ---- the Warmwell ---------------------------------------------------------------------------
@@ -822,8 +823,26 @@ def chair_side(facing):
     return topdown.grid('chair_side_' + facing)
 
 
+def chairs_stacked():
+    """Four chairs one on the other, each the chair_side_r of the long table: the legs of a chair stand on
+    the seat of the one under it, which lies in its shade."""
+    chair = chair_side('r')
+    shade = {'S': 'n', 'n': 'U', 'U': 'u'}
+    g = grid(16, 32)
+    for dy in (16, 10, 4, -2):
+        if dy < 16:
+            for y in (13, 14):
+                for x in range(6, 13):
+                    g[y + dy][x] = shade.get(g[y + dy][x], g[y + dy][x])
+        for y, row in enumerate(chair):
+            for x, k in enumerate(row):
+                if k != '.':
+                    g[y + dy][x] = k
+    return g
+
+
 def bar_stool():
-    """16x24: a bar stool, its round seat seen from above on three legs (tools/art/topdown.py)."""
+    """A small bar stool to walk over, at the top of its cell, by the counter (tools/art/topdown.py)."""
     return topdown.grid('bar_stool')
 
 
@@ -863,7 +882,7 @@ def shelf_goods(kind):
     for y in (12, 20, 28):                                            # three shelves
         rect(g, 1, y, 14, y, 'n'); rect(g, 1, y + 1, 14, y + 1, 'U')
     rect(g, 1, 30, 14, 31, 'U')
-    if kind == 'pantry':
+    if kind == 'pantry_full':
         for i, (x, c) in enumerate(((3, 'G'), (5, 'r'), (8, 'G'), (11, 'B'))):
             rows_at(g, x, 6 + (i % 2), ['n', c, c + c, c + c, c + c][: 6 - (i % 2)])
             put(g, x, 8 + (i % 2), 'W')                               # a glint on the glass
@@ -874,6 +893,13 @@ def shelf_goods(kind):
         rows_at(g, 7, 23, ['.ZZ.', 'ZZXX', 'XXXz', 'zzzz'])
         rows_at(g, 11, 25, ['RR', 'Rr'])                              # apples
         put(g, 12, 24, 'R')
+    elif kind == 'pantry':
+        for x, c in ((3, 'G'), (6, 'G'), (11, 'R')):                  # three bottles, two and one
+            rows_at(g, x, 6, ['.n', c + c, c + c, c + c, c + c, c + c])
+        rows_at(g, 2, 14, ['.qqq.', 'NqNNM', 'NqNNM', 'NNNNM', 'NNNMM', '.MMM.'])   # a crock
+        rows_at(g, 8, 16, ['.LLL.', 'LLLLY', 'YYYYY', 'YYYYY'])       # a cheese
+        rows_at(g, 3, 22, ['..zz..', '.ZXX..', 'ZXXXz.', 'ZXXXz.', 'XXXXz.', 'zzzzz.'])   # a sack of meal, a smaller one
+        rows_at(g, 9, 24, ['.zz.', 'ZXXz', 'XXXz', 'zzzz'])
     else:
         for cx in (4, 8, 11):
             plate(g, cx, 8)
@@ -885,19 +911,34 @@ def shelf_goods(kind):
 
 
 def window_inn():
-    """A casement high in the tavern's back wall, 16x24, its middle on the line between the two
-    wall rows: oak frame, four lit panes, a sill. An overlay on the low row."""
-    g = grid(16, 24)
-    rect(g, 2, 3, 13, 18, 'n')
-    rect(g, 12, 4, 13, 18, 'U')
-    for x0, y0 in ((3, 4), (8, 4), (3, 11), (8, 11)):
-        for y in range(y0, y0 + 6):
-            for x in range(x0, x0 + 4):
-                d = (x - x0) + (y - y0)
-                put(g, x, y, 'L' if d < 2 else 'Y' if d < 6 else 'O')
-    rect(g, 7, 4, 7, 16, 'U'); rect(g, 3, 10, 11, 10, 'U')
-    rect(g, 1, 17, 14, 17, 'S'); rect(g, 1, 18, 14, 18, 'U')
-    return ink(g)
+    """The window of Thornwick's rooms, 16x24, its middle on the line between the two wall rows: the
+    fronts' own window taller, shutters open and a box of flowers. An overlay on the low row."""
+    return [list(r) for r in [
+        "................",
+        "................",
+        "....mmmmmmmm....",
+        "mmmmUnnnnnnUmmmm",
+        "mdVmnLLYLLYnmVQm",
+        "mVVmnLLYLLYnmVQm",
+        "mdVmnLLYLYYnmVQm",
+        "mVVmnLYYYYYnmVQm",
+        "mdVmnYYUYYOnmVQm",
+        "mVVmnUUUUUUnmVQm",
+        "mdVmnLYUYYOnmVQm",
+        "mVVmnLYUYYOnmVQm",
+        "mdVmnYYUYOOnmVQm",
+        "mVVmnUUUUUUnmVQm",
+        "mmmmnnnnnnnnmmmm",
+        "..mqNjqIqNjqNm..",
+        ".mjIqNIjNqjINIm.",
+        ".mNIjqNqIjNqIjm.",
+        ".mUnnnnnnnnnnUm.",
+        "..mmmmmmmmmmmm..",
+        "................",
+        "................",
+        "................",
+        "................",
+    ]]
 
 
 def wall_painting():
@@ -960,6 +1001,19 @@ def hearth_inn(f):
     rect(g, 4, 29, 11, 30, 'y')                                       # the logs
     rect(g, 5, 29, 10, 29, 'o')
     return ink(g)
+
+
+def hearth_cold():
+    """hearth_inn with its logs laid and never lit: no soot, no glow. 16x32."""
+    g = hearth_inn(0)
+    for y in range(14, 17):
+        rect(g, 11, y, 12, y, '3' if y < 16 else '2')                 # no jug on the mantel
+    rect(g, 3, 21, 12, 31, '1')
+    rect(g, 3, 20, 12, 20, '4'); rect(g, 3, 30, 12, 31, '2')
+    for x, y in ((6, 22), (4, 25), (8, 25)):                          # split logs, their cut ends to us
+        rows_at(g, x, y, ['.nn.', 'nSSU', 'nSSU', '.uu.'])
+    rect(g, 3, 29, 12, 29, 'u')                                       # the iron they lie on
+    return g
 
 
 def side_shelf(side, goods):
@@ -1032,12 +1086,13 @@ def sacks():
     return g
 
 
-def basket():
-    """A wicker basket of apples with a loaf on top."""
+def basket(narrow=0.25):
+    """A wicker basket of apples with a loaf on top. The lighthouse's is a little narrower at the
+    foot: `narrow` is how much it loses on each side, a row."""
     g = grid(16, 16)
     for y in range(8, 15):
         for x in range(2, 14):
-            if abs(x - 7.5) <= 5.5 - (y - 8) * 0.3:
+            if abs(x - 7.5) <= 5.5 - (y - 8) * narrow:
                 put(g, x, y, 'Y' if (x + y) % 3 == 0 else 'y' if y > 11 else 'n')
     rect(g, 2, 8, 13, 8, 'Y')
     for x, y in ((4, 6), (7, 6), (10, 7), (5, 7), (9, 6)):
@@ -1180,10 +1235,10 @@ def sprites():
         (OUT, sprite_text('sideboard', 16, 24, one(sideboard()))),
         (OUT, sprite_text('sideboard_open', 16, 24, one(sideboard(True)))),
         (OUT, sprite_text('blanket_chest', 16, 16, one(blanket_chest()))),
-        (OUT, sprite_text('blanket_chest_open', 16, 16, one(blanket_chest(True)))),
         (OUT, sprite_text('bar_taps', 16, 24, one(bar_taps()))),
         (OUT, sprite_text('keg_rack', 16, 24, one(keg_rack()))),
         (OUT, sprite_text('stool', 16, 16, one(stool()))),
+        (OUT, sprite_text('stool_up', 16, 16, one(stool(up=True)))),
         (OUT, sprite_text('bath_bench', 16, 16, one(bath_bench()))),
         (OUT, sprite_text('bath_bench_side_l_top', 16, 16, one(bath_bench_side('l', 'top')))),
         (OUT, sprite_text('bath_bench_side_l_bottom', 16, 16, one(bath_bench_side('l', 'bottom')))),
@@ -1222,15 +1277,18 @@ def sprites():
         (OUT, sprite_text('wall_inn_corner_r', 16, 16, wall_corner('r'))),
         (OUT, sprite_text('chair_side_l', 16, 16, one(chair_side('l')))),
         (OUT, sprite_text('chair_side_r', 16, 16, one(chair_side('r')))),
-        (OUT, sprite_text('bar_stool', 16, 24, one(bar_stool()))),
+        (OUT, sprite_text('chairs_stacked', 16, 32, one(chairs_stacked()))),
+        (OUT, sprite_text('bar_stool', 16, 16, one(bar_stool()))),
         (OUT, sprite_text('stool_low', 16, 16, one(stool_low()))),
         (OUT, sprite_text('inn_table_l', 16, 16, one(inn_table('l')))),
         (OUT, sprite_text('inn_table_r', 16, 16, one(inn_table('r')))),
         (OUT, sprite_text('shelf_pantry', 16, 32, one(shelf_goods('pantry')))),
+        (OUT, sprite_text('shelf_pantry_full', 16, 32, one(shelf_goods('pantry_full')))),
         (OUT, sprite_text('shelf_crockery', 16, 32, one(shelf_goods('crockery')))),
         (OUT, sprite_text('window_inn', 16, 24, one(window_inn()))),
         (OUT, sprite_text('wall_painting', 16, 24, one(wall_painting()))),
         (OUT, sprite_text('wall_pans', 16, 24, one(wall_pans()))),
+        (TOWN, sprite_text('hearth_cold', 16, 32, one(hearth_cold()), 'The tall hearth, logs laid and never lit.')),
         (OUT, sprite_text('hearth_inn', 16, 32, [(f'f{f}', hearth_inn(f)) for f in range(2)])),
         (OUT, sprite_text('side_shelf_l', 16, 24, one(side_shelf('l', 'a')))),
         (OUT, sprite_text('side_shelf_l_b', 16, 24, one(side_shelf('l', 'b')))),
@@ -1242,6 +1300,7 @@ def sprites():
         (OUT, sprite_text('long_chest_r', 16, 16, one(long_chest('r')))),
         (OUT, sprite_text('sacks', 16, 16, one(sacks()))),
         (OUT, sprite_text('basket', 16, 16, one(basket()))),
+        (OUT, sprite_text('lh_basket', 16, 16, one(basket(0.3)))),
         (OUT, sprite_text('hay_l', 16, 24, one([r[:16] for r in hay()]))),
         (OUT, sprite_text('hay_r', 16, 24, one([r[16:] for r in hay()]))),
         (OUT, sprite_text('hay_low', 16, 16, one(hay_low()))),

@@ -23,7 +23,7 @@ grid = '''
 
 [legend]
 "#" = "wall_wood"
-"&" = "hearth"
+"&" = "hearth_inn"
 "." = "floor_wood"
 "1" = "carpet_nw"
 "7" = "carpet_sw"
@@ -32,7 +32,7 @@ grid = '''
 "_" = "rug"
 "b" = "bed"
 "H" = "bed_head"
-"o" = "window"
+"o" = "window_inn"
 "j" = "chair_side_r_rug"
 "k" = "chair_side_l_rug"
 "K" = "chair_side_l_rug_ne"
