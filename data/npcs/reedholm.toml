@@ -8,7 +8,8 @@
 # ledger: at once from Ysmay (trust), after an errand for her to Corla (guarded), or from Tobb
 # himself after an errand to Hollis (stranger). Tobb's levers then set the lake: see Tobb below
 # and the patch sets at the end of data/maps/reedholm.toml.
-# Sprites are stand-ins until the town has its own people. No line counts the days:
+# Ysmay, Rennick and Tobb have their own look; the other sprites are stand-ins until the town
+# has its own people. No line counts the days:
 # the party may come here early or very late.
 
 # --- The keep -------------------------------------------------------------------------------
@@ -16,7 +17,7 @@
 [[npc]]
 id = "ysmay"
 name = "Princess Ysmay"
-sprite = "villager_f_d"
+sprite = "ysmay"
 species = "Human"
 age = 24
 occupation = "Princess of Reedholm, in mourning"
@@ -117,7 +118,7 @@ say = [[
 [[npc]]
 id = "rennick"
 name = "Captain Rennick"
-sprite = "guard"
+sprite = "rennick"
 species = "Human"
 age = 46
 occupation = "Captain of the keep's guard"
@@ -186,7 +187,7 @@ say = [
 [[npc]]
 id = "tobb"
 name = "Tobb"
-sprite = "villager_m_c"
+sprite = "tobb"
 species = "Human"
 age = 58
 occupation = "Keeper of the sluices"
