@@ -1067,8 +1067,9 @@ impl Talk {
             return self.close_if_done(app);
         }
         // A held frame and a fade play out whatever is pressed, and nothing pressed meanwhile
-        // counts for the next line.
-        if self.pause.is_some() {
+        // counts for the next line. Nor does what is pressed as a battle or a card closes, before
+        // the talk under it has gone on: it would skip a line nobody has seen.
+        if self.pause.is_some() || self.resume {
             return Flow::Stay;
         }
         if self.got.is_some() {
