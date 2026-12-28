@@ -306,6 +306,8 @@ pub struct Session {
     pub line: Vec<follow::Follower>,
     /// Who has just stood up from the coffin, while it opens; not saved.
     pub rising: Option<coffin::Rising>,
+    /// The chest whose lid is going up; not saved.
+    pub lid: Option<explore::Lid>,
     /// While a scene with people walking (`walk:`, `appear:`) or with `save_before` plays:
     /// the game from before it, which the autosave writes instead, so a game left in the
     /// middle plays the scene again from the start. Only the end of that same scene, or a
@@ -379,6 +381,7 @@ impl Session {
             emote: None,
             line: Vec::new(),
             rising: None,
+            lid: None,
             scene_save: None,
             battle_after: None,
             ground: Default::default(),

@@ -1230,6 +1230,35 @@ pub struct Chest {
     /// that it held nothing.
     #[serde(default)]
     pub scene: Option<String>,
+    /// Said as it opens, in place of the words that it opens and that it is empty.
+    #[serde(default)]
+    pub text: Vec<String>,
+    /// Locked: said in place of opening it.
+    #[serde(default)]
+    pub blocked: Vec<String>,
+    /// Locked only the first time: it opens from the second on.
+    #[serde(default)]
+    pub blocked_once: bool,
+    /// Two cells wide, `at` being the left one. Its looks are the tiles of the left half
+    /// (`long_chest_l`), and the right half is the same name with an `r` (`long_chest_r`).
+    #[serde(default)]
+    pub wide: bool,
+}
+
+impl Chest {
+    /// The cells it stands on.
+    pub fn cells(&self) -> impl Iterator<Item = (i32, i32)> + use<> {
+        let (x, y) = self.at;
+        (x..=x + i32::from(self.wide)).map(move |x| (x, y))
+    }
+}
+
+/// The tile of the right half of a wide chest, from the one of its left half: the `l` in its
+/// name becomes an `r`. None if the name has none.
+pub fn right_half(left: &str) -> Option<String> {
+    let mut parts: Vec<&str> = left.split('_').collect();
+    *parts.iter_mut().rfind(|p| **p == "l")? = "r";
+    Some(parts.join("_"))
 }
 
 fn one_item() -> u32 {

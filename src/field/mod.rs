@@ -1,7 +1,9 @@
 //! The map the party is standing on: effective tiles (with patches and generated floors),
 //! NPCs, chests, walking rules, warps and random encounters. No drawing here.
 
-use crate::content::{Content, EncounterTable, Gait, Layer, Lever, MapKind, Secret, Warp, Zone};
+use crate::content::{
+    Content, EncounterTable, Gait, Layer, Lever, MapKind, Secret, Warp, Zone, right_half,
+};
 use crate::dungeon::{self, Floor};
 use crate::game::{Dir, GameState};
 use crate::rng::Rng;
@@ -228,6 +230,10 @@ pub struct FieldChest {
     /// A crate or barrel that breaks (see `content::Chest`), and its scene.
     pub breaks: Option<crate::content::Breaks>,
     pub scene: Option<String>,
+    /// What it says as it opens, and while it is locked (see `content::Chest`).
+    pub text: Vec<String>,
+    pub blocked: Vec<String>,
+    pub blocked_once: bool,
 }
 
 /// The tiles that mark something small on the ground: gone once it is taken.
@@ -248,6 +254,11 @@ impl FieldChest {
             Some(_) => !(opened && self.look_open.is_none() && self.glint()),
             None => !self.hidden,
         }
+    }
+
+    /// Whether it can ever be opened.
+    pub fn opens(&self) -> bool {
+        self.blocked.is_empty() || self.blocked_once
     }
 
     /// The item inside, and how many of it.
@@ -392,7 +403,7 @@ impl Field {
             .map(|p| p.at)
             .chain(day)
             .chain(d.signs.iter().map(|s| s.at))
-            .chain(d.chests.iter().map(|c| c.at))
+            .chain(d.chests.iter().flat_map(|c| c.cells()))
             .collect();
         // Whether a tree must not hide this cell: something to see on it, a way, or an object
         // in the way that is not one a tree may hide.
@@ -740,8 +751,24 @@ impl Field {
                 look_open: c.look_open.clone(),
                 breaks: c.breaks,
                 scene: c.scene.clone(),
+                text: c.text.clone(),
+                blocked: c.blocked.clone(),
+                blocked_once: c.blocked_once,
             })
             .collect();
+        // The right half of a wide one is the same chest, with the same id, on the next cell.
+        let right = |look: &Option<String>| look.as_deref().and_then(right_half);
+        let halves: Vec<FieldChest> = (m.def.chests.iter())
+            .filter(|c| c.wide)
+            .filter_map(|c| chests.iter().find(|f| f.id == c.id))
+            .map(|f| FieldChest {
+                at: (f.at.0 + 1, f.at.1),
+                look: right(&f.look),
+                look_open: right(&f.look_open),
+                ..f.clone()
+            })
+            .collect();
+        chests.extend(halves);
         if let Some(f) = &self.floor {
             chests.extend(f.chests.iter().map(|c| FieldChest {
                 id: c.id.clone(),
@@ -754,6 +781,9 @@ impl Field {
                 look_open: None,
                 breaks: None,
                 scene: None,
+                text: Vec::new(),
+                blocked: Vec::new(),
+                blocked_once: false,
             }));
         }
         self.chests = chests;
