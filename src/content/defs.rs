@@ -1214,6 +1214,14 @@ impl Breaks {
             Breaks::Barrel => "barrel",
         }
     }
+
+    /// The sprite of its pieces, left on the ground for good.
+    pub fn pieces(self) -> &'static str {
+        match self {
+            Breaks::Crate => "crate_broken",
+            Breaks::Barrel => "barrel_broken",
+        }
+    }
 }
 
 /// A lever on a drawn map. Pulling it sets `flag`, pushing it back clears it; patches and

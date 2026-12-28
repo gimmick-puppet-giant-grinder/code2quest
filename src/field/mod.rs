@@ -248,6 +248,8 @@ pub struct Field {
     pub npcs: Vec<NpcInst>,
     pub animals: Vec<Animal>,
     pub chests: Vec<FieldChest>,
+    /// Where a crate or barrel was broken: its pieces, walked over.
+    pub pieces: Vec<((i32, i32), crate::content::Breaks)>,
     pub floor: Option<Floor>,
     pub encounters: Option<String>,
     pub dark: bool,
@@ -319,6 +321,7 @@ impl Field {
             npcs: Vec::new(),
             animals: Vec::new(),
             chests: Vec::new(),
+            pieces: Vec::new(),
             floor,
             encounters: m.def.encounters.clone(),
             dark: m.def.dark,
@@ -684,11 +687,15 @@ impl Field {
             }
         }
         self.npcs = npcs;
+        self.pieces = (m.def.chests.iter())
+            .filter(|c| g.chests.contains(&c.id))
+            .filter_map(|c| c.breaks.map(|b| (c.at, b)))
+            .collect();
         let mut chests: Vec<FieldChest> = m
             .def
             .chests
             .iter()
-            // A crate or barrel once broken is gone, and a chest whose conditions fail is
+            // A crate or barrel once broken is only pieces, and a chest whose conditions fail is
             // not there.
             .filter(|c| c.breaks.is_none() || !g.chests.contains(&c.id))
             .filter(|c| g.check_all(&c.when, content))

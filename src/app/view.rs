@@ -324,6 +324,23 @@ pub fn map_canvas(app: &App, s: &Session, area: Rect) -> Canvas {
     let standing = items.len();
     items.extend(painter.animals(win));
     items.extend(painter.roofs(win));
+    // The pieces of what was broken lie low: whoever is on their cell is over them.
+    for &((x, y), kind) in &f.pieces {
+        let name = kind.pieces();
+        if let Some(sp) = art.sprite(name) {
+            items.push(Item {
+                feet: y * TILE + 1,
+                x: x * TILE + TILE / 2 - sp.width as i32 / 2,
+                y: y * TILE + TILE - sp.height as i32,
+                sprite: name.into(),
+                frame: sp.frames[0].name.clone(),
+                recolor: Vec::new(),
+                shadow: None,
+                scenery: true,
+                lit: false,
+            });
+        }
+    }
     for chest in &f.chests {
         let opened = g.chests.contains(&chest.id);
         let Some(name) = chest_sprite(content, chest, opened) else {

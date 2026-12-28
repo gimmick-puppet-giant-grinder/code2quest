@@ -488,7 +488,7 @@ fn read_sign(app: &mut App, sign: &crate::content::Sign) {
 }
 
 /// Break a crate or barrel: it says so, gives what it held (or says it held nothing, or
-/// plays its scene instead) and is gone from the map for good.
+/// plays its scene instead) and only its pieces are left, for good.
 fn break_open(app: &mut App, chest: &crate::field::FieldChest) {
     let content = &app.ctx.content;
     let s = app.session.as_mut().unwrap();
@@ -512,6 +512,7 @@ fn break_open(app: &mut App, chest: &crate::field::FieldChest) {
         s.g.open_chest(&chest.id, chest.item.as_deref(), chest.gold, content)
             .unwrap_or_default();
     s.field.chests.retain(|c| c.id != chest.id);
+    s.field.pieces.extend(chest.breaks.map(|b| (chest.at, b)));
     s.g.update_quests(content);
     lines.extend(s.take_notes());
     reqs.extend(chest.scene.clone().map(crate::game::Request::Scene));
@@ -583,9 +584,13 @@ fn interact(app: &mut App) {
     }
 
     // Signs. The cell an animal started from says nothing once it has walked off: its sign
-    // went with it.
+    // went with it. Nor do the pieces of what was broken.
     let map = content.map(&s.field.map_id);
-    if let Some(sign) = map.def.signs.iter().find(|x| x.at == (fx, fy)).cloned() {
+    let broken = s.field.pieces.iter().any(|(at, _)| *at == (fx, fy));
+    if let Some(sign) = (map.def.signs.iter())
+        .find(|x| x.at == (fx, fy) && !broken)
+        .cloned()
+    {
         if !s.field.animals.iter().any(|a| a.start == (fx, fy)) {
             read_sign(app, &sign);
         }
