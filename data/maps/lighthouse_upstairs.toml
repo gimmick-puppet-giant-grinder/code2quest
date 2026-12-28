@@ -1,5 +1,5 @@
 # The lighthouse, first floor: your room, the desk by the bed, your sea chest at its foot, what the
-# sea brought in in the west corner, and an armchair by your books in the east one.
+# sea brought in in the west corner, and in the east one an armchair turned to your books, by a rug.
 
 id = "lighthouse_upstairs"
 name = "The Lighthouse, your room"
@@ -15,8 +15,8 @@ grid = '''
 ##dlb...q)(##
 #...=...p><.#
 #n..........#
-#....12....R#
-##B..34...a##
+#....12..a.R#
+##B..34..[]##
 ###x......###
 ######Z######
 '''
@@ -44,12 +44,14 @@ grid = '''
 "l" = "chair_side_l"
 "B" = "barrel"
 "R" = "bookshelf"
-"a" = "armchair"
+"a" = "armchair_side_r"
 "x" = "crate"
 "1" = "keep_rug_teal_nw"
 "2" = "keep_rug_teal_ne"
 "3" = "keep_rug_teal_sw"
 "4" = "keep_rug_teal_se"
+"[" = "keep_rug_study_l"
+"]" = "keep_rug_study_r"
 
 [[warps]]
 at = [9, 4]

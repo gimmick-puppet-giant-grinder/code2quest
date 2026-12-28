@@ -1221,8 +1221,8 @@ BED_X, BED_Y = 8, 56                                                  # where th
 def bed_wall():
     """The wall by Gran's bed, 64x24, standing on cell (2, 4) of her room and reaching from the round
     wall to the end of cell 3. Its left end is cut along the light rim of the round wall, so the two
-    meet with no gap: the smooth top runs into the rim, and an ink line closes the corner below it. Then its face like the room's back wall, a rail, the
-    boards, and a skirting board standing on the floor."""
+    meet with no gap: the smooth grey top runs into the rim, and an ink line closes the corner below
+    it. Under the top the face is one plain colour, the room's plaster, down to its foot on the floor."""
     f = FLOORS['sleep']
     whole = ring('sleep')
     g = grid(64, 24)
@@ -1230,20 +1230,35 @@ def bed_wall():
     for y in range(24):
         rim = max(x for x in range(24) if whole[y0 + y][x] == '5') + 1 - x0
         for x in range(rim, end + 1):
-            if y in (0, 6, 23) or x == end or (x == rim and 6 < y < 20):
+            if y in (0, 6, 23) or x == end or (x == rim and y > 6):
                 c = 'm'
             elif y < 6:
                 c = '5' if y == 1 else '3' if y == 5 else '4'
-            elif y < 13:
-                c = f['shade'] if speck(x, y, 7) > .95 or y == 7 or x == end - 1 else f['upper']
-            elif y == 13:
-                c = f['trim']
-            elif y < 20:
-                c = f['lower_shade'] if x % 5 == 0 or y == 14 else f['lower']
-            else:                                                     # the skirting: a lit edge, its face, its foot in shade
-                c = '5' if y == 20 else '4' if y == 21 else '3'
+            else:                                                     # a line of shade under the top, one at the foot
+                c = f['shade'] if y in (7, 22) else f['upper']
             g[y][x] = c
     return g
+
+
+def armchair_side():
+    """The red armchair seen from the side, 16x16: its back on the left, its seat to the right."""
+    return [list(r) for r in (
+        '................',
+        '..mmmmm.........',
+        '.mUqqqUm........',
+        '.mqRRRRrm.......',
+        '.mqRRRRrmmmmmm..',
+        '.mqRRRRrqqqqqNm.',
+        '.mqRRRRrrrrrrrm.',
+        '.mqRRRRrNqqNNNm.',
+        '.mNRRRRrNNNNNNm.',
+        '.mqqqqqqqqqqqNNm',
+        '.mqRRRRRRRRRRNrm',
+        '.mNRRRRRRRRRRrrm',
+        '.mUUUUUUUUUUUuum',
+        '..mUmmmmmmmmmum.',
+        '..mum.......mum.',
+        '...m.........m..')]
 
 
 def desk_hutch(dusty=False):
@@ -1274,6 +1289,7 @@ def sprites():
     for kind in ('v', 'v_s'):
         out.append((OUT, sprite_text(f'lh_part_{kind}', 16, 24, [('base', partition(kind))], 'The low partition inside the lighthouse.')))
     out.append((OUT, sprite_text('lh_wall_bed', 64, 24, [('base', bed_wall())], "The wall by Gran's bed, starting from the round wall.")))
+    out.append((OUT, sprite_text('armchair_side_r', 16, 16, [('base', armchair_side())], 'The red armchair from the side, its back on the left.')))
     for floor in FLOORS:
         whole = [a[:] for g in ring_pieces(floor, door=floor == 'living') for a in g]
         if floor == 'sleep':                                          # the wall by the bed covers its own corner

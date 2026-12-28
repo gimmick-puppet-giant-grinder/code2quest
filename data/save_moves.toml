@@ -120,8 +120,8 @@ to = [3, 7]
 
 [[move]]
 map = "lighthouse_upstairs"
-from = [10, 7, 10, 7]
-to = [9, 7]
+from = [9, 6, 9, 6]
+to = [8, 6]
 
 [[move]]
 map = "lighthouse_gran"

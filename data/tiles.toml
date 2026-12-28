@@ -4570,6 +4570,16 @@ glyph = "h"
 color = "flame"
 layer = "object"
 
+# The same from the side, its back on the left.
+[[tile]]
+id = "armchair_side_r"
+sprite = "armchair_side_r"
+walk = false
+encounter = 0.0
+glyph = "h"
+color = "flame"
+layer = "object"
+
 [[tile]]
 id = "workbench_l"
 sprite = "workbench_l"
