@@ -79,13 +79,16 @@ pub fn person_frame(sp: Option<&Sprite>, dir: Dir, motion: Motion) -> String {
 /// size: a taller one reaches up into the tile above and a wider one spills over both sides,
 /// without taking more room on the map. It is sorted by its feet like everything else.
 /// The sprite a chest is drawn with. One with a look is that tile (an old pot, a hollow
-/// tree), found or not, and never a chest; one without is a chest, and a hidden one shows
-/// only once found (None until then).
+/// tree), found or not, and never a chest; a glint is gone once found. One without is a
+/// chest, and a hidden one never shows: what it was hidden in stays as it is.
 pub fn chest_sprite<'c>(
     content: &'c crate::content::Content,
     chest: &crate::field::FieldChest,
     opened: bool,
 ) -> Option<&'c str> {
+    if !chest.shown(opened) {
+        return None;
+    }
     match &chest.look {
         Some(look) => {
             let tile = if opened {
@@ -96,7 +99,6 @@ pub fn chest_sprite<'c>(
             let t = *content.tile_index.get(tile)?;
             Some(&content.tile(t).sprite)
         }
-        None if chest.hidden && !opened => None,
         None if opened => Some("chest_open"),
         None => Some("chest_closed"),
     }

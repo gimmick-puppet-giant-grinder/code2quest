@@ -1723,6 +1723,11 @@ impl Content {
                             "map {id}: chest {}: look {look} has no sprite",
                             ch.id
                         )),
+                        // Drawn over the cell, a piece of ground is a bare square.
+                        Some(&t) if self.tiles[t].layer == Layer::Ground => err(format!(
+                            "map {id}: chest {}: look {look} is a tile of ground",
+                            ch.id
+                        )),
                         Some(_) => {}
                     }
                 }
