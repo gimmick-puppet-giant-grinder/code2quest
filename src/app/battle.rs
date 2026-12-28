@@ -10,7 +10,7 @@ use crate::game::state::counted;
 use crate::game::{Note, Received};
 use crate::input::Act;
 use crate::lang::{tr, trf};
-use crate::render::{Canvas, DrawOpts, Hour, Look, Rgb, Sky, story};
+use crate::render::{Art, Canvas, DrawOpts, Hour, Look, Rgb, Sky, story};
 use crate::rng::Rng;
 use crate::ui::{self, INK};
 use ratatui::buffer::Buffer;
@@ -73,6 +73,8 @@ pub struct BattleUi {
     b: Battle,
     /// The scene behind the battle, a `bs_*` picture of the whole stage.
     scene: String,
+    /// The scene as this battle shows it, in its light: painted once, when it begins.
+    picture: Canvas,
     /// The light it is fought in, the map's as it began: it holds to the end.
     sky: Sky,
     /// The colours of the scene and of those who fight, in that light.
@@ -208,6 +210,7 @@ impl BattleUi {
             }
             _ => day,
         };
+        let picture = paint_scene(art, &scene, &look, sky);
         let names: Vec<String> = b
             .side(Side::Enemy)
             .iter()
@@ -228,6 +231,7 @@ impl BattleUi {
             gone: vec![false; n],
             b,
             scene,
+            picture,
             sky,
             look,
             win_flag,
@@ -1440,17 +1444,7 @@ impl BattleUi {
         let art = &app.ctx.art;
         let mut c = Canvas::new(v.w.max(1) as usize, v.h.max(1) as usize, INK);
         // The scene covers the screen, so every pixel is one of its own.
-        if let Some(sp) = art.sprite(&self.scene) {
-            let frame = sp.frame_or_first("base");
-            let (sw, sh) = (sp.width as i32, sp.height as i32);
-            for y in (0..v.h).filter(|y| (0..sh).contains(&(y - v.oy))) {
-                for x in (0..v.w).filter(|x| (0..sw).contains(&(x - v.ox))) {
-                    if let Some(k) = frame.pixels[((y - v.oy) * sw + x - v.ox) as usize] {
-                        c.set(x, y, self.look.scene.colors[k as usize]);
-                    }
-                }
-            }
-        }
+        c.blit(&self.picture, v.ox, v.oy);
         let at = |(x, y, w, h): (i32, i32, i32, i32)| (x + v.ox, y + v.oy, w, h);
         let target = self.targeted();
         let current = self.current();
@@ -2032,6 +2026,55 @@ fn night_scene(day: &str) -> String {
         "bs_vale" => "bs_night".into(),
         _ => format!("{day}_night"),
     }
+}
+
+/// `scene` in the colours of `look`. While night falls or lifts, a scene that is also drawn by
+/// night goes from one drawing to the other, as far as `sky` has gone: the night's colours are
+/// the map's, and would turn the sky of the day's drawing brighter than at dusk.
+fn paint_scene(art: &Art, scene: &str, look: &Look, sky: Sky) -> Canvas {
+    let mut c = Canvas::new(STAGE_W as usize, STAGE_H as usize, INK);
+    // The hour on the other side of the night, and how far into the night it is.
+    let turn = match (sky.from, sky.to) {
+        (Hour::Night, Hour::Night) => None,
+        (hour, Hour::Night) => Some((hour, sky.t)),
+        (Hour::Night, hour) => Some((hour, 1.0 - sky.t)),
+        _ => None,
+    };
+    let night = turn.and_then(|(hour, t)| Some((art.sprite(&night_scene(scene))?, hour, t)));
+    let held;
+    let colours = match night {
+        Some((_, hour, _)) => {
+            held = art.look(
+                None,
+                Sky {
+                    from: hour,
+                    to: hour,
+                    t: 0.0,
+                },
+            );
+            &held.scene.colors
+        }
+        None => &look.scene.colors,
+    };
+    let Some(sp) = art.sprite(scene) else {
+        return c;
+    };
+    let frame = sp.frame_or_first("base");
+    for y in 0..sp.height {
+        for x in 0..sp.width {
+            let Some(k) = sp.pixel(frame, x, y) else {
+                continue;
+            };
+            let mut colour = colours[k as usize];
+            if let Some((night, _, t)) = night
+                && let Some(k) = night.pixel(night.frame_or_first("base"), x, y)
+            {
+                colour = colour.lerp(art.palette.colors[k as usize], t);
+            }
+            c.set(x as i32, y as i32, colour);
+        }
+    }
+    c
 }
 
 /// The scene of the ground at `at` outdoors, whatever the zone: a wood or a beach, or what the
@@ -2826,6 +2869,64 @@ mod tests {
             assert!(seen >= 19, "only {seen} scenes");
         }
         assert!(again.is_empty(), "{}", again.join("\n"));
+    }
+
+    #[test]
+    fn as_night_falls_a_scene_goes_from_its_day_drawing_to_its_night_one() {
+        let (mut app, _) = battle(&["gnawer"], 12);
+        app.warp("vale", 77, 60);
+        let mut picture = |scene: &str, hour: u64, minute: u64| {
+            app.session.as_mut().unwrap().g.time = GameTime((24 + hour) * 60 + minute);
+            let b = BattleUi::new(&mut app, &["gnawer".into()], None, Some(scene.into())).unwrap();
+            let look = app.ctx.art.look(None, b.sky()).scene;
+            (b.picture, look, b.scene)
+        };
+        // How bright the top of the sky is, all its pixels added up.
+        let bright = |c: &Canvas| -> u64 {
+            let pixels = (0..24).flat_map(|y| (0..STAGE_W as usize).map(move |x| (x, y)));
+            pixels
+                .map(|(x, y)| c.get(x, y))
+                .map(|Rgb(r, g, b)| u64::from(r) * 3 + u64::from(g) * 6 + u64::from(b))
+                .sum()
+        };
+        for scene in [
+            "bs_vale",
+            "bs_hills",
+            "bs_pasture",
+            "bs_marsh",
+            "bs_ruins_open",
+            "bs_coast",
+        ] {
+            let mut at = |h, m| picture(scene, h, m).0;
+            // Where the turn begins and ends it is the picture of the hour that holds there.
+            assert!(at(19, 0).pixels == at(18, 30).pixels, "{scene} at 19:00");
+            assert!(at(20, 0).pixels == at(0, 0).pixels, "{scene} at 20:00");
+            assert!(at(4, 30).pixels == at(0, 0).pixels, "{scene} at 4:30");
+            assert!(at(5, 0).pixels == at(5, 30).pixels, "{scene} at 5:00");
+            // In between the sky only darkens in the evening and only clears in the morning.
+            let evening = [(19, 0), (19, 15), (19, 30), (19, 45), (20, 0)];
+            let evening = evening.map(|(h, m)| bright(&at(h, m)));
+            assert!(evening.is_sorted_by(|a, b| a > b), "{scene}: {evening:?}");
+            let morning = [(4, 30), (4, 45), (5, 0)].map(|(h, m)| bright(&at(h, m)));
+            assert!(morning.is_sorted_by(|a, b| a < b), "{scene}: {morning:?}");
+        }
+        // The wood has no drawing by night: it takes the colours of the map, whatever the hour.
+        let art = Ctx::boot(None).unwrap().art;
+        assert!(art.sprite("bs_forest_night").is_none());
+        let wood = art.sprite("bs_forest").unwrap();
+        let frame = wood.frame_or_first("base");
+        for (h, m) in [(4, 30), (4, 45), (12, 0), (19, 0), (19, 45), (0, 0)] {
+            let (c, look, scene) = picture("bs_forest", h, m);
+            assert_eq!(scene, "bs_forest");
+            for (x, y) in (0..wood.height).flat_map(|y| (0..wood.width).map(move |x| (x, y))) {
+                let k = wood.pixel(frame, x, y).unwrap();
+                assert_eq!(
+                    c.get(x, y),
+                    look.colors[k as usize],
+                    "the wood at {h}:{m:02}, ({x}, {y})"
+                );
+            }
+        }
     }
 
     #[test]
