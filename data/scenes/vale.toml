@@ -11,7 +11,7 @@ say = [[
   "The river runs fast and brown, west to the sea. This boat isn't taking anyone anywhere.",
 ]]
 
-# The board by the Goblin Warren, until the way in opens at the end of Thornwick's chapter. After
+# The board by the Goblin Warren, until the way in opens once the Keeper is beaten. After
 # that the board's own text is read (data/maps/vale.toml).
 [[scene]]
 id = "warren_board"
