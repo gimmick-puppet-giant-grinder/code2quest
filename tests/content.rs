@@ -1719,6 +1719,84 @@ fn thornwicks_fields_and_the_shore_have_their_own_creatures() {
     assert_eq!((table("shore").steps, table("fields").steps), (18, 10));
 }
 
+/// Once the Keeper is down the beasts round Thornwick come in groups. Nothing else changes.
+#[test]
+fn after_the_keeper_the_beasts_round_thornwick_come_in_groups() {
+    let c = content();
+    let t = &c.encounters["thornwick_after"];
+    let groups: Vec<(String, f64)> = (t.groups.iter())
+        .map(|g| (g.enemies.join(" "), g.weight))
+        .collect();
+    let want = [
+        ("thornwolf copperbeak", 3.0),
+        ("boingoar boingoar boingoar boingoar", 2.0),
+        ("strawjack strawjack strawjack", 2.0),
+        ("snorehay snorehay boingoar", 2.0),
+        ("toadbrella toadbrella gloomcap", 2.0),
+        ("thornwolf strawjack strawjack", 2.0),
+        ("squawklepto squawklepto squawklepto", 1.0),
+    ]
+    .map(|(g, w)| (g.to_string(), w));
+    assert_eq!((t.steps, groups), (14, want.to_vec()));
+
+    let mut g = GameState::new(1, make(&c, "hero", "warrior", None, 5, &[], 1), &c);
+    let now = |g: &GameState, map: &str| -> Vec<(String, Option<String>)> {
+        (c.map(map).def.zones.iter())
+            .map(|z| (z.id.clone(), g.zone_table(z, &c).map(|t| t.id.clone())))
+            .collect()
+    };
+    let before: Vec<_> = c.maps.keys().map(|m| (m, now(&g, m))).collect();
+    g.flags.insert("keeper_down".into());
+    let mut changed = Vec::new();
+    for (map, zones) in before {
+        for (was, is) in zones.into_iter().zip(now(&g, map)) {
+            if was != is {
+                assert_eq!(is.1.as_deref(), Some("thornwick_after"));
+                changed.push((map.as_str(), is.0));
+            }
+        }
+    }
+    let changed: Vec<_> = changed.iter().map(|(m, z)| (*m, z.as_str())).collect();
+    assert_eq!(changed, [("vale", "fields"), ("vale", "shore")]);
+
+    // By night strawjack stays in, and there is still something to meet.
+    g.map = "vale".into();
+    (g.x, g.y) = plain_cell(&c, &g, "thornwick_after");
+    let field = Field::enter("vale", &g, &c);
+    for (hour, straw) in [(12, true), (23, false)] {
+        g.time.advance_to_hour(hour);
+        let mut met = BTreeSet::new();
+        for _ in 0..20_000 {
+            g.steps += 1;
+            met.extend(field.roll_encounter(&mut g, &c).into_iter().flatten());
+        }
+        assert_eq!(met.contains("strawjack"), straw, "at {hour}:00: {met:?}");
+        for e in [
+            "thornwolf",
+            "boingoar",
+            "snorehay",
+            "toadbrella",
+            "squawklepto",
+        ] {
+            assert!(met.contains(e), "{e} at {hour}:00: {met:?}");
+        }
+    }
+}
+
+/// A cell of the Vale where `table` holds as the story stands in `g`, on ground that neither
+/// helps nor slows the monsters.
+fn plain_cell(c: &Content, g: &GameState, table: &str) -> (i32, i32) {
+    let field = Field::enter("vale", g, c);
+    (0..field.height)
+        .flat_map(|y| (0..field.width).map(move |x| (x, y)))
+        .find(|&(x, y)| {
+            field.walkable(x, y, c, g)
+                && field.table(c, g, (x, y)).is_some_and(|t| t.id == table)
+                && (field.tile(x, y)).is_some_and(|t| c.tile(t).encounter == 1.0)
+        })
+        .unwrap_or_else(|| panic!("no plain ground with {table}"))
+}
+
 /// Twenty thousand steps on the plain ground of every zone: the battles come as often as its
 /// table says, and never one right after another.
 #[test]
@@ -1726,9 +1804,13 @@ fn battles_come_as_often_as_the_tables_say() {
     let c = content();
     let hero = make(&c, "hero", "warrior", None, 5, &[], 1);
     let mut met = BTreeSet::new();
-    for id in c.maps.keys() {
+    // Before the Keeper and after it, when some zones change table.
+    for (id, down) in c.maps.keys().flat_map(|id| [(id, false), (id, true)]) {
         let mut g = GameState::new(1, hero.clone(), &c);
         g.map = id.clone();
+        if down {
+            g.flags.insert("keeper_down".into());
+        }
         let field = Field::enter(id, &g, &c);
         // One cell for each table, where the ground neither helps nor slows the monsters.
         let mut cells: BTreeMap<&str, (i32, i32)> = BTreeMap::new();
@@ -1736,7 +1818,7 @@ fn battles_come_as_often_as_the_tables_say() {
             for x in 0..field.width {
                 let plain = field.walkable(x, y, &c, &g)
                     && field.tile(x, y).is_some_and(|t| c.tile(t).encounter == 1.0);
-                if let (true, Some(t)) = (plain, field.table(&c, x, y)) {
+                if let (true, Some(t)) = (plain, field.table(&c, &g, (x, y))) {
                     cells.entry(t.id.as_str()).or_insert((x, y));
                 }
             }
@@ -1770,7 +1852,13 @@ fn battles_come_as_often_as_the_tables_say() {
             );
         }
     }
-    for t in ["thornwick_shore", "thornwick_fields", "vale", "east_road"] {
+    for t in [
+        "thornwick_shore",
+        "thornwick_fields",
+        "thornwick_after",
+        "vale",
+        "east_road",
+    ] {
         assert!(met.contains(t), "{t} is walked");
     }
 }
@@ -1784,7 +1872,7 @@ fn the_road_to_reedholm_stays_out_of_the_pastures() {
     // The lagoon covers the road until the Keeper is down.
     g.flags.insert("keeper_down".into());
     let field = Field::enter("vale", &g, &c);
-    let table = |x, y| field.table(&c, x, y).map(|t| t.id.as_str());
+    let table = |x, y| field.table(&c, &g, (x, y)).map(|t| t.id.as_str());
     let (from, to) = ((184, 96), (219, 67));
     for (x, y) in by_road(&field, &g, &c, from, to) {
         assert_eq!(table(x, y), Some("east_road"), "({x},{y}) on the way");
@@ -3539,7 +3627,7 @@ fn walk_through(
             c,
             runes,
             &g.party,
-            (foes.as_slice(), field.table(c, x, y)),
+            (foes.as_slice(), field.table(c, g, (x, y))),
             &mut inv,
             s * 1009 + u64::from(run.battles),
             true,
@@ -3687,7 +3775,7 @@ fn farm_rate(c: &Content, d: &Dungeon, level: u32, s: u64) -> f64 {
             c,
             d.runes,
             &g.party,
-            (foes.as_slice(), vale.table(c, g.x, g.y)),
+            (foes.as_slice(), vale.table(c, &g, (g.x, g.y))),
             &mut inv,
             s * 4099 + u64::from(run.battles),
             true,
@@ -3963,15 +4051,94 @@ fn road_battle(
     b
 }
 
-/// Whether a hero of `class` and Mira, both at `level`, get from Thornwick to Reedholm by the
-/// road, with a rest before the bridge.
-fn reaches_reedholm(c: &Content, class: &str, level: u32, s: u64) -> bool {
+/// A hero of `class` and Mira, both at `level`, in what 350 gold buys in Thornwick.
+fn with_mira(c: &Content, class: &str, level: u32, s: u64) -> GameState {
     let hero = make(c, "hero", class, None, level, thornwick_gear(class), s);
     let knife = ["copper_dagger", "leather_jerkin"];
     let mira = make(c, "mira", "thief", Some("mira"), level, &knife, s);
     let mut g = GameState::new(s, hero, c);
     g.active.push(mira.id.clone());
     g.party.push(mira);
+    g.inventory = crossing_kit();
+    g
+}
+
+#[test]
+#[ignore = "a report for tuning, slow: cargo test --test content fields_after_the_keeper -- --ignored --nocapture"]
+fn fields_after_the_keeper() {
+    // Round Thornwick once the Keeper is down, for the hero and Mira at the same level, each
+    // battle begun whole and with a full kit: at least 98 in 100 won, with between 75% and 92%
+    // of the party's HP left on average, whoever falls counted as none. A party that runs has
+    // not won. This prints it for each level and class, by day and by night, and by day in the
+    // fields as they were before.
+    let c = content();
+    let var = |k: &str, or: u64| (std::env::var(k).ok().and_then(|v| v.parse().ok())).unwrap_or(or);
+    let (runs, first) = (var("C2Q_RUNS", 250), var("C2Q_SEED", 0));
+    for (table, hour) in [
+        ("thornwick_after", 12),
+        ("thornwick_after", 23),
+        ("thornwick_fields", 12),
+    ] {
+        let down = table == "thornwick_after";
+        let start = |class: &str, level: u32, s: u64| {
+            let mut g = with_mira(&c, class, level, s);
+            g.map = "vale".into();
+            if down {
+                g.flags.insert("keeper_down".into());
+            }
+            g.time.advance_to_hour(hour);
+            g
+        };
+        let any = start("warrior", 5, 0);
+        let field = Field::enter("vale", &any, &c);
+        let at = plain_cell(&c, &any, table);
+        for level in 5..=6 {
+            println!("\n{table} at {hour}:00, level {level}, {runs} battles a class");
+            for class in &c.classes {
+                let (mut won, mut fled, mut left, mut fell) = (0, 0, 0.0, 0);
+                for s in first..first + runs {
+                    let mut g = start(&class.id, level, s);
+                    (g.x, g.y) = at;
+                    let foes = loop {
+                        g.steps += 1;
+                        if let Some(foes) = field.roll_encounter(&mut g, &c) {
+                            break foes;
+                        }
+                    };
+                    let b = road_battle(&c, &mut g, &foes, c.encounters.get(table), s * 1009);
+                    won += u32::from(b.outcome == Some(Outcome::Won));
+                    fled += u32::from(b.outcome == Some(Outcome::Fled));
+                    let party = b.side(Side::Party);
+                    let sum = |f: fn(&Unit) -> i32| -> f64 {
+                        party.iter().map(|&i| f64::from(f(&b.units[i]))).sum()
+                    };
+                    left += sum(|u| u.hp.max(0)) / sum(|u| u.max_hp);
+                    fell += u32::from(party.iter().any(|&i| b.units[i].hp <= 0));
+                }
+                let of = |n: f64| n * 100.0 / runs as f64;
+                let (win, left) = (of(f64::from(won)), of(left));
+                let wrong = match (win >= 98.0, (75.0..=92.0).contains(&left)) {
+                    (true, true) => "",
+                    (false, true) => ": TOO FEW WON",
+                    (true, false) => ": HP OUT OF RANGE",
+                    (false, false) => ": TOO FEW WON, HP OUT OF RANGE",
+                };
+                println!(
+                    "  {:<15}{win:>5.1}% won, {:.1}% fled, {left:.1}% of the HP left; someone \
+                     fell in {:.1}%{wrong}",
+                    class.id,
+                    of(f64::from(fled)),
+                    of(f64::from(fell)),
+                );
+            }
+        }
+    }
+}
+
+/// Whether a hero of `class` and Mira, both at `level`, get from Thornwick to Reedholm by the
+/// road, with a rest before the bridge.
+fn reaches_reedholm(c: &Content, class: &str, level: u32, s: u64) -> bool {
+    let mut g = with_mira(c, class, level, s);
     for f in [
         "keeper_down",
         "nilo_met_after",
@@ -3980,7 +4147,6 @@ fn reaches_reedholm(c: &Content, class: &str, level: u32, s: u64) -> bool {
     ] {
         g.flags.insert(f.into());
     }
-    g.inventory = crossing_kit();
     let field = Field::enter("vale", &g, c);
     let mut battles = 0;
     for (from, to) in [((66, 77), (170, 94)), ((170, 94), (219, 67))] {
@@ -3991,7 +4157,7 @@ fn reaches_reedholm(c: &Content, class: &str, level: u32, s: u64) -> bool {
                 continue;
             };
             battles += 1;
-            let table = field.table(c, x, y);
+            let table = field.table(c, &g, (x, y));
             let mut b = road_battle(c, &mut g, &foes, table, s * 1009 + battles);
             match b.outcome {
                 Some(Outcome::Won) => {

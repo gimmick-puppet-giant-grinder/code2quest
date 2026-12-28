@@ -1509,8 +1509,19 @@ pub struct Zone {
     /// Its encounter table, whose `backdrop` the battles here use. None: no battles here.
     #[serde(default)]
     pub encounters: Option<String>,
+    /// Another table in its place once the story has come so far.
+    #[serde(default)]
+    pub after: Option<ZoneAfter>,
     /// The rectangles it covers, each `[x0, y0, x1, y1]` with both corners inside.
     pub area: Vec<[i32; 4]>,
+}
+
+/// The battles of a zone from the moment every condition of `when` holds.
+#[derive(Clone, Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct ZoneAfter {
+    pub when: Vec<String>,
+    pub encounters: String,
 }
 
 impl Zone {

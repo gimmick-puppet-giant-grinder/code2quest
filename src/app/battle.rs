@@ -171,7 +171,7 @@ impl BattleUi {
         let seed = g.rng.next_u64();
         let mut b = Battle::new(party, &defs, Rng::new(seed));
         b.purse = g.gold;
-        let table = s.field.table(content, g.x, g.y);
+        let table = s.field.table(content, g, (g.x, g.y));
         if let Some(t) = table {
             b.fought_on(t);
         }
@@ -2134,7 +2134,7 @@ mod tests {
         ] {
             app.warp("vale", at.0, at.1);
             let s = app.session.as_ref().unwrap();
-            let here = s.field.table(&app.ctx.content, s.g.x, s.g.y).unwrap();
+            let here = s.field.table(&app.ctx.content, &s.g, at).unwrap();
             assert_eq!(here.id, table);
             let ui = BattleUi::new(&mut app, &foes, None, None).unwrap();
             let drawn: Vec<&str> = (ui.b.units.iter())
@@ -2861,7 +2861,7 @@ mod tests {
                     .filter(|&(x, y)| c.tile(s.field.tile(x, y).unwrap()).walk)
                     .find(|&(x, y)| underfoot(c, &s.field, (x, y)) == Some(scene))
                     .unwrap_or_else(|| panic!("no ground for {scene}"));
-                let z = s.field.table(c, at.0, at.1).unwrap();
+                let z = s.field.table(c, &s.g, at).unwrap();
                 // Until it is drawn a beach keeps the scene of its zone.
                 let known = app.ctx.art.sprite(scene).is_some();
                 let scene = if known {

@@ -1562,13 +1562,24 @@ impl Content {
                 if z.name.trim().is_empty() {
                     err(format!("map {id}: zone {} has no name", z.id));
                 }
-                if let Some(enc) = &z.encounters
-                    && !self.encounters.contains_key(enc)
-                {
-                    err(format!(
-                        "map {id}: zone {}: unknown encounter table {enc}",
-                        z.id
-                    ));
+                let after = z.after.as_ref().map(|a| &a.encounters);
+                for enc in z.encounters.iter().chain(after) {
+                    if !self.encounters.contains_key(enc) {
+                        err(format!(
+                            "map {id}: zone {}: unknown encounter table {enc}",
+                            z.id
+                        ));
+                    }
+                }
+                if let Some(a) = &z.after {
+                    if a.when.is_empty() {
+                        err(format!("map {id}: zone {}: after has no conditions", z.id));
+                    }
+                    for c in &a.when {
+                        if let Err(e) = self.check_cond(c) {
+                            err(format!("map {id}: zone {}: {e}", z.id));
+                        }
+                    }
                 }
                 bad_area(&format!("zone {}", z.id), &z.area)
                     .into_iter()
