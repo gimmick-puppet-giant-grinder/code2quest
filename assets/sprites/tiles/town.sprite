@@ -3995,23 +3995,23 @@ mUUUUUUmmmmmmmm.
 ..m4m.mnnnUnnnum
 ...m...mmmmmmmm.
 
-# A barrel after it broke: staves and hoops, flat on the ground.
+# A barrel after it broke: snapped staves, a bent hoop and splinters, flat on the ground.
 sprite barrel_broken
 size 16 16
 frame base
 ................
 ................
 ................
-........mmmmm...
-.mm....m44443m..
-mSnm..m4mmmmm3m.
-mSnUm.m3m...m2m.
-mnSUm.m33mmm22m.
-.mnSUm.m33332m..
-..mmmmmmmmmmm...
-mmSSSSnnnnnUUmm.
-mnnnnUnnnnUUUuum
-.mm3mmmmmmmm3mm.
-mnS4SnnnnnnU3Um.
-.muuUUUUUuuu2m..
-..mmmmmmmmmmm...
+...mm......n....
+..mSnm.mmmmm....
+..mnnUm44443mm..
+...mnUm4mmm33m..
+.m..mUm3m..m32m.
+mSm..mm33m..m2m.
+mnSmm..mmm...m..
+.mnnSm..n..mmmm.
+..mnnSmm..mSSnnm
+.n.mUnnUmmSnnUum
+....mmUum.mUUum.
+..U...mm.n.mmm..
+................
