@@ -10325,6 +10325,17 @@ ground = "grotto_face"
 shadow = false
 
 [[tile]]
+id = "warm_pool"
+sprite = "warm_pool"
+walk = false
+encounter = 0
+glyph = "u"
+color = "sky"
+layer = "object"
+ground = "grotto_floor"
+shadow = false
+
+[[tile]]
 id = "stone_door_ajar"
 sprite = "stone_door_ajar"
 walk = true
