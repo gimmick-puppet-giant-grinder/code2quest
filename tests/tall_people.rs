@@ -80,14 +80,9 @@ fn class_sprites_are_checked() {
         "{:?}",
         content.warnings
     );
-    // The real hero sprite takes every choice: the only warning left is about a suspended
-    // quest (tests/last_page.rs).
+    // The real hero sprite takes every choice.
     let (_, real) = load(&Assets::embedded());
-    let warnings = real.unwrap().warnings;
-    assert!(
-        matches!(&warnings[..], [one] if one.starts_with("item lantern_stone serves only")),
-        "{warnings:?}"
-    );
+    assert_eq!(real.unwrap().warnings, Vec::<String>::new());
 }
 
 #[test]

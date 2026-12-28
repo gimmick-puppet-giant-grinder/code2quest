@@ -65,6 +65,7 @@ blocked = "A shaft goes up into the dark. The rope ladder is rolled up at the to
 id = "warren_stone"
 at = [12, 3]
 item = "lantern_stone"
+when = ["quest:lantern_stone=active"]
 
 [[chests]]
 id = "warren_page3"

@@ -2848,6 +2848,10 @@ fn talk_after(setup: impl FnOnce(&mut GameState, &Content), npc: &str) -> (Strin
     let mut app = App::new(Ctx::boot(None).expect("content loads"));
     // Only the written lines: no model is asked for small talk.
     app.ai.cfg.tasks.npc_dialogue = false;
+    // As if whoever is parked were back: a quest of theirs is suspended otherwise.
+    for n in app.ctx.content.npcs.values_mut() {
+        n.parked = false;
+    }
     let c = &app.ctx.content;
     let class = &c.classes[0];
     let hero = Character::new("hero", "Wren", class, class.hero_sprite(), class.base, c);

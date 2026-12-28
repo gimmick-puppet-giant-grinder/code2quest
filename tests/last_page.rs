@@ -199,21 +199,25 @@ fn check_warns_of_a_suspended_quests_things_left_about() {
         let c = Content::load(&a, &art).unwrap_or_else(|e| panic!("{}", e.join("\n")));
         c.warnings
     };
-    // As the game is: the stone in the goblins' hall is still there. The page in the Archive is
-    // not: nothing opens the way to it.
-    let stone = "item lantern_stone serves only lantern_stone, which is suspended, and can be \
-                 picked up: map warren_hall, chest warren_stone";
-    assert_eq!(warnings(&|_, t| t.to_string()), [stone]);
+    // Nothing as the game is. The page in the Archive does not count: nothing opens the way
+    // to it.
+    assert_eq!(warnings(&|_, t| t.to_string()), Vec::<String>::new());
 
-    let open = |gone: &'static str| {
+    let open = |item: &'static str, quest: &'static str| {
         move |_: &str, t: &str| {
             t.replace(
-                &format!("item = \"{gone}\"\nwhen = [\"quest:tidewright_pages=active\"]"),
-                &format!("item = \"{gone}\""),
+                &format!("item = \"{item}\"\nwhen = [\"quest:{quest}=active\"]"),
+                &format!("item = \"{item}\""),
             )
         }
     };
+    let stone = "item lantern_stone serves only lantern_stone, which is suspended, and can be \
+                 picked up: map warren_hall, chest warren_stone";
+    assert_eq!(warnings(&open("lantern_stone", "lantern_stone")), [stone]);
     let page = "item tidewright_page_3 serves only tidewright_pages, which is suspended, and can \
                 be picked up: map warren_hall, chest warren_page3";
-    assert_eq!(warnings(&open("tidewright_page_3")), [stone, page]);
+    assert_eq!(
+        warnings(&open("tidewright_page_3", "tidewright_pages")),
+        [page]
+    );
 }
