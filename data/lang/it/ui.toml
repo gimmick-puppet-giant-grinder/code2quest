@@ -425,10 +425,10 @@
 # Story messages
 "News: {news}." = "Notizie: {news}."
 "You can't carry any more {item}." = "{item}: ne hai già il massimo."
-"Received {item}." = "Ricevi {item}."
-"Received {item} x{n}." = "Ricevi {item} x{n}."
+"Received {item}." = "Hai ottenuto {item}!"
+"Received {item} x{n}." = "Hai ottenuto {item} x{n}!"
 "Handed over {item}." = "Consegni {item}."
-"Received {gold} gold." = "Ricevi {gold} monete d'oro."
+"Received {gold} gold." = "Hai ottenuto {gold} monete d'oro!"
 "{gold} gold" = "{gold} monete d'oro"
 "Quest failed: {quest}" = "Missione fallita: {quest}"
 "Quest complete: {quest}" = "Missione compiuta: {quest}"
