@@ -308,6 +308,8 @@ fn a_hidden_chest_once_emptied_is_a_shelf_again() {
     app.ctx.content = content;
     let s = app.session.as_mut().unwrap();
     s.g.start_quest("tidewright_pages", &app.ctx.content);
+    // What it says on starting was read when Nell gave it.
+    app.messages();
     let want = shelf_line(&app);
     face_shelf(&mut app, 2);
     app.press(Act::Confirm);

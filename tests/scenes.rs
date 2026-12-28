@@ -823,7 +823,9 @@ fn a_battle_lost_in_such_a_scene_leaves_nobody_on_stage_and_nothing_done() {
     let s = app.session.as_ref().unwrap();
     assert!(!s.g.flags.contains("zz_won") && !s.g.flags.contains("zz_met"));
     assert!(s.field.staged.is_empty());
-    assert_eq!(s.g.time.hour(), 12, "the hour is what it was");
+    // It was noon. The night of a defeat is eight hours; the dusk the scene ends on, which
+    // would come before it, never came.
+    assert_eq!(s.g.time.hour(), 20, "only the night of the defeat went by");
     app.warp("yard", 11, 4);
     assert_eq!(at(&app, "grunk"), None, "he is not left there");
     step(&mut app, Act::Left);
