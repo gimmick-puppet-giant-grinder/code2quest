@@ -469,7 +469,7 @@ fn the_blankets_take_the_place_of_the_three() {
     };
     let blankets = |flags: &[&str]| -> BTreeSet<(i32, i32)> {
         let here = m.def.patches.iter().filter(|p| holds(&p.when, flags));
-        here.filter(|p| p.tile == "covered_body")
+        here.filter(|p| matches!(p.tile.as_str(), "covered_body" | "covered_body_flag"))
             .map(|p| p.at)
             .collect()
     };
