@@ -1,6 +1,6 @@
 //! The rooms of Thornwick are as they look: a cell that blocks the way and is met from open
-//! floor is at least half covered by what is drawn on it, every sign and chest can be used, and
-//! a chair does not keep the party from its table.
+//! floor is at least half covered by what is drawn on it (a chair seen from the side, a little
+//! less), every sign and chest can be used, and a chair does not keep the party from its table.
 
 use code2quest::app::mapdraw::{Painter, TILE, paint_items};
 use code2quest::app::view::chest_sprite;
@@ -16,6 +16,20 @@ use std::collections::{BTreeSet, VecDeque};
 type Cell = (i32, i32);
 const SIDES: [Cell; 4] = [(1, 0), (-1, 0), (0, 1), (0, -1)];
 const DIRS: [Dir; 4] = [Dir::Up, Dir::Down, Dir::Left, Dir::Right];
+
+/// How many of a cell's 256 pixels are drawn on, at least, if it blocks the way: half of them.
+const HALF: usize = (TILE * TILE) as usize / 2;
+/// The chairs seen from the side keep the drawing they have always had, narrower than half a
+/// cell, and block the way as they always did. These five and no others, and no less than they
+/// cover now.
+const SIDE_CHAIRS: [&str; 5] = [
+    "chair_side_l",
+    "chair_side_r",
+    "chair_side_l_rug",
+    "chair_side_r_rug",
+    "chair_side_l_rug_ne",
+];
+const SIDE_CHAIR: usize = 112;
 
 fn ctx() -> Ctx {
     Ctx::boot(None).expect("content loads")
@@ -115,10 +129,10 @@ fn covered(art: &Art, c: &Content, f: &Field) -> impl Fn(Cell) -> usize {
     }
 }
 
-/// The cells of the rooms of Thornwick that block the way beside open floor with less than
-/// half of them drawn on. Walls, and what hangs on them, block by themselves.
+/// The cells of the rooms of Thornwick that block the way beside open floor with less drawn on
+/// them than `HALF`, or `SIDE_CHAIR` for the `SIDE_CHAIRS`. Walls, and what hangs on them, block
+/// by themselves.
 fn bare(art: &Art, c: &Content, g: &GameState) -> Vec<String> {
-    let half = (TILE * TILE) as usize;
     let mut out = BTreeSet::new();
     for id in rooms(c) {
         for g in states(c, g, &id) {
@@ -136,9 +150,10 @@ fn bare(art: &Art, c: &Content, g: &GameState) -> Vec<String> {
                     continue;
                 }
                 let n = drawn((x, y));
-                if 2 * n < half {
-                    let share = 100.0 * n as f64 / half as f64;
-                    out.insert(format!("{id} ({x}, {y}) {}: {share:.1}%", tile.id));
+                let side_chair = SIDE_CHAIRS.contains(&tile.id.as_str());
+                let least = if side_chair { SIDE_CHAIR } else { HALF };
+                if n < least {
+                    out.insert(format!("{id} ({x}, {y}) {}: {n} pixels", tile.id));
                 }
             }
         }
@@ -152,6 +167,28 @@ fn what_blocks_the_way_in_the_rooms_of_thornwick_is_seen() {
     let g = demo::demo_game(&ctx);
     let bare = bare(&ctx.art, &ctx.content, &g);
     assert!(bare.is_empty(), "{}", bare.join("\n"));
+}
+
+/// Only the side chairs may cover less than half a cell, and only down to what they cover now:
+/// a bar stool that blocks the way drawn as one of them is told, and so is a chair drawn smaller.
+#[test]
+fn the_side_chairs_are_the_only_ones_let_off() {
+    let mut ctx = ctx();
+    let g = demo::demo_game(&ctx);
+    let c = &mut ctx.content;
+    let stool = c.tile_index["bar_stool"];
+    let chair = c.tile_index["chair_side_l_rug_ne"];
+    c.tiles[stool].walk = false;
+    c.tiles[stool].sprite = c.tiles[c.tile_index["chair_side_r"]].sprite.clone();
+    c.tiles[chair].sprite = "stool".into();
+    assert_eq!(
+        bare(&ctx.art, &ctx.content, &g),
+        [
+            "inn (2, 4) bar_stool: 112 pixels",
+            "inn (3, 4) bar_stool: 112 pixels",
+            "thornwick_cottage (5, 3) chair_side_l_rug_ne: 70 pixels",
+        ]
+    );
 }
 
 /// Whether a thing at `at` is used from the floor `reached`: from beside it, or over a chair
