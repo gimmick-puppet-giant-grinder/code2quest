@@ -317,6 +317,8 @@
 "It hits a weak spot!" = "Colpisce un punto debole!"
 "It barely bites." = "Fa appena il solletico."
 "{name} takes {amount} damage." = "{name} subisce {amount} danni."
+"{name} takes 1 damage." = "{name} subisce 1 danno."
+"{name} is unhurt." = "{name} non si fa niente."
 "{name} recovers {amount} {what}." = "{name} recupera {amount} {what}."
 "miss" = "mancato"
 "immune" = "immune"

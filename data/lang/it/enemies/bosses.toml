@@ -8,7 +8,6 @@ diet = "Il meglio di ogni sacco"
 description = "Skarrow, Re dei Rottami: il re autoproclamato dei goblin, sotto una pentola dorata da stufato che giura sia una corona. Più grosso, più rumoroso e più avido degli altri. Ha rubato la Pietra della Lanterna perché brillava."
 
 [[enemy.phase]]
-name = "Senza corona"
 say = "La corona di Skarrow cade a terra con un gran fracasso. Lui non si ferma a raccoglierla."
 
 [[enemy]]

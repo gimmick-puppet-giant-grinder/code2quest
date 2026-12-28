@@ -677,7 +677,7 @@ fn the_bestiary_shows_a_rare_form_once_met_after_its_base() {
     let g = &mut app.session.as_mut().unwrap().g;
     g.bestiary.get_mut("mudscrap_king").unwrap().forms = 1;
     let text = bestiary_text(&mut app, king);
-    assert!(text.contains("Second form: Kingless"), "{text}");
+    assert!(text.contains("Second form: Skarrow"), "{text}");
 }
 
 #[test]

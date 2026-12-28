@@ -744,13 +744,7 @@ impl BattleUi {
                     line.push_str(tr("It barely bites."));
                     line.push(' ');
                 }
-                line.push_str(&trf(
-                    "{name} takes {amount} damage.",
-                    &[
-                        ("name", &self.name(target)),
-                        ("amount", &amount.to_string()),
-                    ],
-                ));
+                line.push_str(&hurt(&self.name(target), amount));
                 self.say(line);
             }
             Ev::Heal { target, amount, mp } => {
@@ -877,6 +871,7 @@ impl BattleUi {
                 say,
             } => {
                 self.shown_hp[target] = hp;
+                let told = say.is_some();
                 if let Some(line) = say {
                     self.say(line);
                 }
@@ -887,7 +882,7 @@ impl BattleUi {
                         "{old} becomes {name}!",
                         &[("old", &old), ("name", &name)],
                     ));
-                } else if new_art {
+                } else if new_art && !told {
                     self.say(trf("{name} changes form!", &[("name", &old)]));
                 }
                 self.shown_name[target] = name;
@@ -1959,6 +1954,16 @@ fn defeat() -> Flow {
     )))
 }
 
+/// "Gullrak takes 5 damage.", in the words the amount asks for.
+fn hurt(name: &str, amount: i32) -> String {
+    let line = match amount {
+        0 => "{name} is unhurt.",
+        1 => "{name} takes 1 damage.",
+        _ => "{name} takes {amount} damage.",
+    };
+    trf(line, &[("name", name), ("amount", &amount.to_string())])
+}
+
 fn join_names(names: &[String]) -> String {
     match names.len() {
         0 => String::new(),
@@ -2884,6 +2889,77 @@ mod tests {
             b.b.taken = [(leader, [Cmd::Fight].into())].into();
             b.begin_round(&app.ctx.content);
             assert_eq!(b.opening[0], back.replace("{unit}", &b.name(leader)));
+        }
+    }
+
+    #[test]
+    fn damage_is_told_in_the_right_words() {
+        for (lang, words) in [
+            (
+                "en",
+                [
+                    "{n} is unhurt.",
+                    "{n} takes 1 damage.",
+                    "{n} takes 2 damage.",
+                ],
+            ),
+            (
+                "it",
+                [
+                    "{n} non si fa niente.",
+                    "{n} subisce 1 danno.",
+                    "{n} subisce 2 danni.",
+                ],
+            ),
+        ] {
+            let (mut app, mut b) = battle_in(lang, &["gnawer"]);
+            let foe = b.b.side(Side::Enemy)[0];
+            for (amount, line) in (0..).zip(words) {
+                let hit = Ev::Damage {
+                    target: foe,
+                    amount,
+                    crit: false,
+                    weak: false,
+                    resisted: false,
+                };
+                banners(&mut app, &mut b, vec![hit]);
+                let line = line.replace("{n}", &b.name(foe));
+                assert!(b.log.contains(&line), "{lang}: {line} in {:?}", b.log);
+            }
+        }
+    }
+
+    #[test]
+    fn skarrow_without_his_crown_is_still_skarrow() {
+        for (lang, crown) in [("en", "Skarrow's crown"), ("it", "La corona di Skarrow")] {
+            let (mut app, mut b) = battle_in(lang, &["mudscrap_king"]);
+            let king = b.b.side(Side::Enemy)[0];
+            b.b.units[king].hp = b.b.units[king].max_hp / 4;
+            b.begin_round(&app.ctx.content);
+            while b.phase == Phase::Command {
+                b.push_command(Command::Defend);
+                b.tick(&mut app);
+            }
+            for _ in 0..5000 {
+                if b.phase != Phase::Play {
+                    break;
+                }
+                b.tick(&mut app);
+            }
+            assert_eq!(b.b.units[king].form, 1);
+            assert_eq!(b.name(king), "Skarrow");
+            assert_eq!(b.shown_sprite[king], "mudscrap_king_p2");
+            assert!(b.log.iter().any(|l| l.starts_with(crown)), "{:?}", b.log);
+            for old in [
+                "Senza corona",
+                "Kingless",
+                "becomes",
+                "si trasforma",
+                "changes form",
+                "cambia forma",
+            ] {
+                assert!(!b.log.iter().any(|l| l.contains(old)), "{old}: {:?}", b.log);
+            }
         }
     }
 
