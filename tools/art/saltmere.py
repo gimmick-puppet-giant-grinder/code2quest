@@ -1219,76 +1219,20 @@ def partition(kind):
 BED_X, BED_Y = 8, 56                                                  # where the wall by Gran's bed lies on the floor's pixels
 
 
-# Old plaster on the wall by the bed: where it has come off (left column, top row, shape), and the cracks,
-# each a line of points, the second ones thin. Rows and columns are the sprite's.
-FALLEN = (
-    (1, 13, ('.##...........',
-             '.####.........',
-             '.#####........',
-             '.######.......',
-             '.#####........',
-             '.########.....',
-             '.##########...',
-             '.#########....',
-             '.############.',
-             '.############.')),
-    (33, 16, ('.........###...',
-              '....#..#######.',
-              '...###########.',
-              '..############.',
-              '.##############',
-              '###############',
-              '###############')),
-    (21, 8, ('############',
-             '.###########',
-             '....#######.',
-             '.......###..')),
-)
-CRACKS = (((7, 15), (10, 13), (11, 11), (14, 10), (15, 8)), ((43, 15), (42, 13), (45, 11), (45, 9), (47, 8)),
-          ((29, 11), (30, 14), (28, 16), (29, 19)))
-THIN = (((11, 12), (14, 13), (16, 15)), ((45, 11), (49, 12), (51, 14)), ((28, 16), (25, 17), (24, 19)))
-
-
-def line(points):
-    """The pixels of a broken line through `points`."""
-    out = []
-    for (x0, y0), (x1, y1) in zip(points, points[1:]):
-        n = max(abs(x1 - x0), abs(y1 - y0))
-        out += [(round(x0 + (x1 - x0) * k / n), round(y0 + (y1 - y0) * k / n)) for k in range(n + 1)]
-    return out
-
-
-def ruin(g):
-    """The age of the wall by the bed, on its face: cracks, and the stones where the plaster has come
-    off, in the shade of its broken edge above and with a light on the one below."""
-    face = {(x, y) for y in range(7, 23) for x in range(1, 55) if g[y][x] in 'fE'}
-
-    def put_on(x, y, c):
-        if (x, y) in face:
-            g[y][x] = c
-    for x, y in (p for points in THIN for p in line(points)):
-        put_on(x, y, '3')
-    for x, y in (p for points in CRACKS for p in line(points)):
-        put_on(x, y, '2')
-    for x0, y0, shape in FALLEN:
-        hole = {(x0 + x, y0 + y) for y, r in enumerate(shape) for x, c in enumerate(r) if c == '#'}
-        for x, y in hole:
-            put_on(x + 1, y, 'x')
-        for x, y in hole:
-            put_on(x, y + 1, 'x')
-        for x, y in hole:
-            course, k = divmod(y - 7, 4)
-            joint = k == 3 or (x + course * 3) % 7 == 0
-            c = '2' if joint else '4' if k == 0 else '3'
-            put_on(x, y, '2' if (x, y - 1) not in hole and y > 8 else c)
+def bed_face(x, y, rim, end, f):
+    """The face of the wall by the bed at (x, y): the round wall's own plaster, with its grain, dithered
+    into shade by the corner as the round wall is where it turns away."""
+    if y == 7 or x - rim < 3 + bayer(x, y) * 13:
+        return f['shade']
+    return f['shade'] if speck(x + 72, y + 5, 7) > .97 else f['upper']
 
 
 def bed_wall():
     """The wall by Gran's bed, 64x24, standing on cell (2, 4) of her room and reaching from the round
     wall to the end of cell 3. Its left end is cut along the light rim of the round wall, so the two
     meet with no gap: the smooth grey top runs into the rim, and an ink line closes the corner below
-    it. Under the top the face is all the room's plaster, down to its foot on the floor, old and damaged
-    (`ruin`)."""
+    it. Under the top the face is the
+    round wall's plaster, down to its foot on the floor."""
     f = FLOORS['sleep']
     whole = ring('sleep')
     g = grid(64, 24)
@@ -1300,10 +1244,9 @@ def bed_wall():
                 c = 'm'
             elif y < 6:
                 c = '5' if y == 1 else '3' if y == 5 else '4'
-            else:                                                     # a line of shade under the top, one at the foot
-                c = f['shade'] if y in (7, 22) else f['upper']
+            else:
+                c = bed_face(x, y, rim, end, f)
             g[y][x] = c
-    ruin(g)
     return g
 
 
