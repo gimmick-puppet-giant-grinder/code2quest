@@ -309,7 +309,19 @@ pub fn enter(app: &mut App, to: &str) {
 /// Walk beside a tile, face it and press Confirm, then read through what it says.
 pub fn use_at(app: &mut App, t: (i32, i32)) {
     face_and_use(app, t);
+    lid_up(app);
     settle(app);
+}
+
+/// Wait for the lid of a chest on its way up, if there is one: the chest opens after it.
+fn lid_up(app: &mut App) {
+    for _ in 0..60 {
+        if app.session.as_ref().is_none_or(|s| s.lid.is_none()) {
+            return;
+        }
+        app.tick();
+    }
+    panic!("the lid never stops");
 }
 
 /// Walk up to a tile, face it and press confirm, leaving whatever starts there running.
