@@ -303,6 +303,7 @@ layer = "object"
 id = "ow_village_edge"
 sprite = "block"
 walk = true
+behind = true
 encounter = 0
 glyph = "V"
 color = "gold"
