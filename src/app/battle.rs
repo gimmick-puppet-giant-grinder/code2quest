@@ -86,6 +86,8 @@ pub struct BattleUi {
     events: VecDeque<Ev>,
     wait: u32,
     acting: Option<usize>,
+    /// The frame whoever acts shows in place of `act`.
+    pose: Option<String>,
     flash: Vec<(usize, u32)>,
     popups: Vec<Popup>,
     fx: Option<(usize, String, u32)>,
@@ -233,6 +235,7 @@ impl BattleUi {
             events: VecDeque::new(),
             wait: 24,
             acting: None,
+            pose: None,
             flash: Vec::new(),
             popups: Vec::new(),
             fx: None,
@@ -703,8 +706,9 @@ impl BattleUi {
                 self.turn = Some(actor);
                 self.wait = 0;
             }
-            Ev::Act { actor, text } => {
+            Ev::Act { actor, text, pose } => {
                 self.acting = Some(actor);
+                self.pose = pose;
                 self.shown_mp[actor] = self.b.units[actor].mp;
                 self.say(text);
             }
@@ -1480,6 +1484,8 @@ impl BattleUi {
                     format!("transform_{}", c.1 / TRANSFORM_TICKS)
                 } else if struck && has("hit") {
                     "hit".into()
+                } else if let Some(pose) = self.pose.as_ref().filter(|p| acting && has(p)) {
+                    pose.clone()
                 } else if acting && has("act_0") && has("act_1") {
                     format!("act_{}", (self.age / 8) % 2)
                 } else if acting {
@@ -2361,6 +2367,7 @@ mod tests {
                 Ev::Act {
                     actor: hero,
                     text: "Wren looks for a way out...".into(),
+                    pose: None,
                 },
                 Ev::EscapeFailed,
                 Ev::StatusOn {
@@ -2937,6 +2944,55 @@ mod tests {
                 assert!(b.log.contains(&line), "{lang}: {line} in {:?}", b.log);
             }
         }
+    }
+
+    #[test]
+    fn a_move_shows_its_own_frame_when_the_art_has_it() {
+        let (mut app, mut b) = battle(&["gnawer"], 12);
+        let foe = b.b.side(Side::Enemy)[0];
+        // Art whose frames are each of one colour: idle, act and, in one of the two, sleep.
+        for (name, frames) in [
+            ("zz_sleeper", &["idle_0", "idle_1", "act", "sleep"][..]),
+            ("zz_awake", &["idle_0", "idle_1", "act"][..]),
+        ] {
+            let mut text = format!("sprite {name}\nsize 32 32\n");
+            for f in frames {
+                let key = match *f {
+                    "act" => "R",
+                    "sleep" => "W",
+                    _ => "K",
+                };
+                text += &format!("frame {f}\n{}", format!("{}\n", key.repeat(32)).repeat(32));
+            }
+            let palette = app.ctx.art.palette.clone();
+            (app.ctx.art.sprites)
+                .add_file("test", &text, &palette)
+                .unwrap();
+        }
+        let v = view(&mut app, SCREENS[1]);
+        let mut shown = |sprite: &str, pose: Option<&str>| {
+            b.shown_sprite[foe] = sprite.into();
+            b.events = vec![Ev::Act {
+                actor: foe,
+                text: "...".into(),
+                pose: pose.map(String::from),
+            }]
+            .into();
+            b.phase = Phase::Play;
+            b.wait = 0;
+            b.tick(&mut app);
+            let boxes = b.boxes(&app, &v);
+            let pos = b.places(&app, &v, &boxes);
+            let (x, y, ..) = pos[foe];
+            let c = b.scene_canvas(&app, &v, &pos, &boxes);
+            let p = c.get((x + v.ox + 8) as usize, (y + v.oy + 16) as usize);
+            let key =
+                |k: char| b.look.people.colors[app.ctx.art.palette.index(k).unwrap() as usize];
+            ['K', 'R', 'W'].into_iter().find(|&k| key(k) == p)
+        };
+        assert_eq!(shown("zz_sleeper", Some("sleep")), Some('W'), "asleep");
+        assert_eq!(shown("zz_sleeper", None), Some('R'), "attacking");
+        assert_eq!(shown("zz_awake", Some("sleep")), Some('R'), "no such frame");
     }
 
     #[test]

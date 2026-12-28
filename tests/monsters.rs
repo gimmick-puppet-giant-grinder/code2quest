@@ -729,3 +729,58 @@ fn a_bosss_whole_bestiary_entry_shows_at_96_and_128() {
         }
     }
 }
+
+#[test]
+fn a_move_names_the_frame_shown_while_it_is_made() {
+    use code2quest::combat::{Battle, Command, Ev, Unit};
+    use code2quest::rng::Rng;
+    // An enemy that only sleeps, a move that heals nothing.
+    let load = |art: &str, pose: &str| {
+        let snore = format!(
+            "\n[[skill]]\nid = \"zz_snore\"\nname = \"Snore\"\nkind = \"cure\"\ntarget = \"self\"\n\
+             description = \"A test.\"\nverb = \"{{user}} snores.\"\npose = \"{pose}\"\n"
+        );
+        let one = enemy(
+            "zz_sleeper",
+            art,
+            "actions = [{ skill = \"zz_snore\", weight = 1 }]",
+        );
+        let files: Vec<(String, String)> = assets(&(base() + &one), TABLE)
+            .under("", "")
+            .map(|(p, t)| {
+                let t = match p {
+                    "data/skills.toml" => t.to_string() + &snore,
+                    "assets/sprites/zz_test.sprite" => {
+                        t.to_string()
+                            + &sprite("zz_sleeper", (8, 8), &["idle_0", "idle_1", "act", "sleep"])
+                    }
+                    _ => t.to_string(),
+                };
+                (p.to_string(), t)
+            })
+            .collect();
+        let a = Assets::from_files(files);
+        Content::load(&a, &Art::load(&a).unwrap())
+    };
+    let c = load("zz_sleeper", "sleep").unwrap();
+    let class = &c.classes[0];
+    let hero = Character::new("hero", "Wren", class, class.hero_sprite(), class.base, &c);
+    let party = vec![Unit::from_character(&hero, &c, &BTreeSet::new())];
+    let mut b = Battle::new(party, &[c.enemy("zz_sleeper")], Rng::new(1));
+    let ev = b.resolve_round(&[(0, Command::Defend)], &c, &mut Default::default());
+    let asleep = Ev::Act {
+        actor: 1,
+        text: "zz_sleeper snores.".into(),
+        pose: Some("sleep".into()),
+    };
+    assert!(ev.contains(&asleep), "{ev:?}");
+    let hp = b.units[1].max_hp;
+    assert!(b.units[1].hp == hp && !ev.iter().any(|e| matches!(e, Ev::Heal { .. })));
+
+    // A name no enemy that makes the move has a frame for.
+    for (art, pose) in [("zz_sleeper", "slep"), ("zz_blob", "sleep")] {
+        let errors = load(art, pose).unwrap_err();
+        let want = format!("skill zz_snore: no enemy that uses it has a frame {pose}");
+        assert!(errors.contains(&want), "{errors:?}");
+    }
+}

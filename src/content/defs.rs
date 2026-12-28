@@ -406,6 +406,9 @@ pub struct SkillDef {
     pub verb: Option<String>,
     #[serde(default)]
     pub fx: Option<String>,
+    /// An enemy's: the frame of its art to show while it does this, in place of `act`.
+    #[serde(default)]
+    pub pose: Option<String>,
 }
 
 fn one() -> f64 {

@@ -288,6 +288,8 @@ pub enum Ev {
     Act {
         actor: usize,
         text: String,
+        /// The frame to show in place of `act` (`SkillDef::pose`).
+        pose: Option<String>,
     },
     Damage {
         target: usize,
@@ -1013,6 +1015,7 @@ impl Battle {
             Command::Defend => {
                 ev.push(Ev::Act {
                     actor,
+                    pose: None,
                     text: trf("{name} braces for attacks.", &[("name", &name)]),
                 });
                 self.adapt.note_defend(actor, self.units[actor].side);
@@ -1033,6 +1036,7 @@ impl Battle {
             Command::Escape => {
                 ev.push(Ev::Act {
                     actor,
+                    pose: None,
                     text: trf("{name} looks for a way out...", &[("name", &name)]),
                 });
                 if !self.can_escape {
@@ -1063,6 +1067,7 @@ impl Battle {
                 };
                 ev.push(Ev::Act {
                     actor,
+                    pose: None,
                     text: trf("{name} attacks!", &[("name", &name)]),
                 });
                 self.adapt
@@ -1080,6 +1085,7 @@ impl Battle {
                 if self.units[actor].mp < skill.mp {
                     ev.push(Ev::Act {
                         actor,
+                        pose: None,
                         text: trf(
                             "{name} tries {skill} but lacks the MP.",
                             &[("name", &name), ("skill", &skill.name)],
@@ -1090,6 +1096,7 @@ impl Battle {
                 if !skill.runes.is_empty() && self.units[actor].has(Status::Silence) {
                     ev.push(Ev::Act {
                         actor,
+                        pose: None,
                         text: trf("{name} can't voice the runes!", &[("name", &name)]),
                     });
                     return;
@@ -1187,6 +1194,7 @@ impl Battle {
         ev.push(Ev::Act {
             actor,
             text: verb.replace("{user}", &name).replace("{target}", &first),
+            pose: skill.pose.clone(),
         });
         if targets.is_empty() {
             ev.push(Ev::Note(tr("But there's no one to target.").into()));
@@ -1404,6 +1412,7 @@ impl Battle {
         if have == 0 {
             ev.push(Ev::Act {
                 actor,
+                pose: None,
                 text: trf(
                     "{name} reaches for a {item}, but there are none left.",
                     &[("name", &name), ("item", &item.name)],
@@ -1421,6 +1430,7 @@ impl Battle {
         }
         ev.push(Ev::Act {
             actor,
+            pose: None,
             text: trf(
                 "{name} uses a {item}.",
                 &[("name", &name), ("item", &item.name)],
