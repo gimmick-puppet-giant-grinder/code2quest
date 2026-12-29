@@ -2,7 +2,7 @@
 
 What changed in each version, as a player sees it.
 
-## 0.1.3.2 (2026-12-27)
+## 0.1.3.2 (2026-12-29)
 
 - **Walking.** The hero answers at once. A quick tap always turns, a key kept down keeps you walking through doors and after menus and battles, and with two directions held the open one is taken. With two keys down for the same direction, letting one go no longer stops you. Everyone walks with both legs, not only the left one. Crossing the Vale is twice as fast.
 - **What you receive.** An item or a handful of gold opens a window of its own, with a large picture, its name, how many you got and what it is.
