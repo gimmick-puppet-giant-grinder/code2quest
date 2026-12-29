@@ -2359,9 +2359,9 @@ fn quests_with_several_endings_close_once() {
 #[test]
 fn the_story_starts_at_eight_on_the_first_day_of_bloom() {
     // The barley is up and the harvest is ahead (Oswin, Dunstan, Tamsin's song), so the
-    // calendar opens in Bloom, not Thaw. The anniversary starts at eight in the morning.
+    // calendar opens in Summer, not Spring. The anniversary starts at eight in the morning.
     let t = GameTime(content().start.minute as u64);
-    assert_eq!(t.season(), "Bloom");
+    assert_eq!(t.season(), "Summer");
     assert_eq!((t.day() - 1) % 28 + 1, 1, "first day of the season");
     assert_eq!((t.hour(), t.minute()), (8, 0), "eight in the morning");
 }

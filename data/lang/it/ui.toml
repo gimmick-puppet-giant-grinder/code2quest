@@ -62,8 +62,8 @@
 "instant" = "istantanea"
 
 # Calendar
-"{weekday}, day {day} of {season}" = "{weekday}, giorno {day} di {season}"
-"{weekday}, {day} of {season}" = "{weekday}, {day} di {season}"
+"{weekday}, day {day} {of_season}" = "{weekday}, giorno {day} {of_season}"
+"{weekday}, {day} {of_season}" = "{weekday}, {day} {of_season}"
 "1st" = "1°"
 "{day}st" = "{day}"
 "{day}nd" = "{day}"
@@ -76,10 +76,14 @@
 "Elma" = "Elma"
 "Fosca" = "Fosca"
 "Gilda" = "Gilda"
-"Thaw" = "Disgelo"
-"Bloom" = "Fioritura"
-"Harvest" = "Raccolto"
-"Frost" = "Gelo"
+"Spring" = "Primavera"
+"Summer" = "Estate"
+"Autumn" = "Autunno"
+"Winter" = "Inverno"
+"of Spring" = "di Primavera"
+"of Summer" = "d'Estate"
+"of Autumn" = "d'Autunno"
+"of Winter" = "d'Inverno"
 
 # World
 "Have you heard? They say {news}." = "Hai sentito? Dicono che {news}."

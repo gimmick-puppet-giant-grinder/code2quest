@@ -458,7 +458,7 @@ fn a_save_from_the_island_of_0_1_2_1_reaches_the_boat() {
         "visited_grave",
         "talked_gran",
     ];
-    // Day 2 of Bloom at 10:00: the evening and the night after it gone by on a running clock.
+    // Day 2 of Summer at 10:00: the evening and the night after it gone by on a running clock.
     const NIGHT_GONE: u64 = 28 * 1440 + 1440 + 600;
     // What it is called, the map, the cell, the flags, and the time if not the new game's.
     type Old = (
