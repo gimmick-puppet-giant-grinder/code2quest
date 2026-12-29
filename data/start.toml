@@ -6,7 +6,7 @@ scene = "intro"
 # No coins: the hero learns what money is from the shopkeeper in Thornwick.
 gold = 0
 items = ["herb", "herb", "herb"]
-# Day 1 of Bloom, 08:00: the second season of the calendar, so this is day 29 counted from the
+# Day 1 of Summer, 08:00: the second season of the calendar, so this is day 29 counted from the
 # start.
 minute = 40800
 # The clock stands still until chapter 1 is over, and the party wears plain clothes until

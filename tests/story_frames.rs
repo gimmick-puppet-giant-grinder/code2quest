@@ -55,7 +55,7 @@ go = "d"
 
 [scene.nodes.d]
 frame = "t_two"
-caption = "1st of Bloom"
+caption = "1st of Summer"
 say = [["Out on the sand, a temper showed itself."]]
 do = ["create:class"]
 go = "e"

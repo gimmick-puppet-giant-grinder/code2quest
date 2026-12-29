@@ -653,7 +653,7 @@ const GLYPHS: &[(char, [&str; 8])] = &[
             ".....", ".....", ".....", "..#..", ".....", ".....", ".....", ".....",
         ],
     ),
-    // The degree sign of "1° di Fioritura": a small ring up by the digits' tops.
+    // The degree sign of "1° d'Estate": a small ring up by the digits' tops.
     (
         '°',
         [
@@ -762,7 +762,7 @@ mod tests {
         ] {
             assert_ne!(glyph(c), glyph(base), "{c:?} has no accent");
         }
-        // Dates in Italian: "1° di Fioritura".
+        // Dates in Italian: "1° d'Estate".
         let ring = glyph('°').expect("the degree sign");
         assert!(ring[..4].iter().any(|r| r.contains('#')));
         assert!(
