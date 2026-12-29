@@ -3353,3 +3353,75 @@ u3uYyuuuuuu3uuum
 u3uuuuuuuuu3uuum
 u3uuuuuuuuu3uuum
 mmmmmmmmmmmmmmm.
+
+sprite shelf_toys
+size 16 32
+frame base
+................
+................
+mmmmmmmmmmmmmmmm
+nnnnnnnnnnnnnnnn
+UUUUUUUUUUUUUUUU
+mnuuuuuuuuuuuuUm
+mnuuuuuWuuuuuuUm
+mnuuuu5WuuuuuuUm
+mnuuu55WWuuuuuUm
+mnuuuuunuuuuuuUm
+mnuuRRRRRRRuuuUm
+mnuuurRRRruuuuUm
+mnnnnnnnnnnnnnnm
+mUUUUUUUUUUUUUUm
+mnuoWWouuu44uuUm
+mnoOWWoouY45uuUm
+mnoOWWoRuuu45uUm
+mnooWWoRuu445uUm
+mnooW4RRuuu3uuUm
+mnuRW4Ruuuu3uuUm
+mnnnnnnnnnnnnnnm
+mUUUUUUUUUUUUUUm
+mnuuuuuuuuuuuuUm
+mnuuuuuuuuuuuuUm
+mnLLLyuuCCCBuuUm
+mnLYYyuuCccBuuUm
+mnLYYyuuCccBuuUm
+mnyyyyuuBBBBuuUm
+mnnnnnnnnnnnnnnm
+mUUUUUUUUUUUUUUm
+mUUUUUUUUUUUUUUm
+mUUUUUUUUUUUUUUm
+
+sprite crockery_stand
+size 16 32
+frame base
+................
+................
+................
+....mm..........
+...m44mm........
+.mm4WW44mmmmmmm.
+mSS45543SSSSSSSm
+mnn4543nnnWWnnnm
+mnnn33unnW55Wnnm
+mnnUUUUUn4WW4nnm
+mnnnnnnnnn44unnm
+mnnnnnnnnUUUUnnm
+mnnnnnnnnnnnnnnm
+mSSSSSSSSSSSSnnm
+mnnnnnnnnnnnnUUm
+mnuuuuuuuuuunUUm
+mnu444uu444unUUm
+mn4WW544WW54nUUm
+mn4WW544WW54nUUm
+mn4555445554nUUm
+mnu444uu444unUUm
+mnnnnnnnnnnnnUUm
+mnnnnnnnnnnnnUUm
+mnuuuuuuuuuunUUm
+mnuuuuuuuuuunUUm
+mnuqquuuuuuunUUm
+mnqQqquWWuuunUUm
+mnqqqNu45yuunUUm
+mnuNNuu43yuunUUm
+mnnnnnnnnnnnnUUm
+mUUUUUUUUUUUUUUm
+.mmmmmmmmmmmmmm.
