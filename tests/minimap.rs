@@ -275,3 +275,34 @@ fn it_turns_faint_over_the_hero() {
     app.session.as_mut().unwrap().banner = None;
     assert_eq!(frame(&app), solid);
 }
+
+/// With the panel hidden a mark with its key stays at the bottom of the screen, and a click on
+/// it brings the panel back.
+#[test]
+fn a_mark_brings_the_panel_back() {
+    let mark = |app: &App, (w, h): (u16, u16)| {
+        demo::render(app, w, h);
+        let hits = app.hits.borrow();
+        let at = hits.iter().find(|(_, c)| *c == Click::Key(Act::Panel));
+        at.map(|(r, _)| *r)
+    };
+    let mut app = village();
+    for (w, h) in WINDOWS {
+        let (cols, rows, _) = grid_for(w, h, 100, 0);
+        for minimap in [true, false] {
+            set(&mut app, false, minimap);
+            let r = mark(&app, (cols, rows)).expect("the mark");
+            assert!(is_mark(r), "{w}x{h}: {r:?}");
+            assert_eq!((r.right(), r.bottom()), (cols - 1, rows - 1), "{w}x{h}");
+            assert!(!cells(&app, (cols, rows)).unwrap().intersects(r));
+            app.click(r.x + 1, r.y);
+            assert!(app.ctx.settings.panel, "{w}x{h}");
+        }
+    }
+    // Away during a conversation.
+    set(&mut app, false, true);
+    let npc = app.session.as_ref().unwrap().field.npcs[0].npc.clone();
+    let talk = Talk::npc(&mut app, &npc).unwrap();
+    app.stack.push(Mode::Talk(Box::new(talk)));
+    assert_eq!(mark(&app, GRID), None);
+}

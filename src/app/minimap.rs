@@ -1,9 +1,10 @@
 //! The small map in the top right corner of the map: it opens and closes with a key of its own
-//! or a click, and leaves a mark with that key when closed.
+//! or a click, and leaves a mark with that key when closed. A mark like it, in the corner below,
+//! brings back the side panel.
 
 use super::kit::{AMBER, CARD_HI, LINE, cap, key_cap};
 use super::sidebar::{Danger, zone_danger};
-use super::view::sky;
+use super::view::{TILE, sky};
 use super::{App, Click, Mode, Session};
 use crate::input::Act;
 use crate::render::png::{CH, CW};
@@ -23,7 +24,7 @@ const ROOM: (u16, u16) = (66, 20);
 const TOP: u16 = 2;
 /// How much of it is left when the hero is under it or this many of the scene's pixels away.
 const FAINT: f32 = 0.3;
-const NEAR: i32 = 2 * super::view::TILE;
+const NEAR: i32 = 2 * TILE;
 
 /// The game's map as painted: its cells, device pixels per pixel, picture and where the hero is.
 pub struct Scene<'a> {
@@ -36,21 +37,31 @@ pub struct Scene<'a> {
 pub fn draw(app: &App, s: &Session, buf: &mut Buffer, scene: &Scene) {
     let area = scene.area;
     // A room that is all on the screen needs no map of itself.
-    let tile = super::view::TILE;
-    let whole = s.field.width * tile <= scene.canvas.width as i32
-        && s.field.height * tile <= scene.canvas.height as i32;
-    let has_place = !whole && area.width >= ROOM.0 && area.height >= ROOM.1;
+    let whole = s.field.width * TILE <= scene.canvas.width as i32
+        && s.field.height * TILE <= scene.canvas.height as i32;
+    let roomy = area.width >= ROOM.0 && area.height >= ROOM.1;
+    let talking = app.talk().is_some();
     // It makes way for a conversation and for the name of a place.
-    let here = has_place && app.talk().is_none() && s.banner.is_none();
+    let here = roomy && !whole && !talking && s.banner.is_none();
     app.minimap_here.set(here);
-    if !here {
-        return;
+    if here {
+        let art = if app.ctx.settings.minimap {
+            open(app, s)
+        } else {
+            mark(app, Icon::Map, Act::Minimap)
+        };
+        paint(app, buf, scene, art, Act::Minimap);
     }
-    let mut art = if app.ctx.settings.minimap {
-        open(app, s)
-    } else {
-        closed(app)
-    };
+    if !app.ctx.settings.panel && roomy && !talking {
+        let art = mark(app, Icon::Panel, Act::Panel);
+        paint(app, buf, scene, art, Act::Panel);
+    }
+}
+
+/// Paint `art` at the right edge, the panel's mark at the bottom and the rest at the top: solid,
+/// or faint over the hero. It answers a click like the key of `act`.
+fn paint(app: &App, buf: &mut Buffer, scene: &Scene, mut art: Canvas, act: Act) {
+    let area = scene.area;
     // It goes dark with the scene, which already has.
     app.fade_scene(&mut art);
     // Whole cells, against the right edge; around the picture the game shows.
@@ -59,7 +70,12 @@ pub fn draw(app: &App, s: &Session, buf: &mut Buffer, scene: &Scene) {
         art.width.div_ceil(CW) as u16,
         art.height.div_ceil(CH) as u16,
     );
-    let at = Rect::new(area.right() - cols - 1, area.y + TOP, cols, rows);
+    let y = if act == Act::Panel {
+        area.bottom() - rows - 1
+    } else {
+        area.y + TOP
+    };
+    let at = Rect::new(area.right() - cols - 1, y, cols, rows);
     let mut c = Canvas::new(usize::from(cols) * CW, usize::from(rows) * CH, INK);
     let (fine, zoom) = ((cw / CW as u32).max(1), scene.zoom.max(1));
     let pad = |cells: u16, cell: u32, size: usize| {
@@ -80,9 +96,9 @@ pub fn draw(app: &App, s: &Session, buf: &mut Buffer, scene: &Scene) {
     let (l, t) = scene_at(c.width - art.width, 0);
     let (r, b) = scene_at(c.width - 1, art.height - 1);
     let (hx, hy) = scene.hero;
-    let near = hx + tile + NEAR > l as i32
+    let near = hx + TILE + NEAR > l as i32
         && hx - NEAR < r as i32
-        && hy + tile + NEAR > t as i32
+        && hy + TILE + NEAR > t as i32
         && hy - NEAR < b as i32;
     let start = c.width - art.width;
     for y in 0..c.height {
@@ -104,13 +120,13 @@ pub fn draw(app: &App, s: &Session, buf: &mut Buffer, scene: &Scene) {
     }
     app.surface.paint_fine(buf, at, &c);
     if matches!(app.stack.last(), Some(Mode::Explore)) {
-        app.hits.borrow_mut().push((at, Click::Key(Act::Minimap)));
+        app.hits.borrow_mut().push((at, Click::Key(act)));
     }
 }
 
-/// Its key drawn as a key, on `ground`, unless the player has left it without one.
-fn key(app: &App, ground: Rgb) -> Option<Canvas> {
-    let name = cap(&app.ctx.keys.label(Act::Minimap));
+/// The key of `act` drawn as a key, on `ground`, unless the player has left it without one.
+fn key(app: &App, act: Act, ground: Rgb) -> Option<Canvas> {
+    let name = cap(&app.ctx.keys.label(act));
     let name: String = name.chars().take(5).collect();
     (!name.is_empty()).then(|| key_cap(&name, ground))
 }
@@ -119,21 +135,21 @@ fn key(app: &App, ground: Rgb) -> Option<Canvas> {
 fn open(app: &App, s: &Session) -> Canvas {
     let (w, h) = (usize::from(SIZE.0) * CW, usize::from(SIZE.1) * CH);
     let mut c = picture(app, s, (w as i32, h as i32));
-    if let Some(k) = key(app, LINE) {
+    if let Some(k) = key(app, Act::Minimap, LINE) {
         let (x, y) = (c.width as i32 - k.width as i32, c.height as i32 - CH as i32);
         c.blit(&k, x - 2, y - 1);
     }
     c
 }
 
-/// The mark left when it is closed: a map and the key, in a dark frame that stands out on
+/// The mark left by what is closed: its icon and its key, in a dark frame that stands out on
 /// grass and on snow.
-fn closed(app: &App) -> Canvas {
-    let key = key(app, CARD_HI);
+fn mark(app: &App, icon: Icon, act: Act) -> Canvas {
+    let key = key(app, act, CARD_HI);
     let wide = 2 * CW + 8 + key.as_ref().map_or(0, |k| k.width + 3);
     let mut c = Canvas::new(wide, CH + 6, LINE);
     c.fill_rect(1, 1, wide as i32 - 2, CH as i32 + 4, CARD_HI);
-    c.blit(&Icon::Map.canvas(CARD_HI), 4, 3);
+    c.blit(&icon.canvas(CARD_HI), 4, 3);
     if let Some(k) = key {
         c.blit(&k, 2 * CW as i32 + 7, 3);
     }
