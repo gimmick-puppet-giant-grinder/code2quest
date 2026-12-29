@@ -2,7 +2,7 @@
 //! `--check` refuses, and how random battles pick them. The art here is test art; the real
 //! sprites come with the content.
 
-use code2quest::app::{App, BATTLE_FADE_OUT_FRAMES, Ctx, Mode, Settings, demo};
+use code2quest::app::{App, BATTLE_FADE_OUT_FRAMES, Ctx, MIN_SIZE, Mode, Settings, demo};
 use code2quest::assets::Assets;
 use code2quest::content::{Content, EnemyPhase, TimeWindow};
 use code2quest::field::{Field, rare_forms};
@@ -723,15 +723,25 @@ fn a_bosss_whole_bestiary_entry_shows_at_96_and_128() {
         ] {
             assert!(text.contains(line), "{side}: no {line:?} in\n{text}");
         }
-        // A small terminal: the description is cut short, the last lines still show.
-        app.press(Act::Bestiary);
-        let small = demo::text(&demo::render(&app, 100, 30));
-        app.press(Act::Cancel);
-        for line in ["Skarrow", "…", "Seen 1", "Defeated 1"] {
-            assert!(
-                small.contains(line),
-                "{side}: no {line:?} at 100x30 in\n{small}"
-            );
+        // A small terminal has the description whole; on the smallest it is cut short. The last
+        // lines show on both.
+        let whole = [
+            "Skarrow, King of Scrap",
+            "it glowed.",
+            "Seen 1",
+            "Defeated 1",
+        ];
+        let cut = ["Skarrow", "…", "Seen 1", "Defeated 1"];
+        for ((w, h), lines) in [((100, 30), whole), (MIN_SIZE, cut)] {
+            app.press(Act::Bestiary);
+            let small = demo::text(&demo::render(&app, w, h));
+            app.press(Act::Cancel);
+            for line in lines {
+                assert!(
+                    small.contains(line),
+                    "{side}: no {line:?} at {w}x{h} in\n{small}"
+                );
+            }
         }
     }
 }

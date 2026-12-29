@@ -279,8 +279,9 @@ fn the_family_is_still_there_when_the_evening_goes_black() {
         ["gran", "mother"].map(|id| npcs.iter().any(|n| n.npc == id))
     };
     talk_to_open(&mut app, "gran");
-    // Gran's last line, then every frame from its end to the hero being sent to bed.
-    let last_line = |app: &App| demo::text(&demo::render(app, 120, 40)).contains("garden");
+    // Gran's last line, then every frame from its end to the hero being sent to bed. On a wider
+    // screen the words are large, and drawn as a picture that is not in the text.
+    let last_line = |app: &App| demo::text(&demo::render(app, 90, 40)).contains("garden");
     let (mut said, mut since) = (false, 0);
     for n in 0..3000 {
         if flag(&app, "bedtime") {
