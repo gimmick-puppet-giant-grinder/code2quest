@@ -96,7 +96,7 @@ A map is shown whole before it is merged, next to the title screen, with a list 
 
 ## Biomes and seasons
 
-Every region keeps its own climate all year. The calendar (Thaw, Bloom, Harvest, Frost) is only a calendar: it never changes how a map looks. A new map takes the climate of the region it belongs to, and a new region picks one from the list below.
+Every region keeps its own climate all year. The calendar (Spring, Summer, Autumn, Winter) is only a calendar: it never changes how a map looks. A new map takes the climate of the region it belongs to, and a new region picks one from the list below.
 
 ### Maps today
 
