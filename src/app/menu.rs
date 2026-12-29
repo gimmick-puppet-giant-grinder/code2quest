@@ -1017,7 +1017,7 @@ impl Menu {
         };
         // On a low card the words make way while the party is chosen from.
         let party = s.g.active_members().len() as u16;
-        let party_rows = |step: u16| 1 + step + step * party - 1;
+        let party_rows = |step: u16| 1 + step * party;
         let words = s.g.text_now(&d.description, &d.description_when, content);
         let when = d.bag_use().map(|u| {
             if u.battle_only || u.damage > 0 || u.escape {
@@ -1550,6 +1550,8 @@ impl Menu {
         } else {
             self.parts.set(0);
         }
+        // A page too low for all the numbers closes the rows left free among them.
+        let tight = u16::from(rest.height < FIGHT_ROW + 6);
         let left = Rect::new(area.x, top, left_w, area.bottom().saturating_sub(top));
         buf.set_style(left, on(TEXT, CARD));
         // The figure, three times its size.
@@ -1634,7 +1636,7 @@ impl Menu {
                 c.xp.to_string(),
             ),
         ];
-        let mut y = top + 8;
+        let mut y = top + 8 - tight;
         for (icon, label, cur, max, col, value) in bars {
             if y >= left.bottom() || max <= 0 {
                 y += 2;
@@ -1677,13 +1679,13 @@ impl Menu {
         let right = Rect::new(gx, top, area.right() - gx, left.height);
         put(buf, gx, top, tr("Attributes"), style(GOLD));
         buf.set_style(
-            Rect::new(gx, top + 1, right.width, 7).intersection(area),
+            Rect::new(gx, top + 1, right.width, 7 - 2 * tight).intersection(area),
             on(TEXT, CARD),
         );
         let half = right.width / 2;
         for (k, a) in crate::content::Attr::ALL.iter().enumerate() {
             let cx = gx + 1 + (k as u16 / 3) * half;
-            let ry = top + 2 + (k as u16 % 3) * 2;
+            let ry = top + 2 - tight + (k as u16 % 3) * 2;
             let v = d.stats.get(*a);
             put(buf, cx, ry, a.long(), on(TEXT, CARD));
             put(buf, cx + 15, ry, &format!("{v:>2}"), on(LEMON, CARD));
@@ -1696,7 +1698,7 @@ impl Menu {
                 );
             }
         }
-        let fy = top + FIGHT_ROW;
+        let fy = top + FIGHT_ROW - 2 * tight;
         put(buf, gx, fy, tr("In battle"), style(GOLD));
         let fight = [
             (tr("Attack"), d.attack.to_string()),

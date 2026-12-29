@@ -38,8 +38,17 @@ fn village() -> App {
     demo::village(Ctx::boot(None).expect("content loads"))
 }
 
-/// The lowest screen there is a layout for, and those of `WINDOWS`.
-const GRIDS: [(u16, u16); 3] = [(100, 26), (106, 26), (106, 30)];
+/// The lowest screens there is a layout for, those of a browser with a bar more (1920x911 and
+/// 1366x607), and those of `WINDOWS`.
+const GRIDS: [(u16, u16); 7] = [
+    (100, 24),
+    (106, 24),
+    (106, 25),
+    (113, 25),
+    (100, 26),
+    (106, 26),
+    (106, 30),
+];
 
 fn in_language(code: &str) -> App {
     let mut ctx = Ctx::boot(None).expect("content loads");
@@ -435,6 +444,23 @@ fn a_new_map_does_not_open_raised() {
     }
 }
 
+/// Whether `value` stands right under `label`, or after it on its line.
+fn has_number(shown: &str, label: &str, value: &str) -> bool {
+    let rows: Vec<Vec<char>> = shown.lines().map(|l| l.chars().collect()).collect();
+    let label: Vec<char> = label.chars().collect();
+    let word = |y: usize, x: usize| -> String {
+        let row = rows.get(y).map_or(&[][..], |r| r.get(x..).unwrap_or(&[]));
+        row.iter().take_while(|c| !c.is_whitespace()).collect()
+    };
+    (0..rows.len()).any(|y| {
+        let at = rows[y].windows(label.len()).rposition(|w| w == label);
+        at.is_some_and(|x| {
+            let rest: String = rows[y][x + label.len()..].iter().collect();
+            word(y + 1, x) == value || rest.split_whitespace().next() == Some(value)
+        })
+    })
+}
+
 /// Every number, word and piece of gear of every member, whole, whether the page shows all of
 /// it or in parts, and the tab of the member shown.
 #[test]
@@ -448,8 +474,28 @@ fn the_status_page_tells_all_on_the_lowest_screens() {
                 .push(Mode::Menu(Box::new(Menu::open(&app, Page::Status))));
             for c in &party {
                 let mut seen = String::new();
-                for _ in 0..3 {
+                let d = c.derive(&content);
+                let numbers = [
+                    (tr("Attack"), d.attack.to_string()),
+                    (tr("Defence"), d.defense.to_string()),
+                    (tr("Magic"), d.magic.to_string()),
+                    (tr("Spirit"), d.spirit.to_string()),
+                    (tr("Speed"), d.speed.to_string()),
+                    (tr("Critical hit"), format!("{:.0}%", d.crit * 100.0)),
+                ];
+                for part in 0..3 {
                     let shown = text(&app, grid);
+                    if part == 0 {
+                        for (label, value) in &numbers {
+                            assert!(
+                                has_number(&shown, label, value),
+                                "{lang} {grid:?} {}: {label} {value}\n{shown}",
+                                c.name
+                            );
+                        }
+                        let next = c.xp_to_next(&content).unwrap().to_string();
+                        assert!(shown.contains(&next), "{lang} {grid:?}: {next}\n{shown}");
+                    }
                     assert!(
                         shown.contains(&c.name),
                         "{lang} {grid:?}: {}\n{shown}",
