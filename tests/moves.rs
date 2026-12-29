@@ -403,6 +403,133 @@ fn a_shut_way_speaks_once_while_the_key_is_down() {
     assert!(walking(&app));
 }
 
+fn code(app: &mut App, code: KeyCode, kind: KeyEventKind) {
+    app.key(KeyEvent::new_with_kind(code, KeyModifiers::NONE, kind));
+}
+
+/// The first of these keys goes down and up while the second stays down: the hero walks on.
+/// With the second up too, it stops.
+#[test]
+fn a_direction_lasts_until_the_last_of_its_keys_is_up() {
+    use KeyEventKind::{Press, Release};
+    let (d, arrow) = (KeyCode::Char('d'), KeyCode::Right);
+    let mut app = village();
+    let at = open_ground(&mut app, "vale");
+    for (first, second) in [(d, arrow), (arrow, d)] {
+        put(&mut app, "vale", at);
+        let step = pace(&app);
+        code(&mut app, first, Press);
+        code(&mut app, second, Press);
+        code(&mut app, first, Release);
+        ticks(&mut app, 3 * step);
+        assert_eq!(app.held, [Act::Right]);
+        assert!(pos(&app).0 >= at.0 + 3, "{second:?} is still down");
+        code(&mut app, second, Release);
+        assert!(app.held.is_empty());
+        ticks(&mut app, step);
+        let end = pos(&app);
+        ticks(&mut app, 3 * step);
+        assert_eq!(pos(&app), end, "both are up");
+    }
+    // The older direction goes on as soon as the last key of the newer one is up.
+    put(&mut app, "vale", at);
+    for (c, kind) in [
+        (d, Press),
+        (KeyCode::Down, Press),
+        (KeyCode::Char('s'), Press),
+    ] {
+        code(&mut app, c, kind);
+    }
+    code(&mut app, KeyCode::Down, Release);
+    assert_eq!(app.held, [Act::Right, Act::Down]);
+    code(&mut app, KeyCode::Char('s'), Release);
+    assert_eq!(app.held, [Act::Right]);
+    // The window loses the focus: none of them is down any more.
+    code(&mut app, arrow, Press);
+    app.keys_lost();
+    assert!(app.held.is_empty());
+    code(&mut app, d, Press);
+    code(&mut app, d, Release);
+    assert!(app.held.is_empty(), "the arrow went with the focus");
+}
+
+#[test]
+fn a_key_let_go_ends_what_it_was_pressed_for() {
+    use KeyEventKind::{Press, Release};
+    let mut app = village();
+    let at = open_ground(&mut app, "vale");
+    put(&mut app, "vale", at);
+    // Shift pressed or let go meanwhile: S saves, s walks down.
+    for (pressed, released) in [('s', 'S'), ('D', 'd'), ('d', 'D')] {
+        code(&mut app, KeyCode::Char(pressed), Press);
+        code(&mut app, KeyCode::Char(released), Release);
+        assert!(app.held.is_empty(), "{pressed} then {released}");
+    }
+    // Given to another action, or to none, while it is down.
+    code(&mut app, KeyCode::Char('d'), Press);
+    app.ctx.keys.set(Act::Right, vec!["8".into()]);
+    app.ctx.keys.set(Act::Left, vec!["d".into()]);
+    code(&mut app, KeyCode::Char('d'), Release);
+    assert!(app.held.is_empty(), "d walked right when it went down");
+    // A digit comes up as the sign it is with Shift; the space bar in between is another key.
+    code(&mut app, KeyCode::Char('8'), Press);
+    code(&mut app, KeyCode::Char(' '), Press);
+    code(&mut app, KeyCode::Char(' '), Release);
+    assert_eq!(app.held, [Act::Right]);
+    code(&mut app, KeyCode::Char('('), Release);
+    assert!(app.held.is_empty(), "nothing stays down for good");
+}
+
+#[test]
+fn a_direction_spent_on_a_scene_stays_spent_until_both_its_keys_are_up() {
+    use KeyEventKind::{Press, Release};
+    let (d, arrow) = (KeyCode::Char('d'), KeyCode::Right);
+    // Grandpa's door, that says why it is shut, and the attic's trigger, that plays a scene.
+    for map in ["lighthouse_gran", "lighthouse_attic"] {
+        let mut app = village();
+        app.ctx.settings.effects = false;
+        put(&mut app, map, (0, 0));
+        let g = game(&mut app);
+        g.flags.extend(["massacre".into(), "door_seen".into()]);
+        for f in ["saw_family", "grandpa_clothes", "take_boat"] {
+            g.flags.remove(f);
+        }
+        let s = app.session.as_mut().unwrap();
+        s.field.refresh(&s.g, &app.ctx.content);
+        let (from, way) = match map {
+            "lighthouse_gran" => ((6, 2), Dir::Right),
+            _ => {
+                let cells = [(8, 3), (8, 4), (9, 5)];
+                let onto = cells.iter().find_map(|at| beside(&app, *at, &cells));
+                onto.expect("a way onto the trigger")
+            }
+        };
+        (game(&mut app).x, game(&mut app).y) = from;
+        let (letter, named) = match way {
+            Dir::Up => (KeyCode::Char('w'), KeyCode::Up),
+            Dir::Down => (KeyCode::Char('s'), KeyCode::Down),
+            Dir::Left => (KeyCode::Char('a'), KeyCode::Left),
+            Dir::Right => (d, arrow),
+        };
+        code(&mut app, letter, Press);
+        code(&mut app, named, Press);
+        ticks(&mut app, 20);
+        assert_eq!(top(&app), "talk", "{map}: it speaks");
+        settle(&mut app);
+        let spent = |app: &App| app.session.as_ref().unwrap().spent.clone();
+        assert_eq!(spent(&app), [way], "{map}");
+        let stood = pos(&app);
+        code(&mut app, letter, Release);
+        assert_eq!(spent(&app), [way], "{map}: the other is still down");
+        ticks(&mut app, 60);
+        assert_eq!((top(&app), pos(&app)), ("explore", stood), "{map}");
+        code(&mut app, named, Release);
+        assert!(spent(&app).is_empty(), "{map}: both are up");
+        ticks(&mut app, 60);
+        assert_eq!((top(&app), pos(&app)), ("explore", stood), "{map}");
+    }
+}
+
 /// Make conditions hold, those a test can set by hand; false if one of them is of another kind.
 fn satisfy(g: &mut GameState, conds: &[String], c: &Content) -> bool {
     for w in conds {

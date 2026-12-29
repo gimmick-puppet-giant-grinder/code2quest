@@ -116,6 +116,16 @@ fn the_hasten_key_needs_the_hourglass_and_is_held() {
     assert_eq!(app.hurry(), 3, "held, with the hourglass");
     let_go_f(&mut app);
     assert_eq!(app.hurry(), 1, "let go");
+    // Two keys for it: the last one up ends it.
+    let own = app.ctx.keys.clone();
+    app.ctx.keys.set(Act::Hasten, vec!["f".into(), "g".into()]);
+    hold_f(&mut app);
+    app.key(key(KeyCode::Char('g'), KeyEventKind::Press));
+    let_go_f(&mut app);
+    assert_eq!(app.hurry(), 3, "the other is still held");
+    app.key(key(KeyCode::Char('g'), KeyEventKind::Release));
+    assert_eq!(app.hurry(), 1, "both let go");
+    app.ctx.keys = own;
     hold_f(&mut app);
     app.keys_lost();
     assert_eq!(app.hurry(), 1, "the window lost the focus");

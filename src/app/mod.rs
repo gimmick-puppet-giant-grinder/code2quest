@@ -34,7 +34,7 @@ use crate::content::script::Spot;
 use crate::field::Field;
 use crate::game::{Dir, GameState, Mark, Note, Request};
 use crate::input::{Act, Keymap, is_force_quit};
-use crate::key::KeyEvent;
+use crate::key::{KeyCode, KeyEvent};
 use crate::lang::{self, Lang, tr, trf};
 use crate::persistence::Store;
 use crate::render::Art;
@@ -222,6 +222,15 @@ pub struct Walk {
 pub const OVERWORLD_STEP_FRAMES: u32 = 8;
 /// Frames a step takes in towns, interiors and dungeons: 0.13 s.
 pub const PLACE_STEP_FRAMES: u32 = 4;
+
+/// A key as told apart from the others when it goes up: a letter is one key with Shift and
+/// without.
+fn same_key(code: KeyCode) -> KeyCode {
+    match code {
+        KeyCode::Char(c) => KeyCode::Char(c.to_ascii_lowercase()),
+        other => other,
+    }
+}
 
 /// Frames one step takes on a map of this kind.
 pub fn step_frames(kind: crate::content::MapKind) -> u32 {
@@ -818,8 +827,9 @@ pub struct App {
     /// walking follows the last one directly instead of waiting for the keyboard's repeat,
     /// which some systems never send (macOS press-and-hold on letter keys).
     pub held: Vec<Act>,
-    /// The hasten key is held down (see `hurry`).
-    pub hasten_held: bool,
+    /// The keys down right now, each with what it was pressed for: letting it go ends that,
+    /// whatever Shift or the player's own keys have made of it since.
+    down: Vec<(KeyCode, Option<Act>)>,
     /// Where pixel art goes: images under the text grid.
     pub surface: crate::render::surface::Surface,
     /// What can be clicked on the screen last drawn, and the action a click there presses.
@@ -854,7 +864,7 @@ impl App {
             ai: ai::AiHost::offline(),
             ai_warm: false,
             held: Vec::new(),
-            hasten_held: false,
+            down: Vec::new(),
             surface: crate::render::surface::Surface::default(),
             hits: std::cell::RefCell::default(),
             page_ask: None,
@@ -919,7 +929,7 @@ impl App {
         use crate::key::KeyEventKind;
         self.ctx.enter_lang();
         if key.kind == KeyEventKind::Release {
-            self.release(key);
+            self.release(key.code);
             return;
         }
         if is_force_quit(&key) {
@@ -927,8 +937,13 @@ impl App {
             return;
         }
         let act = self.ctx.keys.action(&key);
-        if act == Some(Act::Hasten) {
-            self.hasten_held = true;
+        let code = same_key(key.code);
+        if key.kind == KeyEventKind::Press {
+            self.lift(|k| k == code);
+            self.down.push((code, act));
+        } else if act == Some(Act::Hasten) && !self.down.contains(&(code, act)) {
+            // Still down since before the window lost the focus.
+            self.down.push((code, act));
         }
         if let Some(a) = act
             && key.kind == KeyEventKind::Press
@@ -942,16 +957,34 @@ impl App {
     }
 
     /// A key went up.
-    fn release(&mut self, mut key: KeyEvent) {
-        key.kind = crate::key::KeyEventKind::Press;
-        let Some(act) = self.ctx.keys.action(&key) else {
-            return;
-        };
-        if act == Act::Hasten {
-            self.hasten_held = false;
+    fn release(&mut self, code: KeyCode) {
+        let code = same_key(code);
+        let sign = |k: KeyCode| matches!(k, KeyCode::Char(c) if !c.is_ascii_alphabetic());
+        if sign(code) && !self.down.iter().any(|(k, _)| *k == code) {
+            // A digit or a sign that went down as another one, before Shift changed. Which one
+            // depends on the keyboard: let them all go rather than leave one down for good.
+            self.lift(sign);
+        } else {
+            self.lift(|k| k == code);
         }
-        self.held.retain(|h| *h != act);
-        self.let_go(act);
+    }
+
+    /// Whether any of the keys down was pressed for `act`.
+    fn is_down(&self, act: Act) -> bool {
+        self.down.iter().any(|(_, a)| *a == Some(act))
+    }
+
+    /// Let these keys go. A direction ends with the last of its keys.
+    fn lift(&mut self, gone: impl Fn(KeyCode) -> bool) {
+        let keys = std::mem::take(&mut self.down);
+        let (up, down): (Vec<_>, Vec<_>) = keys.into_iter().partition(|(k, _)| gone(*k));
+        self.down = down;
+        for act in up.into_iter().filter_map(|(_, a)| a) {
+            if !self.is_down(act) {
+                self.held.retain(|h| *h != act);
+                self.let_go(act);
+            }
+        }
     }
 
     /// A direction was let go, or pressed anew: it counts in full again.
@@ -968,7 +1001,7 @@ impl App {
     /// progress ends as usual.
     pub fn keys_lost(&mut self) {
         self.held.clear();
-        self.hasten_held = false;
+        self.down.clear();
         if let Some(s) = self.session.as_mut() {
             s.queued = None;
             s.command = None;
@@ -999,7 +1032,7 @@ impl App {
     /// Press a game action (scripted input for tests and screenshots).
     pub fn press(&mut self, act: Act) {
         self.ctx.enter_lang();
-        let key = KeyEvent::from(crate::key::KeyCode::Null);
+        let key = KeyEvent::from(KeyCode::Null);
         self.with_top(|m, app| m.key(app, Some(act), &key));
     }
 
@@ -1007,7 +1040,8 @@ impl App {
     /// key is held, on the map, in a conversation or in a battle; otherwise 1. Menus never
     /// hurry. Nothing of it is saved.
     pub fn hurry(&self) -> u32 {
-        let Some(s) = self.session.as_ref().filter(|_| self.hasten_held) else {
+        let hasten = self.is_down(Act::Hasten);
+        let Some(s) = self.session.as_ref().filter(|_| hasten) else {
             return 1;
         };
         if !matches!(
