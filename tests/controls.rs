@@ -286,7 +286,7 @@ fn how_to_play_is_large_and_whole_at_every_size() {
                 "Talk, look, confirm",
                 "Menu, go back",
                 "Show or hide the panel",
-                "Open or close the small map",
+                "Open or close the map",
                 "You can change the keys in Settings, Controls.",
                 "Enter: begin",
             ],
@@ -300,7 +300,7 @@ fn how_to_play_is_large_and_whole_at_every_size() {
                 "Parla, guarda, conferma",
                 "Menu, torna indietro",
                 "Mostra o nascondi il pannello",
-                "Apri o chiudi la mappina",
+                "Apri o chiudi la mappa",
                 "Puoi cambiare i tasti in Impostazioni, Comandi.",
                 "Invio: comincia",
             ],
@@ -486,7 +486,7 @@ fn a_key_of_another_action_swaps_or_moves_and_never_leaves_one_without_keys() {
     assert_eq!(controls(&app).ask(), Some(&taken));
     let text = demo::text(&demo::render(&app, 133, 50));
     assert!(
-        text.contains("M is already a key of Map. Swap them?"),
+        text.contains("M is already a key of Large map. Swap them?"),
         "{text}"
     );
     press(&mut app, KeyCode::Down);
@@ -502,7 +502,7 @@ fn a_key_of_another_action_swaps_or_moves_and_never_leaves_one_without_keys() {
     assert_eq!(keys(draft, Act::Map), ["i"]);
     assert_eq!(
         controls(&app).note(),
-        Some("M was a key of Map: Map takes I instead.")
+        Some("M was a key of Large map: Large map takes I instead.")
     );
 
     // In the free place: C moves here, Status is left with none.

@@ -76,7 +76,7 @@ pub fn page(app: &App, card: bool) -> Page {
         tr("Talk, look, confirm"),
         tr("Menu, go back"),
         tr("Show or hide the panel"),
-        tr("Open or close the small map"),
+        tr("Open or close the map"),
     ];
     let right = what.iter().map(|w| len(w)).max().unwrap_or(0);
     const GAP: i32 = 4;
