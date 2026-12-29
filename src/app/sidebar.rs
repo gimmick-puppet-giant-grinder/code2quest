@@ -91,18 +91,14 @@ pub(super) fn zone_danger(
 }
 
 /// The buttons, in order: the action, its icon and its name.
-fn buttons() -> [(Act, Icon, &'static str); 5] {
+fn buttons() -> [(Act, Icon, &'static str); 4] {
     [
         (Act::Menu, Icon::Bag, tr("Menu")),
         (Act::Map, Icon::Map, tr("Map")),
         (Act::Journal, Icon::Book, tr("Journal")),
         (Act::Help, Icon::Help, tr("Help")),
-        (Act::Panel, Icon::Panel, tr("Hide the panel")),
     ]
 }
-
-/// Rows of the large buttons: two of boxes, and the strip that hides the panel.
-const BIG_ROWS: u16 = 7;
 
 /// How the panel fits its rows.
 #[derive(Clone, Copy, Debug, PartialEq)]
@@ -111,7 +107,7 @@ struct Plan {
     member: u16,
     /// Whether the party and the quest have a title row.
     titles: bool,
-    /// Buttons two rows of boxes and a strip (`BIG_ROWS`), or one row of small ones.
+    /// Buttons two rows of boxes (6 rows) or one row of small ones.
     big_buttons: bool,
 }
 
@@ -121,7 +117,7 @@ impl Plan {
         let header = 3;
         let party = t + members * self.member + 1;
         let quest = goal.map_or(0, |lines| t + 1 + lines + 1);
-        let buttons = if self.big_buttons { BIG_ROWS } else { 1 };
+        let buttons = if self.big_buttons { 6 } else { 1 };
         header + party + quest + buttons
     }
 
@@ -173,7 +169,7 @@ fn small_buttons(app: &App, cols: u16) -> (Canvas, Vec<(Act, u16, u16)>) {
         keys.iter().map(|(_, _, k)| ICON + k.width as i32).sum()
     };
     let keys = (1..=3).rev().map(keys);
-    let keys = (keys.clone().find(|k| taken(k) + 5 * 4 <= width))
+    let keys = (keys.clone().find(|k| taken(k) + 4 * 4 <= width))
         .unwrap_or_else(|| keys.last().expect("three lengths to try"));
     let n = keys.len() as i32;
     let free = (width - taken(&keys)).max(0);
@@ -210,8 +206,20 @@ pub fn draw(app: &App, s: &Session, buf: &mut Buffer, area: Rect) {
         Rect::new(area.x + 1, area.y, 2, 1),
         &Icon::Pin.canvas(PANEL),
     );
-    let name = crate::ui::ellipsize(&s.field.name, usize::from(w) - 4);
+    // In the other corner the key that hides the panel, as on a window: its icon in three
+    // cells, the key and a blank. The name ends before it.
+    let key = cap(&app.ctx.keys.label(Act::Panel));
+    let key = key_cap(&key.chars().take(3).collect::<String>(), PANEL);
+    let cols = 3 + (key.width / CW) as u16;
+    let hide = Rect::new(area.right() - 2 - cols, area.y, cols + 1, 1);
+    let name = crate::ui::ellipsize(&s.field.name, usize::from(w - 5 - cols));
     buf.set_string(area.x + 3, area.y, format!(" {name} "), t.title());
+    buf.set_string(hide.x, hide.y, " ".repeat(hide.width.into()), t.title());
+    let mut c = Canvas::new(usize::from(cols) * CW, CH, PANEL);
+    c.blit(&Icon::Panel.canvas(PANEL), 3, 0);
+    c.blit(&key, 3 * CW as i32, 0);
+    surface.paint_fine(buf, Rect::new(hide.x, hide.y, cols, 1), &c);
+    hits.push((hide, super::Click::Key(Act::Panel)));
 
     let members = g.active_members();
     let goal = current_goal(app, s);
@@ -436,26 +444,20 @@ pub fn draw(app: &App, s: &Session, buf: &mut Buffer, area: Rect) {
     }
 
     // The buttons along the bottom; they press the same action as their key.
-    let button_rows = if plan.big_buttons { BIG_ROWS } else { 1 };
+    let button_rows = if plan.big_buttons { 6 } else { 1 };
     let by = bottom.saturating_sub(button_rows);
     if by >= y && plan.big_buttons {
         for (k, (act, icon, label)) in buttons().into_iter().enumerate() {
             let k = k as u16;
             let half = w / 2;
-            let (r, inside) = if k < 4 {
-                let r = Rect::new(x0 + (k % 2) * half, by + (k / 2) * 3, half, 3);
-                Block::default()
-                    .borders(Borders::ALL)
-                    .border_type(BorderType::Rounded)
-                    .border_style(style(EDGE))
-                    .style(on(TEXT, CARD_HI))
-                    .render(r, buf);
-                (r, r.y + 1)
-            } else {
-                let r = Rect::new(x0, by + 6, half * 2, 1);
-                buf.set_style(r, on(TEXT, CARD_HI));
-                (r, r.y)
-            };
+            let r = Rect::new(x0 + (k % 2) * half, by + (k / 2) * 3, half, 3);
+            Block::default()
+                .borders(Borders::ALL)
+                .border_type(BorderType::Rounded)
+                .border_style(style(EDGE))
+                .style(on(TEXT, CARD_HI))
+                .render(r, buf);
+            let inside = r.y + 1;
             let at = Rect::new(r.x + 1, inside, 2, 1);
             surface.paint_fine(buf, at, &icon.canvas(CARD_HI));
             buf.set_string(r.x + 4, inside, label, style(TEXT));
