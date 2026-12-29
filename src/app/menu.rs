@@ -1329,7 +1329,7 @@ impl Menu {
         let c = &s.g.party[self.member];
         let now = c.derive(content);
         let w = 56.min(rect.width);
-        let h = (options.len() as u16 + 5).min(rect.height);
+        let h = (options.len() as u16 + 5).min(rect.height.saturating_sub(2));
         let r = Rect::new(rect.right() - w - 1, rect.y + 2, w, h);
         let inner = t.frame(buf, r, tr("Equip"));
         let shown = usize::from(inner.height.saturating_sub(2)).max(1);

@@ -527,6 +527,39 @@ fn the_status_page_tells_all_on_the_lowest_screens() {
     }
 }
 
+/// With more pieces for a slot than a low screen has rows, the list scrolls inside its window.
+#[test]
+fn a_long_list_of_gear_scrolls_on_the_lowest_screens() {
+    let mut app = village();
+    let content = app.ctx.content.clone();
+    let g = &mut app.session.as_mut().unwrap().g;
+    for id in content.items.keys() {
+        g.add_item(id, 1);
+    }
+    let m = Menu::open(&app, Page::Equip);
+    app.stack.push(Mode::Menu(Box::new(m)));
+    app.press(Act::Confirm);
+    if !text(&app, (160, 45)).contains(tr("(take off)")) {
+        app.press(Act::Confirm);
+    }
+    assert!(text(&app, (160, 45)).contains(tr("(take off)")), "a list");
+    let mut seen = std::collections::BTreeSet::new();
+    for _ in 0..24 {
+        for grid in [(100, 24), (106, 25)] {
+            let shown = text(&app, grid);
+            // The last row of the window says what the piece changes.
+            assert!(
+                shown.contains(&format!("{} ", tr("SPD"))),
+                "{grid:?}\n{shown}"
+            );
+            seen.insert(shown);
+        }
+        app.press(Act::Down);
+    }
+    // Every step shows, so the chosen piece is always in sight: more of them than rows.
+    assert!(seen.len() >= 2 * 20, "{} pictures", seen.len());
+}
+
 #[test]
 fn a_shop_compares_for_everyone_and_then_asks_how_many() {
     for lang in ["en", "it"] {
