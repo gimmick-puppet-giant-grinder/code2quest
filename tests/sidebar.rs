@@ -5,11 +5,8 @@ use code2quest::app::{App, Click, Ctx, Mode, demo};
 use code2quest::input::Act;
 use ratatui::layout::Rect;
 
-/// The village with the panel open by the player's choice, so it shows on every wide screen.
 fn village() -> App {
-    let mut app = demo::village(Ctx::boot(None).expect("content loads"));
-    app.ctx.settings.panel_chosen = true;
-    app
+    demo::village(Ctx::boot(None).expect("content loads"))
 }
 
 fn hits(app: &App, w: u16, h: u16) -> Vec<(Rect, Act)> {
