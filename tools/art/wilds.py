@@ -7,6 +7,7 @@ so they shine with their own pixels and cast no pool of light."""
 import math
 
 import walkers
+from battlefield import speck
 from common import sprite_text
 from shapes import Canvas, layered
 
@@ -311,6 +312,134 @@ def village():
     return c
 
 
+# ---------- the ruins on the hill, an overworld landmark ----------
+def ruin_stone(c, x, y, tone, joint, dark):
+    """One pixel of masonry: tone from 0 to 1 picks the stone; joints and shaded sides are darker."""
+    k = '2' if tone < .2 else '3' if tone < .5 else '4' if tone < .84 else '5'
+    if dark:
+        k = {'5': '3', '4': '3', '3': '2', '2': '1'}[k]
+    if joint:
+        k = '1' if dark else '2'
+    c.put(x, y, k)
+
+
+def ruin_tower(c, cx, foot, r, tops, seed, bh=4):
+    """A broken round tower: tops[i] is the row its near side breaks at, for each column from the left."""
+    for i, x in enumerate(range(cx - r, cx + r + 1)):
+        u = (x - cx) / (r + .4)
+        bow = round(math.sqrt(1 - u * u) * 1.6)
+        f = foot - 2 + bow
+        near = tops[min(len(tops) - 1, i * len(tops) // (2 * r + 1))] + bow
+        near = f - ((f - near) // bh) * bh
+        back = tops[-1] - 1 - bow + (3 if u < -.5 else 0) + (2 if u < 0 else 0)
+        for y in range(back, near):                                  # the dark inside of the far side
+            seam = (y - back) % bh == bh - 1 or (x + (y - back) // bh * 3) % 6 == 0
+            c.put(x, y, 'm' if u < -.2 or (seam and u < .5) else '1' if u < .5 or seam else '2')
+        if back < near:
+            c.put(x, back, '4' if u > -.4 else '3')
+        a = int((math.asin(u) + 1.6) * r)
+        for y in range(near, f + 1):
+            row = (f - y) // bh
+            joint = (f - y) % bh == bh - 1 and y > near or (a + (row % 2) * 3) % 6 == 0
+            tone = .82 - (u + .45) ** 2 * .42 + (speck(a // 6 + row * 7, row, seed) - .5) * .45
+            ruin_stone(c, x, y, tone, joint, u > .55)
+            if y == near:
+                c.put(x, y, '5' if u < .4 else '4')
+        if near > back + 1 and speck(x // 3, 1, seed + 1) < .55:       # moss on the lip, hanging a little
+            for k in range(1 + int(speck(x, 2, seed) * 3)):
+                c.put(x, near + k, 'h' if k == 0 and u < .3 else 'G')
+
+
+def ruin_wall(c, x0, x1, foot, top_at, seed, hole=None, bh=4):
+    """A wall seen from the front, its head stepping down by courses."""
+    def on(x, y):
+        if not x0 <= x <= x1 or y > foot:
+            return False
+        row = (foot - y) // bh
+        b = (x + (row % 2) * 3) // 6 * 6 + (0 if row % 2 else 3)
+        return foot - top_at(max(x0, min(x1, b))) >= row * bh and not (hole and hole(x, y))
+    for y in range(48):
+        for x in range(x0, x1 + 1):
+            if not on(x, y):
+                continue
+            row = (foot - y) // bh
+            joint = (foot - y) % bh == bh - 1 and on(x, y - 1) or (x + (row % 2) * 3) % 6 == 0 and on(x - 1, y)
+            tone = .72 - (x - x0) / (x1 - x0 + 1) * .25 + (speck((x + (row % 2) * 3) // 6, row, seed) - .5) * .5
+            ruin_stone(c, x, y, tone, joint, not on(x + 1, y) or not on(x + 2, y))
+            if not on(x, y - 1):
+                c.put(x, y, 'h' if speck(x // 3, y, seed + 1) < .4 else '5')
+            elif not on(x, y - 2) and speck(x // 2, y, seed + 2) < .3:
+                c.put(x, y, 'G')
+
+
+def ruin_arch(cx, r, spring):
+    """Whether a pixel is inside an arched opening r wide each side of cx."""
+    return lambda x, y: abs(x - cx) <= r and (y >= spring or (x - cx) ** 2 + (y - spring) ** 2 <= (r + .3) ** 2)
+
+
+def ruin_ring(c, cx, r, spring):
+    """The ring of cut stones round the head of the arch."""
+    for x in range(cx - r - 3, cx + r + 4):
+        for y in range(spring - r - 3, spring + 1):
+            d = math.hypot(x - cx, y - spring)
+            if r + .3 < d <= r + 2.4:
+                a = math.degrees(math.atan2(spring - y, cx - x))
+                c.put(x, y, '2' if a % 30 < 6 else '5' if a < 90 else '4')
+
+
+def ruin_block(c, x, y, w, h=3):
+    """A fallen block: lit top, front, shaded end."""
+    for i in range(w):
+        c.put(x + i, y - h, 'h' if speck(x + i, y, 5) < .2 else '5')
+        for k in range(h):
+            c.put(x + i, y - k, '2' if i == w - 1 else '4' if i == 0 else '3')
+
+
+def ruin_grass(c, seed):
+    """Grass over the foot of every stone, so that the ruin stands in the meadow."""
+    for x in range(48):
+        ys = [y for y in range(48) if c.g[y][x] not in '.']
+        if ys and max(ys) > 30 and speck(x, 3, seed) < .55:
+            y = max(ys)
+            c.put(x, y, 'G')
+            if speck(x, 4, seed) < .4:
+                c.put(x, y - 1, 'h')
+
+
+def ruin_layer(c, draw):
+    """Draw one part with its own outline over what is there."""
+    s = Canvas(48, 48)
+    draw(s)
+    s.outline('m')
+    for y in range(48):
+        for x in range(48):
+            if s.g[y][x] != '.':
+                c.g[y][x] = s.g[y][x]
+
+
+def ruins():
+    """The ruins on the Vale's hill, as in the battle scene bs_ruins_open: an arch where the path
+    ends, its way in under water, the stumps of two round towers beside it and fallen blocks. It
+    stands on 3x3 cells: the way in is the middle of the front row."""
+    c = Canvas(48, 48)
+    cx = 24
+    ruin_layer(c, lambda s: ruin_wall(s, 13, 37, 41, lambda x: 19 + max(0, 16 - x) * 2 + max(0, x - 31) * 2.4, 11, ruin_arch(cx, 5, 31)))
+    for y in range(25, 42):                                          # past the arch: steps down into dark water
+        for x in range(cx - 5, cx + 6):
+            if ruin_arch(cx, 5, 31)(x, y) and c.g[y][x] in '.m' and not (x == cx - 5 or x == cx + 5):
+                c.put(x, y, 'K' if y < 33 else 'm' if y < 36 else 'a' if (x + y * 3) % 5 else 'd')
+    for y in (40, 41):
+        for x in range(cx - 4, cx + 5):
+            c.put(x, y, '4' if y == 40 else '2')                      # the sill
+    ruin_ring(c, cx, 5, 31)
+    ruin_layer(c, lambda s: ruin_tower(s, 8, 43, 6, (12, 12, 15, 19, 7), 21))
+    ruin_layer(c, lambda s: ruin_tower(s, 40, 43, 5, (30, 30, 29, 27, 24), 31))
+    ruin_layer(c, lambda s: ruin_block(s, 15, 45, 5, 3))
+    ruin_layer(c, lambda s: ruin_block(s, 31, 45, 4, 2))
+    ruin_grass(c, 7)
+    return c
+
+
 # ---------- dry stone wall: a fence piece (post n e s w) of stacked field stone ----------
 # The engine draws the rails toward each neighbouring fence piece, then the post on top. Seen
 # from the front a wall is three courses of stones (rows 4-12): a cap of flat stones and two
@@ -490,6 +619,9 @@ def sprites():
         (WILDS, sprite_text('ow_village_big', 48, 48, [('base', village().g)],
                             'Thornwick from the Vale, 3x3 tiles: cottage roofs, the forge and its chimney, green\n'
                             'between them and the road in. Anchored on the middle of the front row, the way in.')),
+        (WILDS, sprite_text('ow_ruins_big', 48, 48, [('base', ruins().g)],
+                            'The ruins on the hill of the Vale, 3x3 tiles: two broken towers and an arch between them,\n'
+                            'its way in flooded. Anchored on the middle of the front row, the way in.')),
         (WILDS, sprite_text('drystone', 16, 16, [(n, c.g) for n, c in drystone()],
                             'Dry stone wall, a fence piece: post n e s w (see Structures in docs/ART_GUIDE.md).')),
         (WILDS, sprite_text('reed_bed', 16, 16, [(v, reed_bed(v).g) for v in ('v0', 'v1')],

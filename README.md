@@ -55,7 +55,7 @@ cargo run --release
 The game opens in your default browser. It still runs in the terminal you started it from, which shows its address; keep that window open while you play. To stop, quit from the game's menu or press Ctrl+C in that terminal: either way the game is saved first.
 
 - `--no-browser` only prints the address, to open it in the browser you like; `--port N` picks the port (7473, or a free one, by default).
-- **A-** and **A+** at the top right (or Cmd or Ctrl with - and +, and 0 to go back to automatic) make the text and the picture smaller or larger. Smaller shows more of the map, and on a large screen in full screen its finest tiles. The choice is kept in the browser.
+- **A-** and **A+** at the bottom left (or Cmd or Ctrl with - and +, and 0 to go back to automatic) make the text and the picture smaller or larger. Smaller shows more of the map, and on a large screen in full screen its finest tiles. The choice is kept in the browser.
 - The **Full screen** button (or a double-click) gives the largest view.
 
 ### Browser mode and privacy
@@ -70,7 +70,9 @@ The page is served by the game itself, only to this computer (`127.0.0.1`), and 
 | Enter, Space or Z | talk, confirm |
 | Esc or X | back |
 | Tab | menu |
-| I, C, P, M, J, K, B | items, character, party, map, journal, codex, bestiary |
+| I, C, P, M, J, K, B | items, character, party, large map, journal, codex, bestiary |
+| V | show or hide the panel |
+| N | open or close the map in the corner |
 | Shift+S | save |
 | H or ? | help |
 
@@ -121,7 +123,7 @@ They are never written to `ai.toml`, saves, the answer cache or logs, and the se
 
 ## Status
 
-Chapter 1 is complete and playable, from the prologue on Saltmere to the road east out of Thornwick, with two main quests and two bosses. After it, Reedholm and the Goblin Warren are open to explore. The Sunken Archive, with its generated floors, is shut for now, and the earlier villagers of Thornwick are away with their quests and bounties. The living world, the optional model, factions and regional events are in. Faction diplomacy, quests generated from scratch, sentient artifacts and the rest of the world are still to come. See [GAME_DESIGN.md](GAME_DESIGN.md) for the details.
+Chapter 1 is complete and playable, from the prologue on Saltmere to the road east out of Thornwick, with two main quests, four side quests and two bosses. The Goblin Warren, with a boss of its own, opens before the chapter ends, and Reedholm after it. The Sunken Archive, with its generated floors, is shut for now, and the earlier villagers of Thornwick are away with their quests and bounties. The living world, the optional model, factions and regional events are in. Faction diplomacy, quests generated from scratch, sentient artifacts and the rest of the world are still to come. See [GAME_DESIGN.md](GAME_DESIGN.md) for the details.
 
 ## For developers
 

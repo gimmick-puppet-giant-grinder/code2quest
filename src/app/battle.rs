@@ -10,7 +10,7 @@ use crate::game::state::counted;
 use crate::game::{Note, Received};
 use crate::input::Act;
 use crate::lang::{tr, trf};
-use crate::render::{Canvas, DrawOpts, Hour, Look, Rgb, Sky, story};
+use crate::render::{Art, Canvas, DrawOpts, Hour, Look, Rgb, Sky, Sprite, story};
 use crate::rng::Rng;
 use crate::ui::{self, INK};
 use ratatui::buffer::Buffer;
@@ -73,6 +73,8 @@ pub struct BattleUi {
     b: Battle,
     /// The scene behind the battle, a `bs_*` picture of the whole stage.
     scene: String,
+    /// The scene as this battle shows it, in its light: painted once, when it begins.
+    picture: Canvas,
     /// The light it is fought in, the map's as it began: it holds to the end.
     sky: Sky,
     /// The colours of the scene and of those who fight, in that light.
@@ -171,7 +173,7 @@ impl BattleUi {
         let seed = g.rng.next_u64();
         let mut b = Battle::new(party, &defs, Rng::new(seed));
         b.purse = g.gold;
-        let table = s.field.table(content, g.x, g.y);
+        let table = s.field.table(content, g, (g.x, g.y));
         if let Some(t) = table {
             b.fought_on(t);
         }
@@ -200,6 +202,7 @@ impl BattleUi {
         // Every scene takes the colours of the map's sky, but at night one that is also drawn
         // by night is shown as it is drawn.
         let mut look = art.look(None, sky);
+        let picture = paint_scene(art, &day, &look, sky);
         let drawn = Some(night_scene(&day)).filter(|id| art.sprite(id).is_some());
         let scene = match drawn {
             Some(night) if (sky.from, sky.to) == (Hour::Night, Hour::Night) => {
@@ -228,6 +231,7 @@ impl BattleUi {
             gone: vec![false; n],
             b,
             scene,
+            picture,
             sky,
             look,
             win_flag,
@@ -1123,14 +1127,26 @@ impl BattleUi {
     fn boxes(&self, app: &App, v: &View) -> Boxes {
         let area = v.area;
         let members = self.b.side(Side::Party).len() as u16;
-        let party_w = PARTY_BOX_W.min(area.width.saturating_sub(2));
         let party_h = (members + 2).min(area.height);
-        let party = Rect::new(
-            area.right().saturating_sub(party_w + 1),
-            area.bottom().saturating_sub(party_h + 1),
-            party_w,
-            party_h,
-        );
+        // The widest that leaves the enemies clear: with both bars, without the MP's, or with
+        // the numbers alone.
+        let (standing, _) = self.enemy_places(app, v);
+        let clear = |r: &Rect| {
+            let foes = self.b.side(Side::Enemy);
+            foes.iter()
+                .all(|&i| r.intersection(v.cells(standing[i])).is_empty())
+        };
+        let boxed = |w: u16| {
+            let w = w.min(area.width.saturating_sub(2));
+            let x = area.right().saturating_sub(w + 1);
+            Rect::new(x, area.bottom().saturating_sub(party_h + 1), w, party_h)
+        };
+        let least = PARTY_NUMBERS_W + self.name_w();
+        let party = [PARTY_BOX_W, PARTY_ONE_BAR_W]
+            .map(boxed)
+            .into_iter()
+            .find(clear)
+            .unwrap_or_else(|| boxed(least));
         let cmd_w = 14.min(area.width);
         let cmd_h = 7.min(area.height);
         let left = v.cells((COMMANDS_X, 0, 1, 1)).x.max(area.x + 1);
@@ -1182,6 +1198,13 @@ impl BattleUi {
             .map(|id| self.told(app, *skills, id, width).len() as u16)
             .max()
             .unwrap_or(0)
+    }
+
+    /// The letters of the longest name in the party, as the narrowest box shows them.
+    fn name_w(&self) -> u16 {
+        let names = self.b.side(Side::Party);
+        let len = |i: &usize| self.b.units[*i].name.chars().count() as u16;
+        names.iter().map(len).max().unwrap_or(0).min(NAME_W)
     }
 
     /// The rows the banner may use: from the top of the screen down to where the enemies'
@@ -1295,11 +1318,31 @@ impl BattleUi {
     /// the party with them, and nobody is cut. The party stands in front, seen from behind, spread between
     /// the commands and its own box.
     fn places(&self, app: &App, v: &View, b: &Boxes) -> Vec<(i32, i32, i32, i32)> {
-        let art = &app.ctx.art;
-        let size = |i: usize, or: (i32, i32)| {
-            art.sprite(&self.shown_sprite[i])
-                .map_or(or, |s| (s.width as i32, s.height as i32))
-        };
+        let (mut out, party_feet) = self.enemy_places(app, v);
+        let party = self.b.side(Side::Party);
+        // The party between the commands and its box, evenly, at most PARTY_STEP apart.
+        let lo = v.stage(b.commands).0 + v.stage(b.commands).2 + 4;
+        let hi = v.stage(b.party).0 - 4;
+        let n = party.len().max(1) as i32;
+        let step = ((hi - lo) / n).clamp(PARTY_MIN_STEP, PARTY_STEP);
+        let start = lo + ((hi - lo) - step * n) / 2;
+        for (k, &i) in party.iter().enumerate() {
+            let (w, h) = self.drawn_size(app, i, (20, 22));
+            let cx = start + step * k as i32 + step / 2;
+            out[i] = (cx - w / 2, party_feet - h, w, h);
+        }
+        out
+    }
+
+    /// The size of a unit's art, or `or` without any.
+    fn drawn_size(&self, app: &App, i: usize, or: (i32, i32)) -> (i32, i32) {
+        let sprite = app.ctx.art.sprite(&self.shown_sprite[i]);
+        sprite.map_or(or, |s| (s.width as i32, s.height as i32))
+    }
+
+    /// Where the enemies stand, whatever the boxes, and the row of the party's feet.
+    fn enemy_places(&self, app: &App, v: &View) -> (Vec<(i32, i32, i32, i32)>, i32) {
+        let size = |i: usize, or: (i32, i32)| self.drawn_size(app, i, or);
         let mut out = vec![(0, 0, 0, 0); self.b.units.len()];
         let enemies = self.b.side(Side::Enemy);
         let boss = enemies.iter().copied().find(|&i| self.b.units[i].boss);
@@ -1355,18 +1398,7 @@ impl BattleUi {
             out[i] = (x, feet - h, w, h);
             x += w + ENEMY_GAP;
         }
-        // The party between the commands and its box, evenly, at most PARTY_STEP apart.
-        let lo = v.stage(b.commands).0 + v.stage(b.commands).2 + 4;
-        let hi = v.stage(b.party).0 - 4;
-        let n = party.len().max(1) as i32;
-        let step = ((hi - lo) / n).clamp(PARTY_MIN_STEP, PARTY_STEP);
-        let start = lo + ((hi - lo) - step * n) / 2;
-        for (k, &i) in party.iter().enumerate() {
-            let (w, h) = size(i, (20, 22));
-            let cx = start + step * k as i32 + step / 2;
-            out[i] = (cx - w / 2, party_feet - h, w, h);
-        }
-        out
+        (out, party_feet)
     }
 
     /// The turn order down the right edge: the box of its word on the screen, where its first
@@ -1440,17 +1472,7 @@ impl BattleUi {
         let art = &app.ctx.art;
         let mut c = Canvas::new(v.w.max(1) as usize, v.h.max(1) as usize, INK);
         // The scene covers the screen, so every pixel is one of its own.
-        if let Some(sp) = art.sprite(&self.scene) {
-            let frame = sp.frame_or_first("base");
-            let (sw, sh) = (sp.width as i32, sp.height as i32);
-            for y in (0..v.h).filter(|y| (0..sh).contains(&(y - v.oy))) {
-                for x in (0..v.w).filter(|x| (0..sw).contains(&(x - v.ox))) {
-                    if let Some(k) = frame.pixels[((y - v.oy) * sw + x - v.ox) as usize] {
-                        c.set(x, y, self.look.scene.colors[k as usize]);
-                    }
-                }
-            }
-        }
+        c.blit(&self.picture, v.ox, v.oy);
         let at = |(x, y, w, h): (i32, i32, i32, i32)| (x + v.ox, y + v.oy, w, h);
         let target = self.targeted();
         let current = self.current();
@@ -1726,6 +1748,8 @@ impl BattleUi {
         let inner = t.frame(buf, area, "");
         let current = self.current();
         let target = self.targeted();
+        let (hp_bar, mp_bar) = (area.width >= PARTY_ONE_BAR_W, area.width >= PARTY_BOX_W);
+        let name_w = usize::from(if hp_bar { NAME_W } else { self.name_w() });
         for (row, i) in self.b.side(Side::Party).into_iter().enumerate() {
             if row as u16 >= inner.height {
                 break;
@@ -1741,11 +1765,11 @@ impl BattleUi {
             let y = inner.y + row as u16;
             // In the coffin: a little one beside the name, and that in place of the numbers.
             if hp == 0 {
-                let name: String = u.name.chars().take(8).collect();
+                let name: String = u.name.chars().take(name_w).collect();
                 let x = inner.x + 2 + name.chars().count() as u16;
                 let line = Line::from(vec![
                     Span::styled(mark.to_string(), t.accent()),
-                    Span::styled(format!("{name:<8}    "), t.dim()),
+                    Span::styled(format!("{name:<name_w$}    "), t.dim()),
                     Span::styled(in_the_coffin(), t.dim()),
                 ]);
                 buf.set_line(inner.x, y, &line, inner.width);
@@ -1756,21 +1780,29 @@ impl BattleUi {
             let mut spans = vec![
                 Span::styled(mark.to_string(), t.accent()),
                 Span::styled(
-                    format!("{:<8.8} ", u.name),
+                    format!("{:<name_w$.name_w$} ", u.name),
                     if current == Some(i) {
                         t.selected()
                     } else {
                         t.text()
                     },
                 ),
-                Span::styled(format!("{} ", tr("HP")), t.bad()),
-                t.gauge(hp, u.max_hp, 7, t.hp_style(hp, u.max_hp)),
+                Span::styled(tr("HP").to_string(), t.bad()),
+            ];
+            if hp_bar {
+                spans.push(Span::raw(" "));
+                spans.push(t.gauge(hp, u.max_hp, 7, t.hp_style(hp, u.max_hp)));
+            }
+            spans.extend([
                 Span::styled(format!(" {hp:>3}"), t.hp_style(hp, u.max_hp)),
                 Span::styled(format!("/{:<3}", u.max_hp), t.dim()),
-            ];
+            ]);
             if u.max_mp > 0 {
-                spans.push(Span::styled(format!(" {} ", tr("MP")), t.mp()));
-                spans.push(t.gauge(mp, u.max_mp, 5, t.mp()));
+                spans.push(Span::styled(format!(" {}", tr("MP")), t.mp()));
+                if mp_bar {
+                    spans.push(Span::raw(" "));
+                    spans.push(t.gauge(mp, u.max_mp, 5, t.mp()));
+                }
                 spans.push(Span::styled(format!(" {mp:>3}"), t.mp()));
             }
             let st: Vec<&str> = u.statuses.keys().map(|s| s.short()).collect();
@@ -1810,8 +1842,13 @@ const COMMANDS_X: i32 = 56;
 const BANNER_Y: i32 = 8;
 /// Room above a unit's head for the marker over it.
 const MARK_ROOM: i32 = 8;
-/// Cells of the party's box, and the widest list of skills or items.
+/// Cells of the party's box: with bars for HP and MP, with the HP's alone, and with only the
+/// numbers beside a name of no letters. Then the most letters of a name in it, and the widest
+/// list of skills or items.
 const PARTY_BOX_W: u16 = 44;
+const PARTY_ONE_BAR_W: u16 = 38;
+const PARTY_NUMBERS_W: u16 = 21;
+const NAME_W: u16 = 8;
 const LIST_W: u16 = 34;
 /// The turn order: faces 16 pixels square in a frame, one under the other.
 const FACE: i32 = 16;
@@ -2034,6 +2071,62 @@ fn night_scene(day: &str) -> String {
     }
 }
 
+/// The ground of a scene drawn by night, between dusk (0) and night (1): short of the map's full
+/// night, whose violet would drown the green of the grass.
+const NIGHT_GROUND: f32 = 0.75;
+
+/// Whether the pixel of a scene drawn by night is of its ground.
+fn is_ground(art: &Art, night: &Sprite, x: usize, y: usize) -> bool {
+    let k = night.frame("ground").and_then(|f| night.pixel(f, x, y));
+    k.is_some_and(|k| art.palette.colors[k as usize] == INK)
+}
+
+/// The scene `day` at the moment `sky`. By night one that is also drawn by night is that drawing,
+/// and while night falls or lifts it goes from one drawing to the other: the night's colours are
+/// the map's, and would turn the sky of the day's drawing brighter than at dusk. The ground, in ink
+/// on the night drawing's frame `ground`, is the day's in the colours of `NIGHT_GROUND`.
+/// Any other scene takes the colours of `look`.
+fn paint_scene(art: &Art, day: &str, look: &Look, sky: Sky) -> Canvas {
+    let mut c = Canvas::new(STAGE_W as usize, STAGE_H as usize, INK);
+    let Some(sp) = art.sprite(day) else {
+        return c;
+    };
+    // The hour on the other side of the night, and how far into the night it is.
+    let turn = match (sky.from, sky.to) {
+        (Hour::Night, Hour::Night) => Some((Hour::Dusk, 1.0)),
+        (hour, Hour::Night) => Some((hour, sky.t)),
+        (Hour::Night, hour) => Some((hour, 1.0 - sky.t)),
+        _ => None,
+    };
+    let at = |from, to, t| art.look(None, Sky { from, to, t }).scene.colors;
+    let night = turn.and_then(|(hour, t)| {
+        let drawn = art.sprite(&night_scene(day))?;
+        let ground = at(Hour::Dusk, Hour::Night, NIGHT_GROUND);
+        Some((drawn, at(hour, hour, 0.0), ground, t))
+    });
+    let frame = sp.frame_or_first("base");
+    for y in 0..sp.height {
+        for x in 0..sp.width {
+            let Some(k) = sp.pixel(frame, x, y) else {
+                continue;
+            };
+            let k = k as usize;
+            let colour = match &night {
+                Some((drawn, held, ground, t)) => {
+                    let dark = match drawn.pixel(drawn.frame_or_first("base"), x, y) {
+                        Some(n) if !is_ground(art, drawn, x, y) => art.palette.colors[n as usize],
+                        _ => ground[k],
+                    };
+                    held[k].lerp(dark, *t)
+                }
+                None => look.scene.colors[k],
+            };
+            c.set(x as i32, y as i32, colour);
+        }
+    }
+    c
+}
+
 /// The scene of the ground at `at` outdoors, whatever the zone: a wood or a beach, or what the
 /// map says of sand that is no beach. None on any other ground, where the zone's holds, and
 /// under a roof.
@@ -2134,7 +2227,7 @@ mod tests {
         ] {
             app.warp("vale", at.0, at.1);
             let s = app.session.as_ref().unwrap();
-            let here = s.field.table(&app.ctx.content, s.g.x, s.g.y).unwrap();
+            let here = s.field.table(&app.ctx.content, &s.g, at).unwrap();
             assert_eq!(here.id, table);
             let ui = BattleUi::new(&mut app, &foes, None, None).unwrap();
             let drawn: Vec<&str> = (ui.b.units.iter())
@@ -2767,7 +2860,10 @@ mod tests {
                 assert!(row(h - 1) != row(h - 2), "{at}: the last row again");
                 let (sx, sy, sw, sh) = v.seen();
                 assert!(sy >= STAGE_H - sy - sh, "{at}: more is cut from the sky");
-                assert!(STAGE_H - sy - sh <= 13, "{at}: little from the ground");
+                // Measured on the picture: it goes on past the last whole row of cells, to the
+                // edge of the window.
+                let below = v.oy + STAGE_H - h as i32;
+                assert!(below <= 12, "{at}: {below} rows from the ground");
                 for (i, &(x, y, w, h)) in pos.iter().enumerate() {
                     assert!(
                         x >= sx && y >= sy && x + w <= sx + sw && y + h <= sy + sh,
@@ -2829,6 +2925,130 @@ mod tests {
     }
 
     #[test]
+    fn as_night_falls_a_scene_goes_from_its_day_drawing_to_its_night_one() {
+        let (mut app, _) = battle(&["gnawer"], 12);
+        app.warp("vale", 77, 60);
+        let mut picture = |scene: &str, hour: u64, minute: u64| {
+            app.session.as_mut().unwrap().g.time = GameTime((24 + hour) * 60 + minute);
+            let b = BattleUi::new(&mut app, &["gnawer".into()], None, Some(scene.into())).unwrap();
+            let look = app.ctx.art.look(None, b.sky()).scene;
+            (b.picture, look, b.scene)
+        };
+        // How bright the top of the sky is, all its pixels added up.
+        let bright = |c: &Canvas| -> u64 {
+            let pixels = (0..24).flat_map(|y| (0..STAGE_W as usize).map(move |x| (x, y)));
+            pixels
+                .map(|(x, y)| c.get(x, y))
+                .map(|Rgb(r, g, b)| u64::from(r) * 3 + u64::from(g) * 6 + u64::from(b))
+                .sum()
+        };
+        for scene in [
+            "bs_vale",
+            "bs_hills",
+            "bs_pasture",
+            "bs_marsh",
+            "bs_ruins_open",
+            "bs_coast",
+        ] {
+            let mut at = |h, m| picture(scene, h, m).0;
+            // Where the turn begins and ends it is the picture of the hour that holds there.
+            assert!(at(19, 0).pixels == at(18, 30).pixels, "{scene} at 19:00");
+            assert!(at(20, 0).pixels == at(0, 0).pixels, "{scene} at 20:00");
+            assert!(at(4, 30).pixels == at(0, 0).pixels, "{scene} at 4:30");
+            assert!(at(5, 0).pixels == at(5, 30).pixels, "{scene} at 5:00");
+            // In between the sky only darkens in the evening and only clears in the morning.
+            let evening = [(19, 0), (19, 15), (19, 30), (19, 45), (20, 0)];
+            let evening = evening.map(|(h, m)| bright(&at(h, m)));
+            assert!(evening.is_sorted_by(|a, b| a > b), "{scene}: {evening:?}");
+            let morning = [(4, 30), (4, 45), (5, 0)].map(|(h, m)| bright(&at(h, m)));
+            assert!(morning.is_sorted_by(|a, b| a < b), "{scene}: {morning:?}");
+        }
+        // The wood has no drawing by night: it takes the colours of the map, whatever the hour.
+        let art = Ctx::boot(None).unwrap().art;
+        assert!(art.sprite("bs_forest_night").is_none());
+        let wood = art.sprite("bs_forest").unwrap();
+        let frame = wood.frame_or_first("base");
+        for (h, m) in [(4, 30), (4, 45), (12, 0), (19, 0), (19, 45), (0, 0)] {
+            let (c, look, scene) = picture("bs_forest", h, m);
+            assert_eq!(scene, "bs_forest");
+            for (x, y) in (0..wood.height).flat_map(|y| (0..wood.width).map(move |x| (x, y))) {
+                let k = wood.pixel(frame, x, y).unwrap();
+                assert_eq!(
+                    c.get(x, y),
+                    look.colors[k as usize],
+                    "the wood at {h}:{m:02}, ({x}, {y})"
+                );
+            }
+        }
+    }
+
+    #[test]
+    fn a_meadow_by_night_keeps_the_ground_of_the_map_and_no_scene_has_a_hole() {
+        let art = Ctx::boot(None).unwrap().art;
+        let days: Vec<&str> = (art.sprites.sprites.keys().map(String::as_str))
+            .filter(|id| id.starts_with("bs_") && art.sprite(&night_scene(id)).is_some())
+            .collect();
+        for meadow in [
+            "bs_vale",
+            "bs_hills",
+            "bs_pasture",
+            "bs_marsh",
+            "bs_ruins_open",
+        ] {
+            assert!(days.contains(&meadow), "{meadow} is not drawn by night");
+        }
+        assert!(days.contains(&"bs_coast"));
+        let ground = Sky {
+            from: Hour::Dusk,
+            to: Hour::Night,
+            t: NIGHT_GROUND,
+        };
+        let ground = art.look(None, ground).scene.colors;
+        let ink = |k: u8| art.palette.colors[k as usize] == INK;
+        for id in days {
+            let day = art.sprite(id).unwrap();
+            let night = art.sprite(&night_scene(id)).unwrap();
+            assert_eq!((day.width, day.height), (night.width, night.height), "{id}");
+            let (by_day, by_night) = (day.frame_or_first("base"), night.frame_or_first("base"));
+            let cells = (0..day.height).flat_map(|y| (0..day.width).map(move |x| (x, y)));
+            let cells: Vec<_> = cells
+                .map(|(x, y)| {
+                    let k = day.pixel(by_day, x, y);
+                    let k = k.unwrap_or_else(|| panic!("{id}: a hole at ({x}, {y})"));
+                    let n = night.pixel(by_night, x, y);
+                    let n = n.unwrap_or_else(|| panic!("{id}: a hole by night at ({x}, {y})"));
+                    (x, y, k, n, is_ground(&art, night, x, y))
+                })
+                .collect();
+
+            // By night the ground is the map's: more than half of a meadow, none of the beach.
+            let full = paint_scene(&art, id, &art.look(None, Sky::at(0)), Sky::at(0));
+            let open = cells.iter().filter(|c| c.4);
+            for &(x, y, k, ..) in open.clone() {
+                assert_eq!(full.get(x, y), ground[k as usize], "{id} ({x}, {y})");
+            }
+            let open = open.count();
+            match id {
+                "bs_coast" => assert_eq!(open, 0, "{id}"),
+                _ => assert!(open * 2 > cells.len(), "{id}: {open} of ground"),
+            }
+
+            // The canvas starts in ink: a pixel nobody paints would stay so.
+            let hours = (19 * 60..=20 * 60).chain(4 * 60 + 30..=5 * 60).step_by(5);
+            for minute in hours.chain([0]) {
+                let sky = Sky::at(minute);
+                let c = paint_scene(&art, id, &art.look(None, sky), sky);
+                for &(x, y, k, n, _) in &cells {
+                    assert!(
+                        c.get(x, y) != INK || ink(k) || ink(n),
+                        "{id}: nothing at ({x}, {y}), minute {minute}"
+                    );
+                }
+            }
+        }
+    }
+
+    #[test]
     fn a_battle_has_the_light_and_the_ground_of_where_it_starts() {
         let (mut app, _) = battle(&["gnawer"], 12);
         let zones = app.ctx.content.map("vale").def.zones.clone();
@@ -2861,7 +3081,7 @@ mod tests {
                     .filter(|&(x, y)| c.tile(s.field.tile(x, y).unwrap()).walk)
                     .find(|&(x, y)| underfoot(c, &s.field, (x, y)) == Some(scene))
                     .unwrap_or_else(|| panic!("no ground for {scene}"));
-                let z = s.field.table(c, at.0, at.1).unwrap();
+                let z = s.field.table(c, &s.g, at).unwrap();
                 // Until it is drawn a beach keeps the scene of its zone.
                 let known = app.ctx.art.sprite(scene).is_some();
                 let scene = if known {

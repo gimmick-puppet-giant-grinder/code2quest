@@ -8,6 +8,7 @@ use crate::field::NPC_STEP_FRAMES;
 use crate::game::{Character, DayPhase, Dir};
 use crate::lang::{tr, trf};
 use crate::render::Light;
+use crate::render::png::{CH, CW};
 use crate::render::{Art, Canvas, DrawOpts, Rgb, Sky, Sprite};
 use crate::ui::icons::Icon;
 use crate::ui::{GOLD, INK, RUNE};
@@ -45,14 +46,23 @@ pub enum Motion {
     Walk { step: bool, quarter: u32 },
 }
 
-/// The frame a person shows. Every person has `<dir>_0` and `<dir>_1`; `<dir>_2` and `<dir>_3`
-/// (a four-frame walk, `_3` falling back to `_1`) and `<dir>_idle_0` and `<dir>_idle_1` (an
-/// idle animation) are optional, and without them the person moves as before.
+/// A member of the party on the way to the next tile, `left` of the step's `frames` still to
+/// go. `odd` changes with every tile, so each tile is one step, with the other foot.
+fn stepping(odd: bool, left: u32, frames: u32) -> Motion {
+    Motion::Walk {
+        step: odd,
+        quarter: 2 * u32::from(odd) + u32::from(left * 2 <= frames),
+    }
+}
+
+/// The frame a person shows. Every person has `<dir>_0` and `<dir>_1`. With `<dir>_2` or
+/// `<dir>_3` too the walk has four frames, `_0` standing in for a missing `_2` and `_1` for a
+/// missing `_3`. `<dir>_idle_0` and `<dir>_idle_1` are an optional idle animation.
 pub fn person_frame(sp: Option<&Sprite>, dir: Dir, motion: Motion) -> String {
     let d = dir.name();
     let has = |f: &str| sp.is_some_and(|s| s.frame(f).is_some());
     match motion {
-        Motion::Walk { quarter, .. } if has(&format!("{d}_2")) => {
+        Motion::Walk { quarter, .. } if has(&format!("{d}_2")) || has(&format!("{d}_3")) => {
             let q = quarter % 4;
             let want = format!("{d}_{q}");
             if has(&want) {
@@ -179,7 +189,7 @@ pub fn person_item(
 /// The map and, on wide screens, the sidebar to its right; narrow screens have a status line
 /// under the map instead. With the panel hidden (`panel` false) there is neither: the map
 /// takes the whole area. Windows opened over the map stay inside the map, so the sidebar
-/// keeps showing whole.
+/// keeps showing whole, except where it crowds the map (see `panel_crowds`).
 pub fn layout(area: Rect, panel: bool) -> (Rect, Option<Rect>) {
     if !panel {
         return (area, None);
@@ -198,6 +208,13 @@ pub fn layout(area: Rect, panel: bool) -> (Rect, Option<Rect>) {
     }
 }
 
+/// Whether the panel would take more than a quarter of the width of `area`.
+pub fn panel_crowds(area: Rect) -> bool {
+    layout(area, true)
+        .1
+        .is_some_and(|side| side.width * 4 > area.width)
+}
+
 pub fn draw_explore(app: &App, buf: &mut Buffer, area: Rect) {
     let Some(s) = app.session.as_ref() else {
         return;
@@ -205,10 +222,20 @@ pub fn draw_explore(app: &App, buf: &mut Buffer, area: Rect) {
     let t = &app.ctx.theme;
     let panel = app.ctx.settings.panel;
     let (map_area, side) = layout(area, panel);
-    let mut canvas = map_canvas(app, s, map_area);
+    let zoom = zoom(app, &s.field, area);
+    app.lift_to.set(lift_for(app, s, area, map_area, zoom));
+    let mut canvas = map_canvas_at(app, s, map_area, zoom, app.lift);
     super::banner::draw(app, &mut canvas);
     app.fade_scene(&mut canvas);
-    app.surface.paint(buf, map_area, aim(&s.field), &canvas);
+    app.surface.paint_at(buf, map_area, zoom, &canvas);
+    let (hero, cam) = (hero_at(s), camera(s, app.surface.size(map_area, zoom)));
+    let scene = super::minimap::Scene {
+        area: map_area,
+        zoom,
+        canvas: &canvas,
+        hero: (hero.0 - cam.0, hero.1 - cam.1 - app.lift),
+    };
+    super::minimap::draw(app, s, buf, &scene);
     match side {
         Some(r) => super::sidebar::draw(app, s, buf, r),
         None if !panel => {}
@@ -259,39 +286,165 @@ pub fn aim(f: &crate::field::Field) -> (u32, u32) {
     }
 }
 
-/// Render the visible part of the map into a canvas of `app.surface.size(area, aim)` pixels.
+/// How much larger than a town a room may be drawn, in whole steps of the zoom.
+const ROOM_STEPS: u32 = 2;
+
+/// How many steps closer the map may come when the panel closes, outdoors and in a room that
+/// still fits whole. At 0 the zoom stays as it is beside the panel, and more of the map shows.
+const CLOSER_OUTDOORS: u32 = 0;
+const CLOSER_INDOORS: u32 = 1;
+
+/// The size of a room in art pixels; None outdoors.
+fn room(f: &crate::field::Field) -> Option<(u32, u32)> {
+    matches!(f.kind, MapKind::Interior | MapKind::Dungeon)
+        .then(|| ((f.width * TILE) as u32, (f.height * TILE) as u32))
+}
+
+/// Rows of letters the window is measured in for the zoom of a town, and the fewest rows and
+/// columns.
+const MEASURE_ROWS: u32 = 45;
+const MEASURE_MIN: (u32, u32) = (100, 34);
+
+/// Device pixels per art pixel for a town or the open land. It follows the window alone: the
+/// room beside a panel in letters of about a forty-fifth of its height, whatever the size of
+/// the letters on the screen, so larger ones never change how large the world is drawn.
+fn town_zoom(app: &App, f: &crate::field::Field, screen: Rect) -> u32 {
+    let (w, h) = app.surface.window_over(screen);
+    let grid = |s: u32| (w / (CW as u32 * s), h / (CH as u32 * s));
+    let scale = (1..=h.div_ceil(CH as u32 * MEASURE_MIN.1).max(1))
+        .filter(|&s| grid(s).0 >= MEASURE_MIN.0 && grid(s).1 >= MEASURE_MIN.1)
+        .min_by_key(|&s| (grid(s).1.abs_diff(MEASURE_ROWS), std::cmp::Reverse(s)))
+        .unwrap_or(1);
+    let (cols, rows) = grid(scale);
+    let beside = layout(Rect::new(0, 0, cols as u16, rows as u16), true).0;
+    let (aim_w, aim_h) = aim(f);
+    let across = u32::from(beside.width) * CW as u32 * scale / aim_w;
+    let down = u32::from(beside.height) * CH as u32 * scale / aim_h;
+    across.min(down).max(1)
+}
+
+/// Device pixels per art pixel for a map over `area` where a town has `usual`. A room indoors
+/// that fits whole is drawn as large as it still does, up to `ROOM_STEPS` past the zoom of a
+/// town; one that does not fit is drawn like a town.
+fn zoom_over(app: &App, f: &crate::field::Field, area: Rect, usual: u32) -> u32 {
+    match room(f) {
+        None => usual,
+        Some(room) => (app.surface.fitting(area, room))
+            .min(usual + ROOM_STEPS)
+            .max(usual),
+    }
+}
+
+/// Device pixels per art pixel for the map on a screen of `screen`: with the panel closed, the
+/// zoom it has beside the panel, or up to `CLOSER_OUTDOORS` or `CLOSER_INDOORS` more.
+pub fn zoom(app: &App, f: &crate::field::Field, screen: Rect) -> u32 {
+    let open = zoom_over(app, f, layout(screen, true).0, town_zoom(app, f, screen));
+    if app.ctx.settings.panel {
+        return open;
+    }
+    let most = match room(f) {
+        None => app.surface.zoom(screen, aim(f)).min(open + CLOSER_OUTDOORS),
+        Some(room) => (app.surface.fitting(screen, room)).min(open + CLOSER_INDOORS),
+    };
+    most.max(open)
+}
+
+/// The visible part of the map alone over `area`, with nothing beside it.
 pub fn map_canvas(app: &App, s: &Session, area: Rect) -> Canvas {
+    let usual = app.surface.zoom(area, aim(&s.field));
+    map_canvas_at(app, s, area, zoom_over(app, &s.field, area, usual), 0)
+}
+
+/// Where the hero stands in art pixels, a step in progress included.
+fn hero_at(s: &Session) -> (i32, i32) {
+    let (mut px, mut py) = (s.g.x * TILE, s.g.y * TILE);
+    if let Some(w) = &s.walk {
+        let frames = s.step_frames();
+        let left = frames.saturating_sub(w.frame);
+        let (ox, oy) = step_offset(s.g.facing, left, frames);
+        px += ox;
+        py += oy;
+    }
+    (px, py)
+}
+
+/// The top left of a view of `cw` x `ch` art pixels: around the hero, short of the map's edges,
+/// or with a smaller map in the middle.
+fn camera(s: &Session, (cw, ch): (i32, i32)) -> (i32, i32) {
+    let (px, py) = hero_at(s);
+    let along = |map: i32, view: i32, at: i32| {
+        if map <= view {
+            -(view - map) / 2
+        } else {
+            (at + TILE / 2 - view / 2).clamp(0, map - view)
+        }
+    };
+    let f = &s.field;
+    (
+        along(f.width * TILE, cw, px),
+        along(f.height * TILE, ch, py),
+    )
+}
+
+/// Art pixels left between the feet of whoever talks and the box of the words.
+const OVER_BOX: i32 = 2;
+
+/// How far the view has to rise, in art pixels, for the hero and whoever speaks to stand whole
+/// over the box of a conversation. It does not come down again before the conversation ends.
+fn lift_for(app: &App, s: &Session, screen: Rect, map_area: Rect, zoom: u32) -> i32 {
+    let Some(talk) = app.talk() else {
+        return 0;
+    };
+    let room = if panel_crowds(screen) {
+        screen
+    } else {
+        map_area
+    };
+    let size = app.surface.size(map_area, zoom);
+    let top = room.bottom() - super::talk::box_rows(room);
+    let rows = i32::from(top.saturating_sub(map_area.y).min(map_area.height));
+    let shown = rows * size.1 / i32::from(map_area.height.max(1));
+    // Whoever speaks stands on the map or walks in the line behind the hero.
+    let line = super::follow::line(s);
+    let party = super::follow::members(&s.g).into_iter().zip(&line);
+    let speaker = (s.field.npcs.iter().map(|n| (n.npc.as_str(), n.y)))
+        .chain(party.map(|(c, f)| (c.id.as_str(), f.at.1)))
+        .find(|(id, _)| talk.speaking() == Some(id))
+        .map_or(0, |(_, y)| y * TILE);
+    let feet = hero_at(s).1.max(speaker) + TILE;
+    let most = size.1 - shown + OVER_BOX;
+    (feet + OVER_BOX - camera(s, size).1 - shown)
+        .max(app.lift_to.get())
+        .clamp(0, most)
+}
+
+/// The rows of the screen, in device pixels, between which the map shows a cell of row `y`.
+pub fn row_on_screen(app: &App, s: &Session, screen: Rect, y: i32) -> (i32, i32) {
+    let area = layout(screen, app.ctx.settings.panel).0;
+    let zoom = zoom(app, &s.field, screen);
+    let top = y * TILE - camera(s, app.surface.size(area, zoom)).1 - app.lift;
+    let z = zoom as i32;
+    (top * z, (top + TILE) * z)
+}
+
+/// Render the visible part of the map into a canvas of `app.surface.size(area, zoom)` pixels.
+/// The view is `lift` art pixels lower on the map than around the hero.
+fn map_canvas_at(app: &App, s: &Session, area: Rect, zoom: u32, lift: i32) -> Canvas {
     let art = &app.ctx.art;
     let content = &app.ctx.content;
-    let (cw, ch) = app.surface.size(area, aim(&s.field));
+    let (cw, ch) = app.surface.size(area, zoom);
     let mut c = Canvas::new(cw.max(1) as usize, ch.max(1) as usize, INK);
     let f = &s.field;
     let g = &s.g;
     // The scene's clock, still while the screen goes dark.
     let clock = app.scene_frame();
 
-    // Player pixel position, including a step in progress.
-    let (mut px, mut py) = (g.x * TILE, g.y * TILE);
     let walking = s.walk.as_ref();
     let frames = s.step_frames();
-    if let Some(w) = walking {
-        let left = frames.saturating_sub(w.frame);
-        let (ox, oy) = step_offset(g.facing, left, frames);
-        px += ox;
-        py += oy;
-    }
-    let map_w = f.width * TILE;
-    let map_h = f.height * TILE;
-    let cam_x = if map_w <= cw {
-        -(cw - map_w) / 2
-    } else {
-        (px + TILE / 2 - cw / 2).clamp(0, map_w - cw)
-    };
-    let cam_y = if map_h <= ch {
-        -(ch - map_h) / 2
-    } else {
-        (py + TILE / 2 - ch / 2).clamp(0, map_h - ch)
-    };
+    let (map_w, map_h) = (f.width * TILE, f.height * TILE);
+    let (px, py) = hero_at(s);
+    let (cam_x, cam_y) = camera(s, (cw, ch));
+    let cam_y = cam_y + lift;
 
     let x0 = cam_x.div_euclid(TILE);
     let y0 = cam_y.div_euclid(TILE);
@@ -486,11 +639,7 @@ pub fn map_canvas(app: &App, s: &Session, area: Rect) -> Canvas {
             f.at.1 * TILE + (f.from.1 - f.at.1) * k,
         );
         let motion = if moving {
-            let step = (g.steps + i as u64 + 1) % 2 == 1;
-            Motion::Walk {
-                step,
-                quarter: 2 * u32::from(step) + u32::from(left * 2 <= frames),
-            }
+            stepping((g.steps + i as u64 + 1) % 2 == 1, left, frames)
         } else {
             Motion::Still {
                 bob: false,
@@ -509,10 +658,7 @@ pub fn map_canvas(app: &App, s: &Session, area: Rect) -> Canvas {
     let marching = super::follow::marching(g);
     let first = marching.first().copied().unwrap_or(g.hero());
     let motion = match walking {
-        Some(w) => Motion::Walk {
-            step: g.steps % 2 == 1,
-            quarter: 2 * (g.steps % 2) as u32 + u32::from(w.frame * 2 >= frames),
-        },
+        Some(_) => stepping(g.steps % 2 == 1, left, frames),
         None => Motion::Still {
             bob: false,
             beat: clock / 24,
@@ -664,10 +810,11 @@ pub fn current_goal(app: &App, s: &Session) -> Option<Goal> {
         .find(|o| !o.optional && !g.objective_done(id, &o.id, content))
         .map(|o| {
             let have = g.objective_progress(id, &o.id, content);
+            let text = g.text_now(&o.text, &o.text_when, content);
             if o.count > 1 {
-                format!("{} ({have}/{})", o.text, o.count)
+                format!("{text} ({have}/{})", o.count)
             } else {
-                o.text.clone()
+                text.to_string()
             }
         })
         .unwrap_or_else(|| {
@@ -804,6 +951,7 @@ mod tests {
             sprite_text("two", 16, 16, &["down_0", "down_1"]),
             sprite_text("four", 16, 16, &["down_0", "down_1", "down_2", "down_3"]),
             sprite_text("three", 16, 16, &["down_0", "down_1", "down_2"]),
+            sprite_text("feet", 16, 16, &["down_0", "down_1", "down_3"]),
             sprite_text(
                 "idle",
                 16,
@@ -825,11 +973,78 @@ mod tests {
         }
         // A missing third step frame falls back to the first.
         assert_eq!(f("three", walk(true, 3)), "down_1");
+        // A missing middle frame is the standing one: the feet still take turns.
+        let feet = [0, 1, 2, 3].map(|q| f("feet", walk(q > 1, q)));
+        assert_eq!(feet, ["down_0", "down_1", "down_0", "down_3"]);
         // Idle frames take over from the bob.
         assert_eq!(f("idle", still(true, 0)), "down_idle_0");
         assert_eq!(f("idle", still(false, 1)), "down_idle_1");
         // An unknown sprite still names a frame.
         assert_eq!(f("missing", walk(true, 2)), "down_1");
+    }
+
+    /// One step a tile, in town and on the open land: the first half of the tile standing, the
+    /// second on one foot, and the next tile on the other.
+    #[test]
+    fn a_tile_is_one_step_and_the_feet_take_turns() {
+        let a = art(&[sprite_text("p", 16, 16, &["down_0", "down_1", "down_3"])]);
+        for frames in [
+            super::super::PLACE_STEP_FRAMES,
+            super::super::OVERWORLD_STEP_FRAMES,
+        ] {
+            let half = frames as usize / 2;
+            for (odd, foot) in [(false, "down_1"), (true, "down_3")] {
+                let shown = (0..frames).map(|frame| {
+                    let motion = stepping(odd, frames - frame, frames);
+                    person_frame(a.sprite("p"), Dir::Down, motion)
+                });
+                let shown: Vec<String> = shown.collect();
+                assert!(shown[..half].iter().all(|f| f == "down_0"), "{shown:?}");
+                assert!(shown[half..].iter().all(|f| f == foot), "{shown:?}");
+            }
+        }
+    }
+
+    /// Whoever has a second foot to show: it differs from the first below the waist only, and
+    /// the head and the feet stay where they are. The hero in every class and the companions
+    /// all have it, in every direction.
+    #[test]
+    fn everyone_walks_with_both_feet() {
+        /// The rows from the ground up that a step moves.
+        const LEGS: usize = 6;
+        let ctx = crate::app::Ctx::boot(None).unwrap();
+        let a = &ctx.art;
+        let mut party = vec![crate::content::HERO_SPRITE.to_string()];
+        party.extend(ctx.content.classes.iter().map(|c| c.hero_sprite().into()));
+        party.extend(ctx.content.companions.values().map(|c| c.sprite.clone()));
+        for (name, sprite) in &a.sprites.sprites {
+            let sp = Some(sprite);
+            for dir in [Dir::Up, Dir::Down, Dir::Left, Dir::Right] {
+                let d = dir.name();
+                let px = |f: &str| sprite.frame(f);
+                let (Some(stand), Some(one), Some(other)) = (
+                    px(&format!("{d}_0")),
+                    px(&format!("{d}_1")),
+                    px(&format!("{d}_3")),
+                ) else {
+                    assert!(!party.contains(name), "{name} {d}: no second foot");
+                    continue;
+                };
+                let steps = [0, 1, 2, 3].map(|quarter| {
+                    let step = quarter > 1;
+                    person_frame(sp, dir, Motion::Walk { step, quarter })
+                });
+                assert_eq!(steps[1], format!("{d}_1"), "{name}");
+                assert_eq!(steps[3], format!("{d}_3"), "{name}");
+                // The legs move; the rest and the ground they stand on do not.
+                let w = sprite.width;
+                let legs = stand.pixels.len() - LEGS * w;
+                assert_ne!(one.pixels[legs..], other.pixels[legs..], "{name} {d}");
+                assert_eq!(stand.pixels[..legs], other.pixels[..legs], "{name} {d}");
+                let floor = other.pixels.len() - w;
+                assert!(other.pixels[floor..].iter().any(Option::is_some), "{name}");
+            }
+        }
     }
 
     #[test]

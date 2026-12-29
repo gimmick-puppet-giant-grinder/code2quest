@@ -278,6 +278,11 @@ def main():
         js("document.getElementById('banner-close').click()")
         if js("document.getElementById('banner').hidden") is not True:
             problems.append("the note about saving does not close")
+        # The game's own buttons are in the panel's corner, at the top right.
+        covered = js("[20,60,100].some(x=>document.elementFromPoint(innerWidth-x,12)"
+                     ".closest('#tools'))")
+        if covered is not False:
+            problems.append("the page's buttons cover the top right corner of the game")
         js("window.__fps=0;(()=>{let n=0,t=performance.now();const f=()=>{n++;"
            "if(performance.now()-t<2000)requestAnimationFrame(f);"
            "else window.__fps=n*1000/(performance.now()-t)};requestAnimationFrame(f)})()")

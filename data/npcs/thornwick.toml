@@ -741,7 +741,7 @@ choices = [
 
 [npc.nodes.songs]
 say = [
-  ["Tamsin plucks a slow tune:", "'Barley tall and barley gold, / bread for the young and ale for the old, / sow it in Thaw and reap it in Harvest, / and hope the hogs don't get there the fastest.'"],
+  ["Tamsin plucks a slow tune:", "'Barley tall and barley gold, / bread for the young and ale for the old, / sow it in spring and reap it at harvest, / and hope the hogs don't get there the fastest.'"],
   ["Tamsin sings softly:", "'The scribes went down with their books in their arms, / they locked the door with a lantern charm, / and the river ran over and the hills grew grass, / and nobody knocked for a hundred years past.'"],
   ["Tamsin strums something bright:", "'Oh the Tidewright came with the salt in his hair, / and he drew our Vale with a mapmaker's care, / then he walked to the east with a grin and a pack, / and the Vale's still waiting for him to come back.'"],
   ["Tamsin grins and plays a jig:", "'King Skarrow sits on a throne of sacks, / with a ladle sword and a crown that cracks, / he'll steal your boots and he'll steal your bell, / and he'll steal the song if you sing it well.'"],

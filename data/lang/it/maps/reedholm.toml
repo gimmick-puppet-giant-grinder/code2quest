@@ -32,19 +32,13 @@ text = ["La porta è chiusa. Sul davanzale c'è un vaso di gerani."]
 text = ["Chiusa. C'è odore di pesce affumicato e di pipa."]
 
 [[signs]]
-text = ["Il Riposo dell'Airone tiene la porta chiusa contro l'umido. Le chiacchiere, Hollis le fa qui fuori."]
-
-[[signs]]
 text = ["La porta della bottega è chiusa. Wenna vende dal gradino, dove il pesce resta al fresco."]
 
 [[signs]]
 text = ["Una casa bassa sull'acqua. La porta è chiusa, e accanto è appoggiata una nassa per le anguille."]
 
 [[signs]]
-text = ["Chiusa, e non risponde nessuno. Anche le imposte sono chiuse."]
-
-[[signs]]
-text = ["La porta è chiusa. Ci è appuntato il disegno di un bambino: la statua della piazza."]
+text = ["Alla porta è appuntato il disegno di un bambino: la statua della piazza."]
 
 [[signs]]
 text = ["La porta della fucina è chiusa, per tenere dentro il calore. Halvard lavora all'incudine qui fuori."]

@@ -96,8 +96,8 @@ fn map_layer(app: &mut App, w: u32, h: u32) -> Layer {
 fn a_wide_map_is_drawn_smaller_and_any_other_as_before() {
     // Zoom and canvas, as the view drew them before maps could be wide, then wide.
     let screens = [
-        (1920, 1080, 4, (384, 270), 3, (512, 360)),
-        (1366, 768, 3, (390, 256), 2, (585, 384)),
+        (1920, 1080, 4, (333, 270), 3, (444, 360)),
+        (1366, 768, 3, (324, 256), 2, (486, 384)),
     ];
     let mut plain = on_vale(|t| t);
     let mut said = on_vale(|t| {
@@ -117,9 +117,9 @@ fn a_wide_map_is_drawn_smaller_and_any_other_as_before() {
         let l = map_layer(&mut wide, w, h);
         assert_eq!(l.zoom, wide_zoom, "{w}");
         assert_eq!((l.canvas.width, l.canvas.height), wide_size, "{w}");
-        // At least thirty tiles by eighteen in view.
+        // At least twenty-seven tiles by eighteen in view, beside the panel.
         assert!(
-            l.canvas.width >= 30 * 16 && l.canvas.height >= 18 * 16,
+            l.canvas.width >= 27 * 16 && l.canvas.height >= 18 * 16,
             "{w}"
         );
     }
@@ -207,7 +207,7 @@ fn the_map_page_shows_a_large_map_whole_with_the_party_on_it() {
         assert_eq!((s.field.width, s.field.height), (256, 192));
         (s.g.x, s.g.y)
     };
-    for (w, h, zoom) in [(1920, 1080, 4), (1366, 768, 2), (640, 360, 1)] {
+    for (w, h, zoom) in [(1920, 1080, 4), (1366, 768, 3), (640, 360, 1)] {
         let p = map_page(&mut app, w, h);
         let l = &p.layer;
         assert_eq!(

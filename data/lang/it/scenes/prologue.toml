@@ -102,7 +102,7 @@ say = [["Hai imparato le rune IGNIS, AQUA e VITA."]]
 say = [["{hero} mantenne la promessa, e non gli costò fatica. Tutto quello che conosceva era lì."]]
 
 [scene.nodes.date]
-caption = "1° di Fioritura, anno ????"
+caption = "1° d'Estate, anno ????"
 say = [["Molti anni dopo."]]
 
 [[scene]]

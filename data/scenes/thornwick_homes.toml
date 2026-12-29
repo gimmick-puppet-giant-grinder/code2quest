@@ -1,0 +1,32 @@
+# What changes in the homes of Thornwick once the chapter's things are done.
+
+# --- Aldren's chairs -----------------------------------------------------------------------------
+
+# The four chairs stacked upstairs go back to the table once the four shells of his family are
+# with him. Nobody sees it: this plays with no words on the square, when the hero comes out of
+# his door or walks up to it (data/maps/thornwick.toml), so it is done before anyone goes in.
+[[scene]]
+id = "aldren_chairs"
+start = "a"
+
+[scene.nodes.a]
+quiet = true
+do = ["set:aldren_chairs"]
+
+# The table, with all five.
+[[scene]]
+id = "aldren_table"
+start = "a"
+
+[scene.nodes.a]
+speaker = ""
+say = [["It is very long. There are five chairs."]]
+
+# The stack upstairs, while it is there.
+[[scene]]
+id = "aldren_stack"
+start = "a"
+
+[scene.nodes.a]
+speaker = ""
+say = [["Four chairs, one on top of the other. They are the same as the one that stands alone at the big table."]]

@@ -236,7 +236,8 @@ BODIES['bare'] = {v: [r.replace('D#D', 's#S').replace('cD#', 'sS#').replace('#Cc
 BODIES['bare']['left'] = ['.....cDDCCc.....', '.....cS#CCc.....', '.....cS#CCc.....', '.....gs#Ggg.....',
                           '.....cCCCCc.....']
 
-# Legs: three rows under the body, per walk step (0 standing, 1 and 3 the two feet).
+# Legs: three rows under the body, per walk step (0 standing, 1 and 3 the two feet). From the side both
+# strides are as wide: in 3 the far leg is in front, in the dark key, and the near one behind, lit.
 LEGS = {
     'tunic': {
         ('down', 0): ['.....pP..Pp.....', '.....pP..Pp.....', '....fFF..FFf....'],
@@ -245,7 +246,7 @@ LEGS = {
         ('up', 1): ['.....pP..Pp.....', '.....pP..FFf....', '....fFF.........'],
         ('left', 0): ['......pPp.......', '......pPp.......', '.....fFFf.......'],
         ('left', 1): ['.....pP.pP......', '....pP...pP.....', '...fFF....fF....'],
-        ('left', 3): ['......pPp.......', '.....pPPp.......', '....fFFfF.......'],
+        ('left', 3): ['.....pp.PPp.....', '....pp...PPp....', '...fff...fFF....'],
     },
     'robe': {
         ('down', 0): ['...cCCCCCCCCc...', '..cDCCCCCCCCCc..', '....fFF..FFf....'],
@@ -254,7 +255,7 @@ LEGS = {
         ('up', 1): ['...cCCCCCCCCc...', '..cDCCCCCCCCCc..', '....fFF.........'],
         ('left', 0): ['....cDCCCCc.....', '...cDCCCCCCc....', '.....fFFf.......'],
         ('left', 1): ['....cDCCCCCc....', '...cDCCCCCCCc...', '...fFF....fF....'],
-        ('left', 3): ['....cDCCCCc.....', '...cDCCCCCCc....', '....fFFfF.......'],
+        ('left', 3): ['....cCCDCCCc....', '...cCCCDCCCCc...', '...fff...fFF....'],
     },
 }
 LEGS['bare'] = LEGS['tunic']
@@ -841,20 +842,46 @@ def cloak(dark, mid, light, clasp):
 
 STEEL_CAP = ['.....2222.....', '...23345532...', '..2345554332..', '.234444433332.', '.233333333332.',
              '22222222222222']
-CAST['ysmay'] = {   # the princess, in mourning for the king: a dark veil and gown, silver and lake blue
-    'head': 'hood_long', 'body': 'robe',
-    'keys': {'o': '1', 'O': '2', 'x': 'l', 'h': 'e', 'H': 'E', 'I': 'f', 'c': 'K', 'C': '1', 'D': '2',
-             'g': '4', 'G': '5', 'f': '1', 'F': '2'},
-    'over': [(2, 'down', merge(rows_at(7, 8, ['45CC54']), rows_at(9, 14, ['4', 'C']), rows_at(4, 19, ['l' * 12]))),
-             (2, 'up', rows_at(4, 19, ['l' * 12])),
-             (2, 'left', merge(rows_at(2, 8, ['4C5']), rows_at(6, 19, ['l' * 6])))],
+# The king's cloak on his daughter: midnight blue, a collar of grey fur, a thin border of dull gold. It
+# is cut for a bigger man, so it hides her arms and lies on the ground all round her.
+KINGS_CLOAK = {
+    'down': rows_at(2, 13, ['..233444443322..', '.bBb23333332bbK.', '.bBbb2332bbbbbK.', '.bBbbKSSSKbbbbK.',
+                            '.bBbbKssSKbbbbK.', 'bbBbbK1221KbbbbK', 'bBbbbK1221KbbbbK', 'yyYyyK1221KyyYyy']),
+    'up': rows_at(2, 13, ['..233444443322..', '.bBb23333322bbK.', '.bBbbbbbbbbKbbK.', '.bBbbKbbbbbKbbK.',
+                          '.bBbbKbbbbbKbbK.', 'bbBbbKbbbbbKbbbK', 'bBbbbKbbbbbbKbbK', 'yyYyyyyYyyyyYyyy']),
+    'left': rows_at(5, 13, ['..34443322..', '.233bBbbbbK..', '.SsbbBbbbbK..', '.sbbbBbbbbbK.', '.21bBbbbKbbK.',
+                            '.21bBbbbKbbbK', '.21bBbbbbKbbK', '.21yYyyyYyyyy']),
 }
-CAST['rennick'] = {  # the captain of the keep's guard: a steel breastplate and a lake-blue cloak
-    'head': 'combed',
-    'keys': dict(STEEL, h='K', H='1', I='2', g='u', G='U', p='1', P='2', f='u', F='U'),
-    'over': cloak('a', 'Q', 'V', 'Y')
-    + [(1, 'down', merge(rows_at(9, 13, ['Yy']), {(14, 17): 'Y', (15, 18): '4', (15, 19): '4'})),
-       (1, 'left', {(9, 17): 'Y', (8, 18): '4', (7, 19): '4'})],
+CAST['ysmay'] = {   # the princess, in mourning: a black dress and a black band in her fair hair, and over
+    # them her father's cloak, held shut with one hand
+    'head': 'bun', 'body': 'robe',
+    'keys': {'h': 'e', 'H': 'E', 'I': 'f', 'c': 'K', 'C': '1', 'D': '2', 'g': 'K', 'G': '1', 'f': 'K', 'F': '1'},
+    'over': [(1, v, band(6, 4, 15, 'K')) for v in ('down', 'up')] + [(1, 'left', band(6, 3, 15, 'K'))]
+    + [(2, v, px) for v, px in KINGS_CLOAK.items()]
+    + [(3, 'down', {(6, 20): '1', (7, 20): '1'}, (1,)), (3, 'down', {(12, 20): '1', (13, 20): '1'}, (3,)),
+       (3, 'up', {(6, 20): 'b', (7, 20): 'b'}, (1,)), (3, 'up', {(12, 20): 'b', (13, 20): 'b'}, (3,)),
+       (3, 'left', {(5, 20): '1', (17, 19): 'b'}, (1,)), (3, 'left', {(5, 20): '1', (6, 19): 'K'}, (3,))],
+}
+# The captain's cap: the guards' own, with a gold band and a red crest.
+CAPTAIN_CAP = ['.....2222.....', '...23345532...', '..2345554332..', '.234444433332.', '.233333333332.',
+               'yYYLLLYYYYYYYy']
+CREST = {'down': rows_at(8, 1, ['RRRr', 'RRRr', '.Rr.']), 'up': rows_at(8, 1, ['RRRr', 'RRRr', 'RRRr', '.Rr.', '.Rr.']),
+         'left': rows_at(6, 0, ['..RRRRR..', 'RRRRRRRRr', '..rr.rRRr', '.......rr'])}
+CAST['rennick'] = {  # the captain of the keep's guard: the guards' coat with gold on the shoulders and at the
+    # neck, a sword; a broad jaw, and the heavy eyes of a man who sleeps little
+    'head': 'crop',
+    'keys': {'h': '1', 'H': '2', 'I': '3', 'c': 'Q', 'C': 'V', 'D': 'A', 'g': 'u', 'G': 'U', 'p': '1', 'P': '2',
+             'f': 'K', 'F': '1'},
+    'bed': {'over': []},
+    'over': [(1, v, rows_at(3, 2, CAPTAIN_CAP)) for v in ('down', 'up')]
+    + [(1, 'left', rows_at(3, 2, [r[1:] + '.' for r in CAPTAIN_CAP]))]
+    + [(2, v, px) for v, px in CREST.items()]
+    + [(2, 'down', merge(rows_at(6, 9, ['kk....kk']), rows_at(6, 11, ['ss....ss']), rows_at(4, 11, ['ksS']),
+                         rows_at(13, 11, ['Ssk']), rows_at(5, 12, ['kssssssssk']),
+                         rows_at(5, 13, ['LY.YLLY.YL', 'Yy......yY']), rows_at(14, 16, ['Y', '4', '4', '4']))),
+       (2, 'up', rows_at(5, 13, ['LY......YL', 'Yy......yY'])),
+       (2, 'left', merge(rows_at(4, 9, ['kk']), rows_at(3, 11, ['Sss']), rows_at(3, 12, ['ksssssk']),
+                         rows_at(8, 13, ['YLY']), rows_at(11, 16, ['Y', '.4', '.4', '..4'])))],
 }
 CAST['reedholm_guard'] = {   # the keep's guard: a steel cap, a lake-blue coat, a spear
     'keys': {'c': 'Q', 'C': 'V', 'D': 'A', 'g': 'u', 'G': 'U', 'p': '1', 'P': '2'},
@@ -862,12 +889,20 @@ CAST['reedholm_guard'] = {   # the keep's guard: a steel cap, a lake-blue coat, 
     + [(1, 'left', rows_at(3, 2, [r[1:] + '.' for r in STEEL_CAP]))]
     + held(2, 4, 20, 'uU', top=['4', '5', '4']),
 }
-CAST['tobb'] = {    # the lock-keeper: grey beard, a moss oilskin, the great key at his belt, a boathook
-    'head': 'bald', 'keys': dict(LAKE, h='3', H='4', I='5', c='i', C='I', D='j'),
-    'over': BEARD_GREY + NECK[1:]
-    + [(3, 'down', rows_at(13, 16, ['.33', '3.4', '.34', '..4', '.44'])),
-       (3, 'left', rows_at(8, 16, ['33', '34', '.4']))]
-    + held(2, 3, 20, 'uU', top=['33.', '..3', '.3.', '.3.']),
+STUBBLE = {'down': merge(rows_at(4, 10, ['zz........zz']), rows_at(5, 11, ['zzzzsszzzz']), rows_at(6, 12, ['zzzzzzzz'])),
+           'left': merge(rows_at(3, 11, ['zszzz']), rows_at(4, 12, ['zzzzz']), rows_at(6, 10, ['zz']))}
+CAST['tobb'] = {    # the keeper of the sluices: bald, grey at the temples and unshaven, a waxed apron over
+    # a brown shirt, a bunch of great keys at his belt, water boots to the knee
+    'head': 'bald', 'keys': dict(LAKE, h='2', H='3', I='4', c='M', C='z', D='X', p='g', P='i', f='g', F='i'),
+    'bed': {'over': [(1, v, px) for v, px in STUBBLE.items()]},
+    'over': [(1, v, px) for v, px in STUBBLE.items()]
+    + [(1, 'down', merge(rows_at(7, 13, ['e....e']), rows_at(6, 14, ['eEfEEEEe', 'eEfEEEEe', 'uUUUUUUu', 'eEfEEEEe']), rows_at(7, 18, ['Ii..iI']))),
+       (1, 'up', merge({(7, 13): 'e', (12, 13): 'e', (8, 14): 'e', (11, 14): 'e', (9, 15): 'e', (10, 15): 'e'},
+                       band(16, 6, 13, 'u'))),
+       (1, 'left', rows_at(7, 14, ['eEE', 'eEf', 'eEf', 'eEf'])),
+       (3, 'down', rows_at(11, 16, ['.mYYm.', 'mYmmYm', 'm5YY4m', 'm5mm4m', '.55m44'])),
+       (3, 'left', rows_at(8, 16, ['.YYm', 'YmmY', '5YY4', '5mm4', '55m4'])),
+       (3, 'up', rows_at(4, 16, ['YY', '5m', '5m', '55']))],
 }
 CAST['corla'] = {   # the boatwoman: auburn hair tied back, sleeves rolled, an oar on her shoulder
     'head': 'tied', 'keys': dict(LAKE, h='M', H='N', I='q', c='t', C='T', D='d', p='z', P='X'),

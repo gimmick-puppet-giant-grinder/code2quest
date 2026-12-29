@@ -46,4 +46,5 @@ objectives = [
   { id = "whistle", text = "Usa il fischietto in città" },
   { id = "where", text = "Scopri dov'è finito" },
   { id = "back", text = "Riprendilo" },
+  { id = "met", text = "Torna da Nilo" },
 ]

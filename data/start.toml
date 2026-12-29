@@ -6,7 +6,7 @@ scene = "intro"
 # No coins: the hero learns what money is from the shopkeeper in Thornwick.
 gold = 0
 items = ["herb", "herb", "herb"]
-# Day 1 of Bloom, 08:00: the second season of the calendar, so this is day 29 counted from the
+# Day 1 of Summer, 08:00: the second season of the calendar, so this is day 29 counted from the
 # start.
 minute = 40800
 # The clock stands still until chapter 1 is over, and the party wears plain clothes until
@@ -16,6 +16,8 @@ clock = "!flag:clock_still"
 outfits = "!flag:plain_clothes"
 # Chapter 1: monsters leave gold only once Skrimpa has given the hero a pouch to keep it in.
 spoils_gold = "item:coin_pouch"
+# Until then a chest with gold in it is opened and shut again, with these words.
+chest_gold = "chest_gold"
 # Shown once: before the first battle of the game, and on waking from the first defeat.
 first_battle = "first_battle"
 first_defeat = "first_defeat"

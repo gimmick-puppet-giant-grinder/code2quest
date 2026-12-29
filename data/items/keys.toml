@@ -210,3 +210,10 @@ id = "grandpa_compass"
 name = "Grandpa's Compass"
 kind = "key"
 description = "It had always spun and never settled. One morning it made up its mind."
+
+# Skarrow's crown, in the Goblin Warren: Skrimpa wants it back (quest good_pot).
+[[item]]
+id = "golden_pot"
+name = "Golden Pot"
+kind = "key"
+description = "Heavy, golden, dented on one side. It still smells of stew."

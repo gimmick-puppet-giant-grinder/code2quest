@@ -137,15 +137,22 @@ impl Prompt {
                     return Flow::Close;
                 };
                 let here = &s.field.map_id;
-                let at = match &content.map(here).def.inn_return {
+                let inn = &content.map(here).def;
+                let wake = inn.inn_wakes_there;
+                let at = match &inn.inn_return {
                     Some(r) => r.place(here),
                     None => (here.clone(), s.g.x, s.g.y),
                 };
-                let msg = s.g.rest(price, at, content);
+                let msg = s.g.rest(price, at.clone(), content);
                 let ok = msg.is_ok();
                 s.field.refresh(&s.g, content);
                 let line = msg.unwrap_or_else(|e| e);
                 if ok {
+                    // Morning by the bed, out of black, with everyone gathered there.
+                    if wake {
+                        app.warp(&at.0, at.1, at.2);
+                        app.fade_in(super::FADE_IN_FRAMES);
+                    }
                     app.autosave(true);
                 }
                 // Two companions in the party talk over supper.
@@ -723,9 +730,28 @@ impl Shop {
             lines.push((String::new(), TEXT));
             lines.push((stats.join("  "), RUNE));
         }
+        // On a low card not all of it fits: the comparison shows while the list is gone through
+        // and the amount while it is chosen, and the keeper speaks from beside the tabs.
+        let note: Vec<String> = wrap(&self.note, width).into_iter().take(2).collect();
+        let deal_rows = note.len() as u16 + 4;
+        let compared = d.slot.map_or(0, |_| 2 + members.len() as u16);
+        let whole = 5 + lines.len() as u16 + compared + 1 + deal_rows <= card.height;
+        let dealing = whole || self.picking || compared == 0;
+        let deal_rows = if whole { deal_rows } else { 3 };
+        let low = if dealing {
+            card.bottom().saturating_sub(deal_rows + u16::from(!whole))
+        } else {
+            card.bottom()
+        };
+        if !whole {
+            let room = gx.saturating_sub(x + 4);
+            for (k, l) in wrap(&self.note, room.into()).iter().take(2).enumerate() {
+                buf.set_string(x + 2, inner.y + k as u16, l, style(LEMON));
+            }
+        }
         let mut y = card.y + 5;
         for (l, fg) in lines {
-            if y >= card.bottom() {
+            if y >= low {
                 break;
             }
             buf.set_stringn(card.x + 2, y, l, width, on(fg, CARD));
@@ -733,7 +759,7 @@ impl Shop {
         }
         // For gear, what it would change for each member against what they wear now.
         if let Some(slot) = d.slot
-            && y + 3 < card.bottom().saturating_sub(3)
+            && (whole || !self.picking)
         {
             y += 1;
             {
@@ -746,7 +772,7 @@ impl Shop {
                 y += 1;
             }
             for m in &members {
-                if y >= card.bottom().saturating_sub(3) {
+                if y >= low {
                     break;
                 }
                 buf.set_stringn(card.x + 2, y, &m.name, 10, on(TEXT, CARD));
@@ -809,9 +835,8 @@ impl Shop {
                 DIM,
             ),
         };
-        let note: Vec<String> = wrap(&self.note, width).into_iter().take(2).collect();
-        let deal_y = bottom.saturating_sub(note.len() as u16 + 4);
-        if deal_y > y {
+        let deal_y = bottom.saturating_sub(deal_rows);
+        if dealing {
             let label = tr("How many");
             let lw = label.chars().count() as u16;
             buf.set_stringn(card.x + 2, deal_y, label, width, on(TEXT, CARD));
@@ -822,7 +847,7 @@ impl Shop {
             buf.set_string(qx + 3 + qty.len() as u16, deal_y, "▸", on(arrows, CARD));
             buf.set_stringn(card.x + 2, deal_y + 1, deal_line, width, on(TEXT, CARD));
             buf.set_stringn(card.x + 2, deal_y + 2, after, width, on(after_fg, CARD));
-            for (k, l) in note.iter().enumerate() {
+            for (k, l) in note.iter().enumerate().filter(|_| whole) {
                 buf.set_stringn(card.x + 2, deal_y + 4 + k as u16, l, width, on(LEMON, CARD));
             }
         }

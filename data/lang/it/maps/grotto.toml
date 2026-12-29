@@ -46,4 +46,10 @@ text = ["L'acqua fa luce. È verde."]
 text = ["L'acqua fa luce. È verde."]
 
 [[signs]]
+
+[[signs]]
 text = ["Una porta di pietra, in fondo a una grotta. È socchiusa."]
+
+[[chests]]
+id = "grotto_low_east"
+text = ["Monete, ami e una lista della spesa. C'è scritto soltanto 'pane'."]

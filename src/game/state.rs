@@ -6,7 +6,7 @@
 use super::character::Character;
 use super::time::{DayPhase, GameTime};
 use crate::content::script::{Action, Cond, Lasting, QuestPhase, Spot, parse_action, parse_cond};
-use crate::content::{Content, Element, Stats, TextWhen};
+use crate::content::{Content, Element, EncounterTable, Stats, TextWhen, Zone};
 use crate::events::{EventKind, GameEvent};
 use crate::lang::{tr, trf};
 use crate::rng::Rng;
@@ -495,6 +495,12 @@ impl GameState {
         c.is_empty() || self.check(c, content)
     }
 
+    /// Whether the party can take gold out of a chest. A game that already has some keeps taking
+    /// it, whatever it carries it in.
+    pub fn takes_chest_gold(&self, content: &Content) -> bool {
+        content.start.chest_gold.is_empty() || self.gold > 0 || self.spoils_gold(content)
+    }
+
     /// The start's `outfits` condition: whether the hero wears their class's clothes yet.
     pub fn outfits_on(&self, content: &Content) -> bool {
         let c = &content.start.outfits;
@@ -518,6 +524,19 @@ impl GameState {
 
     pub fn check_all(&self, conds: &[String], content: &Content) -> bool {
         conds.iter().all(|c| self.check(c, content))
+    }
+
+    /// The encounter table of a zone now: its `after` once those conditions hold, or its own.
+    pub fn zone_table<'c>(
+        &self,
+        zone: &'c Zone,
+        content: &'c Content,
+    ) -> Option<&'c EncounterTable> {
+        let id = match &zone.after {
+            Some(a) if self.check_all(&a.when, content) => &a.encounters,
+            _ => zone.encounters.as_ref()?,
+        };
+        content.encounters.get(id)
     }
 
     /// The words to show now: the first of `others` whose conditions hold, or `text`.
@@ -684,6 +703,9 @@ impl GameState {
             .unwrap_or(0);
         let live = match o.done.split_once(':') {
             Some(("flag", f)) if self.flags.contains(f) => o.count,
+            Some(("flags", list)) => {
+                list.split('|').filter(|f| self.flags.contains(*f)).count() as u32
+            }
             Some(("item", i)) => self.count(i),
             Some(("recruit", c)) if self.member(c).is_some() => o.count,
             _ => 0,
@@ -941,6 +963,26 @@ impl GameState {
             self.say_quest(line, def.is_main());
             self.emit(EventKind::QuestStarted(q.to_string()));
         }
+    }
+
+    /// Start the quests that start by themselves and whose time has come. One that was started
+    /// before, whatever became of it, does not start again. Whether any did.
+    pub fn start_due_quests(&mut self, content: &Content) -> bool {
+        let due: Vec<&String> = content
+            .quests
+            .values()
+            .filter(|q| {
+                !q.starts_when.is_empty()
+                    && self.quest_phase(&q.id) == QuestPhase::Available
+                    && !content.quest_parked(&q.id)
+                    && self.check_all(&q.starts_when, content)
+            })
+            .map(|q| &q.id)
+            .collect();
+        for q in &due {
+            self.start_quest(q, content);
+        }
+        !due.is_empty()
     }
 
     pub fn complete_quest(&mut self, q: &str, content: &Content) {

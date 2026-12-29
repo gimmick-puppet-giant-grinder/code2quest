@@ -487,3 +487,61 @@ UUUUUUUUUUUUUuum
 mmmmmmmmmmmmuum.
 ............mm..
 ................
+
+# A painting: a heron on one leg, a hat added in red chalk.
+sprite painting_heron
+size 16 24
+frame base
+................
+.mmmmmmmmmmmmmm.
+mnnnnnnnnnnnnnnm
+mnCCCRRRCCCCCCUm
+mnCCCRCRCCCCCCUm
+mnCCRRRRRCCCCIUm
+mnYYY4K3CCCCCIUm
+mnCCCCC3CCCCGIUm
+mnCCCCC3CCCCGIUm
+mnCCCC43CCCCGIUm
+mnCCCC433322GIUm
+mnICCCC433221GUm
+mnIGCCCC332CCGUm
+mnIGCCCC11CCCGUm
+mnIGcccc1ccccGUm
+mnBBBBB11BBBBBUm
+mnUUUUUUUUUUUUUm
+muuuuuuuuuuuuuum
+.mmmmmmmmmmmmmm.
+................
+................
+................
+................
+................
+
+# A child's drawing, pinned up: an old man, two children, a huge duck.
+sprite drawing_duck
+size 16 24
+frame base
+................
+................
+.mmmmmmmmmmmmmm.
+mWWWWWWWRWWWWWWm
+mWWWWWWWWYYYWWWm
+mWWWWWWWYYYYYWWm
+mWWWWWWWYYKYYOOm
+mWWWWWWWYYYYYWWm
+mW4WWWWWWYYYWWWm
+mWSWWWWYWYYYYWWm
+mW4WWWWYYYyYYYWm
+mGGGUWUYYyyYYYWm
+mWGWSWSWYYYYYWWm
+mWGWRWBWWOWOWWWm
+mW2WRWBWWOWOWWWm
+mWWWWWWWWWWWWWWm
+mWW22W222W2W22wm
+mwwwwwwwwwwwwwm.
+.mmmmmmmmmmmmm..
+................
+................
+................
+................
+................

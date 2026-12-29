@@ -117,10 +117,11 @@ fn beat_the_keeper(app: &mut App) {
     assert_eq!(map_id(app), "coast");
 }
 
-/// Nilo, back in the square, does not know his sister. From the Coast to the Vale.
+/// Nilo runs to meet the hero at the gate, and does not know his sister. From the Coast to the
+/// Vale.
 fn meet_nilo_again(app: &mut App) {
     to_town(app);
-    talk_to(app, "nilo");
+    set_off(app, "nilo_runs");
     assert!(flag(app, "nilo_met_after"));
     go_out(app, Dir::Down, "vale");
 }

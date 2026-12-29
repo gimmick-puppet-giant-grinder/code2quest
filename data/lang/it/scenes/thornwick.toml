@@ -639,6 +639,64 @@ say = [["Come ti chiami?"]]
 say = [["Mira. Che domanda del cazzo è? Dai, andiamo da Nilo."]]
 
 [[scene]]
+id = "nilo_runs"
+
+[scene.nodes.run]
+say = [["Eccoti! Eccoti! Eccoti!"]]
+
+[scene.nodes.nilo_after]
+say = [["Nilo!"]]
+
+[scene.nodes.after_hug]
+say = [["Lo abbraccia. Lui resta fermo, con le braccia lungo i fianchi."]]
+
+[scene.nodes.after_who]
+say = [["E lei chi è?"]]
+
+[scene.nodes.after_hero]
+say = [["Nilo, lei è..."]]
+
+[scene.nodes.after_nobody]
+say = [["Nessuno. Scusa. Ti ho scambiato per un altro."]]
+
+[scene.nodes.after_sad]
+say = [["Fa niente. Sei triste?"]]
+
+[scene.nodes.after_sleepy]
+say = [["Ho sonno."]]
+
+[scene.nodes.after_eat]
+say = [["Io quando sono triste mangio. Ma in casa non cucina bene nessuno."]]
+
+[scene.nodes.after_garlic]
+say = [["Si impara. Il segreto è non bruciare l'aglio."]]
+
+[scene.nodes.after_whistle]
+say = [["Tieni. Ne stavo facendo un altro, non è finito. Se ti perdi, soffia e vengo a prenderti."]]
+
+[scene.nodes.after_friends]
+say = [["Adesso siamo amici. È una regola."]]
+
+[scene.nodes.after_wolves]
+say = [["E i lupi?! Quanti erano?"]]
+choices = [
+  { text = "Dodici." },
+  { text = "Tre." },
+]
+
+[scene.nodes.after_twelve]
+say = [["LO SAPEVO!"]]
+
+[scene.nodes.after_three]
+say = [["...Diciamo dodici."]]
+
+[scene.nodes.after_road]
+say = [["Quello stronzo di pietra si è portato via qualcosa di mio. Tu segui una bussola rotta, io seguo lui. Per un pezzo la strada è la stessa."]]
+
+[scene.nodes.after_east]
+say = [["Il mare è tornato al suo posto. Andiamo a vedere la strada a est."]]
+
+[[scene]]
 id = "mira_wants_nilo"
 
 [scene.nodes.a]
@@ -874,6 +932,12 @@ id = "first_defeat"
 
 [scene.nodes.a]
 say = [["Cosa... è successo? Ricordo il colpo. Poi più niente."]]
+
+[[scene]]
+id = "chest_gold"
+
+[scene.nodes.a]
+say = [["Monete! Ma non hai un borsellino per portarle. Le lasci lì e richiudi. Skrimpa, alla bottega di Thornwick, potrebbe averne uno."]]
 
 [[scene]]
 id = "tavern_barrel"

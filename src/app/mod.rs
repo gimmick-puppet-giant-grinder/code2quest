@@ -19,6 +19,7 @@ pub mod guide;
 mod kit;
 pub mod mapdraw;
 pub mod menu;
+mod minimap;
 pub mod night;
 pub mod options;
 pub mod received;
@@ -34,7 +35,7 @@ use crate::content::script::Spot;
 use crate::field::Field;
 use crate::game::{Dir, GameState, Mark, Note, Request};
 use crate::input::{Act, Keymap, is_force_quit};
-use crate::key::KeyEvent;
+use crate::key::{KeyCode, KeyEvent};
 use crate::lang::{self, Lang, tr, trf};
 use crate::persistence::Store;
 use crate::render::Art;
@@ -814,12 +815,14 @@ pub struct App {
     pub ai: ai::AiHost,
     /// Ask again for summaries and tales (after loading a game).
     ai_warm: bool,
-    /// Direction keys held down right now, most recent last. The page reports releases, so
-    /// walking follows the last one directly instead of waiting for the keyboard's repeat,
-    /// which some systems never send (macOS press-and-hold on letter keys).
+    /// Directions held down right now, the one of the newest key last. The page reports
+    /// releases, so walking follows the last one directly instead of waiting for the keyboard's
+    /// repeat, which some systems never send (macOS press-and-hold on letter keys).
     pub held: Vec<Act>,
-    /// The hasten key is held down (see `hurry`).
-    pub hasten_held: bool,
+    /// The keys down right now, newest last, each with what it was pressed for: letting it go
+    /// ends that, whatever the player's own keys have made of it since. The page names a key
+    /// that goes up as it did when it went down, whatever Shift or Option make of it by then.
+    down: Vec<(KeyCode, Option<Act>)>,
     /// Where pixel art goes: images under the text grid.
     pub surface: crate::render::surface::Surface,
     /// What can be clicked on the screen last drawn, and the action a click there presses.
@@ -828,7 +831,16 @@ pub struct App {
     pub page_ask: Option<PageAsk>,
     /// A scene change (another map, a battle, the map after it) fading through black.
     fade: Option<Fade>,
+    /// How far the view of the map is raised over the words of a conversation, in art pixels,
+    /// and how far it has to be, as the map was last drawn: it gets there a little each frame.
+    lift: i32,
+    lift_to: std::cell::Cell<i32>,
+    /// Whether the last map drawn has the small one on it, open or closed.
+    minimap_here: std::cell::Cell<bool>,
 }
+
+/// Art pixels the view rises or falls in a frame at most.
+const LIFT_STEP: i32 = 3;
 
 impl App {
     pub fn new(ctx: Ctx) -> App {
@@ -847,11 +859,14 @@ impl App {
             ai: ai::AiHost::offline(),
             ai_warm: false,
             held: Vec::new(),
-            hasten_held: false,
+            down: Vec::new(),
             surface: crate::render::surface::Surface::default(),
             hits: std::cell::RefCell::default(),
             page_ask: None,
             fade: None,
+            lift: 0,
+            lift_to: std::cell::Cell::new(0),
+            minimap_here: std::cell::Cell::new(true),
         }
     }
 
@@ -910,7 +925,7 @@ impl App {
         use crate::key::KeyEventKind;
         self.ctx.enter_lang();
         if key.kind == KeyEventKind::Release {
-            self.release(key);
+            self.lift(key.code);
             return;
         }
         if is_force_quit(&key) {
@@ -918,8 +933,12 @@ impl App {
             return;
         }
         let act = self.ctx.keys.action(&key);
-        if act == Some(Act::Hasten) {
-            self.hasten_held = true;
+        if key.kind == KeyEventKind::Press {
+            self.lift(key.code);
+            self.down.push((key.code, act));
+        } else if act == Some(Act::Hasten) && !self.down.contains(&(key.code, act)) {
+            // Still down since before the window lost the focus.
+            self.down.push((key.code, act));
         }
         if let Some(a) = act
             && key.kind == KeyEventKind::Press
@@ -932,17 +951,28 @@ impl App {
         self.with_top(|m, app| m.key(app, act, &key));
     }
 
-    /// A key went up.
-    fn release(&mut self, mut key: KeyEvent) {
-        key.kind = crate::key::KeyEventKind::Press;
-        let Some(act) = self.ctx.keys.action(&key) else {
+    /// Whether any of the keys down was pressed for `act`.
+    fn is_down(&self, act: Act) -> bool {
+        self.down.iter().any(|(_, a)| *a == Some(act))
+    }
+
+    /// A key went up. A direction ends with the last of its keys, and until then it is as new
+    /// as the newest of those still down.
+    fn lift(&mut self, code: KeyCode) {
+        let Some(i) = self.down.iter().position(|(k, _)| *k == code) else {
             return;
         };
-        if act == Act::Hasten {
-            self.hasten_held = false;
+        let Some(act) = self.down.remove(i).1 else {
+            return;
+        };
+        if self.is_down(act) {
+            let down = &self.down;
+            let newest = |h: &Act| down.iter().rposition(|(_, a)| *a == Some(*h));
+            self.held.sort_by_key(newest);
+        } else {
+            self.held.retain(|h| *h != act);
+            self.let_go(act);
         }
-        self.held.retain(|h| *h != act);
-        self.let_go(act);
     }
 
     /// A direction was let go, or pressed anew: it counts in full again.
@@ -959,7 +989,7 @@ impl App {
     /// progress ends as usual.
     pub fn keys_lost(&mut self) {
         self.held.clear();
-        self.hasten_held = false;
+        self.down.clear();
         if let Some(s) = self.session.as_mut() {
             s.queued = None;
             s.command = None;
@@ -990,7 +1020,7 @@ impl App {
     /// Press a game action (scripted input for tests and screenshots).
     pub fn press(&mut self, act: Act) {
         self.ctx.enter_lang();
-        let key = KeyEvent::from(crate::key::KeyCode::Null);
+        let key = KeyEvent::from(KeyCode::Null);
         self.with_top(|m, app| m.key(app, Some(act), &key));
     }
 
@@ -998,7 +1028,8 @@ impl App {
     /// key is held, on the map, in a conversation or in a battle; otherwise 1. Menus never
     /// hurry. Nothing of it is saved.
     pub fn hurry(&self) -> u32 {
-        let Some(s) = self.session.as_ref().filter(|_| self.hasten_held) else {
+        let hasten = self.is_down(Act::Hasten);
+        let Some(s) = self.session.as_ref().filter(|_| hasten) else {
             return 1;
         };
         if !matches!(
@@ -1046,7 +1077,9 @@ impl App {
             self.cut();
         }
         self.with_top(|m, app| m.tick(app));
+        self.lift_view();
         self.open_chapter();
+        self.start_quests();
         self.world_step();
         self.ai.poll(self.ctx.store.as_ref());
         // A note that arrives during a story frame waits for the scene to end.
@@ -1062,6 +1095,25 @@ impl App {
         {
             self.toast = None;
         }
+    }
+
+    /// Bring the view of the map nearer to the height the last drawing asked for.
+    fn lift_view(&mut self) {
+        let left = self.lift_to.get() - self.lift;
+        self.lift += if self.ctx.settings.effects {
+            // Slower as it arrives.
+            left.signum() * ((left.abs() + 3) / 4).min(LIFT_STEP)
+        } else {
+            left
+        };
+    }
+
+    /// The conversation going on, under a shop or a menu it opened too.
+    fn talk(&self) -> Option<&talk::Talk> {
+        self.stack.iter().rev().find_map(|m| match m {
+            Mode::Talk(t) => Some(&**t),
+            _ => None,
+        })
     }
 
     /// A story frame fills the screen under whatever is open on top of it.
@@ -1142,7 +1194,8 @@ impl App {
         self.hits.borrow_mut().clear();
         buf.set_style(area, t.base());
         let start = self.stack.iter().rposition(|m| m.opaque()).unwrap_or(0);
-        // Windows over the field open over the map, never over the sidebar.
+        // Windows over the field open over the map and not over the panel, unless the panel
+        // leaves too little beside it.
         let mut room = area;
         let dark = self.talk_darkness();
         for (k, m) in self.stack[start..].iter().enumerate() {
@@ -1156,7 +1209,7 @@ impl App {
                 crate::ui::dim_cells(buf, room, DIM_BEHIND);
             }
             m.draw(self, buf, room);
-            if matches!(m, Mode::Explore) {
+            if matches!(m, Mode::Explore) && !view::panel_crowds(area) {
                 room = view::layout(area, self.ctx.settings.panel).0;
             }
         }
@@ -1210,6 +1263,25 @@ impl App {
                 o.title.clone(),
                 o.lines.clone(),
             )));
+        }
+    }
+
+    /// Take on the quests nobody asks for, once the party is back on the map and free: after the
+    /// scene or the chest that brought them, or as a game that already had them is loaded.
+    fn start_quests(&mut self) {
+        let free = matches!(self.stack.last(), Some(Mode::Explore)) && !self.closing();
+        if !free || self.chapter_due() {
+            return;
+        }
+        let content = &self.ctx.content;
+        let Some(s) = self.session.as_mut() else {
+            return;
+        };
+        let still = s.walk.is_none() && s.lid.is_none() && s.rising.is_none() && !s.opening;
+        if still && s.g.start_due_quests(content) {
+            let notes = s.take_notes();
+            self.stack
+                .push(Mode::Talk(Box::new(talk::Talk::notes(notes))));
         }
     }
 
@@ -1683,6 +1755,11 @@ impl App {
             return;
         };
         let changed = s.g.map != map;
+        if changed {
+            // The new map opens around the hero, not raised for the words of the last one.
+            self.lift = 0;
+            self.lift_to.set(0);
+        }
         // Arriving in another place hangs out its banner; the rooms of one place share it.
         let place = |m: &str| content.maps.get(m).and_then(|d| d.def.place.clone());
         if changed {

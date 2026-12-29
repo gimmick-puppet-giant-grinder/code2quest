@@ -89,6 +89,26 @@ say = [[
   "\"SHINIES!\" bellows Skarrow. \"More shinies, walking right in! GET THEM!\"",
 ]]
 do = ["battle:mudscrap_king,mudscrap,mudscrap|king_down"]
+go = "pot"
+
+[scene.nodes.pot]
+say = [["The crown rolls down from the throne and stops against your boot."]]
+go = "pot_hero"
+
+[scene.nodes.pot_hero]
+speaker = "hero"
+say = [["It's a pot."]]
+do = ["give:golden_pot:1", "set:pot_taken"]
+
+# The same pot, for a hero who beat Skarrow before it was there to take: it is still on the throne.
+[[scene]]
+id = "king_pot"
+start = "a"
+
+[scene.nodes.a]
+speaker = "hero"
+say = [["It's a pot."]]
+do = ["give:golden_pot:1", "set:pot_taken"]
 
 [[scene]]
 id = "ilka_brooch"
