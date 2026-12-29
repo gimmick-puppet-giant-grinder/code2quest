@@ -369,6 +369,38 @@ fn whoever_talks_at_the_bottom_of_a_room_stands_over_the_box() {
     }
 }
 
+/// A map entered in the middle of a conversation, with the view raised, opens around the hero.
+#[test]
+fn a_new_map_does_not_open_raised() {
+    let mut app = village();
+    let screen = open(&mut app, (1280, 720));
+    let content = app.ctx.content.clone();
+    let s = app.session.as_mut().unwrap();
+    s.g.map = "lighthouse".into();
+    s.field = Field::enter("lighthouse", &s.g, &content);
+    let (x, y) = lowest_pair(&s.field, &content, &s.g);
+    (s.g.x, s.g.y) = (x, y);
+    let talk = Talk::npc(&mut app, "gran").expect("Gran has something to say");
+    app.stack.push(Mode::Talk(Box::new(talk)));
+    let feet =
+        |app: &App, y: i32| view::row_on_screen(app, app.session.as_ref().unwrap(), screen, y).1;
+    let flat = feet(&app, y);
+    for _ in 0..60 {
+        demo::render(&app, screen.width, screen.height);
+        app.tick();
+    }
+    assert!(feet(&app, y) < flat, "the view is raised");
+    app.stack.truncate(1);
+    app.warp("shop", 5, 5);
+    let y = app.session.as_ref().unwrap().g.y;
+    let first = feet(&app, y);
+    for _ in 0..30 {
+        demo::render(&app, screen.width, screen.height);
+        app.tick();
+        assert_eq!(feet(&app, y), first, "the room does not slide");
+    }
+}
+
 /// Every number, word and piece of gear of every member, whole, whether the page shows all of
 /// it or in parts, and the tab of the member shown.
 #[test]

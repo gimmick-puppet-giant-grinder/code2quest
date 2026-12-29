@@ -1733,6 +1733,11 @@ impl App {
             return;
         };
         let changed = s.g.map != map;
+        if changed {
+            // The new map opens around the hero, not raised for the words of the last one.
+            self.lift = 0;
+            self.lift_to.set(0);
+        }
         // Arriving in another place hangs out its banner; the rooms of one place share it.
         let place = |m: &str| content.maps.get(m).and_then(|d| d.def.place.clone());
         if changed {
