@@ -108,6 +108,16 @@ fn a_low_panel_keeps_every_number_clear_of_its_bar() {
             let shown = text(&app, w, h);
             let layers = app.surface.take_layers();
             let at = format!("{xp} XP, {w}x{h}\n{shown}");
+            if dead {
+                let row = shown.lines().position(|l| l.contains("In the coffin"));
+                let y = row.expect("a coffin");
+                let line = shown.lines().nth(y).unwrap();
+                let before = line.split("In the coffin").next().unwrap();
+                let after = before.chars().count() + "In the coffin".len();
+                let cell = (after as u16, y as u16).into();
+                let touched = layers.iter().any(|l| l.area.contains(cell));
+                assert!(!touched, "the drop touches the words: {at}");
+            }
             for c in &members {
                 let d = c.derive(&content);
                 let mut values = vec![(c.mp, d.max_mp)];

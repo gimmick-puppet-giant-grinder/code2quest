@@ -358,7 +358,11 @@ pub fn draw(app: &App, s: &Session, buf: &mut Buffer, area: Rect) {
             // No room for a bar beside the words: the MP in figures.
             let v = format!("{}/{}", c.mp, d.max_mp);
             let vx = end.saturating_sub(v.len() as u16);
-            surface.paint_fine(buf, Rect::new(vx - 3, y + 1, 2, 1), &Icon::Drop.canvas(bg));
+            // The drop too, unless it would touch the words: then the blue says it.
+            if vx - 3 > tx + in_the_coffin().chars().count() as u16 {
+                let at = Rect::new(vx - 3, y + 1, 2, 1);
+                surface.paint_fine(buf, at, &Icon::Drop.canvas(bg));
+            }
             buf.set_string(vx, y + 1, v, style(SKY));
         }
         if !c.alive() {
