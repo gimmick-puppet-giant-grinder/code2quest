@@ -291,7 +291,7 @@ fn the_speed_leaves_the_date_whole() {
     g.gold = 123_456;
     g.inventory.insert("ferry_glass".into(), 1);
     let date = g.time.short();
-    assert_eq!(date.chars().count(), 24, "{date}");
+    assert_eq!(date.chars().count(), 23, "{date}");
     let shown = |app: &App| {
         app.surface.take_layers();
         let text = demo::text(&demo::render(app, 106, 24));
@@ -299,7 +299,7 @@ fn the_speed_leaves_the_date_whole() {
         let lines: Vec<&str> = text.lines().collect();
         let y = lines.iter().position(|l| l.contains(&date)).expect("whole");
         let x = lines[y][..lines[y].find(&date).unwrap()].chars().count();
-        let at = Rect::new(x as u16, y as u16, 24, 1);
+        let at = Rect::new(x as u16, y as u16, 23, 1);
         let layers = app.surface.take_layers();
         assert!(
             !layers

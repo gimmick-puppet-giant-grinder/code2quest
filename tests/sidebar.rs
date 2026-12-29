@@ -130,12 +130,16 @@ fn the_panel_shows_the_key_that_hides_it() {
 fn the_date_reads_as_a_date() {
     use code2quest::game::time::{DAYS_PER_SEASON, GameTime, MINUTES_PER_DAY};
     let mut app = village();
-    let first = DAYS_PER_SEASON * MINUTES_PER_DAY + 10 * 60;
-    app.session.as_mut().unwrap().g.time = GameTime(first);
-    for (code, date) in [
-        ("en", "Agnese, 1st of Bloom"),
-        ("it", "Agnese, 1° di Fioritura"),
+    for (code, day, date) in [
+        ("en", 1, "Agnese, 1st of Bloom"),
+        ("en", 21, "Gilda, 21st of Bloom"),
+        ("it", 1, "Agnese, 1° di Fioritura"),
+        ("it", 2, "Berta, 2 di Fioritura"),
+        ("it", 21, "Gilda, 21 di Fioritura"),
+        ("it", 28, "Gilda, 28 di Fioritura"),
     ] {
+        let time = GameTime((DAYS_PER_SEASON + day - 1) * MINUTES_PER_DAY + 10 * 60);
+        app.session.as_mut().unwrap().g.time = time;
         let mut s = app.ctx.settings.clone();
         s.language = code.into();
         app.set_settings(s);

@@ -82,7 +82,9 @@ fn ordinal(day: u64) -> String {
     let n = day.to_string();
     let n = [("day", n.as_str())];
     match day {
-        1 | 21 => trf("{day}st", &n),
+        // Apart from the others: Italian marks only the first.
+        1 => tr("1st").to_string(),
+        21 => trf("{day}st", &n),
         2 | 22 => trf("{day}nd", &n),
         3 | 23 => trf("{day}rd", &n),
         _ => trf("{day}th", &n),
