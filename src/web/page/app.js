@@ -687,7 +687,42 @@
     "Tab", "PageUp", "PageDown", "Home", "End", "Delete", "F1",
   ]);
 
+  // The keys down, each by its place on the keyboard with the name it went down as: it goes up
+  // as the same one, whatever Shift, Option or Ctrl make of it by then.
+  const downAs = new Map();
+
+  function keysLost() {
+    downAs.clear();
+    send({ t: "blur" });
+  }
+
+  function keyUp(e) {
+    const k = downAs.get(e.code || e.key);
+    if (k !== undefined) {
+      downAs.delete(e.code || e.key);
+      e.preventDefault();
+      sendKey("up", k, e);
+    }
+  }
+
+  function sendKey(t, k, e) {
+    if (!ready()) {
+      return;
+    }
+    seq = (seq + 1) >>> 0;
+    sentAt.set(seq, performance.now());
+    const m = (e.shiftKey ? 1 : 0) | (e.ctrlKey ? 2 : 0) | (e.altKey ? 4 : 0);
+    send({ t, k, m, s: seq });
+  }
+
   function key(type, e) {
+    // On a Mac a key let go while Cmd is down never reports its release.
+    if (e.key === "Meta") {
+      if (type === "down") {
+        keysLost();
+      }
+      return;
+    }
     // Cmd or Ctrl with + and - change the text size instead of the browser's zoom.
     if ((e.metaKey || e.ctrlKey) && !e.altKey && ["+", "=", "-", "_", "0"].includes(e.key)) {
       e.preventDefault();
@@ -710,18 +745,18 @@
     if (banner && type === "down" && !e.key.startsWith("Arrow")) {
       banner.hidden = true;
     }
-    seq = (seq + 1) >>> 0;
-    sentAt.set(seq, performance.now());
-    const m = (e.shiftKey ? 1 : 0) | (e.ctrlKey ? 2 : 0) | (e.altKey ? 4 : 0);
-    send({ t: type, k: e.key, m, s: seq });
+    if (type === "down" || !downAs.has(e.code || e.key)) {
+      downAs.set(e.code || e.key, e.key);
+    }
+    sendKey(type, e.key, e);
   }
   addEventListener("keydown", (e) => key(e.repeat ? "repeat" : "down", e));
-  addEventListener("keyup", (e) => key("up", e));
+  addEventListener("keyup", keyUp);
   // A key let go in another window never reports its release.
-  addEventListener("blur", () => send({ t: "blur" }));
+  addEventListener("blur", keysLost);
   document.addEventListener("visibilitychange", () => {
     if (document.hidden) {
-      send({ t: "blur" });
+      keysLost();
     }
   });
 

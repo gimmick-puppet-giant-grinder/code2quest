@@ -444,6 +444,18 @@ fn a_direction_lasts_until_the_last_of_its_keys_is_up() {
     assert_eq!(app.held, [Act::Right, Act::Down]);
     code(&mut app, KeyCode::Char('s'), Release);
     assert_eq!(app.held, [Act::Right]);
+    // A direction is as new as the newest of its keys still down.
+    let turn = [(d, Press), (KeyCode::Char('s'), Press), (arrow, Press)];
+    for (c, kind) in turn {
+        code(&mut app, c, kind);
+    }
+    assert_eq!(app.held, [Act::Down, Act::Right]);
+    code(&mut app, arrow, Release);
+    assert_eq!(app.held, [Act::Right, Act::Down], "s went down after d");
+    for c in [d, KeyCode::Char('s')] {
+        code(&mut app, c, Release);
+    }
+    assert!(app.held.is_empty());
     // The window loses the focus: none of them is down any more.
     code(&mut app, arrow, Press);
     app.keys_lost();
@@ -459,25 +471,38 @@ fn a_key_let_go_ends_what_it_was_pressed_for() {
     let mut app = village();
     let at = open_ground(&mut app, "vale");
     put(&mut app, "vale", at);
-    // Shift pressed or let go meanwhile: S saves, s walks down.
-    for (pressed, released) in [('s', 'S'), ('D', 'd'), ('d', 'D')] {
-        code(&mut app, KeyCode::Char(pressed), Press);
-        code(&mut app, KeyCode::Char(released), Release);
-        assert!(app.held.is_empty(), "{pressed} then {released}");
-    }
     // Given to another action, or to none, while it is down.
     code(&mut app, KeyCode::Char('d'), Press);
     app.ctx.keys.set(Act::Right, vec!["8".into()]);
     app.ctx.keys.set(Act::Left, vec!["d".into()]);
     code(&mut app, KeyCode::Char('d'), Release);
     assert!(app.held.is_empty(), "d walked right when it went down");
-    // A digit comes up as the sign it is with Shift; the space bar in between is another key.
     code(&mut app, KeyCode::Char('8'), Press);
-    code(&mut app, KeyCode::Char(' '), Press);
-    code(&mut app, KeyCode::Char(' '), Release);
-    assert_eq!(app.held, [Act::Right]);
-    code(&mut app, KeyCode::Char('('), Release);
-    assert!(app.held.is_empty(), "nothing stays down for good");
+    assert_eq!(app.held, [Act::Right], "8 does now");
+    code(&mut app, KeyCode::Char('8'), Release);
+    assert!(app.held.is_empty());
+}
+
+#[test]
+fn a_direction_carried_through_a_door_stays_so_until_both_its_keys_are_up() {
+    use KeyEventKind::{Press, Release};
+    let mut app = village();
+    put(&mut app, "thornwick", (10, 33));
+    code(&mut app, KeyCode::Char('w'), Press);
+    code(&mut app, KeyCode::Up, Press);
+    for _ in 0..200 {
+        app.tick();
+        if map_id(&app) == "inn" {
+            break;
+        }
+    }
+    assert_eq!(map_id(&app), "inn");
+    let carried = |app: &App| app.session.as_ref().unwrap().carried.clone();
+    assert_eq!(carried(&app), [Dir::Up]);
+    code(&mut app, KeyCode::Char('w'), Release);
+    assert_eq!(carried(&app), [Dir::Up], "the arrow is still down");
+    code(&mut app, KeyCode::Up, Release);
+    assert!(carried(&app).is_empty(), "both are up");
 }
 
 #[test]

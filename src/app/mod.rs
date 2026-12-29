@@ -223,15 +223,6 @@ pub const OVERWORLD_STEP_FRAMES: u32 = 8;
 /// Frames a step takes in towns, interiors and dungeons: 0.13 s.
 pub const PLACE_STEP_FRAMES: u32 = 4;
 
-/// A key as told apart from the others when it goes up: a letter is one key with Shift and
-/// without.
-fn same_key(code: KeyCode) -> KeyCode {
-    match code {
-        KeyCode::Char(c) => KeyCode::Char(c.to_ascii_lowercase()),
-        other => other,
-    }
-}
-
 /// Frames one step takes on a map of this kind.
 pub fn step_frames(kind: crate::content::MapKind) -> u32 {
     match kind {
@@ -823,12 +814,13 @@ pub struct App {
     pub ai: ai::AiHost,
     /// Ask again for summaries and tales (after loading a game).
     ai_warm: bool,
-    /// Direction keys held down right now, most recent last. The page reports releases, so
-    /// walking follows the last one directly instead of waiting for the keyboard's repeat,
-    /// which some systems never send (macOS press-and-hold on letter keys).
+    /// Directions held down right now, the one of the newest key last. The page reports
+    /// releases, so walking follows the last one directly instead of waiting for the keyboard's
+    /// repeat, which some systems never send (macOS press-and-hold on letter keys).
     pub held: Vec<Act>,
-    /// The keys down right now, each with what it was pressed for: letting it go ends that,
-    /// whatever Shift or the player's own keys have made of it since.
+    /// The keys down right now, newest last, each with what it was pressed for: letting it go
+    /// ends that, whatever the player's own keys have made of it since. The page names a key
+    /// that goes up as it did when it went down, whatever Shift or Option make of it by then.
     down: Vec<(KeyCode, Option<Act>)>,
     /// Where pixel art goes: images under the text grid.
     pub surface: crate::render::surface::Surface,
@@ -929,7 +921,7 @@ impl App {
         use crate::key::KeyEventKind;
         self.ctx.enter_lang();
         if key.kind == KeyEventKind::Release {
-            self.release(key.code);
+            self.lift(key.code);
             return;
         }
         if is_force_quit(&key) {
@@ -937,13 +929,12 @@ impl App {
             return;
         }
         let act = self.ctx.keys.action(&key);
-        let code = same_key(key.code);
         if key.kind == KeyEventKind::Press {
-            self.lift(|k| k == code);
-            self.down.push((code, act));
-        } else if act == Some(Act::Hasten) && !self.down.contains(&(code, act)) {
+            self.lift(key.code);
+            self.down.push((key.code, act));
+        } else if act == Some(Act::Hasten) && !self.down.contains(&(key.code, act)) {
             // Still down since before the window lost the focus.
-            self.down.push((code, act));
+            self.down.push((key.code, act));
         }
         if let Some(a) = act
             && key.kind == KeyEventKind::Press
@@ -956,34 +947,27 @@ impl App {
         self.with_top(|m, app| m.key(app, act, &key));
     }
 
-    /// A key went up.
-    fn release(&mut self, code: KeyCode) {
-        let code = same_key(code);
-        let sign = |k: KeyCode| matches!(k, KeyCode::Char(c) if !c.is_ascii_alphabetic());
-        if sign(code) && !self.down.iter().any(|(k, _)| *k == code) {
-            // A digit or a sign that went down as another one, before Shift changed. Which one
-            // depends on the keyboard: let them all go rather than leave one down for good.
-            self.lift(sign);
-        } else {
-            self.lift(|k| k == code);
-        }
-    }
-
     /// Whether any of the keys down was pressed for `act`.
     fn is_down(&self, act: Act) -> bool {
         self.down.iter().any(|(_, a)| *a == Some(act))
     }
 
-    /// Let these keys go. A direction ends with the last of its keys.
-    fn lift(&mut self, gone: impl Fn(KeyCode) -> bool) {
-        let keys = std::mem::take(&mut self.down);
-        let (up, down): (Vec<_>, Vec<_>) = keys.into_iter().partition(|(k, _)| gone(*k));
-        self.down = down;
-        for act in up.into_iter().filter_map(|(_, a)| a) {
-            if !self.is_down(act) {
-                self.held.retain(|h| *h != act);
-                self.let_go(act);
-            }
+    /// A key went up. A direction ends with the last of its keys, and until then it is as new
+    /// as the newest of those still down.
+    fn lift(&mut self, code: KeyCode) {
+        let Some(i) = self.down.iter().position(|(k, _)| *k == code) else {
+            return;
+        };
+        let Some(act) = self.down.remove(i).1 else {
+            return;
+        };
+        if self.is_down(act) {
+            let down = &self.down;
+            let newest = |h: &Act| down.iter().rposition(|(_, a)| *a == Some(*h));
+            self.held.sort_by_key(newest);
+        } else {
+            self.held.retain(|h| *h != act);
+            self.let_go(act);
         }
     }
 
