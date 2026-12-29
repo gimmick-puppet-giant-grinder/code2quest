@@ -374,9 +374,13 @@ fn lift_for(app: &App, s: &Session, screen: Rect, map_area: Rect, zoom: u32) -> 
     let top = room.bottom() - super::talk::box_rows(room);
     let rows = i32::from(top.saturating_sub(map_area.y).min(map_area.height));
     let shown = rows * size.1 / i32::from(map_area.height.max(1));
-    let speaker = (s.field.npcs.iter())
-        .find(|n| talk.speaking() == Some(n.npc.as_str()))
-        .map_or(0, |n| n.y * TILE);
+    // Whoever speaks stands on the map or walks in the line behind the hero.
+    let line = super::follow::line(s);
+    let party = super::follow::members(&s.g).into_iter().zip(&line);
+    let speaker = (s.field.npcs.iter().map(|n| (n.npc.as_str(), n.y)))
+        .chain(party.map(|(c, f)| (c.id.as_str(), f.at.1)))
+        .find(|(id, _)| talk.speaking() == Some(id))
+        .map_or(0, |(_, y)| y * TILE);
     let feet = hero_at(s).1.max(speaker) + TILE;
     let most = size.1 - shown + OVER_BOX;
     (feet + OVER_BOX - camera(s, size).1 - shown)

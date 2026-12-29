@@ -3,11 +3,15 @@
 
 mod player;
 
+use code2quest::app::talk::box_rows;
 use code2quest::app::view::current_goal;
-use code2quest::app::{App, Mode, demo};
+use code2quest::app::{App, Mode, demo, follow, view};
 use code2quest::game::state::Dir;
 use code2quest::input::Act;
+use code2quest::render::png::{CH, CW};
+use code2quest::web::proto::grid_for;
 use player::*;
+use ratatui::layout::Rect;
 
 const DONE: &str = "Main quest complete: Where's Nilo?";
 
@@ -131,6 +135,57 @@ fn nilo_comes_running_and_the_quest_ends_at_the_gate() {
     assert_eq!(step(&mut app, Dir::Up), "");
     assert_eq!(step(&mut app, Dir::Down), "");
     go_out(&mut app, Dir::Down, "vale");
+}
+
+/// Mira speaks from the line, a tile below the hero: she stands whole over the box of the words
+/// too, with the panel open and closed.
+#[test]
+fn mira_stands_over_the_box_when_she_speaks_from_the_line() {
+    for (window, panel) in [
+        ((1280, 720), true),
+        ((1280, 720), false),
+        ((1920, 1080), true),
+        ((1920, 1080), false),
+    ] {
+        let at = format!("{window:?}, panel {panel}");
+        let dir = TempDir::new("nilo-mira");
+        let mut app = third_day(&dir);
+        enter(&mut app, "thornwick");
+        app.ctx.settings.panel = panel;
+        let (cols, rows, scale) = grid_for(window.0, window.1, 100, 0);
+        let cell = (CW as u32 * u32::from(scale), CH as u32 * u32::from(scale));
+        app.surface.set_cell_size(cell);
+        app.surface.set_window(window);
+        let screen = Rect::new(0, 0, cols, rows);
+        app.press(act_for(Dir::Up));
+        let mut spoke = false;
+        for _ in 0..4000 {
+            demo::render(&app, cols, rows);
+            ticks(&mut app, 1);
+            let Some(Mode::Talk(t)) = app.stack.last() else {
+                continue;
+            };
+            if t.speaking() == Some("mira") && !t.walking() {
+                spoke = true;
+                break;
+            }
+            if !t.walking() {
+                app.press(Act::Confirm);
+            }
+        }
+        assert!(spoke, "{at}: Mira has something to say");
+        // The words are on screen for a while: the view has the time to rise.
+        for _ in 0..30 {
+            demo::render(&app, cols, rows);
+            ticks(&mut app, 1);
+        }
+        let s = app.session.as_ref().unwrap();
+        let behind = follow::line(s)[0].at;
+        assert_eq!(behind, (s.g.x, s.g.y + 1), "{at}: below the hero");
+        let feet = view::row_on_screen(&app, s, screen, behind.1).1;
+        let top = i32::from(rows - box_rows(screen)) * cell.1 as i32;
+        assert!(feet <= top, "{at}: feet at {feet}, the box from {top}");
+    }
 }
 
 /// With Mira in the coffin the party walks in without a word, up to Burpina's. Once she is on
