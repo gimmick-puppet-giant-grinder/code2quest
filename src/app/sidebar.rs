@@ -7,8 +7,8 @@
 //! level of its monsters, the party (a portrait, the name and the level, then HP and MP as
 //! bars with their values), the quest, the map and the buttons at the
 //! bottom. A short panel first makes the buttons one row, then drops the section titles, then
-//! gives each member two rows; the map shows only when there is room left, and spare rows
-//! show the latest messages.
+//! gives each member two rows with HP and MP side by side; the map shows only when there is
+//! room left, and spare rows show the latest messages.
 
 use super::kit::{
     AMBER, CARD, CARD_HI, EDGE, LINE, bar, cap, coffin_icon, hp_color, in_the_coffin, key_cap,
@@ -110,7 +110,7 @@ fn buttons() -> [(Act, Icon, &'static str); 4] {
 /// How the panel fits its rows.
 #[derive(Clone, Copy, Debug, PartialEq)]
 struct Plan {
-    /// Rows per party member: 3 (name, HP, MP) or 2 (name, HP).
+    /// Rows per party member: 3 (name, HP, MP) or 2 (name, HP and MP side by side).
     member: u16,
     /// Whether the party, the quest and the map have a title row.
     titles: bool,
@@ -283,6 +283,12 @@ pub fn draw(app: &App, s: &Session, buf: &mut Buffer, area: Rect) {
     title(buf, y, tr("Party"));
     y += u16::from(plan.titles);
     let art = &app.ctx.art;
+    // The widest HP and the widest MP: in two rows each member's stand in the same place.
+    let widest = members.iter().fold((0, 0), |(hp, mp), c| {
+        let d = c.derive(content);
+        let value = |cur: i32, max: i32| format!("{cur}/{max}").len() as u16;
+        (value(c.hp, d.max_hp).max(hp), value(c.mp, d.max_mp).max(mp))
+    });
     for (i, c) in members.iter().enumerate() {
         let rows = plan.member;
         if y + rows > bottom {
@@ -317,28 +323,46 @@ pub fn draw(app: &App, s: &Session, buf: &mut Buffer, area: Rect) {
             let room = usize::from(lx.saturating_sub(sx + 1));
             buf.set_stringn(sx, y, st.join(" "), room, style(RED));
         }
-        // HP, then MP.
+        // HP, then MP: each a row, or the two halves of one.
+        let end = x0 + w - 1;
         let gauge =
-            |buf: &mut Buffer, y: u16, icon: Icon, cur: i32, max: i32, fill: Rgb, text: Rgb| {
-                surface.paint_fine(buf, Rect::new(tx, y, 2, 1), &icon.canvas(bg));
-                surface.paint_fine(
-                    buf,
-                    Rect::new(tx + 2, y, 13, 1),
-                    &bar(13, cur, max, fill, bg),
-                );
+            |buf: &mut Buffer, x: u16, y: u16, icon: Icon, end: u16, cols, values, fill, text| {
+                let (cur, max) = values;
+                surface.paint_fine(buf, Rect::new(x, y, 2, 1), &icon.canvas(bg));
+                let at = Rect::new(x + 2, y, cols, 1);
+                surface.paint_fine(buf, at, &bar(cols, cur, max, fill, bg));
                 let v = format!("{cur}/{max}");
-                let vx = (x0 + w).saturating_sub(1 + v.chars().count() as u16);
-                buf.set_string(vx, y, v, style(text));
+                buf.set_string(end.saturating_sub(v.len() as u16), y, v, style(text));
             };
         let hp = hp_color(c.hp, d.max_hp);
         let hp_text = if hp == GREEN { TEXT } else { hp };
-        if c.alive() {
-            gauge(buf, y + 1, Icon::Heart, c.hp, d.max_hp, hp, hp_text);
-        } else {
-            buf.set_string(tx, y + 1, in_the_coffin(), style(DIM));
+        let (hp_at, mp_at) = ((c.hp, d.max_hp), (c.mp, d.max_mp));
+        if rows >= 3 {
+            if c.alive() {
+                gauge(buf, tx, y + 1, Icon::Heart, end, 13, hp_at, hp, hp_text);
+            }
+            if d.max_mp > 0 {
+                gauge(buf, tx, y + 2, Icon::Drop, end, 13, mp_at, SKY, SKY);
+            }
+        } else if c.alive() {
+            // An icon, a bar, a space and the widest value on either side, a space between.
+            let cols = (end - tx).saturating_sub(7 + widest.0 + widest.1) / 2;
+            let cols = cols.max(1);
+            let half = tx + 3 + cols + widest.0;
+            gauge(buf, tx, y + 1, Icon::Heart, half, cols, hp_at, hp, hp_text);
+            if d.max_mp > 0 {
+                let mx = end - 3 - cols - widest.1;
+                gauge(buf, mx, y + 1, Icon::Drop, end, cols, mp_at, SKY, SKY);
+            }
+        } else if d.max_mp > 0 {
+            // No room for a bar beside the words: the MP in figures.
+            let v = format!("{}/{}", c.mp, d.max_mp);
+            let vx = end.saturating_sub(v.len() as u16);
+            surface.paint_fine(buf, Rect::new(vx - 3, y + 1, 2, 1), &Icon::Drop.canvas(bg));
+            buf.set_string(vx, y + 1, v, style(SKY));
         }
-        if rows >= 3 && d.max_mp > 0 {
-            gauge(buf, y + 2, Icon::Drop, c.mp, d.max_mp, SKY, SKY);
+        if !c.alive() {
+            buf.set_string(tx, y + 1, in_the_coffin(), style(DIM));
         }
         y += rows;
     }

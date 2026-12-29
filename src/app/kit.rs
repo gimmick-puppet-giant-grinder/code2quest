@@ -80,7 +80,8 @@ pub fn bar(cols: u16, cur: i32, max: i32, fill: Rgb, bg: Rgb) -> Canvas {
         c.fill_rect(1, 3, filled, 5, fill);
         c.fill_rect(1, 3, filled, 1, fill.lerp(Rgb(255, 255, 255), 0.3));
     }
-    for q in 1..4 {
+    // A bar of one cell has no room for the quarters.
+    for q in 1..if cols > 1 { 4 } else { 1 } {
         c.fill_rect(1 + inner * q / 4, 3, 1, 5, LINE);
     }
     c

@@ -2,6 +2,7 @@
 //! nothing, and on every screen size it keeps the party and the buttons whole.
 
 use code2quest::app::{App, Click, Ctx, Mode, demo};
+use code2quest::field::Field;
 use code2quest::input::Act;
 use ratatui::layout::Rect;
 
@@ -63,6 +64,73 @@ fn the_panel_fits_every_height() {
         assert_eq!(buttons.len(), 4, "{h} rows: four buttons\n{side}");
         for (r, _) in buttons {
             assert!(r.bottom() < h, "{h} rows: a button below the frame: {r:?}");
+        }
+    }
+}
+
+/// In a low window, in a zone and with a long objective, everyone's HP and MP are there, with
+/// three digits too, and a blank stands between a bar and its number. Whoever is in the coffin
+/// still shows their MP.
+#[test]
+fn a_low_panel_keeps_every_number_clear_of_its_bar() {
+    let mut app = village();
+    let content = app.ctx.content.clone();
+    let g = &mut app.session.as_mut().unwrap().g;
+    g.flags.insert("shell_1_sold".into());
+    g.start_quest("seven_shells", &content);
+    g.followed = Some("seven_shells".into());
+    let zoned = {
+        let f = Field::enter("vale", g, &content);
+        let cells = (0..f.height).flat_map(|y| (0..f.width).map(move |x| (x, y)));
+        let mut cells = cells.filter(|&(x, y)| f.zone(&content, x, y).is_some());
+        cells
+            .find(|&(x, y)| f.walkable(x, y, &content, g))
+            .expect("a zone to stand in")
+    };
+    app.warp("vale", zoned.0, zoned.1);
+    for (xp, dead) in [(0, false), (10_000_000, false), (0, true)] {
+        let g = &mut app.session.as_mut().unwrap().g;
+        g.award_xp(xp, &content);
+        for m in &mut g.party {
+            let d = m.derive(&content);
+            (m.hp, m.mp) = (d.max_hp, d.max_mp);
+        }
+        if dead {
+            g.member_mut("corvin").unwrap().hp = 0;
+        }
+        let members: Vec<_> = g.active_members().into_iter().cloned().collect();
+        assert_eq!(members.len(), 4);
+        if xp > 0 {
+            assert!(members.iter().any(|c| c.hp > 99), "three digits");
+        }
+        for (w, h) in [(106, 24), (106, 25), (113, 25), (106, 26), (106, 30)] {
+            app.surface.take_layers();
+            let shown = text(&app, w, h);
+            let layers = app.surface.take_layers();
+            let at = format!("{xp} XP, {w}x{h}\n{shown}");
+            for c in &members {
+                let d = c.derive(&content);
+                let mut values = vec![(c.mp, d.max_mp)];
+                if c.alive() {
+                    values.push((c.hp, d.max_hp));
+                }
+                for (cur, max) in values {
+                    let v = format!(" {cur}/{max}");
+                    // Among the rows, the one with a clear cell before the number.
+                    let clear = shown.lines().enumerate().any(|(y, l)| {
+                        let l: Vec<char> = l.chars().collect();
+                        let v: Vec<char> = v.chars().collect();
+                        (usize::from(w) - 32..l.len().saturating_sub(v.len() - 1)).any(|x| {
+                            l[x..].starts_with(&v)
+                                && (x..x + v.len()).all(|x| {
+                                    let cell = (x as u16, y as u16).into();
+                                    !layers.iter().any(|l| l.area.contains(cell))
+                                })
+                        })
+                    });
+                    assert!(clear, "{}:{v} is missing or touched: {at}", c.name);
+                }
+            }
         }
     }
 }
