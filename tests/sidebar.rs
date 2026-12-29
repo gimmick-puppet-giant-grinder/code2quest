@@ -86,7 +86,6 @@ fn the_panel_shows_the_key_that_hides_it() {
         "Twenty letters, all.",
     ];
     for name in names {
-        app.session.as_mut().unwrap().field.name = name.into();
         for (w, h) in [
             (106, 24),
             (113, 25),
@@ -95,6 +94,8 @@ fn the_panel_shows_the_key_that_hides_it() {
             (133, 37),
             (160, 45),
         ] {
+            // Hiding the panel and showing it reads the name again.
+            app.session.as_mut().unwrap().field.name = name.into();
             app.surface.take_layers();
             let hits = hits(&app, w, h);
             let layers = app.surface.take_layers();
@@ -114,13 +115,33 @@ fn the_panel_shows_the_key_that_hides_it() {
             // A blank or the frame's line before it, and none of the name under it.
             assert!([' ', '─'].contains(&top[usize::from(r.x) - 1]), "{at}");
             let under = &top[usize::from(r.x)..usize::from(r.right())];
-            assert!(under.iter().all(|c| *c == ' '), "{at}");
+            assert!(under.iter().all(|c| [' ', '\u{e000}'].contains(c)), "{at}");
+            let whole = name.chars().count() <= 20;
+            assert_eq!(shown.contains(name), whole, "{at}");
             app.click(r.x + r.width / 2, r.y);
             assert!(!app.ctx.settings.panel, "{at}");
             app.press(Act::Panel);
         }
     }
-    assert!(text(&app, 106, 30).contains(names[3]), "a name that fits");
+}
+
+/// The date says the day and the season apart, in either language.
+#[test]
+fn the_date_reads_as_a_date() {
+    use code2quest::game::time::{DAYS_PER_SEASON, GameTime, MINUTES_PER_DAY};
+    let mut app = village();
+    let first = DAYS_PER_SEASON * MINUTES_PER_DAY + 10 * 60;
+    app.session.as_mut().unwrap().g.time = GameTime(first);
+    for (code, date) in [
+        ("en", "Agnese, 1st of Bloom"),
+        ("it", "Agnese, 1° di Fioritura"),
+    ] {
+        let mut s = app.ctx.settings.clone();
+        s.language = code.into();
+        app.set_settings(s);
+        let shown = text(&app, 106, 30);
+        assert!(shown.contains(date), "{code}: no {date:?} in\n{shown}");
+    }
 }
 
 /// In a low window, in a zone and with a long objective, everyone's HP and MP are there, with
@@ -268,7 +289,8 @@ fn a_place_name_too_long_for_the_panel_ends_in_an_ellipsis_between_words() {
             .unwrap_or_else(|| panic!("{w}x{h}: no place name in\n{shown}"));
         let from = line.find("Porta").unwrap();
         let name = line[from..]
-            .split(['─', '│'])
+            // The frame's line, or the picture of the key that hides the panel.
+            .split(['─', '│', '\u{e000}'])
             .next()
             .and_then(|l| l.split("  ").next())
             .unwrap()

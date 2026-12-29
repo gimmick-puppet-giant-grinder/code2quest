@@ -219,7 +219,6 @@ pub fn draw(app: &App, s: &Session, buf: &mut Buffer, area: Rect) {
     c.blit(&Icon::Panel.canvas(PANEL), 3, 0);
     c.blit(&key, 3 * CW as i32, 0);
     surface.paint_fine(buf, Rect::new(hide.x, hide.y, cols, 1), &c);
-    hits.push((hide, super::Click::Key(Act::Panel)));
 
     let members = g.active_members();
     let goal = current_goal(app, s);
@@ -259,12 +258,15 @@ pub fn draw(app: &App, s: &Session, buf: &mut Buffer, area: Rect) {
     surface.paint_fine(buf, Rect::new(x0 + 1, y, 2, 1), &sky.canvas(CARD));
     let clock = g.time.clock();
     buf.set_string(x0 + 4, y, &clock, style(TEXT));
-    buf.set_string(
-        x0 + 5 + clock.chars().count() as u16,
-        y,
-        phase.name(),
-        style(DIM),
-    );
+    // Beside it the part of the day, or how many times faster while the hourglass is at work.
+    let x = x0 + 5 + clock.chars().count() as u16;
+    let hurry = app.hurry();
+    if hurry > 1 {
+        surface.paint_fine(buf, Rect::new(x, y, 2, 1), &Icon::Clock.canvas(CARD));
+        buf.set_string(x + 3, y, format!("x{hurry}"), style(GOLD));
+    } else {
+        buf.set_string(x, y, phase.name(), style(DIM));
+    }
     let gold = g.gold.to_string();
     let gx = (x0 + w).saturating_sub(2 + gold.chars().count() as u16);
     buf.set_string(gx, y, &gold, style(LEMON));
@@ -280,19 +282,6 @@ pub fn draw(app: &App, s: &Session, buf: &mut Buffer, area: Rect) {
         usize::from(w) - 2,
         style(DIM),
     );
-    // The hourglass at work: how many times faster, under the gold.
-    let hurry = app.hurry();
-    if hurry > 1 {
-        let text = format!("x{hurry}");
-        let hx = (x0 + w).saturating_sub(2 + text.chars().count() as u16);
-        buf.set_string(hx.saturating_sub(1), y + 1, " ", style(DIM));
-        buf.set_string(hx, y + 1, &text, style(GOLD));
-        surface.paint_fine(
-            buf,
-            Rect::new(hx.saturating_sub(3), y + 1, 2, 1),
-            &Icon::Clock.canvas(CARD),
-        );
-    }
     y += 3;
 
     // The zone: its name, then the level of its monsters and what that means for this party,
@@ -475,6 +464,8 @@ pub fn draw(app: &App, s: &Session, buf: &mut Buffer, area: Rect) {
             hits.push((r, super::Click::Key(act)));
         }
     }
+
+    hits.push((hide, super::Click::Key(Act::Panel)));
 
     // Spare rows above the buttons show the latest messages.
     let log_end = by.saturating_sub(1);

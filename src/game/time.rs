@@ -77,6 +77,18 @@ fn seasons() -> [&'static str; 4] {
     [tr("Thaw"), tr("Bloom"), tr("Harvest"), tr("Frost")]
 }
 
+/// A day of the season as a date says it: "1st", "2nd", "11th".
+fn ordinal(day: u64) -> String {
+    let n = day.to_string();
+    let n = [("day", n.as_str())];
+    match day {
+        1 | 21 => trf("{day}st", &n),
+        2 | 22 => trf("{day}nd", &n),
+        3 | 23 => trf("{day}rd", &n),
+        _ => trf("{day}th", &n),
+    }
+}
+
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, PartialOrd, Ord, Serialize, Deserialize)]
 pub struct GameTime(pub u64);
 
@@ -163,13 +175,13 @@ impl GameTime {
         )
     }
 
-    /// The date in a few words, for the side panel: "Agnese 1 Bloom".
+    /// The date for the side panel: "Agnese, 1st of Bloom".
     pub fn short(self) -> String {
         trf(
-            "{weekday} {day} {season}",
+            "{weekday}, {day} of {season}",
             &[
                 ("weekday", self.weekday()),
-                ("day", &((self.day() - 1) % DAYS_PER_SEASON + 1).to_string()),
+                ("day", &ordinal((self.day() - 1) % DAYS_PER_SEASON + 1)),
                 ("season", self.season()),
             ],
         )
@@ -179,6 +191,16 @@ impl GameTime {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn a_date_says_the_day_as_people_do() {
+        let short = |day: u64| GameTime((day - 1) * MINUTES_PER_DAY).short();
+        assert_eq!(short(DAYS_PER_SEASON + 1), "Agnese, 1st of Bloom");
+        let said: Vec<String> = (1..=DAYS_PER_SEASON).map(ordinal).collect();
+        let expected = "1st 2nd 3rd 4th 5th 6th 7th 8th 9th 10th 11th 12th 13th 14th 15th 16th \
+                        17th 18th 19th 20th 21st 22nd 23rd 24th 25th 26th 27th 28th";
+        assert_eq!(said.join(" "), expected);
+    }
 
     #[test]
     fn phases_and_calendar() {

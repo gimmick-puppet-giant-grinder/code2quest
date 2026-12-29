@@ -63,7 +63,11 @@
 
 # Calendar
 "{weekday}, day {day} of {season}" = "{weekday}, giorno {day} di {season}"
-"{weekday} {day} {season}" = "{weekday} {day} {season}"
+"{weekday}, {day} of {season}" = "{weekday}, {day} di {season}"
+"{day}st" = "{day}°"
+"{day}nd" = "{day}°"
+"{day}rd" = "{day}°"
+"{day}th" = "{day}°"
 "Agnese" = "Agnese"
 "Berta" = "Berta"
 "Clelia" = "Clelia"
