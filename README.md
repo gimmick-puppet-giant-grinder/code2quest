@@ -55,7 +55,7 @@ cargo run --release
 The game opens in your default browser. It still runs in the terminal you started it from, which shows its address; keep that window open while you play. To stop, quit from the game's menu or press Ctrl+C in that terminal: either way the game is saved first.
 
 - `--no-browser` only prints the address, to open it in the browser you like; `--port N` picks the port (7473, or a free one, by default).
-- **A-** and **A+** at the top right (or Cmd or Ctrl with - and +, and 0 to go back to automatic) make the text and the picture smaller or larger. Smaller shows more of the map, and on a large screen in full screen its finest tiles. The choice is kept in the browser.
+- **A-** and **A+** at the bottom left (or Cmd or Ctrl with - and +, and 0 to go back to automatic) make the text and the picture smaller or larger. Smaller shows more of the map, and on a large screen in full screen its finest tiles. The choice is kept in the browser.
 - The **Full screen** button (or a double-click) gives the largest view.
 
 ### Browser mode and privacy
