@@ -31,7 +31,10 @@ fn the_buttons_answer_a_click_like_their_keys() {
     let mut app = village();
     let hits = hits(&app, 160, 45);
     let acts: Vec<Act> = hits.iter().map(|h| h.1).collect();
-    assert_eq!(acts, [Act::Menu, Act::Map, Act::Journal, Act::Help]);
+    assert_eq!(
+        acts,
+        [Act::Menu, Act::Map, Act::Journal, Act::Help, Act::Panel]
+    );
     for (r, _) in &hits {
         assert!(
             r.x >= 128 && r.right() <= 160,
@@ -64,10 +67,50 @@ fn the_panel_fits_every_height() {
             assert!(side.contains(name), "{h} rows: {name} is missing\n{side}");
         }
         let buttons = hits(&app, 160, h);
-        assert_eq!(buttons.len(), 4, "{h} rows: four buttons\n{side}");
+        assert_eq!(buttons.len(), 5, "{h} rows: five buttons\n{side}");
         for (r, _) in buttons {
             assert!(r.bottom() < h, "{h} rows: a button below the frame: {r:?}");
         }
+    }
+}
+
+/// The panel says how to hide it, in every window and language: a button with its key at the
+/// bottom, that a click presses too.
+#[test]
+fn the_panel_shows_the_key_that_hides_it() {
+    let mut app = village();
+    for (lang, words) in [("en", "Hide the panel"), ("it", "Nascondi il pannello")] {
+        let mut s = app.ctx.settings.clone();
+        s.language = lang.into();
+        app.set_settings(s);
+        for (w, h) in [
+            (106, 24),
+            (113, 25),
+            (106, 26),
+            (106, 30),
+            (133, 37),
+            (160, 45),
+        ] {
+            app.surface.take_layers();
+            let hits = hits(&app, w, h);
+            let layers = app.surface.take_layers();
+            let at = format!("{lang} {w}x{h}: {hits:?}");
+            // Side by side or one over the other, never one on another.
+            for (i, (a, _)) in hits.iter().enumerate() {
+                assert!(a.width >= 4 && a.x > w - 32 && a.right() < w, "{at}");
+                let rest = &hits[i + 1..];
+                assert!(rest.iter().all(|(b, _)| !a.intersects(*b)), "{at}");
+            }
+            let (r, _) = hits.iter().find(|h| h.1 == Act::Panel).expect("a button");
+            let drawn = layers.iter().filter(|l| l.area.intersects(*r)).count();
+            // Its icon and its key, or the row of all of them.
+            let in_words = text(&app, w, h).contains(words);
+            assert_eq!(drawn, if in_words { 2 } else { 1 }, "{at}");
+            app.click(r.x + r.width / 2, r.y);
+            assert!(!app.ctx.settings.panel, "{at}");
+            app.press(Act::Panel);
+        }
+        assert!(text(&app, 106, 30).contains(words), "in words with room");
     }
 }
 

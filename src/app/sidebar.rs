@@ -91,14 +91,18 @@ pub(super) fn zone_danger(
 }
 
 /// The buttons, in order: the action, its icon and its name.
-fn buttons() -> [(Act, Icon, &'static str); 4] {
+fn buttons() -> [(Act, Icon, &'static str); 5] {
     [
         (Act::Menu, Icon::Bag, tr("Menu")),
         (Act::Map, Icon::Map, tr("Map")),
         (Act::Journal, Icon::Book, tr("Journal")),
         (Act::Help, Icon::Help, tr("Help")),
+        (Act::Panel, Icon::Panel, tr("Hide the panel")),
     ]
 }
+
+/// Rows of the large buttons: two of boxes, and the strip that hides the panel.
+const BIG_ROWS: u16 = 7;
 
 /// How the panel fits its rows.
 #[derive(Clone, Copy, Debug, PartialEq)]
@@ -107,7 +111,7 @@ struct Plan {
     member: u16,
     /// Whether the party and the quest have a title row.
     titles: bool,
-    /// Buttons two rows of boxes (6 rows) or one row of small ones.
+    /// Buttons two rows of boxes and a strip (`BIG_ROWS`), or one row of small ones.
     big_buttons: bool,
 }
 
@@ -117,7 +121,7 @@ impl Plan {
         let header = 3;
         let party = t + members * self.member + 1;
         let quest = goal.map_or(0, |lines| t + 1 + lines + 1);
-        let buttons = if self.big_buttons { 6 } else { 1 };
+        let buttons = if self.big_buttons { BIG_ROWS } else { 1 };
         header + party + quest + buttons
     }
 
@@ -150,6 +154,43 @@ impl Plan {
             .find(|p| p.rows(members, goal) <= height)
             .unwrap_or(plans[3])
     }
+}
+
+/// The buttons as one row of icons and keys `cols` cells wide, the same space between each and
+/// the next; and the cells each one takes, from one to another.
+fn small_buttons(app: &App, cols: u16) -> (Canvas, Vec<(Act, u16, u16)>) {
+    /// Pixels an icon takes, and from it to its key.
+    const ICON: i32 = 11 + 3;
+    let width = i32::from(cols) * CW as i32;
+    // The keys cut short together until they all fit.
+    let keys = |most: usize| {
+        buttons().map(|(act, icon, _)| {
+            let name: String = cap(&app.ctx.keys.label(act)).chars().take(most).collect();
+            (act, icon, key_cap(&name, CARD_HI))
+        })
+    };
+    let taken = |keys: &[(Act, Icon, Canvas)]| -> i32 {
+        keys.iter().map(|(_, _, k)| ICON + k.width as i32).sum()
+    };
+    let keys = (1..=3).rev().map(keys);
+    let keys = (keys.clone().find(|k| taken(k) + 5 * 4 <= width))
+        .unwrap_or_else(|| keys.last().expect("three lengths to try"));
+    let n = keys.len() as i32;
+    let free = (width - taken(&keys)).max(0);
+    let mut c = Canvas::new(width as usize, CH, CARD_HI);
+    let mut places = Vec::new();
+    let mut x = 0;
+    for (k, (act, icon, key)) in keys.iter().enumerate() {
+        // Half a space at either end, a whole one between two.
+        let at = x + free * (2 * k as i32 + 1) / (2 * n);
+        c.blit(&icon.canvas(CARD_HI), at, 0);
+        c.blit(key, at + ICON, 0);
+        x += ICON + key.width as i32;
+        let end = x + free * (k as i32 + 1) / n;
+        let from = places.last().map_or(0, |&(_, _, to)| to);
+        places.push((*act, from, (end / CW as i32) as u16));
+    }
+    (c, places)
 }
 
 pub fn draw(app: &App, s: &Session, buf: &mut Buffer, area: Rect) {
@@ -395,41 +436,40 @@ pub fn draw(app: &App, s: &Session, buf: &mut Buffer, area: Rect) {
     }
 
     // The buttons along the bottom; they press the same action as their key.
-    let button_rows = if plan.big_buttons { 6 } else { 1 };
+    let button_rows = if plan.big_buttons { BIG_ROWS } else { 1 };
     let by = bottom.saturating_sub(button_rows);
-    if by >= y {
+    if by >= y && plan.big_buttons {
         for (k, (act, icon, label)) in buttons().into_iter().enumerate() {
-            let key = cap(&app.ctx.keys.label(act));
-            let r = if plan.big_buttons {
-                let half = w / 2;
-                let r = Rect::new(x0 + (k as u16 % 2) * half, by + (k as u16 / 2) * 3, half, 3);
+            let k = k as u16;
+            let half = w / 2;
+            let (r, inside) = if k < 4 {
+                let r = Rect::new(x0 + (k % 2) * half, by + (k / 2) * 3, half, 3);
                 Block::default()
                     .borders(Borders::ALL)
                     .border_type(BorderType::Rounded)
                     .border_style(style(EDGE))
                     .style(on(TEXT, CARD_HI))
                     .render(r, buf);
-                let my = r.y + 1;
-                surface.paint_fine(buf, Rect::new(r.x + 1, my, 2, 1), &icon.canvas(CARD_HI));
-                buf.set_string(r.x + 4, my, label, style(TEXT));
-                let cap_w = key.chars().count() as u16 + 1;
-                let kx = r.right() - 1 - cap_w;
-                surface.paint_fine(buf, Rect::new(kx, my, cap_w, 1), &key_cap(&key, CARD_HI));
-                r
+                (r, r.y + 1)
             } else {
-                let slot = w / 4;
-                let r = Rect::new(x0 + k as u16 * slot, by, slot, 1);
+                let r = Rect::new(x0, by + 6, half * 2, 1);
                 buf.set_style(r, on(TEXT, CARD_HI));
-                surface.paint_fine(buf, Rect::new(r.x, by, 2, 1), &icon.canvas(CARD_HI));
-                let cap_w = (key.chars().count() as u16 + 1).min(slot - 3);
-                let name: String = key.chars().take(usize::from(cap_w) - 1).collect();
-                surface.paint_fine(
-                    buf,
-                    Rect::new(r.x + 3, by, cap_w, 1),
-                    &key_cap(&name, CARD_HI),
-                );
-                r
+                (r, r.y)
             };
+            let at = Rect::new(r.x + 1, inside, 2, 1);
+            surface.paint_fine(buf, at, &icon.canvas(CARD_HI));
+            buf.set_string(r.x + 4, inside, label, style(TEXT));
+            let key = key_cap(&cap(&app.ctx.keys.label(act)), CARD_HI);
+            let cap_w = (key.width / CW) as u16;
+            let at = Rect::new(r.right() - 1 - cap_w, inside, cap_w, 1);
+            surface.paint_fine(buf, at, &key);
+            hits.push((r, super::Click::Key(act)));
+        }
+    } else if by >= y {
+        let (c, places) = small_buttons(app, w);
+        surface.paint_fine(buf, Rect::new(x0, by, w, 1), &c);
+        for (act, from, to) in places {
+            let r = Rect::new(x0 + from, by, to - from, 1);
             hits.push((r, super::Click::Key(act)));
         }
     }
