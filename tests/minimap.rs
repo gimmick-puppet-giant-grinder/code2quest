@@ -3,10 +3,13 @@
 //! for whatever needs the room.
 
 use code2quest::app::talk::Talk;
-use code2quest::app::{App, Click, Ctx, Mode, Settings, demo, view};
+use code2quest::app::{
+    App, BATTLE_FADE_OUT_FRAMES, Click, Ctx, FADE_IN_FRAMES, Mode, Settings, demo, view,
+};
 use code2quest::input::{Act, Keymap};
 use code2quest::key::{KeyCode, KeyEvent};
 use code2quest::render::surface::Layer;
+use code2quest::ui::INK;
 use code2quest::web::proto::grid_for;
 use ratatui::layout::Rect;
 use std::collections::BTreeMap;
@@ -22,8 +25,14 @@ const WINDOWS: [(u32, u32); 7] = [
     (2560, 1440),
 ];
 
+/// The village with no transitions, and no name of a place up.
 fn village() -> App {
     let mut app = demo::village(Ctx::boot(None).expect("content loads"));
+    let s = Settings {
+        effects: false,
+        ..app.ctx.settings.clone()
+    };
+    app.set_settings(s);
     app.session.as_mut().unwrap().banner = None;
     app
 }
@@ -81,6 +90,10 @@ fn it_has_its_own_free_key_that_can_be_changed() {
     let own = BTreeMap::from([("inventory".to_string(), vec!["n".to_string()])]);
     let n = KeyEvent::from(KeyCode::Char('n'));
     assert_eq!(k.with(&own).action(&n), Some(Act::Inventory));
+    // And is not told that it opens the small map.
+    assert_eq!(k.label(Act::Minimap), "n");
+    assert_eq!(k.with(&own).label(Act::Minimap), "");
+    assert_eq!(k.with(&own).label(Act::Inventory), "n");
 }
 
 #[test]
@@ -189,6 +202,54 @@ fn a_room_seen_whole_and_a_small_screen_have_none() {
     assert_eq!(cells(&app, GRID), None);
     app.press(Act::Minimap);
     assert!(app.ctx.settings.minimap, "nothing to close");
+}
+
+/// While the name of a place is up it is away, and the key does not change what comes back.
+#[test]
+fn it_makes_way_for_the_name_of_a_place() {
+    let mut app = village();
+    app.warp("vale", 100, 100);
+    app.stack.truncate(1);
+    app.warp("thornwick", 40, 30);
+    app.stack.truncate(1);
+    assert!(app.session.as_ref().unwrap().banner.is_some());
+    assert_eq!(cells(&app, GRID), None);
+    app.press(Act::Minimap);
+    assert!(app.ctx.settings.minimap);
+    app.session.as_mut().unwrap().banner = None;
+    assert!(is_map(cells(&app, GRID).unwrap()));
+}
+
+/// It goes dark with the scene before a battle, open or closed.
+#[test]
+fn it_fades_with_the_scene() {
+    let mut app = village();
+    let s = Settings {
+        effects: true,
+        ..app.ctx.settings.clone()
+    };
+    app.set_settings(s);
+    for _ in 0..FADE_IN_FRAMES {
+        app.tick();
+    }
+    app.stack.truncate(1);
+    app.session.as_mut().unwrap().banner = None;
+    let edge = |app: &mut App, minimap: bool| {
+        app.ctx.settings.minimap = minimap;
+        let c = corner(app, GRID).0.expect("on the map").canvas;
+        c.get(c.width / 2, 0)
+    };
+    let solid = [true, false].map(|m| edge(&mut app, m));
+    let enemy = app.ctx.content.enemies.keys().next().unwrap().clone();
+    app.start_battle(vec![enemy], None, None);
+    for _ in 0..BATTLE_FADE_OUT_FRAMES / 2 {
+        app.tick();
+    }
+    let d = app.darkness().expect("half way to black");
+    assert!(d > 0.1 && d < 1.0, "{d}");
+    for (minimap, solid) in [true, false].into_iter().zip(solid) {
+        assert_eq!(edge(&mut app, minimap), solid.lerp(INK, d), "{minimap}");
+    }
 }
 
 /// The hero under it, or two steps from it, shows through.

@@ -114,7 +114,8 @@ fn command(app: &mut App, act: Option<Act>) {
             app.set_settings(s);
             return;
         }
-        // Nothing to open where it has no place: in a room seen whole, on a small screen.
+        // Nothing to open where it is not: in a room seen whole, on a small screen, under
+        // the name of a place.
         Some(Act::Minimap) => {
             if !app.minimap_here.get() {
                 return;

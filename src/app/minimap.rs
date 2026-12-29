@@ -40,16 +40,19 @@ pub fn draw(app: &App, s: &Session, buf: &mut Buffer, scene: &Scene) {
     let whole = s.field.width * tile <= scene.canvas.width as i32
         && s.field.height * tile <= scene.canvas.height as i32;
     let has_place = !whole && area.width >= ROOM.0 && area.height >= ROOM.1;
-    app.minimap_here.set(has_place);
     // It makes way for a conversation and for the name of a place.
-    if !has_place || app.talk().is_some() || s.banner.is_some() {
+    let here = has_place && app.talk().is_none() && s.banner.is_none();
+    app.minimap_here.set(here);
+    if !here {
         return;
     }
-    let art = if app.ctx.settings.minimap {
+    let mut art = if app.ctx.settings.minimap {
         open(app, s)
     } else {
         closed(app)
     };
+    // It goes dark with the scene, which already has.
+    app.fade_scene(&mut art);
     // Whole cells, against the right edge; around the picture the game shows.
     let (cw, ch) = app.surface.cell();
     let (cols, rows) = (

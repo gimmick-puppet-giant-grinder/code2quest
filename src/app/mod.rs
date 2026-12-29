@@ -835,7 +835,7 @@ pub struct App {
     /// and how far it has to be, as the map was last drawn: it gets there a little each frame.
     lift: i32,
     lift_to: std::cell::Cell<i32>,
-    /// Whether the last map drawn has a place for the small one, open or closed.
+    /// Whether the last map drawn has the small one on it, open or closed.
     minimap_here: std::cell::Cell<bool>,
 }
 

@@ -188,12 +188,12 @@ impl Keymap {
             .map(|(a, _)| *a)
     }
 
-    /// First key bound to an action, for help text.
+    /// The first key that does an action, for help text: one the player has given to another
+    /// action does that instead.
     pub fn label(&self, act: Act) -> String {
-        self.binds
-            .iter()
-            .find(|(a, _)| *a == act)
-            .and_then(|(_, k)| k.first().map(|k| display(k)))
+        let mut keys = self.keys(act).iter();
+        keys.find(|k| self.owner(k) == Some(act))
+            .map(|k| display(k))
             .unwrap_or_default()
     }
 }
