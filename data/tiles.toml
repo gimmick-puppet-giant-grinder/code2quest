@@ -7493,7 +7493,7 @@ sprite = "keep_rug_study_l"
 walk = true
 encounter = 0
 glyph = "_"
-color = "red"
+color = "lagoon"
 layer = "floor"
 
 [[tile]]
@@ -7502,7 +7502,7 @@ sprite = "keep_rug_study_r"
 walk = true
 encounter = 0
 glyph = "_"
-color = "red"
+color = "lagoon"
 layer = "floor"
 
 # The rug of the reading corner in the lighthouse.
@@ -7512,7 +7512,7 @@ sprite = "lh_rug_book_l"
 walk = true
 encounter = 0
 glyph = "_"
-color = "gold"
+color = "lagoon"
 layer = "floor"
 
 [[tile]]
@@ -7521,7 +7521,7 @@ sprite = "lh_rug_book_r"
 walk = true
 encounter = 0
 glyph = "_"
-color = "gold"
+color = "lagoon"
 layer = "floor"
 
 [[tile]]
