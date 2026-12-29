@@ -12,7 +12,7 @@ exit = { at = [0, 0], to = "reedholm", pos = [14, 34] }
 grid = '''
 ##########
 ##o#&#w#o#
-#s...d.B.#
+#k...d.B.#
 #..123.b.#
 #..cT6...#
 #..7U9...#
@@ -38,9 +38,9 @@ grid = '''
 "b" = "bed"
 "c" = "chair_side_r_rug"
 "d" = "dresser_low"
+"k" = "bookshelf"
 "o" = "window_lake_pots"
 "r" = "net_rack"
-"s" = "shelf_notebooks"
 "w" = "wall_painting"
 
 # The windows at night.

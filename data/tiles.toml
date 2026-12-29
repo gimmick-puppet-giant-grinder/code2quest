@@ -5046,18 +5046,6 @@ layer = "structure"
 autotile = "overlay"
 
 [[tile]]
-id = "shelf_notebooks"
-sprite = "shelf_notebooks"
-walk = false
-encounter = 0.0
-glyph = "["
-color = "violet"
-tall = true
-layer = "object"
-shadow = false
-wall_shadow = true
-
-[[tile]]
 id = "crockery_stand"
 sprite = "crockery_stand"
 walk = false

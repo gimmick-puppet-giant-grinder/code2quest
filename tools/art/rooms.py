@@ -926,24 +926,6 @@ def stand_front(g, x1, lip, foot, shelves, deep):
     rect(g, 1, foot, x1 - 2, foot, 'U')
 
 
-def shelf_notebooks():
-    """A low bookcase with its back to the wall, 16x32, as tall as `bookshelf`: its top seen from
-    above, two shelves of notebooks all alike, the last one lying flat."""
-    g = grid(16, 32)
-    rect(g, 1, 4, 13, 8, 'n')                                         # the top
-    rect(g, 3, 6, 8, 6, 'U')
-    stand_front(g, 13, 8, 25, (10, 18), 5)
-    for y, n in ((10, 4), (18, 3)):
-        for i in range(n):
-            rect(g, 2 + 2 * i, y + 1, 2 + 2 * i, y + 5, 'c'); rect(g, 3 + 2 * i, y + 1, 3 + 2 * i, y + 5, 'B')
-            put(g, 2 + 2 * i, y + 2, 'Y'); put(g, 3 + 2 * i, y + 2, 'Y')
-    rows_at(g, 8, 22, ['WW4', 'ccB'])
-    g = ink(g)
-    for y in range(5, 16):                                            # its shadow on the wall, as furnish.on_wall()
-        put(g, 15, y, 'x' if y < 13 else '2')
-    return g
-
-
 def crockery_stand():
     """The crockery on a stand that is free of the wall, 16x32: its top seen from above with a jug and
     a pile of plates on it, two open shelves in front, its side in shade."""
@@ -1336,7 +1318,6 @@ def sprites():
         (OUT, sprite_text('shelf_pantry_full', 16, 32, one(shelf_goods('pantry_full')))),
         (OUT, sprite_text('shelf_crockery', 16, 32, one(shelf_goods('crockery')))),
         (OUT, sprite_text('shelf_toys', 16, 32, one(shelf_goods('toys')))),
-        (OUT, sprite_text('shelf_notebooks', 16, 32, one(shelf_notebooks()))),
         (OUT, sprite_text('crockery_stand', 16, 32, one(crockery_stand()))),
         (OUT, sprite_text('window_inn', 16, 24, one(window_inn()))),
         (OUT, sprite_text('wall_painting', 16, 24, one(wall_painting()))),
