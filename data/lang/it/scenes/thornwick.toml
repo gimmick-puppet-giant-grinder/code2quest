@@ -195,11 +195,26 @@ say = [["La nonna diceva che nessuno sopravvive, là fuori."]]
 [[scene]]
 id = "mill_wolves"
 
-[scene.nodes.after_met]
-say = [["Non volevano entrare in città. Volevano allontanarsi dal mare."]]
+[scene.nodes.growl]
+say = [["Dietro il mulino qualcosa ringhia."]]
 
-[scene.nodes.after_new]
-say = [["Non stavano cacciando. Volevano allontanarsi dal mare."]]
+[scene.nodes.out]
+say = [["Esce una lupa enorme, con due cuccioli nascosti tra le zampe. Ulula, e intanto piange."]]
+
+[scene.nodes.calm]
+say = [["Buona. Io me ne stavo andando."]]
+
+[scene.nodes.block]
+say = [["Lei no."]]
+
+[scene.nodes.again]
+say = [["La lupa è ancora qui. Stavolta ti stava aspettando."]]
+
+[scene.nodes.after]
+say = [["La lupa si rialza a fatica. Raccoglie i cuccioli uno alla volta e se ne va verso le colline."]]
+
+[scene.nodes.after_sea]
+say = [["Continuava a guardare il mare. Non era di me che aveva paura."]]
 
 [[scene]]
 id = "thornwick_night"
@@ -491,6 +506,9 @@ say = [["Si toglie il tovagliolo e lo piega in quattro."]]
 [scene.nodes.again]
 say = [["E di nuovo senza bussare."]]
 
+[scene.nodes.water]
+say = [["L'acqua torna nella vasca, tiepida. Trabocca, arriva alla bara, e il coperchio si alza."]]
+
 [scene.nodes.after_1]
 say = [["Le pietre ricadono e si rimettono insieme alla meglio. Il Keeper rutta.", "Dall'occhio gli esce una piccola luce verde, che entra nella conchiglia in mano a Mira."]]
 
@@ -590,6 +608,9 @@ say = [["Si toglie il tovagliolo e lo piega in quattro."]]
 [scene.nodes.again]
 say = [["E di nuovo senza bussare."]]
 
+[scene.nodes.water]
+say = [["L'acqua torna nella vasca, tiepida. Trabocca, arriva alla bara, e il coperchio si alza."]]
+
 [scene.nodes.after_1]
 say = [["Le pietre ricadono e si rimettono insieme alla meglio. Il Keeper rutta.", "Dall'occhio gli esce una piccola luce verde, che entra nella conchiglia in mano a Mira."]]
 
@@ -616,6 +637,64 @@ say = [["Come ti chiami?"]]
 
 [scene.nodes.after_mira]
 say = [["Mira. Che domanda del cazzo è? Dai, andiamo da Nilo."]]
+
+[[scene]]
+id = "nilo_runs"
+
+[scene.nodes.run]
+say = [["Eccoti! Eccoti! Eccoti!"]]
+
+[scene.nodes.nilo_after]
+say = [["Nilo!"]]
+
+[scene.nodes.after_hug]
+say = [["Lo abbraccia. Lui resta fermo, con le braccia lungo i fianchi."]]
+
+[scene.nodes.after_who]
+say = [["E lei chi è?"]]
+
+[scene.nodes.after_hero]
+say = [["Nilo, lei è..."]]
+
+[scene.nodes.after_nobody]
+say = [["Nessuno. Scusa. Ti ho scambiato per un altro."]]
+
+[scene.nodes.after_sad]
+say = [["Fa niente. Sei triste?"]]
+
+[scene.nodes.after_sleepy]
+say = [["Ho sonno."]]
+
+[scene.nodes.after_eat]
+say = [["Io quando sono triste mangio. Ma in casa non cucina bene nessuno."]]
+
+[scene.nodes.after_garlic]
+say = [["Si impara. Il segreto è non bruciare l'aglio."]]
+
+[scene.nodes.after_whistle]
+say = [["Tieni. Ne stavo facendo un altro, non è finito. Se ti perdi, soffia e vengo a prenderti."]]
+
+[scene.nodes.after_friends]
+say = [["Adesso siamo amici. È una regola."]]
+
+[scene.nodes.after_wolves]
+say = [["E i lupi?! Quanti erano?"]]
+choices = [
+  { text = "Dodici." },
+  { text = "Tre." },
+]
+
+[scene.nodes.after_twelve]
+say = [["LO SAPEVO!"]]
+
+[scene.nodes.after_three]
+say = [["...Diciamo dodici."]]
+
+[scene.nodes.after_road]
+say = [["Quello stronzo di pietra si è portato via qualcosa di mio. Tu segui una bussola rotta, io seguo lui. Per un pezzo la strada è la stessa."]]
+
+[scene.nodes.after_east]
+say = [["Il mare è tornato al suo posto. Andiamo a vedere la strada a est."]]
 
 [[scene]]
 id = "mira_wants_nilo"
@@ -714,6 +793,15 @@ say = [["Una partita lasciata a metà. Le carte dei due giocatori sono ancora co
 say = [["Ho sbirciato. Quello seduto a destra stava per vincere."]]
 
 [[scene]]
+id = "aldren_desk"
+
+[scene.nodes.first]
+say = [["Una lettera cominciata cinque volte. \"Egregio Mare.\" \"Gentile Mare.\" \"Caro Mare.\" \"Mare.\" La quinta dice soltanto: \"Per favore.\""]]
+
+[scene.nodes.again]
+say = [["Nel cassetto c'è un biglietto: \"Ricordarsi di.\" Il resto è bianco."]]
+
+[[scene]]
 id = "school_desks"
 
 [scene.nodes.other]
@@ -730,6 +818,15 @@ say = [["\"2 + 2 = pesce.\" La calligrafia è quella di un bambino."]]
 
 [scene.nodes.gone]
 say = [["\"2 + 2 =\". Nessuno ha scritto il risultato."]]
+
+[[scene]]
+id = "school_days"
+
+[scene.nodes.a]
+say = [[
+  "Un cartellone colorato a mano: \"Sette sorelle portano il sole, un giorno per una. Agnese, Berta, Clelia, Dina, Elma, Fosca e Gilda.\"",
+  "Fosca è disegnata con i piedi nell'acqua. Sotto c'è scritto: \"Di Fosca piove, perché lo fa cadere in mare.\"",
+]]
 
 [[scene]]
 id = "school_register"
@@ -835,6 +932,12 @@ id = "first_defeat"
 
 [scene.nodes.a]
 say = [["Cosa... è successo? Ricordo il colpo. Poi più niente."]]
+
+[[scene]]
+id = "chest_gold"
+
+[scene.nodes.a]
+say = [["Monete! Ma non hai un borsellino per portarle. Le lasci lì e richiudi. Skrimpa, alla bottega di Thornwick, potrebbe averne uno."]]
 
 [[scene]]
 id = "tavern_barrel"

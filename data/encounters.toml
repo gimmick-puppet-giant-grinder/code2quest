@@ -5,7 +5,7 @@
 
 [[table]]
 id = "vale"
-steps = 14
+steps = 10
 backdrop = "bs_vale"
 groups = [
   { enemies = ["bramblehog"], weight = 4 },
@@ -69,12 +69,30 @@ groups = [
 # The fields around Thornwick, where a new hero fights alone. Strawjack is out by day only.
 [[table]]
 id = "thornwick_fields"
-steps = 14
+steps = 10
 backdrop = "bs_vale"
 groups = [
   { enemies = ["boingoar"], weight = 4 },
-  { enemies = ["squawklepto"], weight = 3 },
-  { enemies = ["strawjack"], weight = 3 },
+  { enemies = ["squawklepto"], weight = 2 },
+  { enemies = ["strawjack"], weight = 2 },
+  { enemies = ["snorehay"], weight = 3 },
+  { enemies = ["toadbrella"], weight = 2 },
+]
+
+# The same fields and the shore below them once the Keeper is down: the beasts come in groups,
+# for a hero and Mira at level 5 or 6. Strawjack stays in by night, the other groups do not.
+[[table]]
+id = "thornwick_after"
+steps = 14
+backdrop = "bs_vale"
+groups = [
+  { enemies = ["thornwolf", "copperbeak"], weight = 3 },
+  { enemies = ["boingoar", "boingoar", "boingoar", "boingoar"], weight = 2 },
+  { enemies = ["strawjack", "strawjack", "strawjack"], weight = 2 },
+  { enemies = ["snorehay", "snorehay", "boingoar"], weight = 2 },
+  { enemies = ["toadbrella", "toadbrella", "gloomcap"], weight = 2 },
+  { enemies = ["thornwolf", "strawjack", "strawjack"], weight = 2 },
+  { enemies = ["squawklepto", "squawklepto", "squawklepto"], weight = 1 },
 ]
 
 # The grotto under the shore, for the hero and one companion.
@@ -89,13 +107,15 @@ groups = [
   { enemies = ["nessalt", "shellvoid"], weight = 1.5 },
 ]
 
-# The shore meadows are quiet, but for a blue bird now and then.
+# The shore meadows, the first a new hero crosses: enough to learn to fight on the way to
+# Thornwick, a little quieter than the fields.
 [[table]]
 id = "thornwick_shore"
-steps = 70
+steps = 18
 backdrop = "bs_vale"
 groups = [
-  { enemies = ["squawklepto"], weight = 1 },
+  { enemies = ["squawklepto"], weight = 3 },
+  { enemies = ["crabboot"], weight = 4 },
 ]
 
 [[table]]
@@ -144,7 +164,7 @@ groups = [
 [[table]]
 id = "vale_ruins"
 steps = 11
-backdrop = "bs_ruins"
+backdrop = "bs_ruins_open"
 groups = [
   { enemies = ["mossback", "inkling"], weight = 3 },
   { enemies = ["rust_sentinel", "inkling"], weight = 2 },
@@ -167,6 +187,22 @@ groups = [
   { enemies = ["cliffkite"], weight = 2 },
   { enemies = ["cliffkite", "strawjack"], weight = 1 },
   { enemies = ["strawjack", "strawjack", "strawjack"], weight = 0.5 },
+]
+
+# The road from the bridge to Reedholm, for a party of two that has just finished the first
+# chapter. The pastures on both sides keep their own table, and their rams.
+[[table]]
+id = "east_road"
+steps = 16
+backdrop = "bs_vale"
+moves_by_weight = ["stiltwader"]
+groups = [
+  { enemies = ["stiltwader"], weight = 3 },
+  { enemies = ["stiltwader", "copperbeak"], weight = 2 },
+  { enemies = ["thornwolf", "thornwolf"], weight = 2 },
+  { enemies = ["mire_wisp", "stiltwader"], weight = 2 },
+  { enemies = ["copperbeak", "copperbeak", "copperbeak"], weight = 1 },
+  { enemies = ["strawjack", "strawjack", "strawjack"], weight = 1 },
 ]
 
 [[table]]

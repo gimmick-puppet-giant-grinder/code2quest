@@ -65,16 +65,34 @@ blocked = "A shaft goes up into the dark. The rope ladder is rolled up at the to
 id = "warren_stone"
 at = [12, 3]
 item = "lantern_stone"
+when = ["quest:lantern_stone=active"]
 
 [[chests]]
 id = "warren_page3"
 at = [24, 3]
 item = "tidewright_page_3"
+when = ["quest:tidewright_pages=active"]
 
 [[chests]]
 id = "warren_hoard"
 at = [20, 2]
 gold = 120
+
+[[chests]]
+id = "warren_sting"
+at = [19, 2]
+item = "stingblade"
+
+# Skarrow's crown on his throne of sacks, for a hero who had beaten him before it could be taken.
+[[signs]]
+at = [18, 2]
+scene = "king_pot"
+when = ["flag:king_down", "!flag:pot_taken"]
+
+[[patches]]
+at = [18, 2]
+tile = "glint"
+when = ["flag:king_down", "!flag:pot_taken"]
 
 [[triggers]]
 id = "king"

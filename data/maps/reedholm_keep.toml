@@ -19,14 +19,14 @@ exit = { at = [0, 0], to = "reedholm", pos = [52, 12] }
 grid = '''
 Λ£»{£#|£+{£j#[@]£j#|-#{»#|»#Π
 ΘCC.┘├...............ω.CC...Ξ
-}.....k.....xw^wy...........~
+}.....k.....xw^by...........~
 Θ.┤┬.......u.%!$.u....PNNNO.Ξ
 Θ.54.........*89......Ts;nM.Ξ
 Θ.76......W..*89..V...Tt<oM.Ξ
 }............*89......Tt?oM.~
 Θ............*89......Tt>oM.Ξ
 Θ............*89......Tr:mM.Ξ
-Θb........V..)&(..W...SQQQR.Ξ
+Θ.........V..)&(..W...SQQQR.Ξ
 Λ»#£»#£»Σ£j,£FEG»-j»Σ£»#£»#£Π
 Θθ.θζθ.θΩω...%!$...YΩψ.ψ┴ψ.ψΞ
 Θl.l.l.lΩ....*89....Ωv.v.v.vΞ
@@ -34,7 +34,7 @@ grid = '''
 }..54...B....*89....B...÷÷..~
 Θ..76...γ....*89....γ...μ±..Ξ
 Θ.......Ω....*89....Ω.......Ξ
-Θb....._Ω....)&(....Ω.b...b.Ξ
+Θ......_Ω....)&(....Ω.......Ξ
 Λ£U#Z»#£Σ#Hfjhgij+H£Σ#┌#┌£»#Π
 ΘξξξξξωξΩξξξξ%!$ξξξξΩψξψξψ┐└Ξ
 Θφλλλλλξβξ01ξ*89ξ01ξβvξvξvξξΞ
@@ -58,8 +58,8 @@ grid = '''
 "." = "floor_wood"
 "#" = "wall_keep"
 "a" = "barrel"
-"b" = "blanket_chest"
 "C" = "bookshelf_full"
+"b" = "royal_boots"
 "d" = "crate"
 "e" = "desk"
 "f" = "keep_antlers"
@@ -272,3 +272,91 @@ wander = 1
 npc = "osla"
 at = [6, 7]
 wander = 2
+
+[[chests]]
+id = "keep_chest_heron_a"
+at = [1, 9]
+look = "blanket_chest"
+blocked = ["It is locked. On top is the heron of the guard."]
+
+[[chests]]
+id = "keep_chest_cloaks"
+at = [1, 17]
+look = "blanket_chest"
+look_open = "blanket_chest_open"
+text = ["Rain cloaks. They are still damp."]
+
+[[chests]]
+id = "keep_chest_tonic"
+at = [22, 17]
+look = "blanket_chest"
+look_open = "blanket_chest_open"
+item = "lake_tonic"
+
+[[chests]]
+id = "keep_chest_heron_b"
+at = [26, 17]
+look = "blanket_chest"
+blocked = ["It is locked. On top is the heron of the guard."]
+
+# What there is to read in the keep; everything else says nothing. The boots stand on the step
+# beside the throne, at (15, 2), and nobody walks over them.
+[[signs]]
+at = [15, 2]
+text = ["A pair of enormous boots, still wet. Nobody has the courage to move them."]
+
+[[signs]]
+at = [14, 2]
+text = ["The cushion is worn on one side only. The king sat crooked."]
+
+[[signs]]
+at = [24, 4]
+text = ["A silver cup. It is polished, and it is empty."]
+
+[[signs]]
+at = [4, 1]
+text = ["A heron on one leg. Either it isn't finished, or it is very accurate."]
+
+[[signs]]
+at = [5, 1]
+text = ["A heron on one leg. Either it isn't finished, or it is very accurate."]
+
+[[signs]]
+at = [3, 3]
+text = ["A lute. One string is new. The others are as old as the lute."]
+
+[[signs]]
+at = [2, 3]
+text = ["An armchair turned to the window. From here you can see the whole quay."]
+
+[[signs]]
+at = [2, 18]
+text = ["The oven is still warm. They bake one loaf too many, out of habit."]
+
+[[signs]]
+at = [1, 28]
+text = ["Smoked eel. Eel in oil. Eel. The last jar is labelled \"Guess\"."]
+
+[[signs]]
+at = [2, 28]
+text = ["Smoked eel. Eel in oil. Eel. The last jar is labelled \"Guess\"."]
+
+[[signs]]
+at = [6, 28]
+text = ["Smoked eel. Eel in oil. Eel. The last jar is labelled \"Guess\"."]
+
+[[signs]]
+at = [7, 28]
+text = ["Smoked eel. Eel in oil. Eel. The last jar is labelled \"Guess\"."]
+
+[[signs]]
+at = [26, 27]
+text = ["A map of the lake, covered in notes. In one corner: \"Poor fishing here. Don't tell Tobb.\""]
+
+[[signs]]
+at = [27, 27]
+text = ["A map of the lake, covered in notes. In one corner: \"Poor fishing here. Don't tell Tobb.\""]
+
+[[signs]]
+at = [27, 29]
+text = ["It is locked. There is a note on the lid: \"Forty-one keys, and it isn't any of those. A.\""]

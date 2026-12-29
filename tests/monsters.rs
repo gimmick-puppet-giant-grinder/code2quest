@@ -2,7 +2,7 @@
 //! `--check` refuses, and how random battles pick them. The art here is test art; the real
 //! sprites come with the content.
 
-use code2quest::app::{App, BATTLE_FADE_OUT_FRAMES, Ctx, Mode, Settings, demo};
+use code2quest::app::{App, BATTLE_FADE_OUT_FRAMES, Ctx, MIN_SIZE, Mode, Settings, demo};
 use code2quest::assets::Assets;
 use code2quest::content::{Content, EnemyPhase, TimeWindow};
 use code2quest::field::{Field, rare_forms};
@@ -157,6 +157,14 @@ encounters = "zz_time"
 area = [[0, 0, 255, 191]]
 "#;
 
+/// The Vale's file without the zones of its own, everything else in it kept.
+fn without_zones(vale: &str) -> String {
+    vale.split("\n[[")
+        .filter(|block| !block.starts_with("zones]]"))
+        .collect::<Vec<_>>()
+        .join("\n[[")
+}
+
 /// The real game with the test enemies, sprites and table laid over it.
 fn assets(enemies: &str, table: &str) -> Assets {
     let mut files: Vec<(String, String)> = Assets::embedded()
@@ -164,10 +172,8 @@ fn assets(enemies: &str, table: &str) -> Assets {
         .map(|(p, t)| {
             let t = match p {
                 "data/encounters.toml" => format!("{t}{table}"),
-                // The Vale's own zones come last in its file: cut them off for the test one.
-                "data/maps/vale.toml" => {
-                    format!("{}{ZONE}", t.split("\n[[zones]]").next().unwrap())
-                }
+                // The test zone in place of the Vale's own.
+                "data/maps/vale.toml" => format!("{}{ZONE}", without_zones(t)),
                 _ => t.to_string(),
             };
             (p.to_string(), t)
@@ -677,7 +683,7 @@ fn the_bestiary_shows_a_rare_form_once_met_after_its_base() {
     let g = &mut app.session.as_mut().unwrap().g;
     g.bestiary.get_mut("mudscrap_king").unwrap().forms = 1;
     let text = bestiary_text(&mut app, king);
-    assert!(text.contains("Second form: Kingless"), "{text}");
+    assert!(text.contains("Second form: Skarrow"), "{text}");
 }
 
 #[test]
@@ -717,15 +723,80 @@ fn a_bosss_whole_bestiary_entry_shows_at_96_and_128() {
         ] {
             assert!(text.contains(line), "{side}: no {line:?} in\n{text}");
         }
-        // A small terminal: the description is cut short, the last lines still show.
-        app.press(Act::Bestiary);
-        let small = demo::text(&demo::render(&app, 100, 30));
-        app.press(Act::Cancel);
-        for line in ["Skarrow", "…", "Seen 1", "Defeated 1"] {
-            assert!(
-                small.contains(line),
-                "{side}: no {line:?} at 100x30 in\n{small}"
-            );
+        // A small terminal has the description whole; on the smallest it is cut short. The last
+        // lines show on both.
+        let whole = [
+            "Skarrow, King of Scrap",
+            "it glowed.",
+            "Seen 1",
+            "Defeated 1",
+        ];
+        let cut = ["Skarrow", "…", "Seen 1", "Defeated 1"];
+        for ((w, h), lines) in [((100, 30), whole), (MIN_SIZE, cut)] {
+            app.press(Act::Bestiary);
+            let small = demo::text(&demo::render(&app, w, h));
+            app.press(Act::Cancel);
+            for line in lines {
+                assert!(
+                    small.contains(line),
+                    "{side}: no {line:?} at {w}x{h} in\n{small}"
+                );
+            }
         }
+    }
+}
+
+#[test]
+fn a_move_names_the_frame_shown_while_it_is_made() {
+    use code2quest::combat::{Battle, Command, Ev, Unit};
+    use code2quest::rng::Rng;
+    // An enemy that only sleeps, a move that heals nothing.
+    let load = |art: &str, pose: &str| {
+        let snore = format!(
+            "\n[[skill]]\nid = \"zz_snore\"\nname = \"Snore\"\nkind = \"cure\"\ntarget = \"self_only\"\n\
+             description = \"A test.\"\nverb = \"{{user}} snores.\"\npose = \"{pose}\"\n"
+        );
+        let one = enemy(
+            "zz_sleeper",
+            art,
+            "actions = [{ skill = \"zz_snore\", weight = 1 }]",
+        );
+        let files: Vec<(String, String)> = assets(&(base() + &one), TABLE)
+            .under("", "")
+            .map(|(p, t)| {
+                let t = match p {
+                    "data/skills.toml" => t.to_string() + &snore,
+                    "assets/sprites/zz_test.sprite" => {
+                        t.to_string()
+                            + &sprite("zz_sleeper", (8, 8), &["idle_0", "idle_1", "act", "sleep"])
+                    }
+                    _ => t.to_string(),
+                };
+                (p.to_string(), t)
+            })
+            .collect();
+        let a = Assets::from_files(files);
+        Content::load(&a, &Art::load(&a).unwrap())
+    };
+    let c = load("zz_sleeper", "sleep").unwrap();
+    let class = &c.classes[0];
+    let hero = Character::new("hero", "Wren", class, class.hero_sprite(), class.base, &c);
+    let party = vec![Unit::from_character(&hero, &c, &BTreeSet::new())];
+    let mut b = Battle::new(party, &[c.enemy("zz_sleeper")], Rng::new(1));
+    let ev = b.resolve_round(&[(0, Command::Defend)], &c, &mut Default::default());
+    let asleep = Ev::Act {
+        actor: 1,
+        text: "zz_sleeper snores.".into(),
+        pose: Some("sleep".into()),
+    };
+    assert!(ev.contains(&asleep), "{ev:?}");
+    let hp = b.units[1].max_hp;
+    assert!(b.units[1].hp == hp && !ev.iter().any(|e| matches!(e, Ev::Heal { .. })));
+
+    // A name no enemy that makes the move has a frame for.
+    for (art, pose) in [("zz_sleeper", "slep"), ("zz_blob", "sleep")] {
+        let errors = load(art, pose).unwrap_err();
+        let want = format!("skill zz_snore: no enemy that uses it has a frame {pose}");
+        assert!(errors.contains(&want), "{errors:?}");
     }
 }

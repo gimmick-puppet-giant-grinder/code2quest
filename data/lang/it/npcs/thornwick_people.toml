@@ -139,58 +139,6 @@ say = [["Erano grandi?! No, non dirmelo! Domani! Hai promesso!"]]
 [npc.nodes.sera_2]
 say = [["Allora a domani!"]]
 
-[npc.nodes.nilo_after]
-say = [["Nilo!"]]
-
-[npc.nodes.after_hug]
-say = [["Lo abbraccia. Lui resta fermo, con le braccia lungo i fianchi."]]
-
-[npc.nodes.after_who]
-say = [["E lei chi è?"]]
-
-[npc.nodes.after_hero]
-say = [["Nilo, lei è..."]]
-
-[npc.nodes.after_nobody]
-say = [["Nessuno. Scusa. Ti ho scambiato per un altro."]]
-
-[npc.nodes.after_sad]
-say = [["Fa niente. Sei triste?"]]
-
-[npc.nodes.after_sleepy]
-say = [["Ho sonno."]]
-
-[npc.nodes.after_eat]
-say = [["Io quando sono triste mangio. Ma in casa non cucina bene nessuno."]]
-
-[npc.nodes.after_garlic]
-say = [["Si impara. Il segreto è non bruciare l'aglio."]]
-
-[npc.nodes.after_whistle]
-say = [["Tieni. Ne stavo facendo un altro, non è finito. Se ti perdi, soffia e vengo a prenderti."]]
-
-[npc.nodes.after_friends]
-say = [["Adesso siamo amici. È una regola."]]
-
-[npc.nodes.after_wolves]
-say = [["E i lupi?! Quanti erano?"]]
-choices = [
-  { text = "Dodici." },
-  { text = "Tre." },
-]
-
-[npc.nodes.after_twelve]
-say = [["LO SAPEVO!"]]
-
-[npc.nodes.after_three]
-say = [["...Diciamo dodici."]]
-
-[npc.nodes.after_road]
-say = [["Quello stronzo di pietra si è portato via qualcosa di mio. Tu segui una bussola rotta, io seguo lui. Per un pezzo la strada è la stessa."]]
-
-[npc.nodes.after_east]
-say = [["Il mare è tornato al suo posto. Andiamo a vedere la strada a est."]]
-
 [npc.nodes.dopo_2]
 say = [["Dodici lupi! Lo dico a tutti!"]]
 
@@ -325,6 +273,13 @@ say = [["Sto cercando una grotta. Con l'acqua che gocciola."]]
 
 [npc.nodes.grotta_coast]
 say = [["Giù alla costa, in mezzo agli scogli. Si scopre solo con la Secca. Ci crescono cozze grosse così, ma io non ci vado: mi si blocca la schiena."]]
+choices = [
+  { text = "Lascia la conchiglia" },
+  { text = "Arrivederci." },
+]
+
+[npc.nodes.grotta_dopo]
+say = [["Sei ancora qui? La Secca non aspetta nessuno."]]
 choices = [
   { text = "Lascia la conchiglia" },
   { text = "Arrivederci." },
@@ -639,6 +594,49 @@ choices = [
   { text = "Arrivederci." },
 ]
 
+[npc.nodes.pentola_1]
+say = [["Mi hanno rubato la pentola dorata. Quella buona. Chi è che ruba una pentola?"]]
+
+[npc.nodes.pentola_2]
+say = [["Qualcuno che ha fame."]]
+
+[npc.nodes.pentola_3]
+say = [["Allora rubi quella piena, no? Hanno lasciato delle impronte. Piccole, sporche, dritte verso le colline a sud."]]
+choices = [
+  { text = "Te la riporto." },
+  { text = "Comprane un'altra." },
+]
+
+[npc.nodes.pentola_yes]
+say = [["Vacci riposato. E portati delle erbe. Te le vendo io."]]
+choices = [
+  { text = "Fammi vedere la merce" },
+  { text = "Ricompra" },
+  { text = "Arrivederci." },
+]
+
+[npc.nodes.pentola_no]
+say = [["Io la roba la vendo. Mica la compro."]]
+choices = [
+  { text = "Fammi vedere la merce" },
+  { text = "Ricompra" },
+  { text = "Arrivederci." },
+]
+
+[npc.nodes.pentola_back]
+say = [["La mia pentola! Dov'era?"]]
+
+[npc.nodes.pentola_head]
+say = [["In testa a un goblin."]]
+
+[npc.nodes.pentola_wash]
+say = [["In testa? ...Allora la lavo due volte."]]
+choices = [
+  { text = "Fammi vedere la merce" },
+  { text = "Ricompra" },
+  { text = "Arrivederci." },
+]
+
 [npc.nodes.ricompra_one]
 say = [["La conchiglia? È ancora qui. Trenta monete. Gli affari sono affari."]]
 choices = [
@@ -892,6 +890,9 @@ choices = [
   { text = "Arrivederci." },
 ]
 
+[npc.nodes.dopo_sedie]
+say = [["Le ho rimesse a tavola. Non so per chi. Però adesso si mangia meglio."]]
+
 [npc.nodes.shells_home]
 say = [["Sento il mare."]]
 
@@ -949,6 +950,21 @@ say = [["Io non ti ho detto come mi chiamo."]]
 
 [npc.nodes.dopo_1_odd]
 say = [["...No? Che strano."]]
+
+[npc.nodes.bottiglia_1]
+say = [["Ho tradotto una parola del tuo foglio."]]
+
+[npc.nodes.bottiglia_2]
+say = [["Una?"]]
+
+[npc.nodes.bottiglia_3]
+say = [["\"Ciao\". Oppure \"pesce\"."]]
+
+[npc.nodes.bottiglia_4]
+say = [["Quindi qualcuno ha scritto \"pesce\" e l'ha buttato in mare."]]
+
+[npc.nodes.bottiglia_5]
+say = [["...Detto così perde un po'."]]
 
 [[npc]]
 id = "choppina"
@@ -1094,3 +1110,74 @@ say = [["Di nessun posto."]]
 [npc.nodes.after_traffic]
 say = [["Bel posto. Poco traffico."]]
 
+[[npc]]
+id = "mill_howlgrima"
+name = "Howlgrima"
+species = "Lupo"
+occupation = "Madre di due cuccioli"
+
+[npc.nodes.meet]
+say = [["Dietro il mulino qualcosa ringhia."]]
+
+[npc.nodes.wolves_1]
+say = [["La lupa alza la testa, ti guarda, e la riabbassa."]]
+
+[npc.nodes.wolves_2]
+say = [["Uno dei cuccioli ti morde lo stivale, per abitudine."]]
+
+[npc.nodes.wolves_3]
+say = [["Amici tuoi?"]]
+
+[npc.nodes.wolves_4]
+say = [["Ci siamo conosciuti a morsi."]]
+
+[npc.nodes.wolves_again]
+say = [["I cuccioli giocano a chi ulula peggio. Vincono tutti e due."]]
+
+[[npc]]
+id = "mill_pup_a"
+name = "Wolfetto"
+species = "Lupo"
+occupation = "Cucciolo"
+
+[npc.nodes.meet]
+say = [["Dietro il mulino qualcosa ringhia."]]
+
+[npc.nodes.wolves_1]
+say = [["La lupa alza la testa, ti guarda, e la riabbassa."]]
+
+[npc.nodes.wolves_2]
+say = [["Uno dei cuccioli ti morde lo stivale, per abitudine."]]
+
+[npc.nodes.wolves_3]
+say = [["Amici tuoi?"]]
+
+[npc.nodes.wolves_4]
+say = [["Ci siamo conosciuti a morsi."]]
+
+[npc.nodes.wolves_again]
+say = [["I cuccioli giocano a chi ulula peggio. Vincono tutti e due."]]
+
+[[npc]]
+id = "mill_pup_b"
+name = "Wolfetto"
+species = "Lupo"
+occupation = "Cucciolo"
+
+[npc.nodes.meet]
+say = [["Dietro il mulino qualcosa ringhia."]]
+
+[npc.nodes.wolves_1]
+say = [["La lupa alza la testa, ti guarda, e la riabbassa."]]
+
+[npc.nodes.wolves_2]
+say = [["Uno dei cuccioli ti morde lo stivale, per abitudine."]]
+
+[npc.nodes.wolves_3]
+say = [["Amici tuoi?"]]
+
+[npc.nodes.wolves_4]
+say = [["Ci siamo conosciuti a morsi."]]
+
+[npc.nodes.wolves_again]
+say = [["I cuccioli giocano a chi ulula peggio. Vincono tutti e due."]]

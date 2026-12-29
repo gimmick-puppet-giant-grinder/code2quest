@@ -1,0 +1,10 @@
+# Italiano, sopra data/maps/aldous_house.toml. Solo id e testi: il resto viene dal file inglese.
+id = "aldous_house"
+name = "La casa del vecchio Aldous"
+region = "Valle di Thornwick"
+
+[[signs]]
+text = ["Un disegno: due bambini, un vecchio e un'anatra enorme. Sotto c'è scritto: 'L'anatra è il molo'."]
+
+[[signs]]
+text = ["Un airone di legno senza una zampa. Sta in piedi benissimo."]

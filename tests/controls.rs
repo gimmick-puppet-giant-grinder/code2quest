@@ -285,6 +285,8 @@ fn how_to_play_is_large_and_whole_at_every_size() {
                 "Walk",
                 "Talk, look, confirm",
                 "Menu, go back",
+                "Show or hide the panel",
+                "Open or close the map",
                 "You can change the keys in Settings, Controls.",
                 "Enter: begin",
             ],
@@ -297,6 +299,8 @@ fn how_to_play_is_large_and_whole_at_every_size() {
                 "Cammina",
                 "Parla, guarda, conferma",
                 "Menu, torna indietro",
+                "Mostra o nascondi il pannello",
+                "Apri o chiudi la mappa",
                 "Puoi cambiare i tasti in Impostazioni, Comandi.",
                 "Invio: comincia",
             ],
@@ -350,31 +354,31 @@ fn keys_changed_and_applied_are_saved_and_come_back() {
     let mut app = boot(&dir);
     open_controls(&mut app);
 
-    // Items: its only key, I, becomes N.
+    // Items: its only key, I, becomes U.
     down(&mut app, row(Act::Inventory));
     press(&mut app, KeyCode::Enter);
     assert!(controls(&app).listening());
-    press(&mut app, KeyCode::Char('n'));
+    press(&mut app, KeyCode::Char('u'));
     assert!(!controls(&app).listening());
-    assert_eq!(keys(controls(&app).draft(), Act::Inventory), ["n"]);
+    assert_eq!(keys(controls(&app).draft(), Act::Inventory), ["u"]);
     assert!(controls(&app).changed(&app));
     // Nothing counts before Apply.
     assert_eq!(char_act(&app, 'i'), Some(Act::Inventory));
-    assert_eq!(char_act(&app, 'n'), None);
+    assert_eq!(char_act(&app, 'u'), None);
 
     down(&mut app, APPLY - row(Act::Inventory));
     press(&mut app, KeyCode::Enter);
     assert_eq!(controls(&app).note(), Some("Keys saved."));
     assert!(!controls(&app).changed(&app));
-    assert_eq!(char_act(&app, 'n'), Some(Act::Inventory));
+    assert_eq!(char_act(&app, 'u'), Some(Act::Inventory));
     assert_eq!(char_act(&app, 'i'), None);
-    let own = BTreeMap::from([("inventory".to_string(), vec!["n".to_string()])]);
+    let own = BTreeMap::from([("inventory".to_string(), vec!["u".to_string()])]);
     assert_eq!(app.ctx.settings.keys, own, "only the change is kept");
 
     // After a restart.
     let app = boot(&dir);
     assert_eq!(app.ctx.settings.keys, own);
-    assert_eq!(char_act(&app, 'n'), Some(Act::Inventory));
+    assert_eq!(char_act(&app, 'u'), Some(Act::Inventory));
     assert_eq!(char_act(&app, 'i'), None);
     assert_eq!(keys(&app.ctx.keys, Act::Map), ["m"], "the others as before");
 }
@@ -482,7 +486,7 @@ fn a_key_of_another_action_swaps_or_moves_and_never_leaves_one_without_keys() {
     assert_eq!(controls(&app).ask(), Some(&taken));
     let text = demo::text(&demo::render(&app, 133, 50));
     assert!(
-        text.contains("M is already a key of Map. Swap them?"),
+        text.contains("M is already a key of Large map. Swap them?"),
         "{text}"
     );
     press(&mut app, KeyCode::Down);
@@ -498,7 +502,7 @@ fn a_key_of_another_action_swaps_or_moves_and_never_leaves_one_without_keys() {
     assert_eq!(keys(draft, Act::Map), ["i"]);
     assert_eq!(
         controls(&app).note(),
-        Some("M was a key of Map: Map takes I instead.")
+        Some("M was a key of Large map: Large map takes I instead.")
     );
 
     // In the free place: C moves here, Status is left with none.
@@ -561,19 +565,19 @@ fn a_key_of_another_action_swaps_or_moves_and_never_leaves_one_without_keys() {
     assert!(matches!(app.stack.last(), Some(Mode::Settings(_))));
 }
 
-/// Items' only key, I, becomes N, not applied yet.
+/// Items' only key, I, becomes U, not applied yet.
 fn change_a_key(app: &mut App) {
     open_controls(app);
     down(app, row(Act::Inventory));
     press(app, KeyCode::Enter);
-    press(app, KeyCode::Char('n'));
+    press(app, KeyCode::Char('u'));
     assert!(controls(app).changed(app));
 }
 
 #[test]
 fn leaving_with_changes_asks_whether_to_apply_drop_or_stay() {
-    // Which answer, whether it leaves, and whose key N is after.
-    for (answer, leaves, n) in [
+    // Which answer, whether it leaves, and whose key U is after.
+    for (answer, leaves, u) in [
         (0, true, Some(Act::Inventory)),
         (1, true, None),
         (2, false, None),
@@ -590,7 +594,7 @@ fn leaving_with_changes_asks_whether_to_apply_drop_or_stay() {
         press(&mut app, KeyCode::Enter);
         let there = matches!(app.stack.last(), Some(Mode::Settings(_)));
         assert_eq!(there, !leaves, "answer {answer}");
-        assert_eq!(char_act(&app, 'n'), n, "answer {answer}");
+        assert_eq!(char_act(&app, 'u'), u, "answer {answer}");
         if there {
             assert!(controls(&app).changed(&app), "the changes are still there");
         }

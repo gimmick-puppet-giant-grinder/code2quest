@@ -23,20 +23,30 @@ pub const TILE: i32 = crate::field::TILE;
 /// A quarter of a cell: the ground is painted in squares this wide.
 const HALF: i32 = TILE / 2;
 
-/// How far the shadow of a building with `wall_shadow` falls from its sprite, right and
-/// down, in pixels (the light comes from the top left).
-pub const BUILDING_SHADOW: (i32, i32) = (8, 5);
+/// How far the shadow of a building with `wall_shadow` falls to the right of its sprite, in
+/// pixels (the light comes from the top left). It starts on the line where the wall meets the
+/// ground and never comes down past it, so nothing dark lies before the front.
+pub const BUILDING_SHADOW: i32 = 8;
+
+/// In a village, how many rows of ground before the front of a building stay lit whatever stands
+/// beside it, and how wide a sprite is to count as one: nets, racks and oars are narrower.
+const LIT_FRONT: i32 = 5;
+const BUILDING_WIDTH: usize = 40;
+
+/// The furthest the shadow of a piece of furniture falls, right and down.
+const FURNITURE_SHADOW: (i32, i32) = (8, 5);
 
 /// How far the shadow of a sprite with `wall_shadow`, as tall as `height`, falls on a map of
-/// `kind`. Outdoors always `BUILDING_SHADOW`. Indoors the furniture is small and close
-/// together: the full shift from four cells up, and less for less, an eighth of the height to
-/// the right and a twelfth down. A chair or a keg one cell tall casts its shadow two pixels
-/// right and one down, close under it, not a block beside it half its width.
+/// `kind`, right and down. Outdoors always `BUILDING_SHADOW` to the right. Indoors the
+/// furniture is small and close together: the full shift from four cells up, and less for
+/// less, an eighth of the height to the right and a twelfth down. A chair or a keg one cell
+/// tall casts its shadow two pixels right and one down, close under it, not a block beside it
+/// half its width.
 pub fn building_shadow(kind: MapKind, height: usize) -> (i32, i32) {
-    let (sx, sy) = BUILDING_SHADOW;
     if kind != MapKind::Interior {
-        return (sx, sy);
+        return (BUILDING_SHADOW, 0);
     }
+    let (sx, sy) = FURNITURE_SHADOW;
     let h = height as i32;
     ((h / 8).min(sx), (h / 12).min(sy))
 }
@@ -1620,7 +1630,7 @@ impl<'a> Painter<'a> {
                 }
             }
         }
-        self.building_shadows(win, cam_x, cam_y, &mut shade);
+        self.building_shadows(win, cam_x, cam_y, (width, height), &mut shade);
         self.scarp_shades(win, cam_x, cam_y, &mut shade);
         for (i, _) in mask.iter().enumerate().filter(|(_, m)| **m) {
             let (x, y) = ((i % c.width) as i32, (i / c.width) as i32);
@@ -1960,6 +1970,10 @@ impl<'a> Painter<'a> {
     /// The shadows of the buildings with `wall_shadow` that can reach the window: each one's
     /// sprite, as it is drawn, moved by `building_shadow`. `shade` takes the canvas pixels in
     /// shadow, the ones the sprite covers included (the sprite is drawn over them later).
+    /// Outdoors none of it lies under the sprite's own foot, column by column, not even where a
+    /// part of the front stands nearer than the rest.
+    /// In a village it does not fall on the ground just before another building's front either
+    /// (`LIT_FRONT`). `size` is the canvas: nothing outside it is worked out.
     /// A shadow does not fall on water (tiles with `water`): the sea beside a tall lighthouse
     /// stays its own colour, by day and at night.
     fn building_shadows(
@@ -1967,6 +1981,7 @@ impl<'a> Painter<'a> {
         win: (i32, i32, i32, i32),
         cam_x: i32,
         cam_y: i32,
+        size: (usize, usize),
         shade: &mut impl FnMut(i32, i32),
     ) {
         if !self.kinds.iter().any(|k| k.def.wall_shadow) {
@@ -1974,6 +1989,14 @@ impl<'a> Painter<'a> {
         }
         let (x0, y0, x1, y1) = win;
         let (below, side) = self.reach();
+        let (width, height) = size;
+        let on_canvas = |x: i32, y: i32| -> Option<usize> {
+            let (x, y) = (usize::try_from(x).ok()?, usize::try_from(y).ok()?);
+            (x < width && y < height).then_some(y * width + x)
+        };
+        let mut casters = Vec::new();
+        // The ground just before each building of a village, a flag to a pixel of the canvas.
+        let mut lit = vec![false; width * height];
         for ty in (y0 - 1)..=(y1 + below) {
             for tx in (x0 - 1 - side)..=(x1 + side) {
                 let Some(idx) = self.tile(tx, ty) else {
@@ -1988,16 +2011,48 @@ impl<'a> Painter<'a> {
                 };
                 let frame = self.pick(sp, tx, ty);
                 let (mid, feet) = self.stand(d, tx, ty);
-                let (sx, sy) = building_shadow(self.field.kind, sp.height);
-                let left = mid - sp.width as i32 / 2 - cam_x + sx;
-                let top = feet - sp.height as i32 - cam_y + sy;
-                for y in 0..sp.height {
-                    for x in 0..sp.width {
-                        let (px, py) = (left + x as i32, top + y as i32);
-                        let cell = ((px + cam_x).div_euclid(TILE), (py + cam_y).div_euclid(TILE));
-                        if sp.pixel(frame, x, y).is_some() && !self.water(cell.0, cell.1) {
-                            shade(px, py);
+                let left = mid - sp.width as i32 / 2 - cam_x;
+                let top = feet - sp.height as i32 - cam_y;
+                // The foot of each column of the sprite: outdoors the ground below it stays lit.
+                let foot: Vec<Option<usize>> = (0..sp.width)
+                    .map(|x| {
+                        (0..sp.height)
+                            .rev()
+                            .find(|&y| sp.pixel(frame, x, y).is_some())
+                    })
+                    .collect();
+                if self.field.kind == MapKind::Town && sp.width >= BUILDING_WIDTH {
+                    for (x, f) in foot.iter().enumerate() {
+                        let Some(f) = f else { continue };
+                        let ground = top + *f as i32 + 1;
+                        for y in ground..ground + LIT_FRONT {
+                            if let Some(at) = on_canvas(left + x as i32, y) {
+                                lit[at] = true;
+                            }
                         }
+                    }
+                }
+                casters.push((sp, frame, left, top, foot));
+            }
+        }
+        for (sp, frame, left, top, foot) in casters {
+            let (sx, sy) = building_shadow(self.field.kind, sp.height);
+            let before = |x: usize, y: usize| {
+                let under = foot.get(x + sx as usize).copied().flatten();
+                sy == 0 && under.is_some_and(|f| y > f)
+            };
+            for y in 0..sp.height {
+                for x in 0..sp.width {
+                    if before(x, y) || sp.pixel(frame, x, y).is_none() {
+                        continue;
+                    }
+                    let (px, py) = (left + sx + x as i32, top + sy + y as i32);
+                    let Some(at) = on_canvas(px, py) else {
+                        continue;
+                    };
+                    let cell = ((px + cam_x).div_euclid(TILE), (py + cam_y).div_euclid(TILE));
+                    if !lit[at] && !self.water(cell.0, cell.1) {
+                        shade(px, py);
                     }
                 }
             }
@@ -2013,12 +2068,14 @@ impl<'a> Painter<'a> {
     pub fn animals(&self, win: (i32, i32, i32, i32)) -> Vec<Item> {
         let (x0, y0, x1, y1) = win;
         let mut out = Vec::new();
-        for a in &self.field.animals {
+        for a in self.field.animals.iter().filter(|a| !a.away) {
             // A bird in the air is kept or left out by where it is drawn, not where it lands.
             let (fx, fy, lift) = a.flight.map_or((0, 0, 0), |f| f.offset((a.x, a.y)));
             let (mut px, mut py) = (a.x * TILE + fx, a.y * TILE + fy);
             let (cx, cy) = (px.div_euclid(TILE), (py - lift).div_euclid(TILE));
-            if cx < x0 - 2 || cx > x1 + 2 || cy < y0 - 1 || cy > y1 + 3 {
+            // Its shadow may still be in view under it.
+            let below = py.div_euclid(TILE);
+            if cx < x0 - 2 || cx > x1 + 2 || below < y0 - 1 || cy > y1 + 3 {
                 continue;
             }
             let d = self.kind(a.tile).def;
@@ -2028,8 +2085,19 @@ impl<'a> Painter<'a> {
             };
             let idle = || self.pick(sp, a.start.0, a.start.1).name.clone();
             let has = |f: &str| sp.frame(f).is_some();
-            let frame = if a.flight.is_some() {
-                format!("fly_{}", (self.frame / 4) % 2)
+            let frame = if let Some(f) = a.flight {
+                let way = a.facing.name();
+                // Some beats, then a glide; only beats while it climbs and as it lands.
+                let beat = f.age() / 4;
+                let names = if f.labours() || beat % 11 < 6 {
+                    [
+                        format!("fly_{way}_{}", beat % 4),
+                        format!("fly_{}", beat % 2),
+                    ]
+                } else {
+                    [format!("glide_{way}"), "fly_0".to_string()]
+                };
+                names.into_iter().find(|f| has(f)).unwrap_or_default()
             } else if a.step_anim > 0 {
                 let (dx, dy) = a.facing.delta();
                 let k = a.step_anim as i32 * TILE / a.step_frames.max(1) as i32;
@@ -2056,7 +2124,12 @@ impl<'a> Painter<'a> {
                 sprite: name.to_string(),
                 frame,
                 recolor: Vec::new(),
-                shadow: Some((mid, feet - 2, (w * 2 / 5).clamp(4, 12))),
+                // Smaller the higher it is, down to less than half.
+                shadow: Some((
+                    mid,
+                    feet - 2,
+                    ((w * 2 / 5).clamp(4, 12) * (64 - lift) / 64).max(2),
+                )),
                 scenery: true,
                 lit: false,
             });

@@ -456,6 +456,34 @@ frame_ms = 80
     }
 
     #[test]
+    fn the_two_seas_never_part_while_the_camera_comes_down() {
+        let art = Art::load(&Assets::embedded()).unwrap();
+        let mut t = art.title.clone().unwrap();
+        t.layers
+            .retain(|l| ["title_sea", "title_sea_near"].contains(&l.sprite.as_str()));
+        assert_eq!(t.layers.len(), 2);
+        // A colour no sprite has: where it is left, nothing was drawn.
+        let bare = crate::render::Rgb(255, 0, 255);
+        assert!(!art.palette.colors.contains(&bare));
+        let (w, h) = (STAGE_W as usize, STAGE_H as usize);
+        for still in [false, true] {
+            // The game's 30 frames a second, until the camera has stopped.
+            for ms in (0..=u64::from(t.intro.ms) * 30 / 1000).map(|age| age * 1000 / 30) {
+                let mut c = Canvas::new(w, h, bare);
+                t.draw(&art, &mut c, ms, still);
+                // Row 0 has the colour of the first layer's top.
+                let empty = |y: usize| (0..w).any(|x| c.get(x, y) == bare);
+                let top = (1..h).find(|&y| !empty(y)).expect("no sea");
+                let gap = (top..h).find(|&y| empty(y));
+                assert_eq!(
+                    gap, None,
+                    "{ms} ms, still {still}: nothing drawn on this row"
+                );
+            }
+        }
+    }
+
+    #[test]
     fn the_big_logo_needs_the_width() {
         let t = TitleDef::parse(GOOD).unwrap();
         let a = art();

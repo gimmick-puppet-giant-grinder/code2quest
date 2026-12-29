@@ -55,7 +55,7 @@ go = "d"
 
 [scene.nodes.d]
 frame = "t_two"
-caption = "1st of Bloom"
+caption = "1st of Summer"
 say = [["Out on the sand, a temper showed itself."]]
 do = ["create:class"]
 go = "e"
@@ -358,7 +358,7 @@ fn a_frame_fills_the_screen_with_the_face_and_words_on_a_band_along_its_bottom()
         // The band darkens the frame under it, and above it the frame is as drawn.
         let c = &first.canvas;
         let sx = (c.width as i32 - 384) / 2;
-        let sy = (c.height as i32 - 216) / 2;
+        let sy = code2quest::render::story::stage_top(c.height as i32);
         let plain = {
             let mut c2 = code2quest::render::Canvas::new(c.width, c.height, code2quest::ui::INK);
             let def = app.ctx.art.story.as_ref().unwrap().frame("t_two").unwrap();

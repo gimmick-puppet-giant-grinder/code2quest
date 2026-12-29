@@ -344,25 +344,70 @@ say = [["Gran used to say nobody survives out there."]]
 
 # --- The mill wolves ---------------------------------------------------------------------------
 
-# Near the old mill, even before Aldren asks. The trigger repeats while !flag:wolves_done.
+# Near the old mill, even before Aldren asks. The trigger repeats while !flag:wolves_done. The
+# wolves are on the map until they are beaten (data/maps/vale.toml). After a defeat they are
+# waiting: one line, and the fight.
 [[scene]]
 id = "mill_wolves"
-start = "fight"
+talk = [
+  { when = ["flag:wolves_met"], node = "again" },
+  { node = "growl" },
+]
+
+[scene.nodes.growl]
+speaker = ""
+say = [["Something growls behind the mill."]]
+do = [
+  "walk:mill_howlgrima:82:59",
+  "walk:mill_pup_a:82:60",
+  "walk:mill_pup_b:83:60",
+]
+go = "out"
+
+[scene.nodes.out]
+speaker = ""
+say = [["A huge she-wolf comes out, with two cubs hidden between her legs. She howls, and she is crying as she does it."]]
+go = "calm"
+
+[scene.nodes.calm]
+speaker = "hero"
+say = [["Easy. I was just leaving."]]
+do = ["walk:mill_howlgrima:front:1"]
+go = "block"
+
+[scene.nodes.block]
+speaker = ""
+say = [["She isn't."]]
+do = ["set:wolves_met"]
+go = "fight"
+
+[scene.nodes.again]
+speaker = ""
+say = [["The she-wolf is still here. This time she was waiting for you."]]
+do = [
+  "walk:mill_howlgrima:front:1",
+  "walk:mill_pup_a:82:60",
+  "walk:mill_pup_b:83:60",
+]
+go = "fight"
 
 [scene.nodes.fight]
 do = ["battle:howlgrima,wolfetti,wolfetti|wolves_done"]
-go = "after_met"
+go = "after"
 
-[scene.nodes.after_met]
-when = ["flag:aldren_prima_1"]
-speaker = "hero"
-say = [["They didn't want to get into the town. They wanted to get away from the sea."]]
-go = "after_new"
+[scene.nodes.after]
+speaker = ""
+say = [["The she-wolf struggles to her feet. She gathers up her cubs one at a time and goes off towards the hills."]]
+do = [
+  "walk:mill_howlgrima:88:73",
+  "walk:mill_pup_a:87:74",
+  "walk:mill_pup_b:89:74",
+]
+go = "after_sea"
 
-[scene.nodes.after_new]
-when = ["!flag:aldren_prima_1"]
+[scene.nodes.after_sea]
 speaker = "hero"
-say = [["They weren't hunting. They wanted to get away from the sea."]]
+say = [["She kept looking at the sea. It wasn't me she was afraid of."]]
 go = "dusk"
 
 [scene.nodes.dusk]
@@ -384,7 +429,7 @@ go = "b"
 # Quiet: no message from heal. The hero wakes beside his bed upstairs.
 [scene.nodes.b]
 quiet = true
-do = ["heal", "set:night_passed", "wake:8", "respawn:coast:15:33", "warp:inn_upstairs:3:3"]
+do = ["heal", "set:night_passed", "wake:8", "respawn:inn_upstairs:3:3", "warp:inn_upstairs:3:3"]
 go = "c"
 
 [scene.nodes.c]
@@ -956,12 +1001,21 @@ go = "meet_19"
 speaker = ""
 say = [["He takes off the napkin and folds it in four."]]
 do = ["set:keeper_met", "battle:keeper|keeper_beaten"]
-go = "after_1"
+go = "water"
 
 [scene.nodes.again]
 speaker = "keeper"
 say = [["And again without knocking."]]
 do = ["battle:keeper|keeper_beaten"]
+go = "water"
+
+# Someone fell in the battle: they are back for what follows, and say their word as they step
+# out of the coffin.
+[scene.nodes.water]
+speaker = ""
+when = ["down"]
+say = [["The water comes back into the basin, warm. It spills over, it reaches the coffin, and the lid lifts."]]
+do = ["raise:50"]
 go = "after_1"
 
 [scene.nodes.after_1]
@@ -1132,12 +1186,21 @@ go = "meet_19"
 speaker = ""
 say = [["He takes off the napkin and folds it in four."]]
 do = ["set:keeper_met", "battle:keeper|keeper_beaten"]
-go = "after_1"
+go = "water"
 
 [scene.nodes.again]
 speaker = "keeper"
 say = [["And again without knocking."]]
 do = ["battle:keeper|keeper_beaten"]
+go = "water"
+
+# Someone fell in the battle: they are back for what follows, and say their word as they step
+# out of the coffin.
+[scene.nodes.water]
+speaker = ""
+when = ["down"]
+say = [["The water comes back into the basin, warm. It spills over, it reaches the coffin, and the lid lifts."]]
+do = ["raise:50"]
 go = "after_1"
 
 [scene.nodes.after_1]
@@ -1191,6 +1254,119 @@ speaker = "mira"
 say = [["Mira. What kind of fucking question is that? Come on, let's go and see Nilo."]]
 
 # --- Back to Nilo ------------------------------------------------------------------------------
+
+# Day 3, through the gate: Nilo runs down from the square to meet the hero, and does not know the
+# sister he brings along. With her or the hero in the coffin the party walks by, and he comes the
+# next time they pass (the trigger is on the way in, data/maps/thornwick.toml).
+[[scene]]
+id = "nilo_runs"
+start = "a"
+
+[scene.nodes.a]
+do = ["appear:nilo:45:46", "walk:nilo:front:1"]
+go = "run"
+
+[scene.nodes.run]
+speaker = "nilo"
+say = [["There you are! There you are! There you are!"]]
+go = "nilo_after"
+
+[scene.nodes.nilo_after]
+speaker = "mira"
+say = [["Nilo!"]]
+go = "after_hug"
+
+[scene.nodes.after_hug]
+speaker = ""
+say = [["She hugs him. He stays still, his arms at his sides."]]
+go = "after_who"
+
+[scene.nodes.after_who]
+speaker = "nilo"
+say = [["And who's she?"]]
+go = "after_hero"
+
+[scene.nodes.after_hero]
+speaker = "hero"
+say = [["Nilo, she's..."]]
+go = "after_nobody"
+
+[scene.nodes.after_nobody]
+speaker = "mira"
+say = [["Nobody. Sorry. I took you for someone else."]]
+go = "after_sad"
+
+[scene.nodes.after_sad]
+speaker = "nilo"
+say = [["Never mind. Are you sad?"]]
+go = "after_sleepy"
+
+[scene.nodes.after_sleepy]
+speaker = "mira"
+say = [["I'm sleepy."]]
+go = "after_eat"
+
+[scene.nodes.after_eat]
+speaker = "nilo"
+say = [["When I'm sad I eat. But nobody at home cooks well."]]
+go = "after_garlic"
+
+[scene.nodes.after_garlic]
+speaker = "mira"
+say = [["You can learn. The secret is not to burn the garlic."]]
+go = "after_whistle"
+
+[scene.nodes.after_whistle]
+speaker = "nilo"
+say = [["Here. I was making another one, it isn't finished. If you get lost, blow it and I'll come and get you."]]
+do = ["give:whistle_raw:1"]
+go = "after_friends"
+
+[scene.nodes.after_friends]
+speaker = "nilo"
+say = [["Now we're friends. That's the rule."]]
+go = "after_wolves"
+
+[scene.nodes.after_wolves]
+speaker = "nilo"
+say = [["And the wolves?! How many were there?"]]
+choices = [
+  { text = "Twelve.", go = "after_twelve" },
+  { text = "Three.", go = "after_three" },
+]
+
+[scene.nodes.after_twelve]
+speaker = "nilo"
+say = [["I KNEW IT!"]]
+go = "off"
+
+[scene.nodes.after_three]
+speaker = "nilo"
+say = [["...Let's say twelve."]]
+go = "off"
+
+# Back to the square, out of sight: what Mira says next is not for him.
+[scene.nodes.off]
+do = ["walk:nilo:45:42"]
+go = "after_road"
+
+[scene.nodes.after_road]
+speaker = "mira"
+say = [["That stone bastard took something of mine. You're following a broken compass, I'm following him. For a while it's the same road."]]
+go = "after_east"
+
+[scene.nodes.after_east]
+speaker = "mira"
+say = [["The sea's back where it belongs. Let's go and look at the road east."]]
+do = ["set:nilo_met_after"]
+
+# Out of the gate after that, the search for Nilo is over.
+[[scene]]
+id = "nilo_found"
+start = "a"
+
+[scene.nodes.a]
+do = ["quest:done:where_is_nilo"]
 
 # Day 3, leaving before seeing Nilo: on the Drownway bridge, one step back west.
 [[scene]]
@@ -1263,6 +1439,7 @@ speaker = "hero"
 say = [["She's looking at me. Between the two of us, she's the one who's understood the situation."]]
 
 # At the end of the bridge. The trigger repeats while flag:nilo_met_after, !flag:thornwick_done.
+# The search for Nilo is closed at the gate of the town, and here if it still is not.
 [[scene]]
 id = "leaving"
 start = "a"
@@ -1290,7 +1467,12 @@ go = "e"
 [scene.nodes.e]
 speaker = ""
 say = [["From far off, tiny, a crooked, tuneless whistle.", "Mira doesn't turn round. She only slows down."]]
-do = ["set:thornwick_done", "clear:clock_still"]
+do = ["quest:done:where_is_nilo", "set:thornwick_done", "clear:clock_still"]
+go = "end"
+
+# The chapter's card. Chapter 2 has no opening: the road goes on from here.
+[scene.nodes.end]
+do = ["end_chapter:1"]
 
 # --- Places in Thornwick whose text changes -----------------------------------------------------
 
@@ -1359,6 +1541,23 @@ do = ["set:seen_cards_table_1"]
 speaker = ""
 say = [["I took a peek. The one sitting on the right was about to win."]]
 
+# Aldren's desk, upstairs in his house.
+[[scene]]
+id = "aldren_desk"
+talk = [
+  { when = ["!flag:seen_aldren_desk_1"], node = "first" },
+  { when = ["flag:seen_aldren_desk_1"], node = "again" },
+]
+
+[scene.nodes.first]
+speaker = ""
+say = [["A letter begun five times. \"Honourable Sea.\" \"Kind Sea.\" \"Dear Sea.\" \"Sea.\" The fifth says only: \"Please.\""]]
+do = ["set:seen_aldren_desk_1"]
+
+[scene.nodes.again]
+speaker = ""
+say = [["In the drawer there is a note: \"Remember to.\" The rest is blank."]]
+
 # The school: one text on day 2, the other on every other day.
 
 [[scene]]
@@ -1390,6 +1589,18 @@ say = [["\"2 + 2 = fish.\" The handwriting is a child's."]]
 [scene.nodes.gone]
 speaker = ""
 say = [["\"2 + 2 =\". Nobody has written the answer."]]
+
+# The poster of the days, the same on every day.
+[[scene]]
+id = "school_days"
+start = "a"
+
+[scene.nodes.a]
+speaker = ""
+say = [[
+  "A poster coloured by hand: \"Seven sisters carry the sun, a day each. Agnese, Berta, Clelia, Dina, Elma, Fosca and Gilda.\"",
+  "Fosca is drawn with her feet in the water. Underneath it says: \"It rains on Fosca, because she drops it in the sea.\"",
+]]
 
 [[scene]]
 id = "school_register"
@@ -1506,6 +1717,7 @@ go = "wardrobe_mira"
 
 [scene.nodes.wardrobe_mira]
 speaker = "mira"
+optional = true
 say = [["At least there's room now."]]
 
 # Twinda and Twondo's house: the cradle full of firewood.
@@ -1565,6 +1777,15 @@ start = "a"
 [scene.nodes.a]
 speaker = "hero"
 say = [["What... happened? I remember the blow. Then nothing."]]
+
+# --- Gold in a chest before the pouch: data/start.toml ----------------------------------------------
+
+[[scene]]
+id = "chest_gold"
+start = "a"
+
+[scene.nodes.a]
+say = [["Coins! But you have no pouch to carry them in. You leave them there and close the lid. Skrimpa, at the shop in Thornwick, might have one."]]
 
 # --- The tavern's barrels -----------------------------------------------------------------------
 

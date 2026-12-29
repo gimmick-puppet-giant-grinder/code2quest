@@ -60,10 +60,17 @@ fn how_to_play_is_in_the_menu() {
         assert!(text.contains("How to play"), "{w}x{h}\n{text}");
         let p = code2quest::app::guide::page(&app, false);
         let whole = app.surface.take_layers().iter().any(|l| {
-            let k = usize::from(l.area.width) * 6 / p.canvas.width;
-            k > 0
-                && l.canvas.width == p.canvas.width * k
-                && l.canvas.height == p.canvas.height * k
+            let (w, h) = (p.canvas.width, p.canvas.height);
+            let (lw, lh) = (l.canvas.width, l.canvas.height);
+            let whole = |(dx, dy): (usize, usize)| {
+                (0..h).all(|y| (0..w).all(|x| l.canvas.get(x + dx, y + dy) == p.canvas.get(x, y)))
+            };
+            let (cw, ch) = app.surface.cell();
+            lw >= w
+                && lh >= h
+                && whole(((lw - w) / 2, (lh - h) / 2))
+                && w as u32 * l.zoom <= u32::from(l.area.width) * cw
+                && h as u32 * l.zoom <= u32::from(l.area.height) * ch
                 && l.area.right() <= cols
                 && l.area.bottom() < rows
         });
@@ -484,4 +491,31 @@ fn the_journey_counts_the_tidewrights_pages_and_no_other_find() {
     g.add_item("tidewright_page_2", 1);
     g.add_item("tidewright_page_5", 1);
     assert_eq!(pages(&mut app), "2");
+}
+
+#[test]
+fn whoever_waits_in_reserve_is_said_so_in_the_players_language() {
+    for (lang, here, elsewhere) in [("en", "reserve", "riserva"), ("it", "riserva", "reserve")] {
+        let mut ctx = Ctx::boot(None).expect("content loads");
+        let mut settings = ctx.settings.clone();
+        settings.language = lang.into();
+        ctx.set_settings(settings);
+        let mut app = demo::village(ctx);
+        let g = &app.session.as_ref().unwrap().g;
+        let waiting = g.party.len() - g.active.len();
+        assert!(waiting > 0, "nobody waits in reserve");
+        let names: Vec<String> = g.party.iter().map(|c| c.name.clone()).collect();
+        app.stack
+            .push(Mode::Menu(Box::new(Menu::open(&app, Page::Formation))));
+        let screen = demo::text(&demo::render(&app, 100, 26));
+        // The word alone, on a member's row: the text beside the list ends a sentence with it.
+        let rows = |word: &str| {
+            let of = |n: &&String| {
+                (screen.lines()).any(|l| l.contains(*n) && l.split_whitespace().any(|w| w == word))
+            };
+            names.iter().filter(of).count()
+        };
+        assert_eq!(rows(here), waiting, "{lang}\n{screen}");
+        assert_eq!(rows(elsewhere), 0, "{lang}\n{screen}");
+    }
 }

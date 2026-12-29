@@ -6,5 +6,5 @@ pub mod state;
 pub mod time;
 
 pub use character::{Character, Derived, Equipment, LevelUp};
-pub use state::{Dir, GameState, NomadVisit, Note, PARTY_SIZE, Received, Request};
+pub use state::{Dir, GameState, Mark, NomadVisit, Note, PARTY_SIZE, Received, Request, Risen};
 pub use time::{DayPhase, GameTime};

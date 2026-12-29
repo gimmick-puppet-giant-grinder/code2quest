@@ -8,6 +8,8 @@ use code2quest::app::{App, Ctx, Mode, demo};
 use code2quest::content::script::QuestPhase;
 use code2quest::game::state::QuestState;
 use code2quest::input::Act;
+use code2quest::ui::{GOLD, RUNE};
+use ratatui::style::Color;
 
 const MAIN: &str = "sunken_archive";
 const SIDE: &str = "rook_remedy";
@@ -188,5 +190,33 @@ fn a_quest_whose_giver_is_parked_is_set_aside_but_kept() {
     let shown = screen(&app);
     for name in &names {
         assert!(shown.contains(name), "{name}: {shown}");
+    }
+}
+
+/// The panel tells a main quest from a side quest by the colour of its name too.
+#[test]
+fn the_panel_shows_main_and_side_quests_in_their_colours() {
+    let mut app = village();
+    assert_ne!(GOLD, RUNE);
+    for (id, colour) in [(MAIN, GOLD), (SIDE, RUNE)] {
+        app.session.as_mut().unwrap().g.followed = Some(id.into());
+        // A high window, and a low one whose panel leaves the heading out.
+        for (w, h) in [(160, 45), (106, 25)] {
+            let buf = demo::render(&app, w, h);
+            let name: Vec<String> = title(&app, id).chars().map(String::from).collect();
+            let symbol = |x: u16, y: u16| buf[(x, y)].symbol().to_string();
+            let at = (0..h)
+                .flat_map(|y| (w - 32..w - name.len() as u16).map(move |x| (x, y)))
+                .find(|&(x, y)| (0..name.len()).all(|k| symbol(x + k as u16, y) == name[k]));
+            let (x, y) = at.unwrap_or_else(|| panic!("{id} at {w}x{h}"));
+            for k in 0..name.len() as u16 {
+                let fg = buf[(x + k, y)].fg;
+                let want = Color::Rgb(colour.0, colour.1, colour.2);
+                assert!(
+                    symbol(x + k, y) == " " || fg == want,
+                    "{id} at {w}x{h}: {fg:?}"
+                );
+            }
+        }
     }
 }

@@ -68,3 +68,28 @@ description = "Cenere di un focolare dove è stata pronunciata IGNIS, strofinata
 id = "warding_oil"
 name = "Olio di guardia"
 description = "Un olio scuro della costa che sa di catrame e di temporale. Per 500 passi le bestie selvatiche stanno alla larga."
+
+[[item]]
+id = "hard_bread"
+name = "Pane duro"
+description = "Prima si bagna, poi si mangia. In quest'ordine."
+
+[[item]]
+id = "clam_soup"
+name = "Zuppa di vongole"
+description = "Burpina la vende anche fuori dalla taverna, in un vasetto. Cura quasi tutto, tranne l'alito."
+
+[[item]]
+id = "rock_mint"
+name = "Menta di scoglio"
+description = "Cresce dove arriva lo spruzzo. Schiarisce le idee e il naso."
+
+[[item]]
+id = "seawater_flask"
+name = "Fiasca d'acqua di mare"
+description = "Tappala bene. Quella che esce non torna indietro."
+
+[[item]]
+id = "good_stone"
+name = "Sasso buono"
+description = "Piatto, liscio, giusto. Nilo lo approverebbe."

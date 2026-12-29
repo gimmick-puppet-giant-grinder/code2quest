@@ -156,14 +156,53 @@ frame base
 fqNqN
 .NMN.
 
-# rain puddle
+# rain puddle on a path: flat water level with the ground, paler towards the front, one thin glint,
+# a ring of wet earth that fades into the path; three shapes, the second with a small one beside it
 sprite puddle
-size 8 4
+size 16 11
 frame base
-..BBBB..
-.BCccBB.
-BccBBBcB
-.BBBBBB.
+......z...z.....
+...zzzXzzzX.....
+..zzlllllllzz...
+.zXllllllllllz..
+.zll4444llllllz.
+.zlllllllllllllz
+.zlclclclllllllz
+.zXzccclclclclcz
+..z.zXzzccccczX.
+.....z..zzzzXz..
+........z...z...
+
+sprite puddle_b
+size 16 11
+frame base
+....z.z.........
+...zzXzzzz......
+..zXlllllzz.....
+.Xll444lllXz....
+zzllllllllllz...
+.Xclclclllllzz..
+..zcccccccccz...
+...zzzXzzzzXzzz.
+......z.z.zllllz
+.........zzlclcz
+...........zzzX.
+
+sprite puddle_c
+size 16 12
+frame base
+..........z.....
+.......zzzXzzz..
+......zllllllzz.
+...zzzll4444lllX
+..zXlllllllllllz
+..zlllllccccccz.
+.zlllllllzzzzX..
+.zlllllllllX.z..
+..zccccllllzz...
+...zzczlclcX....
+.....XzzzXz.....
+.....z...z......
 
 # lily pad with a flower
 sprite lily

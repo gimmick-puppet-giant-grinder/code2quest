@@ -1,0 +1,97 @@
+# The Heron's Rest, Reedholm's inn, on the north side of the square. One room: the bar in the north
+# west with Hollis behind it at any hour, two armchairs by a wide hearth, and two long tables, one
+# of them always laid for Tobb.
+
+id = "reedholm_inn"
+name = "The Heron's Rest"
+kind = "interior"
+region = "Thornwick Vale"
+place = "reedholm"
+music = "town"
+inn_return = [9, 7]
+inn_wakes_there = true
+exit = { at = [0, 0], to = "reedholm", pos = [29, 17] }
+
+grid = '''
+################
+##pco#w##oHIJo##
+#e...0...a...a.#
+#G=~)0..1223...#
+#.......7889...#
+#..hNg....hNg..#
+#..hMg....hMg..#
+#P...........PY#
+#######_########
+'''
+
+[legend]
+"#" = "wall_blocks"
+")" = "counter_r"
+"." = "floor_wood"
+"0" = "barrel"
+"1" = "carpet_nw"
+"2" = "carpet_n"
+"3" = "carpet_ne"
+"7" = "carpet_sw"
+"8" = "carpet_s"
+"9" = "carpet_se"
+"=" = "bar_taps"
+"G" = "counter_register"
+"H" = "hearth_mugs_l"
+"I" = "hearth_mugs_c"
+"J" = "hearth_mugs_r"
+"M" = "table_long_s"
+"N" = "table_long_n"
+"P" = "plant"
+"Y" = "lute_stand"
+"_" = "rug"
+"a" = "armchair"
+"c" = "shelf_crockery"
+"e" = "stove"
+"g" = "chair_side_l"
+"h" = "chair_side_r"
+"o" = "window_lake"
+"p" = "shelf_pantry_full"
+"w" = "painting_heron"
+"~" = "counter"
+
+# The windows at night.
+[[patches]]
+at = [4, 1]
+tile = "window_lake_night"
+when = ["time:night"]
+
+[[patches]]
+at = [9, 1]
+tile = "window_lake_night"
+when = ["time:night"]
+
+[[patches]]
+at = [13, 1]
+tile = "window_lake_night"
+when = ["time:night"]
+
+[[npcs]]
+npc = "hollis"
+at = [3, 2]
+facing = "down"
+
+[[signs]]
+at = [6, 1]
+text = ["A heron on one leg. Someone has drawn a hat on it."]
+
+[[signs]]
+at = [11, 5]
+text = ["It is laid for supper. There is a card: 'Tobb'."]
+
+[[signs]]
+at = [11, 6]
+text = ["It is laid for supper. There is a card: 'Tobb'."]
+
+# Mira's nose, the first time she comes in.
+[[triggers]]
+id = "inn_garlic"
+at = [[7, 8]]
+when = ["party:mira", "!down:mira"]
+scene = "inn_garlic"
+on_arrive = true

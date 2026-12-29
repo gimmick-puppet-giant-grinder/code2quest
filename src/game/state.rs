@@ -6,7 +6,7 @@
 use super::character::Character;
 use super::time::{DayPhase, GameTime};
 use crate::content::script::{Action, Cond, Lasting, QuestPhase, Spot, parse_action, parse_cond};
-use crate::content::{Content, Element, Stats, TextWhen};
+use crate::content::{Content, Element, EncounterTable, Stats, TextWhen, Zone};
 use crate::events::{EventKind, GameEvent};
 use crate::lang::{tr, trf};
 use crate::rng::Rng;
@@ -153,10 +153,22 @@ pub struct GameState {
     /// Lines for the message log, newest last; not saved.
     #[serde(skip)]
     pub messages: Vec<String>,
-    /// What the party received since the messages were last taken, each with the place in
-    /// `messages` of the line that says so; not saved.
+    /// The lines among `messages` that show in a way of their own, each with its place there;
+    /// not saved.
     #[serde(skip)]
-    pub received: Vec<(usize, Received)>,
+    pub marks: Vec<(usize, Mark)>,
+    /// Who has just stood up from the coffin, for the map to show; not saved.
+    #[serde(skip)]
+    pub risen: Vec<Risen>,
+}
+
+/// Someone who has just stood up from the coffin.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct Risen {
+    pub who: String,
+    /// Whether they have a word to say about it: of several raised together only the first
+    /// in the line does.
+    pub speaks: bool,
 }
 
 /// Something the party just received, for the window that shows it.
@@ -189,10 +201,21 @@ impl Received {
     }
 }
 
+/// What a line of the messages is about, when it is not told as plain words.
+#[derive(Clone, Debug, PartialEq)]
+pub enum Mark {
+    /// Something received: a window shows it in place of the line.
+    Got(Received),
+    /// How a quest stands, a main one or not.
+    Quest(bool),
+}
+
 /// Something to tell the player: a line, or the window of a thing received.
 #[derive(Clone, Debug, PartialEq)]
 pub enum Note {
     Line(String),
+    /// A line on a quest, a main one or not, in its colour and with its sign.
+    Quest(String, bool),
     Got(Received),
 }
 
@@ -279,7 +302,8 @@ impl GameState {
             followed: None,
             pending: Vec::new(),
             messages: Vec::new(),
-            received: Vec::new(),
+            marks: Vec::new(),
+            risen: Vec::new(),
         };
         for i in &s.items {
             g.add_item(i, 1);
@@ -300,12 +324,18 @@ impl GameState {
         self.messages.push(text.into());
         if self.messages.len() > 200 {
             self.messages.drain(..50);
-            self.received.retain_mut(|(at, _)| {
+            self.marks.retain_mut(|(at, _)| {
                 let kept = *at >= 50;
                 *at = at.saturating_sub(50);
                 kept
             });
         }
+    }
+
+    /// Say how a quest stands, a main one or not.
+    fn say_quest(&mut self, line: String, main: bool) {
+        self.marks.push((self.messages.len(), Mark::Quest(main)));
+        self.say(line);
     }
 
     pub fn emit(&mut self, kind: EventKind) {
@@ -335,6 +365,17 @@ impl GameState {
             .iter()
             .filter_map(|id| self.member(id))
             .collect()
+    }
+
+    /// Whether `who` ("hero" for the hero) is a member in the coffin.
+    pub fn down(&self, who: &str) -> bool {
+        let id = if who == "hero" { &self.hero().id } else { who };
+        self.member(id).is_some_and(|c| !c.alive())
+    }
+
+    /// The first of the active members in the coffin, in formation order.
+    pub fn first_down(&self) -> Option<&Character> {
+        self.active_members().into_iter().find(|c| !c.alive())
     }
 
     pub fn reserve(&self) -> Vec<&Character> {
@@ -373,15 +414,16 @@ impl GameState {
                 &[("item", name), ("n", &fit.to_string())],
             ),
         };
-        self.received
-            .push((self.messages.len(), Received::item(item, fit, content)));
+        let got = Mark::Got(Received::item(item, fit, content));
+        self.marks.push((self.messages.len(), got));
         self.say(line);
     }
 
     /// Add gold and tell the player.
     fn receive_gold(&mut self, n: u32) {
         self.gold = self.gold.saturating_add(n);
-        self.received.push((self.messages.len(), Received::gold(n)));
+        self.marks
+            .push((self.messages.len(), Mark::Got(Received::gold(n))));
         self.say(trf("Received {gold} gold.", &[("gold", &n.to_string())]));
     }
 
@@ -453,6 +495,12 @@ impl GameState {
         c.is_empty() || self.check(c, content)
     }
 
+    /// Whether the party can take gold out of a chest. A game that already has some keeps taking
+    /// it, whatever it carries it in.
+    pub fn takes_chest_gold(&self, content: &Content) -> bool {
+        content.start.chest_gold.is_empty() || self.gold > 0 || self.spoils_gold(content)
+    }
+
     /// The start's `outfits` condition: whether the hero wears their class's clothes yet.
     pub fn outfits_on(&self, content: &Content) -> bool {
         let c = &content.start.outfits;
@@ -478,6 +526,19 @@ impl GameState {
         conds.iter().all(|c| self.check(c, content))
     }
 
+    /// The encounter table of a zone now: its `after` once those conditions hold, or its own.
+    pub fn zone_table<'c>(
+        &self,
+        zone: &'c Zone,
+        content: &'c Content,
+    ) -> Option<&'c EncounterTable> {
+        let id = match &zone.after {
+            Some(a) if self.check_all(&a.when, content) => &a.encounters,
+            _ => zone.encounters.as_ref()?,
+        };
+        content.encounters.get(id)
+    }
+
     /// The words to show now: the first of `others` whose conditions hold, or `text`.
     pub fn text_now<'a>(
         &self,
@@ -498,10 +559,15 @@ impl GameState {
             Cond::Not(c) => !self.eval(c, content),
             Cond::Any(need, list) => list.iter().filter(|c| self.eval(c, content)).count() >= *need,
             Cond::Flag(f) => self.flags.contains(f),
+            // One whose giver is parked is suspended: nothing in the world takes it for in
+            // progress, whatever an old save says.
+            Cond::Quest(q, QuestPhase::Active) => self.in_progress(q) && !content.quest_parked(q),
             Cond::Quest(q, p) => self.quest_phase(q) == *p,
             Cond::Objective(q, o) => self.objective_done(q, o, content),
             Cond::Item(i, n) => self.count(i) >= *n,
             Cond::Party(p) => self.member(p).is_some(),
+            Cond::Down(None) => self.first_down().is_some(),
+            Cond::Down(Some(p)) => self.down(p),
             Cond::Place(p) => content
                 .maps
                 .get(&self.map)
@@ -637,6 +703,9 @@ impl GameState {
             .unwrap_or(0);
         let live = match o.done.split_once(':') {
             Some(("flag", f)) if self.flags.contains(f) => o.count,
+            Some(("flags", list)) => {
+                list.split('|').filter(|f| self.flags.contains(*f)).count() as u32
+            }
             Some(("item", i)) => self.count(i),
             Some(("recruit", c)) if self.member(c).is_some() => o.count,
             _ => 0,
@@ -727,10 +796,9 @@ impl GameState {
             Action::QuestFail(q) => {
                 if self.quest_phase(q) == QuestPhase::Active {
                     self.quests.entry(q.clone()).or_default().phase = Some(QuestPhase::Failed);
-                    self.say(trf(
-                        "Quest failed: {quest}",
-                        &[("quest", &content.quests[q].title)],
-                    ));
+                    let def = &content.quests[q];
+                    let line = trf("Quest failed: {quest}", &[("quest", &def.title)]);
+                    self.say_quest(line, def.is_main());
                     self.emit(EventKind::QuestFailed(q.clone()));
                 }
             }
@@ -760,9 +828,7 @@ impl GameState {
             Action::Inn(p) => return Some(Request::Inn(*p)),
             Action::Chapel(p) => return Some(Request::Chapel(*p)),
             Action::Heal => {
-                for c in &mut self.party {
-                    c.restore(content);
-                }
+                self.restore_all(content);
                 self.say(tr("Everyone is rested and whole again."));
             }
             Action::Battle {
@@ -796,6 +862,13 @@ impl GameState {
             }
             Action::Warp(m, x, y) => return Some(Request::Warp(m.clone(), *x, *y)),
             Action::Respawn(m, x, y) => self.last_inn = (m.clone(), *x, *y),
+            Action::Raise(percent) => {
+                let mut speaks = true;
+                for who in self.active.clone() {
+                    speaks &= !self.raise(&who, f64::from(*percent) / 100.0, speaks, content);
+                }
+            }
+            Action::RespawnHere => self.last_inn = (self.map.clone(), self.x, self.y),
             Action::Scene(s) => return Some(Request::Scene(s.clone())),
             Action::Reputation(n) => self.world.reputation += n,
             Action::Trust(npc, d) => self.world.adjust_trust(npc, *d),
@@ -817,6 +890,7 @@ impl GameState {
                 }
             }
             Action::Wake(h) => self.time.wake(u64::from(*h)),
+            Action::Hour(h) => self.time.pass_to_hour(u64::from(*h)),
             Action::Wait(p) => {
                 if let Some(p) = crate::game::DayPhase::from_label(p) {
                     self.time.wait_for(p);
@@ -879,12 +953,36 @@ impl GameState {
             st.phase = Some(QuestPhase::Active);
             st.started = started;
             st.progress.clear();
-            self.say(trf(
-                "New quest: {quest}",
-                &[("quest", &content.quests[q].title)],
-            ));
+            let def = &content.quests[q];
+            let title = [("quest", def.title.as_str())];
+            let line = if def.is_main() {
+                trf("New main quest: {quest}", &title)
+            } else {
+                trf("New side quest: {quest}", &title)
+            };
+            self.say_quest(line, def.is_main());
             self.emit(EventKind::QuestStarted(q.to_string()));
         }
+    }
+
+    /// Start the quests that start by themselves and whose time has come. One that was started
+    /// before, whatever became of it, does not start again. Whether any did.
+    pub fn start_due_quests(&mut self, content: &Content) -> bool {
+        let due: Vec<&String> = content
+            .quests
+            .values()
+            .filter(|q| {
+                !q.starts_when.is_empty()
+                    && self.quest_phase(&q.id) == QuestPhase::Available
+                    && !content.quest_parked(&q.id)
+                    && self.check_all(&q.starts_when, content)
+            })
+            .map(|q| &q.id)
+            .collect();
+        for q in &due {
+            self.start_quest(q, content);
+        }
+        !due.is_empty()
     }
 
     pub fn complete_quest(&mut self, q: &str, content: &Content) {
@@ -893,7 +991,13 @@ impl GameState {
         }
         let def = content.quests[q].clone();
         self.quests.entry(q.to_string()).or_default().phase = Some(QuestPhase::Done);
-        self.say(trf("Quest complete: {quest}", &[("quest", &def.title)]));
+        let title = [("quest", def.title.as_str())];
+        let line = if def.is_main() {
+            trf("Main quest complete: {quest}", &title)
+        } else {
+            trf("Side quest complete: {quest}", &title)
+        };
+        self.say_quest(line, def.is_main());
         if def.reward.gold > 0 {
             self.receive_gold(def.reward.gold);
         }
@@ -1036,7 +1140,8 @@ impl GameState {
             let def = &content.quests[&q];
             if !def.fail_when.is_empty() && def.fail_when.iter().any(|c| self.check(c, content)) {
                 self.quests.get_mut(&q).unwrap().phase = Some(QuestPhase::Failed);
-                self.say(trf("Quest failed: {quest}", &[("quest", &def.title)]));
+                let line = trf("Quest failed: {quest}", &[("quest", &def.title)]);
+                self.say_quest(line, def.is_main());
                 self.emit(EventKind::QuestFailed(q.clone()));
                 continue;
             }
@@ -1046,7 +1151,8 @@ impl GameState {
                     > started + u64::from(def.deadline_days) * super::time::MINUTES_PER_DAY
                 {
                     self.quests.get_mut(&q).unwrap().phase = Some(QuestPhase::Expired);
-                    self.say(trf("Quest expired: {quest}", &[("quest", &def.title)]));
+                    let line = trf("Quest expired: {quest}", &[("quest", &def.title)]);
+                    self.say_quest(line, def.is_main());
                     self.emit(EventKind::QuestFailed(q.clone()));
                 }
             }

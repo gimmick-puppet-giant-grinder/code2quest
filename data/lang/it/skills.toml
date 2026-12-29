@@ -366,6 +366,12 @@ description = "Un rimbalzo che finisce addosso a qualcuno."
 verb = "{user} rimbalza contro {target}!"
 
 [[skill]]
+id = "snore"
+name = "Russata"
+description = "Si addormenta lì dov'è."
+verb = "{user} russa."
+
+[[skill]]
 id = "salt_throw"
 name = "Lancio di sale"
 description = "Una manciata di sé, negli occhi."

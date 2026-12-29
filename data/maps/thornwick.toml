@@ -292,7 +292,6 @@ at = [3, 10]
 item = "wooden_ring"
 hidden = true
 look = "glint"
-look_open = "forest_floor"
 
 [[chests]]
 id = "thornwick_woodpile"
@@ -513,12 +512,42 @@ text = ["Wood cut with care. Every log has a C carved on it."]
 # On day 3 Mira goes nowhere before seeing Nilo: not out of the gate, nor through the doors of
 # her mother, the archivist and the store, whose people no longer know her (the "when" of those
 # warps, where the line is hers).
+# Outside Aldren's door, coming out of it or walking up to it: with the four shells of his family
+# at home, his chairs go back to the table while nobody is looking.
+[[triggers]]
+id = "aldren_chairs_out"
+at = [[54, 16]]
+when = ["flag:shell_1_home", "flag:shell_2_home", "flag:shell_3_home", "flag:shell_4_home", "!flag:aldren_chairs"]
+scene = "aldren_chairs"
+on_arrive = true
+
+[[triggers]]
+id = "aldren_chairs_in"
+at = [[54, 16]]
+when = ["flag:shell_1_home", "flag:shell_2_home", "flag:shell_3_home", "flag:shell_4_home", "!flag:aldren_chairs"]
+scene = "aldren_chairs"
+
 [[triggers]]
 id = "mira_gate"
 at = [[44, 58], [45, 58], [46, 58]]
 when = ["flag:keeper_down", "!flag:nilo_met_after"]
 scene = "mira_wants_nilo_gate"
 repeat = true
+
+# On the way in, Nilo comes running before anybody looks for him. Once, and only with everybody on
+# their feet: with someone in the coffin it lets the party by and waits.
+[[triggers]]
+id = "nilo_runs"
+at = [[44, 56], [45, 56], [46, 56]]
+when = ["flag:keeper_down", "!flag:nilo_met_after"]
+scene = "nilo_runs"
+
+# And on the way out, "Where's Nilo?" is over.
+[[triggers]]
+id = "nilo_found"
+at = [[44, 58], [45, 58], [46, 58]]
+when = ["flag:nilo_met_after", "quest:where_is_nilo=active"]
+scene = "nilo_found"
 
 # Day 2, out of Ommelda's door: he said to blow the whistle.
 [[triggers]]
@@ -535,12 +564,13 @@ at = [[44, 56], [45, 56], [46, 56], [24, 47], [34, 47]]
 when = ["flag:night_passed", "!flag:keeper_down", "flag:heard_cave", "party:mira", "any:flag:shell_1_sold|flag:shell_2_sold|flag:shell_3_sold|flag:shell_4_sold|flag:shell_5_sold|flag:shell_6_sold|flag:shell_7_sold"]
 scene = "shells_sold"
 
-# The people of chapter 1 (data/npcs/thornwick_people.toml). Nilo is away on day 2, Mira is
-# here on day 1 only: on day 2 she is at home, and on day 3 she is with the hero.
+# The people of chapter 1 (data/npcs/thornwick_people.toml). Nilo is away on day 2, and on
+# day 3 until he has run to meet the hero. Mira is here on day 1 only: on day 2 she is at home,
+# and on day 3 she is with the hero.
 [[npcs]]
 npc = "nilo"
 at = [46, 28]
-when = ["any:!flag:night_passed|flag:keeper_down"]
+when = ["any:!flag:night_passed|flag:keeper_down", "any:!flag:night_passed|flag:nilo_met_after"]
 wander = 1
 
 [[npcs]]

@@ -279,8 +279,9 @@ fn the_family_is_still_there_when_the_evening_goes_black() {
         ["gran", "mother"].map(|id| npcs.iter().any(|n| n.npc == id))
     };
     talk_to_open(&mut app, "gran");
-    // Gran's last line, then every frame from its end to the hero being sent to bed.
-    let last_line = |app: &App| demo::text(&demo::render(app, 120, 40)).contains("garden");
+    // Gran's last line, then every frame from its end to the hero being sent to bed. On a wider
+    // screen the words are large, and drawn as a picture that is not in the text.
+    let last_line = |app: &App| demo::text(&demo::render(app, 90, 40)).contains("garden");
     let (mut said, mut since) = (false, 0);
     for n in 0..3000 {
         if flag(&app, "bedtime") {
@@ -457,7 +458,7 @@ fn a_save_from_the_island_of_0_1_2_1_reaches_the_boat() {
         "visited_grave",
         "talked_gran",
     ];
-    // Day 2 of Bloom at 10:00: the evening and the night after it gone by on a running clock.
+    // Day 2 of Summer at 10:00: the evening and the night after it gone by on a running clock.
     const NIGHT_GONE: u64 = 28 * 1440 + 1440 + 600;
     // What it is called, the map, the cell, the flags, and the time if not the new game's.
     type Old = (
@@ -817,16 +818,33 @@ fn crates_and_barrels_break_once_and_are_gone() {
     let mut settings = app.ctx.settings.clone();
     settings.language = "it".into();
     app.set_settings(settings);
-    let herb = app.ctx.content.items["herb"].name.clone();
     let open = |app: &App, (x, y): (i32, i32)| {
         let s = app.session.as_ref().unwrap();
         s.field.walkable(x, y, &app.ctx.content, &s.g)
     };
-    for (map, start, at, breaks, full) in [
-        ("saltmere", (62, 18), (51, 48), "La cassa si rompe.", false),
-        ("saltmere", (62, 18), (51, 49), "La botte si rompe.", true),
-        ("boathouse", (5, 4), (10, 4), "La cassa si rompe.", true),
-        ("boathouse", (5, 4), (10, 2), "La botte si rompe.", false),
+    for (map, start, at, breaks, held) in [
+        (
+            "saltmere",
+            (62, 18),
+            (51, 48),
+            "La cassa si rompe.",
+            Some("hard_bread"),
+        ),
+        (
+            "saltmere",
+            (62, 18),
+            (51, 49),
+            "La botte si rompe.",
+            Some("herb"),
+        ),
+        (
+            "boathouse",
+            (5, 4),
+            (10, 4),
+            "La cassa si rompe.",
+            Some("herb"),
+        ),
+        ("boathouse", (5, 4), (10, 2), "La botte si rompe.", None),
     ] {
         app.warp(map, start.0, start.1);
         settle(&mut app);
@@ -836,10 +854,14 @@ fn crates_and_barrels_break_once_and_are_gone() {
         assert!(said.contains(breaks), "{map} {at:?}: {said}");
         assert_eq!(
             said.contains("Dentro non c'è niente."),
-            !full,
+            held.is_none(),
             "{map} {at:?}: {said}"
         );
-        assert_eq!(said.contains(&herb), full, "{map} {at:?}: {said}");
+        for item in ["herb", "hard_bread"] {
+            let name = &app.ctx.content.items[item].name;
+            let there = held == Some(item);
+            assert_eq!(said.contains(name), there, "{map} {at:?}, {name}: {said}");
+        }
         for shut in ["Inchiodata", "Acqua piovana"] {
             assert!(!said.contains(shut), "{map} {at:?}: {said}");
         }
@@ -1073,7 +1095,10 @@ fn the_first_chapter_plays_from_the_landing_to_the_drownway() {
     assert!(has(&app, "coin_pouch"), "Skrimpa's pouch");
     go_out(&mut app, Dir::Down, "thornwick");
     enter(&mut app, "aldren_house");
+    let day = minute(&app) / 1440;
+    assert_eq!(minute(&app) % 1440, 600, "ten in the morning");
     talk_to(&mut app, "aldren");
+    assert_eq!(minute(&app), day * 1440 + 900, "three, the same day");
     assert!(
         app.session
             .as_ref()
@@ -1090,6 +1115,7 @@ fn the_first_chapter_plays_from_the_landing_to_the_drownway() {
     go_out(&mut app, Dir::Down, "vale");
     set_off(&mut app, "mill_wolves");
     assert!(flag(&app, "wolves_done"), "the wolves are beaten");
+    assert_eq!(minute(&app), day * 1440 + 18 * 60, "dusk, the same day");
     enter(&mut app, "thornwick");
     enter(&mut app, "aldren_house");
     let gold = app.session.as_ref().unwrap().g.gold;
@@ -1102,6 +1128,7 @@ fn the_first_chapter_plays_from_the_landing_to_the_drownway() {
     enter(&mut app, "inn");
     talk_to(&mut app, "burpina");
     assert!(flag(&app, "night_passed"), "the night");
+    assert_eq!(minute(&app) / 1440, day + 1, "one night has gone by");
     assert_eq!(map_id(&app), "inn_upstairs", "the hero wakes by the bed");
     enter(&mut app, "inn");
     go_out(&mut app, Dir::Down, "thornwick");
@@ -1144,10 +1171,10 @@ fn the_first_chapter_plays_from_the_landing_to_the_drownway() {
     assert!(!has(&app, "shell_nilo"), "Nilo's voice is his again");
     assert!(with_mira(&app), "Mira stays with the hero");
 
-    // Day 3. Nilo is back, and does not know her.
+    // Day 3. Nilo is back and comes running, and does not know her.
     go_out(&mut app, Dir::Up, "vale");
     enter(&mut app, "thornwick");
-    talk_to(&mut app, "nilo");
+    set_off(&mut app, "nilo_runs");
     assert!(flag(&app, "nilo_met_after") && has(&app, "whistle_raw"));
     go_out(&mut app, Dir::Down, "vale");
 
@@ -1453,7 +1480,7 @@ fn a_save_from_the_old_saltmere_wakes_by_the_lighthouse_and_reaches_the_boat() {
         let s = app.session.as_ref().unwrap();
         assert_eq!((s.g.map.as_str(), s.g.x, s.g.y), ("saltmere", 62, 18));
         assert_eq!(s.g.last_inn, ("saltmere".to_string(), 62, 18));
-        assert_eq!(s.g.layout, 9);
+        assert_eq!(s.g.layout, 10);
         assert!(
             !s.g.world.npcs.contains_key("gran"),
             "the family is not met yet"

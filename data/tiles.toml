@@ -50,14 +50,16 @@ decals = [["tuft_c", 0.4]]
 id = "path"
 sprite = "path"
 walk = true
-encounter = 0.5
+encounter = 0.6
 glyph = ":"
 color = "soil-2"
 layer = "ground"
 priority = 3
 blend = true
 edge = "z"
-decals = [["pebbles_a", 0.25], ["pebbles_b", 0.15], ["leaf", 0.06], ["puddle", 0.04]]
+# A rain puddle on one cell in twenty-five, of three shapes. The shares keep any two well apart on
+# the maps of today: side by side they look like a pair of eyes.
+decals = [["pebbles_a", 0.25], ["pebbles_b", 0.15], ["leaf", 0.06], ["puddle", 0.009], ["puddle_b", 0.013], ["puddle_c", 0.018]]
 
 [[tile]]
 id = "sand"
@@ -298,9 +300,21 @@ glyph = "V"
 color = "gold"
 layer = "object"
 
+# The cells round the village's foot: nothing drawn, and a way in from each side.
+[[tile]]
+id = "ow_village_edge"
+sprite = "block"
+walk = true
+behind = true
+encounter = 0
+glyph = "V"
+color = "gold"
+layer = "object"
+shadow = false
+
 [[tile]]
 id = "ow_ruins"
-sprite = "ow_ruins"
+sprite = "ow_ruins_big"
 walk = true
 encounter = 0
 glyph = "R"
@@ -337,7 +351,7 @@ layer = "object"
 [[tile]]
 id = "ow_shrine"
 sprite = "ow_shrine"
-walk = true
+walk = false
 encounter = 0
 glyph = "S"
 color = "rune"
@@ -2276,6 +2290,16 @@ layer = "object"
 shadow = false
 
 [[tile]]
+id = "lh_living_top_grey"
+sprite = "lh_living_top_grey"
+walk = false
+encounter = 0
+glyph = "#"
+color = "stone-3"
+layer = "object"
+shadow = false
+
+[[tile]]
 id = "lh_living_low"
 sprite = "lh_living_low"
 walk = true
@@ -2288,6 +2312,16 @@ shadow = false
 [[tile]]
 id = "lh_sleep_top"
 sprite = "lh_sleep_top"
+walk = false
+encounter = 0
+glyph = "#"
+color = "stone-3"
+layer = "object"
+shadow = false
+
+[[tile]]
+id = "lh_sleep_top_grey"
+sprite = "lh_sleep_top_grey"
 walk = false
 encounter = 0
 glyph = "#"
@@ -2319,6 +2353,16 @@ layer = "object"
 shadow = false
 
 [[tile]]
+id = "lh_stairs_top_grey"
+sprite = "lh_stairs_top_grey"
+walk = false
+encounter = 0
+glyph = "#"
+color = "stone-3"
+layer = "object"
+shadow = false
+
+[[tile]]
 id = "lh_stairs_low"
 sprite = "lh_stairs_low"
 walk = false
@@ -2331,6 +2375,16 @@ shadow = false
 [[tile]]
 id = "lh_attic_top"
 sprite = "lh_attic_top"
+walk = false
+encounter = 0
+glyph = "#"
+color = "stone-3"
+layer = "object"
+shadow = false
+
+[[tile]]
+id = "lh_attic_top_grey"
+sprite = "lh_attic_top_grey"
 walk = false
 encounter = 0
 glyph = "#"
@@ -2469,6 +2523,16 @@ layer = "object"
 shadow = false
 
 [[tile]]
+id = "lh_parents_top_grey"
+sprite = "lh_parents_top_grey"
+walk = false
+encounter = 0
+glyph = "#"
+color = "stone-3"
+layer = "object"
+shadow = false
+
+[[tile]]
 id = "lh_parents_low"
 sprite = "lh_parents_low"
 walk = false
@@ -2489,6 +2553,16 @@ layer = "object"
 shadow = false
 
 [[tile]]
+id = "lh_living_top_e_grey"
+sprite = "lh_living_top_e_grey"
+walk = false
+encounter = 0
+glyph = "#"
+color = "stone-3"
+layer = "object"
+shadow = false
+
+[[tile]]
 id = "lh_sleep_top_e"
 sprite = "lh_sleep_top_e"
 walk = false
@@ -2499,8 +2573,28 @@ layer = "object"
 shadow = false
 
 [[tile]]
+id = "lh_sleep_top_e_grey"
+sprite = "lh_sleep_top_e_grey"
+walk = false
+encounter = 0
+glyph = "#"
+color = "stone-3"
+layer = "object"
+shadow = false
+
+[[tile]]
 id = "lh_stairs_top_e"
 sprite = "lh_stairs_top_e"
+walk = false
+encounter = 0
+glyph = "#"
+color = "stone-3"
+layer = "object"
+shadow = false
+
+[[tile]]
+id = "lh_stairs_top_e_grey"
+sprite = "lh_stairs_top_e_grey"
 walk = false
 encounter = 0
 glyph = "#"
@@ -2645,6 +2739,15 @@ layer = "object"
 [[tile]]
 id = "sea_chest"
 sprite = "sea_chest"
+walk = false
+encounter = 0
+glyph = "="
+color = "oak"
+layer = "object"
+
+[[tile]]
+id = "sea_chest_open"
+sprite = "sea_chest_open"
 walk = false
 encounter = 0
 glyph = "="
@@ -3193,7 +3296,7 @@ shadow = false
 [[tile]]
 id = "glint"
 sprite = "glint"
-walk = false
+walk = true
 encounter = 0.0
 glyph = "*"
 color = "gold"
@@ -3203,7 +3306,7 @@ shadow = false
 [[tile]]
 id = "glint_faint"
 sprite = "glint_faint"
-walk = false
+walk = true
 encounter = 0.0
 glyph = "*"
 color = "bronze"
@@ -4932,6 +5035,29 @@ layer = "structure"
 autotile = "overlay"
 
 [[tile]]
+id = "shelf_toys"
+sprite = "shelf_toys"
+walk = false
+encounter = 0.0
+glyph = "["
+color = "tan"
+tall = true
+layer = "structure"
+autotile = "overlay"
+
+[[tile]]
+id = "crockery_stand"
+sprite = "crockery_stand"
+walk = false
+encounter = 0.0
+glyph = "["
+color = "tan"
+tall = true
+layer = "object"
+shadow = false
+wall_shadow = true
+
+[[tile]]
 id = "window_inn"
 sprite = "window_inn"
 walk = false
@@ -4942,6 +5068,98 @@ tall = true
 layer = "structure"
 autotile = "overlay"
 glow = 16
+
+# The walls and the windows of the houses of Reedholm. From tools/art/lakewalls.py.
+[[tile]]
+id = "wall_boards"
+sprite = "wall_boards"
+walk = false
+encounter = 0.0
+glyph = "#"
+color = "oak"
+layer = "structure"
+tall = true
+autotile = "wall"
+
+[[tile]]
+id = "wall_blocks"
+sprite = "wall_blocks"
+walk = false
+encounter = 0.0
+glyph = "#"
+color = "stone-3"
+layer = "structure"
+tall = true
+autotile = "wall"
+
+[[tile]]
+id = "window_lake"
+sprite = "window_lake"
+walk = false
+encounter = 0.0
+glyph = "o"
+color = "sky"
+layer = "structure"
+tall = true
+autotile = "overlay"
+glow = 16
+
+[[tile]]
+id = "window_lake_night"
+sprite = "window_lake_night"
+walk = false
+encounter = 0.0
+glyph = "o"
+color = "sky"
+layer = "structure"
+tall = true
+autotile = "overlay"
+
+[[tile]]
+id = "window_lake_shutters"
+sprite = "window_lake_shutters"
+walk = false
+encounter = 0.0
+glyph = "="
+color = "oak"
+layer = "structure"
+tall = true
+autotile = "overlay"
+glow = 16
+
+[[tile]]
+id = "window_lake_shutters_night"
+sprite = "window_lake_shutters_night"
+walk = false
+encounter = 0.0
+glyph = "="
+color = "oak"
+layer = "structure"
+tall = true
+autotile = "overlay"
+
+[[tile]]
+id = "window_lake_pots"
+sprite = "window_lake_pots"
+walk = false
+encounter = 0.0
+glyph = "="
+color = "oak"
+layer = "structure"
+tall = true
+autotile = "overlay"
+glow = 16
+
+[[tile]]
+id = "window_lake_pots_night"
+sprite = "window_lake_pots_night"
+walk = false
+encounter = 0.0
+glyph = "="
+color = "oak"
+layer = "structure"
+tall = true
+autotile = "overlay"
 
 [[tile]]
 id = "wall_painting"
@@ -5194,8 +5412,28 @@ layer = "object"
 wall_shadow = true
 
 [[tile]]
+id = "long_chest_l_open"
+sprite = "long_chest_l_open"
+walk = false
+encounter = 0.0
+glyph = "="
+color = "tan"
+layer = "object"
+wall_shadow = true
+
+[[tile]]
 id = "long_chest_r"
 sprite = "long_chest_r"
+walk = false
+encounter = 0.0
+glyph = "="
+color = "tan"
+layer = "object"
+wall_shadow = true
+
+[[tile]]
+id = "long_chest_r_open"
+sprite = "long_chest_r_open"
 walk = false
 encounter = 0.0
 glyph = "="
@@ -6006,6 +6244,32 @@ night_ticks = [40, 20]
 night = ["n0", "n1"]
 night_ticks = [30, 30]
 
+# The lighthouse's windows follow the hour like the lamps: the sea by day, dark from dusk to
+# dawn. On the morning after the green light the maps' patches put the `_grey` pieces in.
+[anim.lh_living_top]
+night = ["n0"]
+
+[anim.lh_living_top_e]
+night = ["n0"]
+
+[anim.lh_sleep_top]
+night = ["n0"]
+
+[anim.lh_sleep_top_e]
+night = ["n0"]
+
+[anim.lh_stairs_top]
+night = ["n0"]
+
+[anim.lh_stairs_top_e]
+night = ["n0"]
+
+[anim.lh_parents_top]
+night = ["n0"]
+
+[anim.lh_attic_top]
+night = ["n0"]
+
 # Animals keep their own pace: long rests between small moves, and each one starts at its own
 # point. Hens, cats and gulls sleep from dusk to dawn, breathing slowly; crabs dig into the sand
 # and look out now and then.
@@ -6028,8 +6292,8 @@ night = ["n0", "n0", "n1"]
 night_ticks = [90, 60, 18]
 
 [anim.gull]
-frames = ["f0", "f1", "f0", "f3", "f0", "f2", "f0", "f1"]
-ticks = [60, 12, 45, 24, 55, 10, 30, 12]
+frames = ["f0", "f3", "f0", "f2"]
+ticks = [117, 24, 97, 10]
 night = ["n0", "n1"]
 night_ticks = [75, 75]
 
@@ -6050,8 +6314,8 @@ night = ["n0", "n1"]
 night_ticks = [65, 65]
 
 [anim.crow]
-frames = ["f0", "f1", "f0", "f1", "f0", "f2", "f0", "f3"]
-ticks = [50, 10, 20, 10, 45, 30, 35, 8]
+frames = ["f0", "f1", "f0", "f1", "f0", "f2"]
+ticks = [93, 10, 20, 10, 45, 30]
 night = ["n0", "n1"]
 night_ticks = [70, 70]
 
@@ -6935,6 +7199,17 @@ color = "oak"
 layer = "object"
 
 [[tile]]
+id = "royal_boots"
+sprite = "royal_boots"
+walk = false
+encounter = 0
+glyph = "u"
+color = "stone-2"
+layer = "object"
+ground = "keep_dais_c"
+shadow = false
+
+[[tile]]
 id = "keep_bed_head"
 sprite = "keep_bed_head"
 walk = false
@@ -7218,7 +7493,7 @@ sprite = "keep_rug_study_l"
 walk = true
 encounter = 0
 glyph = "_"
-color = "red"
+color = "lagoon"
 layer = "floor"
 
 [[tile]]
@@ -7227,7 +7502,7 @@ sprite = "keep_rug_study_r"
 walk = true
 encounter = 0
 glyph = "_"
-color = "red"
+color = "lagoon"
 layer = "floor"
 
 # The rug of the reading corner in the lighthouse.
@@ -7237,7 +7512,7 @@ sprite = "lh_rug_book_l"
 walk = true
 encounter = 0
 glyph = "_"
-color = "gold"
+color = "lagoon"
 layer = "floor"
 
 [[tile]]
@@ -7246,7 +7521,7 @@ sprite = "lh_rug_book_r"
 walk = true
 encounter = 0
 glyph = "_"
-color = "gold"
+color = "lagoon"
 layer = "floor"
 
 [[tile]]
@@ -7690,6 +7965,28 @@ glyph = "="
 color = "tan"
 layer = "object"
 ground = "carpet_c"
+
+# The same table a row further down on its rug: the middle under its north end, the edge under its south.
+[[tile]]
+id = "table_long_n_rug_c"
+sprite = "table_long_n"
+walk = false
+encounter = 0.0
+glyph = "="
+color = "tan"
+layer = "object"
+ground = "carpet_c"
+shadow = false
+
+[[tile]]
+id = "table_long_s_rug_s"
+sprite = "table_long_s"
+walk = false
+encounter = 0.0
+glyph = "="
+color = "tan"
+layer = "object"
+ground = "carpet_s"
 
 # The chairs at a table on a rug, on its west and east edges.
 [[tile]]
@@ -10178,6 +10475,17 @@ ground = "grotto_face"
 shadow = false
 
 [[tile]]
+id = "warm_pool"
+sprite = "warm_pool"
+walk = false
+encounter = 0
+glyph = "u"
+color = "sky"
+layer = "object"
+ground = "grotto_floor"
+shadow = false
+
+[[tile]]
 id = "stone_door_ajar"
 sprite = "stone_door_ajar"
 walk = true
@@ -10327,6 +10635,28 @@ autotile = "overlay"
 [[tile]]
 id = "wall_portrait"
 sprite = "wall_portrait"
+walk = false
+encounter = 0.0
+glyph = "#"
+color = "plaster-2"
+tall = true
+layer = "structure"
+autotile = "overlay"
+
+[[tile]]
+id = "painting_heron"
+sprite = "painting_heron"
+walk = false
+encounter = 0.0
+glyph = "#"
+color = "plaster-2"
+tall = true
+layer = "structure"
+autotile = "overlay"
+
+[[tile]]
+id = "drawing_duck"
+sprite = "drawing_duck"
 walk = false
 encounter = 0.0
 glyph = "#"
@@ -11667,6 +11997,17 @@ tall = true
 autotile = "overlay"
 
 [[tile]]
+id = "wall_days"
+sprite = "wall_days"
+walk = false
+encounter = 0.0
+glyph = "#"
+color = "gold"
+layer = "structure"
+tall = true
+autotile = "overlay"
+
+[[tile]]
 id = "hearth_mugs_l"
 sprite = "hearth_mugs_l"
 walk = false
@@ -11737,7 +12078,7 @@ sprite = "carpet_blue_nw"
 walk = true
 encounter = 0.0
 glyph = "_"
-color = "red"
+color = "deep"
 layer = "ground"
 
 [[tile]]
@@ -11746,7 +12087,7 @@ sprite = "carpet_blue_n"
 walk = true
 encounter = 0.0
 glyph = "_"
-color = "red"
+color = "deep"
 layer = "ground"
 
 [[tile]]
@@ -11755,7 +12096,7 @@ sprite = "carpet_blue_ne"
 walk = true
 encounter = 0.0
 glyph = "_"
-color = "red"
+color = "deep"
 layer = "ground"
 
 [[tile]]
@@ -11764,7 +12105,7 @@ sprite = "carpet_blue_w"
 walk = true
 encounter = 0.0
 glyph = "_"
-color = "red"
+color = "deep"
 layer = "ground"
 
 [[tile]]
@@ -11773,7 +12114,7 @@ sprite = "carpet_blue_c"
 walk = true
 encounter = 0.0
 glyph = "_"
-color = "red"
+color = "deep"
 layer = "ground"
 
 [[tile]]
@@ -11782,7 +12123,7 @@ sprite = "carpet_blue_e"
 walk = true
 encounter = 0.0
 glyph = "_"
-color = "red"
+color = "deep"
 layer = "ground"
 
 [[tile]]
@@ -11791,7 +12132,7 @@ sprite = "carpet_blue_sw"
 walk = true
 encounter = 0.0
 glyph = "_"
-color = "red"
+color = "deep"
 layer = "ground"
 
 [[tile]]
@@ -11800,7 +12141,7 @@ sprite = "carpet_blue_s"
 walk = true
 encounter = 0.0
 glyph = "_"
-color = "red"
+color = "deep"
 layer = "ground"
 
 [[tile]]
@@ -11809,7 +12150,7 @@ sprite = "carpet_blue_se"
 walk = true
 encounter = 0.0
 glyph = "_"
-color = "red"
+color = "deep"
 layer = "ground"
 
 [[tile]]
@@ -11818,7 +12159,7 @@ sprite = "carpet_green_nw"
 walk = true
 encounter = 0.0
 glyph = "_"
-color = "red"
+color = "leaf"
 layer = "ground"
 
 [[tile]]
@@ -11827,7 +12168,7 @@ sprite = "carpet_green_n"
 walk = true
 encounter = 0.0
 glyph = "_"
-color = "red"
+color = "leaf"
 layer = "ground"
 
 [[tile]]
@@ -11836,7 +12177,7 @@ sprite = "carpet_green_ne"
 walk = true
 encounter = 0.0
 glyph = "_"
-color = "red"
+color = "leaf"
 layer = "ground"
 
 [[tile]]
@@ -11845,7 +12186,7 @@ sprite = "carpet_green_w"
 walk = true
 encounter = 0.0
 glyph = "_"
-color = "red"
+color = "leaf"
 layer = "ground"
 
 [[tile]]
@@ -11854,7 +12195,7 @@ sprite = "carpet_green_c"
 walk = true
 encounter = 0.0
 glyph = "_"
-color = "red"
+color = "leaf"
 layer = "ground"
 
 [[tile]]
@@ -11863,7 +12204,7 @@ sprite = "carpet_green_e"
 walk = true
 encounter = 0.0
 glyph = "_"
-color = "red"
+color = "leaf"
 layer = "ground"
 
 [[tile]]
@@ -11872,7 +12213,7 @@ sprite = "carpet_green_sw"
 walk = true
 encounter = 0.0
 glyph = "_"
-color = "red"
+color = "leaf"
 layer = "ground"
 
 [[tile]]
@@ -11881,7 +12222,7 @@ sprite = "carpet_green_s"
 walk = true
 encounter = 0.0
 glyph = "_"
-color = "red"
+color = "leaf"
 layer = "ground"
 
 [[tile]]
@@ -11890,7 +12231,7 @@ sprite = "carpet_green_se"
 walk = true
 encounter = 0.0
 glyph = "_"
-color = "red"
+color = "leaf"
 layer = "ground"
 
 [[tile]]
@@ -11899,7 +12240,7 @@ sprite = "carpet_teal_nw"
 walk = true
 encounter = 0.0
 glyph = "_"
-color = "red"
+color = "slate-2"
 layer = "ground"
 
 [[tile]]
@@ -11908,7 +12249,7 @@ sprite = "carpet_teal_n"
 walk = true
 encounter = 0.0
 glyph = "_"
-color = "red"
+color = "slate-2"
 layer = "ground"
 
 [[tile]]
@@ -11917,7 +12258,7 @@ sprite = "carpet_teal_ne"
 walk = true
 encounter = 0.0
 glyph = "_"
-color = "red"
+color = "slate-2"
 layer = "ground"
 
 [[tile]]
@@ -11926,7 +12267,7 @@ sprite = "carpet_teal_w"
 walk = true
 encounter = 0.0
 glyph = "_"
-color = "red"
+color = "slate-2"
 layer = "ground"
 
 [[tile]]
@@ -11935,7 +12276,7 @@ sprite = "carpet_teal_c"
 walk = true
 encounter = 0.0
 glyph = "_"
-color = "red"
+color = "slate-2"
 layer = "ground"
 
 [[tile]]
@@ -11944,7 +12285,7 @@ sprite = "carpet_teal_e"
 walk = true
 encounter = 0.0
 glyph = "_"
-color = "red"
+color = "slate-2"
 layer = "ground"
 
 [[tile]]
@@ -11953,7 +12294,7 @@ sprite = "carpet_teal_sw"
 walk = true
 encounter = 0.0
 glyph = "_"
-color = "red"
+color = "slate-2"
 layer = "ground"
 
 [[tile]]
@@ -11962,7 +12303,7 @@ sprite = "carpet_teal_s"
 walk = true
 encounter = 0.0
 glyph = "_"
-color = "red"
+color = "slate-2"
 layer = "ground"
 
 [[tile]]
@@ -11971,7 +12312,7 @@ sprite = "carpet_teal_se"
 walk = true
 encounter = 0.0
 glyph = "_"
-color = "red"
+color = "slate-2"
 layer = "ground"
 
 [[tile]]
@@ -12209,3 +12550,562 @@ glyph = "u"
 color = "tan"
 layer = "object"
 wall_shadow = true
+
+# Aldren's study, up the stairs of his house (tools/art/study.py, furnish.py, rooms.py).
+
+[[tile]]
+id = "desk_study_l"
+sprite = "desk_study_l"
+walk = false
+encounter = 0.0
+glyph = "n"
+color = "oak"
+layer = "object"
+wall_shadow = true
+
+
+[[tile]]
+id = "desk_study_r"
+sprite = "desk_study_r"
+walk = false
+encounter = 0.0
+glyph = "n"
+color = "oak"
+layer = "object"
+wall_shadow = true
+glow = 16
+
+
+[[tile]]
+id = "shelf_ledgers"
+sprite = "shelf_ledgers"
+walk = false
+encounter = 0.0
+glyph = "["
+color = "flame"
+layer = "object"
+tall = true
+shadow = false
+wall_shadow = true
+
+
+[[tile]]
+id = "globe"
+sprite = "globe"
+walk = false
+encounter = 0.0
+glyph = "o"
+color = "sky"
+layer = "object"
+wall_shadow = true
+
+
+[[tile]]
+id = "armchair_side_l_teal"
+sprite = "armchair_side_l"
+walk = false
+encounter = 0.0
+glyph = "h"
+color = "flame"
+layer = "object"
+ground = "carpet_teal_w"
+
+[[tile]]
+id = "cushions_n_teal"
+sprite = "cushions_n"
+walk = true
+encounter = 0.0
+glyph = "o"
+color = "gold"
+layer = "object"
+shadow = false
+ground = "carpet_teal_n"
+
+[[tile]]
+id = "cushions_ne_teal"
+sprite = "cushions_ne"
+walk = true
+encounter = 0.0
+glyph = "o"
+color = "gold"
+layer = "object"
+shadow = false
+ground = "carpet_teal_ne"
+
+[[tile]]
+id = "cushions_c_teal"
+sprite = "cushions_c"
+walk = true
+encounter = 0.0
+glyph = "o"
+color = "gold"
+layer = "object"
+shadow = false
+ground = "carpet_teal_c"
+
+[[tile]]
+id = "cushions_e_teal"
+sprite = "cushions_e"
+walk = true
+encounter = 0.0
+glyph = "o"
+color = "gold"
+layer = "object"
+shadow = false
+ground = "carpet_teal_e"
+
+[[tile]]
+id = "cushions_sw_teal"
+sprite = "cushions_sw"
+walk = true
+encounter = 0.0
+glyph = "o"
+color = "gold"
+layer = "object"
+shadow = false
+ground = "carpet_teal_sw"
+
+[[tile]]
+id = "cushions_s_teal"
+sprite = "cushions_s"
+walk = true
+encounter = 0.0
+glyph = "o"
+color = "gold"
+layer = "object"
+shadow = false
+ground = "carpet_teal_s"
+
+[[tile]]
+id = "cushions_se_teal"
+sprite = "cushions_se"
+walk = true
+encounter = 0.0
+glyph = "o"
+color = "gold"
+layer = "object"
+shadow = false
+ground = "carpet_teal_se"
+
+[[tile]]
+id = "books_pile_a"
+sprite = "lair_books_a"
+walk = false
+encounter = 0.0
+glyph = "="
+color = "violet"
+layer = "object"
+ground = "floor_wood"
+wall_shadow = true
+
+
+[[tile]]
+id = "books_pile_b"
+sprite = "lair_books_b"
+walk = false
+encounter = 0.0
+glyph = "="
+color = "violet"
+layer = "object"
+ground = "floor_wood"
+wall_shadow = true
+
+[[tile]]
+id = "bookshelf_wall"
+sprite = "bookshelf_wall"
+walk = false
+encounter = 0.0
+glyph = "["
+color = "violet"
+tall = true
+layer = "object"
+shadow = false
+wall_shadow = true
+
+
+[[tile]]
+id = "bookshelf_full_wall"
+sprite = "bookshelf_full_wall"
+walk = false
+encounter = 0.0
+glyph = "["
+color = "violet"
+tall = true
+layer = "object"
+shadow = false
+wall_shadow = true
+
+
+[[tile]]
+id = "chairs_stacked"
+sprite = "chairs_stacked"
+walk = false
+encounter = 0.0
+glyph = "h"
+color = "tan"
+layer = "object"
+wall_shadow = true
+
+# The slopes of the hill under the ruins, one ground for each window of 8 x 8 cells of the Vale (tools/art/hills.py).
+[[tile]]
+id = "grass_hill_b0"
+sprite = "grass_hill_b0"
+walk = true
+encounter = 1.0
+glyph = "."
+color = "foliage-3"
+layer = "ground"
+terrain = "grass"
+priority = 4
+blend = true
+edge = "I"
+decals = [["tuft_a", 0.35], ["tuft_b", 0.25], ["clover", 0.12], ["flowers_white", 0.08], ["pebbles_a", 0.05]]
+
+[[tile]]
+id = "grass_hill_c0"
+sprite = "grass_hill_c0"
+walk = true
+encounter = 1.0
+glyph = "."
+color = "foliage-3"
+layer = "ground"
+terrain = "grass"
+priority = 4
+blend = true
+edge = "I"
+decals = [["tuft_a", 0.35], ["tuft_b", 0.25], ["clover", 0.12], ["flowers_white", 0.08], ["pebbles_a", 0.05]]
+
+[[tile]]
+id = "grass_hill_d0"
+sprite = "grass_hill_d0"
+walk = true
+encounter = 1.0
+glyph = "."
+color = "foliage-3"
+layer = "ground"
+terrain = "grass"
+priority = 4
+blend = true
+edge = "I"
+decals = [["tuft_a", 0.35], ["tuft_b", 0.25], ["clover", 0.12], ["flowers_white", 0.08], ["pebbles_a", 0.05]]
+
+[[tile]]
+id = "grass_hill_e0"
+sprite = "grass_hill_e0"
+walk = true
+encounter = 1.0
+glyph = "."
+color = "foliage-3"
+layer = "ground"
+terrain = "grass"
+priority = 4
+blend = true
+edge = "I"
+decals = [["tuft_a", 0.35], ["tuft_b", 0.25], ["clover", 0.12], ["flowers_white", 0.08], ["pebbles_a", 0.05]]
+
+[[tile]]
+id = "grass_hill_f0"
+sprite = "grass_hill_f0"
+walk = true
+encounter = 1.0
+glyph = "."
+color = "foliage-3"
+layer = "ground"
+terrain = "grass"
+priority = 4
+blend = true
+edge = "I"
+decals = [["tuft_a", 0.35], ["tuft_b", 0.25], ["clover", 0.12], ["flowers_white", 0.08], ["pebbles_a", 0.05]]
+
+[[tile]]
+id = "grass_hill_b1"
+sprite = "grass_hill_b1"
+walk = true
+encounter = 1.0
+glyph = "."
+color = "foliage-3"
+layer = "ground"
+terrain = "grass"
+priority = 4
+blend = true
+edge = "I"
+decals = [["tuft_a", 0.35], ["tuft_b", 0.25], ["clover", 0.12], ["flowers_white", 0.08], ["pebbles_a", 0.05]]
+
+[[tile]]
+id = "grass_hill_c1"
+sprite = "grass_hill_c1"
+walk = true
+encounter = 1.0
+glyph = "."
+color = "foliage-3"
+layer = "ground"
+terrain = "grass"
+priority = 4
+blend = true
+edge = "I"
+decals = [["tuft_a", 0.35], ["tuft_b", 0.25], ["clover", 0.12], ["flowers_white", 0.08], ["pebbles_a", 0.05]]
+
+[[tile]]
+id = "grass_hill_d1"
+sprite = "grass_hill_d1"
+walk = true
+encounter = 1.0
+glyph = "."
+color = "foliage-3"
+layer = "ground"
+terrain = "grass"
+priority = 4
+blend = true
+edge = "I"
+decals = [["tuft_a", 0.35], ["tuft_b", 0.25], ["clover", 0.12], ["flowers_white", 0.08], ["pebbles_a", 0.05]]
+
+[[tile]]
+id = "grass_hill_e1"
+sprite = "grass_hill_e1"
+walk = true
+encounter = 1.0
+glyph = "."
+color = "foliage-3"
+layer = "ground"
+terrain = "grass"
+priority = 4
+blend = true
+edge = "I"
+decals = [["tuft_a", 0.35], ["tuft_b", 0.25], ["clover", 0.12], ["flowers_white", 0.08], ["pebbles_a", 0.05]]
+
+[[tile]]
+id = "grass_hill_f1"
+sprite = "grass_hill_f1"
+walk = true
+encounter = 1.0
+glyph = "."
+color = "foliage-3"
+layer = "ground"
+terrain = "grass"
+priority = 4
+blend = true
+edge = "I"
+decals = [["tuft_a", 0.35], ["tuft_b", 0.25], ["clover", 0.12], ["flowers_white", 0.08], ["pebbles_a", 0.05]]
+
+[[tile]]
+id = "grass_hill_a2"
+sprite = "grass_hill_a2"
+walk = true
+encounter = 1.0
+glyph = "."
+color = "foliage-3"
+layer = "ground"
+terrain = "grass"
+priority = 4
+blend = true
+edge = "I"
+decals = [["tuft_a", 0.35], ["tuft_b", 0.25], ["clover", 0.12], ["flowers_white", 0.08], ["pebbles_a", 0.05]]
+
+[[tile]]
+id = "grass_hill_b2"
+sprite = "grass_hill_b2"
+walk = true
+encounter = 1.0
+glyph = "."
+color = "foliage-3"
+layer = "ground"
+terrain = "grass"
+priority = 4
+blend = true
+edge = "I"
+decals = [["tuft_a", 0.35], ["tuft_b", 0.25], ["clover", 0.12], ["flowers_white", 0.08], ["pebbles_a", 0.05]]
+
+[[tile]]
+id = "grass_hill_c2"
+sprite = "grass_hill_c2"
+walk = true
+encounter = 1.0
+glyph = "."
+color = "foliage-3"
+layer = "ground"
+terrain = "grass"
+priority = 4
+blend = true
+edge = "I"
+decals = [["tuft_a", 0.35], ["tuft_b", 0.25], ["clover", 0.12], ["flowers_white", 0.08], ["pebbles_a", 0.05]]
+
+[[tile]]
+id = "grass_hill_d2"
+sprite = "grass_hill_d2"
+walk = true
+encounter = 1.0
+glyph = "."
+color = "foliage-3"
+layer = "ground"
+terrain = "grass"
+priority = 4
+blend = true
+edge = "I"
+decals = [["tuft_a", 0.35], ["tuft_b", 0.25], ["clover", 0.12], ["flowers_white", 0.08], ["pebbles_a", 0.05]]
+
+[[tile]]
+id = "grass_hill_e2"
+sprite = "grass_hill_e2"
+walk = true
+encounter = 1.0
+glyph = "."
+color = "foliage-3"
+layer = "ground"
+terrain = "grass"
+priority = 4
+blend = true
+edge = "I"
+decals = [["tuft_a", 0.35], ["tuft_b", 0.25], ["clover", 0.12], ["flowers_white", 0.08], ["pebbles_a", 0.05]]
+
+[[tile]]
+id = "grass_hill_f2"
+sprite = "grass_hill_f2"
+walk = true
+encounter = 1.0
+glyph = "."
+color = "foliage-3"
+layer = "ground"
+terrain = "grass"
+priority = 4
+blend = true
+edge = "I"
+decals = [["tuft_a", 0.35], ["tuft_b", 0.25], ["clover", 0.12], ["flowers_white", 0.08], ["pebbles_a", 0.05]]
+
+[[tile]]
+id = "grass_hill_b3"
+sprite = "grass_hill_b3"
+walk = true
+encounter = 1.0
+glyph = "."
+color = "foliage-3"
+layer = "ground"
+terrain = "grass"
+priority = 4
+blend = true
+edge = "I"
+decals = [["tuft_a", 0.35], ["tuft_b", 0.25], ["clover", 0.12], ["flowers_white", 0.08], ["pebbles_a", 0.05]]
+
+[[tile]]
+id = "grass_hill_c3"
+sprite = "grass_hill_c3"
+walk = true
+encounter = 1.0
+glyph = "."
+color = "foliage-3"
+layer = "ground"
+terrain = "grass"
+priority = 4
+blend = true
+edge = "I"
+decals = [["tuft_a", 0.35], ["tuft_b", 0.25], ["clover", 0.12], ["flowers_white", 0.08], ["pebbles_a", 0.05]]
+
+[[tile]]
+id = "grass_hill_d3"
+sprite = "grass_hill_d3"
+walk = true
+encounter = 1.0
+glyph = "."
+color = "foliage-3"
+layer = "ground"
+terrain = "grass"
+priority = 4
+blend = true
+edge = "I"
+decals = [["tuft_a", 0.35], ["tuft_b", 0.25], ["clover", 0.12], ["flowers_white", 0.08], ["pebbles_a", 0.05]]
+
+[[tile]]
+id = "grass_hill_e3"
+sprite = "grass_hill_e3"
+walk = true
+encounter = 1.0
+glyph = "."
+color = "foliage-3"
+layer = "ground"
+terrain = "grass"
+priority = 4
+blend = true
+edge = "I"
+decals = [["tuft_a", 0.35], ["tuft_b", 0.25], ["clover", 0.12], ["flowers_white", 0.08], ["pebbles_a", 0.05]]
+
+[[tile]]
+id = "grass_hill_d4"
+sprite = "grass_hill_d4"
+walk = true
+encounter = 1.0
+glyph = "."
+color = "foliage-3"
+layer = "ground"
+terrain = "grass"
+priority = 4
+blend = true
+edge = "I"
+decals = [["tuft_a", 0.35], ["tuft_b", 0.25], ["clover", 0.12], ["flowers_white", 0.08], ["pebbles_a", 0.05]]
+
+[[tile]]
+id = "path_hill_c1"
+sprite = "path_hill_c1"
+walk = true
+encounter = 0.6
+glyph = ":"
+color = "soil-2"
+layer = "ground"
+terrain = "path"
+priority = 3
+blend = true
+edge = "z"
+decals = [["pebbles_a", 0.25], ["pebbles_b", 0.15], ["leaf", 0.06], ["puddle", 0.009], ["puddle_b", 0.013], ["puddle_c", 0.018]]
+
+[[tile]]
+id = "path_hill_c2"
+sprite = "path_hill_c2"
+walk = true
+encounter = 0.6
+glyph = ":"
+color = "soil-2"
+layer = "ground"
+terrain = "path"
+priority = 3
+blend = true
+edge = "z"
+decals = [["pebbles_a", 0.25], ["pebbles_b", 0.15], ["leaf", 0.06], ["puddle", 0.009], ["puddle_b", 0.013], ["puddle_c", 0.018]]
+
+# Two flights of old steps where the path climbs, on the path itself: battles come as on it.
+[[tile]]
+id = "hill_steps_ruins_n"
+sprite = "hill_steps_ruins_n"
+walk = true
+encounter = 0.6
+glyph = "="
+color = "stone-4"
+layer = "floor"
+ground = "path_hill_c1"
+
+[[tile]]
+id = "hill_steps_ruins_s"
+sprite = "hill_steps_ruins_s"
+walk = true
+encounter = 0.6
+glyph = "="
+color = "stone-4"
+layer = "floor"
+ground = "path_hill_c1"
+
+[[tile]]
+id = "hill_steps_foot_n"
+sprite = "hill_steps_foot_n"
+walk = true
+encounter = 0.6
+glyph = "="
+color = "stone-4"
+layer = "floor"
+ground = "path_hill_c2"
+
+[[tile]]
+id = "hill_steps_foot_s"
+sprite = "hill_steps_foot_s"
+walk = true
+encounter = 0.6
+glyph = "="
+color = "stone-4"
+layer = "floor"
+ground = "path_hill_c2"

@@ -219,7 +219,7 @@ fn the_story_keeps_its_places() {
         .expect("your sea chest");
     assert_eq!(
         (chest.at, chest.item.as_deref(), chest.gold, chest.hidden),
-        ((4, 4), Some("herb"), 0, true)
+        ((4, 4), Some("herb"), 0, false)
     );
     assert!(
         walk(&c, "lighthouse_upstairs", &[], (5, 3)),

@@ -1,0 +1,13 @@
+# Italiano, sopra data/maps/tobb_house.toml. Solo id e testi: il resto viene dal file inglese.
+id = "tobb_house"
+name = "La casa di Tobb"
+region = "Valle di Thornwick"
+
+[[signs]]
+text = ["Spento da un pezzo. Nella pentola c'è qualcosa che una volta era zuppa."]
+
+[[signs]]
+text = ["Quaderni del lago, uno per anno. L'ultimo si ferma alla notte della luce verde."]
+
+[[signs]]
+text = ["Tre chiavi di scorta. Su due c'è scritto 'A' e 'B'. Sulla terza: 'l'altra'."]

@@ -1,0 +1,67 @@
+# Tobb's house, by the south street. He has not come home from his sluices for weeks: the hearth is
+# out, the bed is made, and the door is open.
+
+id = "tobb_house"
+name = "Tobb's House"
+kind = "interior"
+region = "Thornwick Vale"
+place = "reedholm"
+music = "town"
+exit = { at = [0, 0], to = "reedholm", pos = [14, 34] }
+
+grid = '''
+##########
+##o#&#w#o#
+#k...d.B.#
+#..123.b.#
+#..cT6...#
+#..7U9...#
+#0.....r.#
+####_#####
+'''
+
+[legend]
+"#" = "wall_wood"
+"&" = "hearth_cold"
+"." = "floor_wood"
+"0" = "barrel"
+"1" = "carpet_nw"
+"2" = "carpet_n"
+"3" = "carpet_ne"
+"6" = "carpet_e"
+"7" = "carpet_sw"
+"9" = "carpet_se"
+"B" = "bed_head"
+"T" = "table_long_n_rug_c"
+"U" = "table_long_s_rug_s"
+"_" = "rug"
+"b" = "bed"
+"c" = "chair_side_r_rug"
+"d" = "dresser_low"
+"k" = "bookshelf"
+"o" = "window_lake_pots"
+"r" = "net_rack"
+"w" = "wall_painting"
+
+# The windows at night.
+[[patches]]
+at = [2, 1]
+tile = "window_lake_pots_night"
+when = ["time:night"]
+
+[[patches]]
+at = [8, 1]
+tile = "window_lake_pots_night"
+when = ["time:night"]
+
+[[signs]]
+at = [4, 1]
+text = ["Out for a good while. In the pot is something that used to be soup."]
+
+[[signs]]
+at = [1, 2]
+text = ["Notebooks on the lake, one for each year. The last one stops at the night of the green light."]
+
+[[signs]]
+at = [5, 2]
+text = ["Three spare keys. Two of them say 'A' and 'B'. The third says 'the other one'."]

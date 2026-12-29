@@ -8,6 +8,7 @@ use code2quest::content::Content;
 use code2quest::input::{Act, Keymap};
 use code2quest::key::{KeyCode, KeyEvent, KeyEventKind, KeyModifiers};
 use code2quest::render::Art;
+use ratatui::layout::Rect;
 
 /// A test hourglass, and a meadow with the Vale's battles: a long row of grass.
 const ITEMS: &str = r#"
@@ -116,6 +117,16 @@ fn the_hasten_key_needs_the_hourglass_and_is_held() {
     assert_eq!(app.hurry(), 3, "held, with the hourglass");
     let_go_f(&mut app);
     assert_eq!(app.hurry(), 1, "let go");
+    // Two keys for it: the last one up ends it.
+    let own = app.ctx.keys.clone();
+    app.ctx.keys.set(Act::Hasten, vec!["f".into(), "g".into()]);
+    hold_f(&mut app);
+    app.key(key(KeyCode::Char('g'), KeyEventKind::Press));
+    let_go_f(&mut app);
+    assert_eq!(app.hurry(), 3, "the other is still held");
+    app.key(key(KeyCode::Char('g'), KeyEventKind::Release));
+    assert_eq!(app.hurry(), 1, "both let go");
+    app.ctx.keys = own;
     hold_f(&mut app);
     app.keys_lost();
     assert_eq!(app.hurry(), 1, "the window lost the focus");
@@ -259,4 +270,48 @@ hasten = 9
         "{errors:?}"
     );
     assert!(load(ITEMS).is_ok(), "the test hourglass is fine");
+}
+
+/// The speed stands beside the clock in the panel, clear of the longest date and of the gold.
+#[test]
+fn the_speed_leaves_the_date_whole() {
+    use code2quest::game::time::{DAYS_PER_SEASON, GameTime, MINUTES_PER_DAY};
+    let mut ctx = Ctx::boot(None).expect("content loads");
+    let mut s = ctx.settings.clone();
+    s.language = "it".into();
+    s.effects = false;
+    ctx.set_settings(s);
+    let mut app = demo::village(ctx);
+    app.session.as_mut().unwrap().banner = None;
+    let g = &mut app.session.as_mut().unwrap().g;
+    // Dusk of every day of the year: the part of the day with the longest name.
+    let time = |day| GameTime(day * MINUTES_PER_DAY + 18 * 60 + 40);
+    let days = (0..4 * DAYS_PER_SEASON).map(time);
+    g.time = days.max_by_key(|t| t.short().chars().count()).unwrap();
+    g.gold = 123_456;
+    g.inventory.insert("ferry_glass".into(), 1);
+    let date = g.time.short();
+    assert_eq!(date.chars().count(), 23, "{date}");
+    let shown = |app: &App| {
+        app.surface.take_layers();
+        let text = demo::text(&demo::render(app, 106, 24));
+        // The date's cells, under no picture.
+        let lines: Vec<&str> = text.lines().collect();
+        let y = lines.iter().position(|l| l.contains(&date)).expect("whole");
+        let x = lines[y][..lines[y].find(&date).unwrap()].chars().count();
+        let at = Rect::new(x as u16, y as u16, 23, 1);
+        let layers = app.surface.take_layers();
+        assert!(
+            !layers
+                .iter()
+                .any(|l| l.area.x >= 74 && l.area.intersects(at))
+        );
+        assert!(lines[y - 1].contains("123456"), "the gold over it");
+        lines[y - 1].contains("x3")
+    };
+    assert!(!shown(&app));
+    hold_f(&mut app);
+    assert!(shown(&app));
+    let_go_f(&mut app);
+    assert!(!shown(&app));
 }

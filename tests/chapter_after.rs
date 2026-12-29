@@ -476,8 +476,10 @@ fn paid_on(c: &Content, maps: &BTreeSet<String>) -> BTreeMap<String, BTreeSet<St
 }
 
 /// Until Skrimpa hands over the pouch the hero gets no coins in the chapter, whatever the order
-/// of the visits: no chest holds any, no counter opens to sell at, nobody pays. (What monsters
-/// leave waits for the pouch too: tests/play.rs.)
+/// of the visits: no chest gives any, no counter opens to sell at, nobody pays. (What monsters
+/// leave waits for the pouch too: tests/play.rs.) A chest with coins, there or in the Goblin
+/// Warren, is opened and shut again with a word on where to find one, as often as it is tried,
+/// and gives everything once the party has the pouch, or coins from an older game.
 #[test]
 fn there_are_no_coins_before_the_pouch() {
     let mut c = content(Lang::En);
@@ -492,10 +494,10 @@ fn there_are_no_coins_before_the_pouch() {
     ] {
         assert!(maps.contains(m), "{m} is part of the chapter: {maps:?}");
     }
-    assert!(!maps.contains("reedholm") && !maps.contains("warren"));
-    for m in &maps {
-        for chest in &c.map(m).def.chests {
-            assert_eq!(chest.gold, 0, "{m}: {} has coins", chest.id);
+    assert!(!maps.contains("reedholm"));
+    for lid in [true, false] {
+        for pouch in [true, false] {
+            no_chest_gives_coins(&maps, lid, pouch);
         }
     }
     let paid = paid_on(&c, &maps);
@@ -508,6 +510,103 @@ fn there_are_no_coins_before_the_pouch() {
     }
     let paid = paid_on(&c, &maps);
     assert_eq!(paid.keys().collect::<Vec<_>>(), ["npc grunk"], "{paid:#?}");
+}
+
+/// Open every chest with coins of these maps and of the Warren, without the pouch and then with
+/// it, or with the coins of an older game in its place.
+fn no_chest_gives_coins(maps: &BTreeSet<String>, lid: bool, pouch: bool) {
+    const LINE: &str = "Coins! But you have no pouch to carry them in.";
+    let dir = TempDir::new(&format!("after-coins-{lid}-{pouch}"));
+    let mut app = App::new(Ctx::boot(Some(dir.0.clone())).expect("content loads"));
+    app.ctx.settings.effects = lid;
+    app.press(Act::Confirm);
+    settle(&mut app);
+    // One in the cave holds coins whatever the map says.
+    let cave = app.ctx.content.maps.get_mut("grotto").unwrap();
+    let cave = cave.def.chests.iter_mut().find(|ch| ch.when.is_empty());
+    let cave = cave.expect("a chest in the cave");
+    (cave.item, cave.gold) = (None, 60);
+
+    let mut found: BTreeMap<String, u32> = BTreeMap::new();
+    let halls = ["warren", "warren_hall"].map(String::from);
+    for map in maps
+        .iter()
+        .chain(halls.iter().filter(|m| !maps.contains(*m)))
+    {
+        for chest in app.ctx.content.map(map).def.chests.clone() {
+            if chest.gold == 0 {
+                continue;
+            }
+            assert!(chest.breaks.is_none(), "{}: it cannot be shut", chest.id);
+            assert!(chest.when.is_empty(), "{}: it is never hidden", chest.id);
+            *found.entry(map.clone()).or_default() += 1;
+            let g = &mut app.session.as_mut().unwrap().g;
+            g.repel_steps = 100_000;
+            g.take_item("coin_pouch", 1);
+            g.gold = 0;
+            app.warp(map, 1, 1);
+            for _ in 0..200 {
+                app.tick();
+            }
+            // Beside it, facing it.
+            let s = app.session.as_ref().unwrap();
+            let (dir, at) = [Dir::Up, Dir::Down, Dir::Left, Dir::Right]
+                .into_iter()
+                .map(|d| (d, (chest.at.0 - d.delta().0, chest.at.1 - d.delta().1)))
+                .find(|(_, p)| s.field.walkable(p.0, p.1, &app.ctx.content, &s.g))
+                .unwrap_or_else(|| panic!("no place beside {}", chest.id));
+            app.warp(map, at.0, at.1);
+            settle(&mut app);
+            app.session.as_mut().unwrap().g.facing = dir;
+            for _ in 0..2 {
+                let said = open_and_read(&mut app);
+                assert!(said.contains(LINE), "{}: {said}", chest.id);
+                assert!(said.contains("Skrimpa, at the"), "{said}");
+                let g = &app.session.as_ref().unwrap().g;
+                assert_eq!(g.gold, 0, "{}: it gave coins", chest.id);
+                assert!(!g.chests.contains(&chest.id), "{}: still shut", chest.id);
+            }
+            let g = &mut app.session.as_mut().unwrap().g;
+            if pouch {
+                g.add_item("coin_pouch", 1);
+            } else {
+                g.gold = 5;
+            }
+            let had = g.gold;
+            let said = open_and_read(&mut app);
+            assert!(!said.contains(LINE), "{}: {said}", chest.id);
+            let g = &app.session.as_ref().unwrap().g;
+            assert_eq!(g.gold, had + chest.gold, "{}: all of it", chest.id);
+            assert!(g.chests.contains(&chest.id), "{}: opened", chest.id);
+        }
+    }
+    for map in ["grotto", "warren", "warren_hall"] {
+        assert!(
+            found.contains_key(map),
+            "no coins tried in {map}: {found:?}"
+        );
+    }
+}
+
+/// Confirm on the chest in front of the party: everything said, until its lid is still.
+fn open_and_read(app: &mut App) -> String {
+    let mut said = String::new();
+    app.press(Act::Confirm);
+    for _ in 0..500 {
+        for _ in 0..8 {
+            app.tick();
+        }
+        if matches!(app.stack.last(), Some(Mode::Explore)) && app.queue.is_empty() {
+            if app.session.as_ref().unwrap().lid.is_none() {
+                return said;
+            }
+            continue;
+        }
+        said.push_str(&demo::said(app));
+        said.push('\n');
+        app.press(Act::Confirm);
+    }
+    panic!("the chest never lets go: {said}");
 }
 
 /// Whoever has never been to Skrimpa's gets the pouch there on the third day, once Nilo has been
@@ -617,8 +716,8 @@ fn skrimpa_shows_her_goods_when_she_asks_for_the_shells() {
     }
 }
 
-/// The board by the Warren tells of the goblins only once the way in is open: until the chapter
-/// ends it says that the entrance has caved in.
+/// The board by the Warren tells of the goblins only once the way in is open: until the Keeper
+/// is beaten it says that the entrance has caved in.
 #[test]
 fn the_board_by_the_warren_sends_nobody_there_while_it_is_shut() {
     const BOARD: Cell = (81, 147);
@@ -626,15 +725,19 @@ fn the_board_by_the_warren_sends_nobody_there_while_it_is_shut() {
     let mut app = App::new(Ctx::boot(Some(dir.0.clone())).expect("content loads"));
     app.press(Act::Confirm);
     settle(&mut app);
-    for (over, says, hides) in [
+    for (beaten, says, hides) in [
         (false, "The entrance has caved in", "GOBLINS BELOW"),
         (true, "GOBLINS BELOW", "caved in"),
     ] {
         let g = &mut app.session.as_mut().unwrap().g;
         g.repel_steps = 100_000;
-        if over {
-            g.flags.insert("thornwick_done".into());
+        if beaten {
+            g.flags.insert("keeper_down".into());
         }
+        // The way in is open just when the board says so.
+        let content = &app.ctx.content;
+        let maps = maps_on_foot(content, g, ("vale", TOWN_GATE), &[]);
+        assert_eq!(maps.contains("warren"), beaten, "{maps:?}");
         app.warp("vale", BOARD.0, BOARD.1 + 1);
         settle(&mut app);
         app.session.as_mut().unwrap().g.facing = Dir::Up;

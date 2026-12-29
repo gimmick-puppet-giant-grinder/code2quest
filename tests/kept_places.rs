@@ -11,7 +11,8 @@
 //! `#` one it never can, and `,` and `!` are `.` and `?` where no way in leads.
 //!
 //! The same is kept of 0.1.2.1, whose games go on where they were on the family's island and
-//! begin the chapter again anywhere else, and of 0.1.3.1. And of all three, in `who_*.txt`, who
+//! begin the chapter again anywhere else, of 0.1.3.1, and of the game as the site has had it since
+//! 28 December 2026, on layout 9. And of all four, in `who_*.txt`, who
 //! and what stood on the ground and when (`who`), so that a cell somebody has taken since is told
 //! too: nobody wakes on top of a person or a chest, whatever the story and the hour have changed
 //! on the map.
@@ -45,6 +46,12 @@ const V0_1_3_1: Version = Version {
     layout: 8,
     maps: include_str!("fixtures/maps_0.1.3.1.txt"),
     who: include_str!("fixtures/who_0.1.3.1.txt"),
+};
+/// The site since 28 December 2026: commit bee94284.
+const SITE: Version = Version {
+    layout: 9,
+    maps: include_str!("fixtures/maps_site_2026-12-28.txt"),
+    who: include_str!("fixtures/who_site_2026-12-28.txt"),
 };
 const V0_1_2_1: Version = Version {
     layout: 6,
@@ -280,7 +287,7 @@ fn lost_since((c, texts): &(Content, String), v: &Version) -> Vec<String> {
                 "moves out of reach"
             } else if def.warps.iter().any(|w| w.at == to) {
                 "moves onto a door"
-            } else if def.chests.iter().any(|h| h.at == to) {
+            } else if def.chests.iter().any(|h| h.cells().any(|at| at == to)) {
                 "moves onto a chest"
             } else if def.npcs.iter().any(|n| n.at == to) || spots.contains(&(id, to)) {
                 "moves onto someone"
@@ -736,6 +743,13 @@ fn states(c: &Content, map: &str, stood: &[Stood], game: &GameState) -> Vec<Game
                         g.add_item(i, 1);
                     }
                 }
+                ("quest", q) if q.ends_with("=active") => {
+                    let q = q.trim_end_matches("=active");
+                    g.quests.remove(q);
+                    if on {
+                        g.start_quest(q, c);
+                    }
+                }
                 ("party", m) => {
                     assert!(g.member(m).is_some(), "the game has {m} along");
                     if !on {
@@ -864,6 +878,28 @@ fn nobody_of_0_1_3_1_wakes_on_somebody_or_something() {
 }
 
 #[test]
+fn nobody_of_the_site_wakes_on_somebody_or_something() {
+    let real = load(|_, t| t.to_string());
+    let lost = lost_since(&real, &SITE);
+    assert!(lost.is_empty(), "{}", lost.join("\n"));
+    let (cells, wrong) = in_somebodys_place(&real.0, &SITE, &[]);
+    println!("the site: {cells} cells");
+    assert!(cells > 30_000, "{cells}");
+    assert!(wrong.is_empty(), "{}", wrong.join("\n"));
+}
+
+/// The chairs of layout 10 stand at Aldren's table where layout 8 had moved the party: whichever
+/// layout it comes from, it ends on the same free cell.
+#[test]
+fn a_cell_moved_twice_ends_where_the_last_move_leads() {
+    let (c, _) = load(|_, t| t.to_string());
+    for (since, at) in [(7, (3, 7)), (8, (2, 7)), (9, (2, 7))] {
+        let to = c.layout.today(since, "aldren_house", at);
+        assert_eq!(to, (1, 7), "{since} {at:?}");
+    }
+}
+
+#[test]
 fn nobody_of_0_1_2_1_wakes_on_somebody_or_something() {
     let real = load(|_, t| t.to_string());
     let lost = lost_since(&real, &V0_1_2_1);
@@ -885,13 +921,15 @@ fn only_who_saved_before_the_shell_moves_off_its_cell() {
     }
 }
 
-/// Without their rows, the cells taken since are told, each with who or what is there now.
+/// Without their rows, the cells taken since are told, each with who or what is there now. The
+/// shell of the island is not one of them: it is walked over, like all that glints.
 #[test]
 fn a_cell_taken_since_without_a_move_is_told() {
     let rows = [
         ("brannock_house", "[9, 4, 9, 4]"),
         ("rook_house", "[6, 4, 6, 4]"),
         ("saltmere", "[34, 21, 34, 21]"),
+        ("boathouse", "[1, 4, 1, 4]"),
     ];
     let (c, _) = load(|p, t| {
         let mut t = t.to_string();
@@ -915,7 +953,7 @@ fn a_cell_taken_since_without_a_move_is_told() {
     );
     assert_eq!(
         in_somebodys_place(&c, &V0_1_2_1, &maps).1,
-        ["saltmere (34, 21) -> (34, 21): is no ground"]
+        ["boathouse (1, 4) -> (1, 4): is no ground"]
     );
 }
 
@@ -933,7 +971,8 @@ fn files(dir: &Path, root: &Path, out: &mut Vec<(String, String)>) {
 }
 
 /// Writes the two fixtures of a version from its own data, taken from its tag:
-/// `git archive v0.1.3 data assets | tar -x -C DIR`, then
+/// `git archive v0.1.3 data assets | tar -x -C DIR` (for the site, its commit), then, with the code
+/// of that version if today's no longer reads its data,
 /// `FROM=DIR MAPS=file WHO=file cargo test --test kept_places -- --ignored`.
 #[test]
 #[ignore = "writes the fixtures of an old version"]

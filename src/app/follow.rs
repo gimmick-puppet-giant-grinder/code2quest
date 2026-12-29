@@ -1,6 +1,6 @@
 //! The party walking in a line behind the hero: each member steps onto the tile the one in
 //! front of them has just left. Only for the eye: they block nothing, nobody talks to them,
-//! and the line is not saved; after a door, a warp or a load it starts again from the
+//! whoever is in the coffin comes last, and the coffin slides along; and the line is not saved; after a door, a warp or a load it starts again from the
 //! hero's tile.
 
 use super::Session;
@@ -17,13 +17,16 @@ pub struct Follower {
     pub facing: Dir,
 }
 
-/// The active members behind the hero, in formation order.
+/// The active members as they go: those on their feet in formation order, then the coffins
+/// of the others. The first walks in front, the hero unless they are in one.
+pub fn marching(g: &GameState) -> Vec<&Character> {
+    let (up, down): (Vec<_>, Vec<_>) = g.active_members().into_iter().partition(|c| c.alive());
+    up.into_iter().chain(down).collect()
+}
+
+/// Who walks behind the first.
 pub fn members(g: &GameState) -> Vec<&Character> {
-    let hero = &g.hero().id;
-    g.active_members()
-        .into_iter()
-        .filter(|c| &c.id != hero)
-        .collect()
+    marching(g).split_off(1)
 }
 
 /// The sprite of the little creature that trails the line (`follower` on an item), if an

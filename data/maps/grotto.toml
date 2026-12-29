@@ -1,9 +1,10 @@
 # The sea cave on the Coast, among the rocks north-west of the landing. The way in from the sand
-# is at the foot of the map; the main way climbs past the niche of the twenty-three shells and
-# the pool that gives light, to a stone door left ajar. Two side ways end at a chest each.
+# is at the foot of the map; the main way bends wide through the lower cave, climbs past the niche
+# of the twenty-three shells and the pool that gives light, and ends in a room with a warm pool to
+# rest by, before a stone door left ajar. Four side ways end at a chest each.
 # Hand-made, not generated.
 #
-# The way out, (5, 23) and (6, 23), leads to the coast, on the first sand
+# The way out, (7, 37) and (8, 37), leads to the coast, on the first sand
 # that is dry at any tide, not on the bare sea bed; the door at (23, 1) to the hall behind it.
 
 id = "grotto"
@@ -20,7 +21,7 @@ grid = '''
 #####################=xDx=####
 ####################=...*.=###
 #####==############=.......(##
-###==..==#########)..*.....(##
+###==..==#########)..*...w.(##
 ##=......=########).......{###
 #)........=########}...*.{####
 ##}........(####====}...{#####
@@ -39,7 +40,23 @@ grid = '''
 #)............{^##=......=####
 ##}........{^^###)........(###
 ###}....{^^#######^}...{^^####
-####}..{############^^^#######
+####=..=############^^^#######
+###)....=#####################
+####}....==#########====######
+#####}..*..=========....=#####
+######}........*.........=####
+###==##}................*.(###
+##=..=##^}......{^}.......(###
+#)....=###^^^^^^##)......=####
+#).....(##########=....*..(###
+##}....===========........(###
+###}..........*.........{^####
+####}................{^^######
+#####}..*.{^^^^}...=^#########
+#####)....(#####}...==########
+######}..{#######}....=#######
+#######^^########).....(######
+##################^}...(######
 '''
 
 [legend]
@@ -53,24 +70,27 @@ grid = '''
 "N" = "shell_niche"
 "^" = "shells_n"
 "o" = "grotto_pool"
+"w" = "warm_pool"
 "x" = "block"
 "{" = "shells_nw"
 "}" = "shells_ne"
 
 [[warps]]
-at = [5, 23]
+at = [7, 37]
 to = "coast"
 pos = [9, 11]
 
 [[warps]]
-at = [6, 23]
+at = [8, 37]
 to = "coast"
 pos = [9, 11]
 
+# Nobody goes in with someone in the coffin: what waits there takes everyone.
 [[warps]]
 at = [23, 1]
 to = "grotto_lair"
 pos = [7, 11]
+when = ["!down"]
 
 # The niche of the twenty-three shells: Mira puts the fourth back in its place.
 [[patches]]
@@ -87,6 +107,17 @@ item = "tonic"
 id = "grotto_hollow"
 at = [23, 21]
 item = "clear_drops"
+
+[[chests]]
+id = "grotto_low_west"
+at = [3, 29]
+item = "kindling_feather"
+
+[[chests]]
+id = "grotto_low_east"
+at = [21, 39]
+gold = 60
+text = ["Coins, fish hooks and a shopping list. All it says is 'bread'."]
 
 # What can be read on the way down. The niche stands in the wall, over the passage.
 
@@ -147,6 +178,11 @@ text = ["The water gives off light. It's green."]
 [[signs]]
 at = [22, 16]
 text = ["The water gives off light. It's green."]
+
+# The warm pool in the last room, from any side: a place to rest, like the wayside shrines.
+[[signs]]
+at = [25, 4]
+scene = "warm_pool"
 
 # The door at the end.
 

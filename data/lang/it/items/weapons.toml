@@ -93,3 +93,33 @@ description = "Ferro rivettato sopra il cuoio. Ogni pugno arriva come una porta 
 id = "stingblade"
 name = "Pungiglione"
 description = "Un coltello sottile forgiato dai goblin, affilato come un ago. Un tempo era il tesoro di qualcuno."
+
+[[item]]
+id = "billhook"
+name = "Roncola"
+description = "Haybetta ne ordina due all'anno. Una la perde sempre nel grano."
+
+[[item]]
+id = "nail_club"
+name = "Mazza chiodata"
+description = "Una mazza a cui qualcuno ha aggiunto dei chiodi. Tanti chiodi."
+
+[[item]]
+id = "scaling_knife"
+name = "Coltello da squame"
+description = "Pulisce il pesce da quarant'anni. Non ha mai perso."
+
+[[item]]
+id = "knotted_staff"
+name = "Bastone nodoso"
+description = "Ogni nodo sembra una faccia. Una somiglia a Dozzo."
+
+[[item]]
+id = "hunting_bow"
+name = "Arco da caccia"
+description = "Più duro da tendere di quello di salice, e più difficile da ignorare."
+
+[[item]]
+id = "resin_wraps"
+name = "Fasce di resina"
+description = "Appiccicano un po'. Chi prende il pugno se lo tiene."

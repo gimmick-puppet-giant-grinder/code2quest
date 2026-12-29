@@ -91,11 +91,12 @@ fn game(c: &Content, map: &str, at: (i32, i32), hour: u64) -> GameState {
 
 /// The enemies met in `rolls` battles on the Vale cells of `table` at `hour`.
 fn met(c: &Content, table: &str, hour: u64, rolls: usize) -> BTreeSet<String> {
-    let f = Field::enter("vale", &game(c, "vale", (0, 0), hour), c);
+    let start = game(c, "vale", (0, 0), hour);
+    let f = Field::enter("vale", &start, c);
     let at = (0..f.height)
         .flat_map(|y| (0..f.width).map(move |x| (x, y)))
         .find(|&(x, y)| {
-            f.table(c, x, y).is_some_and(|t| t.id == table)
+            f.table(c, &start, (x, y)).is_some_and(|t| t.id == table)
                 && f.tile(x, y).is_some_and(|t| c.tile(t).encounter > 0.0)
                 && f.walkable(x, y, c, &game(c, "vale", (x, y), hour))
         })
@@ -209,7 +210,9 @@ fn each_story_boss_changes_form_below_two_fifths_of_its_health_and_acts_twice() 
         assert_eq!(p.sprite, format!("{id}_p2"));
         assert_eq!(p.actions_per_round, 2);
         assert_eq!(p.heal, 0.0, "{id}: no health back");
-        assert!(p.say.is_some() && p.name.is_some());
+        assert!(p.say.is_some(), "{id}: a line for the change");
+        // Skarrow loses his crown and keeps his name.
+        assert_eq!(p.name.is_some(), id != "mudscrap_king", "{id}");
     }
     let skills = |id: &str| -> Vec<String> {
         c.enemy(id).phases[0]

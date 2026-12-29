@@ -5,8 +5,8 @@ pub mod adapt;
 pub mod ai;
 
 use crate::content::{
-    Behavior, BuffStat, Content, Drop, Element, EnemyAction, EnemyDef, EnemyPhase, ItemKind,
-    SkillDef, SkillKind, Status, Target,
+    Behavior, BuffStat, Content, Drop, Element, EncounterTable, EnemyAction, EnemyDef, EnemyPhase,
+    ItemKind, SkillDef, SkillKind, Status, Target,
 };
 use crate::game::Character;
 use crate::lang::{tr, trf};
@@ -55,6 +55,8 @@ pub struct Unit {
     pub covered_by: Option<usize>,
     pub behavior: Option<Behavior>,
     pub actions: Vec<EnemyAction>,
+    /// See [`EnemyDef::moves_by_weight`].
+    pub moves_by_weight: bool,
     pub skills: Vec<String>,
     pub boss: bool,
     pub adaptive: bool,
@@ -152,6 +154,7 @@ impl Unit {
             covered_by: None,
             behavior: None,
             actions: Vec::new(),
+            moves_by_weight: false,
             skills,
             boss: false,
             adaptive: false,
@@ -200,6 +203,7 @@ impl Unit {
             covered_by: None,
             behavior: Some(e.behavior),
             actions: e.actions.clone(),
+            moves_by_weight: e.moves_by_weight,
             skills: Vec::new(),
             boss: e.boss,
             adaptive: e.adaptive,
@@ -265,6 +269,17 @@ impl Cmd {
             Cmd::Defend => tr("Defend"),
         }
     }
+
+    /// What is said when `unit` forgets it.
+    fn forgotten(self, unit: &str) -> String {
+        let who = &[("unit", unit)];
+        match self {
+            Cmd::Fight => trf("{unit} can't remember how to attack.", who),
+            Cmd::Skills => trf("{unit} can't remember a single skill.", who),
+            Cmd::Items => trf("{unit} can't remember where the bag went.", who),
+            Cmd::Defend => trf("{unit} can't remember how to defend.", who),
+        }
+    }
 }
 
 #[derive(Clone, Debug, PartialEq)]
@@ -277,6 +292,8 @@ pub enum Ev {
     Act {
         actor: usize,
         text: String,
+        /// The frame to show in place of `act` (`SkillDef::pose`).
+        pose: Option<String>,
     },
     Damage {
         target: usize,
@@ -420,6 +437,16 @@ impl Battle {
         };
         b.roll();
         b
+    }
+
+    /// The battle is fought where `table` holds: the enemies it names draw their moves by
+    /// weight.
+    pub fn fought_on(&mut self, table: &EncounterTable) {
+        for u in &mut self.units {
+            if u.side == Side::Enemy && table.moves_by_weight.contains(&u.id) {
+                u.moves_by_weight = true;
+            }
+        }
     }
 
     pub fn side(&self, side: Side) -> Vec<usize> {
@@ -642,32 +669,30 @@ impl Battle {
     }
 
     /// The start of a round with a boss that steals commands still standing: the party's
-    /// leader remembers what was taken from them, then the boss takes one command from
-    /// someone standing, picked at random. The others get theirs back only when the battle
+    /// leader remembers what they had forgotten, said once however much it was, then someone
+    /// standing, picked at random, forgets one command. The others get theirs back only when the battle
     /// ends. Returns the lines to show.
     pub fn steal_commands(&mut self) -> Vec<String> {
         let mut said = Vec::new();
         if self.outcome.is_some() {
             return said;
         }
-        let Some(thief) = self
+        if !self
             .units
             .iter()
-            .position(|u| u.side == Side::Enemy && u.alive() && u.steals_commands)
-        else {
+            .any(|u| u.side == Side::Enemy && u.alive() && u.steals_commands)
+        {
             return said;
-        };
+        }
         let party = self.side(Side::Party);
         if let Some(&leader) = party.first()
-            && let Some(back) = self.taken.remove(&leader)
+            && self.taken.remove(&leader).is_some_and(|t| !t.is_empty())
             && self.units[leader].alive()
         {
-            for cmd in back {
-                said.push(trf(
-                    "{name} remembers the {cmd} command!",
-                    &[("name", &self.units[leader].name), ("cmd", cmd.name())],
-                ));
-            }
+            said.push(trf(
+                "{unit} remembers.",
+                &[("unit", &self.units[leader].name)],
+            ));
         }
         let open: Vec<(usize, Vec<Cmd>)> = party
             .into_iter()
@@ -684,10 +709,7 @@ impl Battle {
         let (unit, cmds) = &open[self.rng.below(open.len() as u32) as usize];
         let cmd = cmds[self.rng.below(cmds.len() as u32) as usize];
         self.taken.entry(*unit).or_default().insert(cmd);
-        said.push(trf(
-            "The {name} steals the {cmd} command!",
-            &[("name", &self.units[thief].name), ("cmd", cmd.name())],
-        ));
+        said.push(cmd.forgotten(&self.units[*unit].name));
         said
     }
 
@@ -1007,6 +1029,7 @@ impl Battle {
             Command::Defend => {
                 ev.push(Ev::Act {
                     actor,
+                    pose: None,
                     text: trf("{name} braces for attacks.", &[("name", &name)]),
                 });
                 self.adapt.note_defend(actor, self.units[actor].side);
@@ -1027,6 +1050,7 @@ impl Battle {
             Command::Escape => {
                 ev.push(Ev::Act {
                     actor,
+                    pose: None,
                     text: trf("{name} looks for a way out...", &[("name", &name)]),
                 });
                 if !self.can_escape {
@@ -1057,6 +1081,7 @@ impl Battle {
                 };
                 ev.push(Ev::Act {
                     actor,
+                    pose: None,
                     text: trf("{name} attacks!", &[("name", &name)]),
                 });
                 self.adapt
@@ -1074,6 +1099,7 @@ impl Battle {
                 if self.units[actor].mp < skill.mp {
                     ev.push(Ev::Act {
                         actor,
+                        pose: None,
                         text: trf(
                             "{name} tries {skill} but lacks the MP.",
                             &[("name", &name), ("skill", &skill.name)],
@@ -1084,6 +1110,7 @@ impl Battle {
                 if !skill.runes.is_empty() && self.units[actor].has(Status::Silence) {
                     ev.push(Ev::Act {
                         actor,
+                        pose: None,
                         text: trf("{name} can't voice the runes!", &[("name", &name)]),
                     });
                     return;
@@ -1181,6 +1208,7 @@ impl Battle {
         ev.push(Ev::Act {
             actor,
             text: verb.replace("{user}", &name).replace("{target}", &first),
+            pose: skill.pose.clone(),
         });
         if targets.is_empty() {
             ev.push(Ev::Note(tr("But there's no one to target.").into()));
@@ -1398,6 +1426,7 @@ impl Battle {
         if have == 0 {
             ev.push(Ev::Act {
                 actor,
+                pose: None,
                 text: trf(
                     "{name} reaches for a {item}, but there are none left.",
                     &[("name", &name), ("item", &item.name)],
@@ -1415,6 +1444,7 @@ impl Battle {
         }
         ev.push(Ev::Act {
             actor,
+            pose: None,
             text: trf(
                 "{name} uses a {item}.",
                 &[("name", &name), ("item", &item.name)],

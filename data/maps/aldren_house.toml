@@ -16,7 +16,7 @@ grid = '''
 #qO#&####p#######O##O##
 #..V.V#yztrABC#dH.HT.H#
 #.....#tttIDEF#.b.befb#
-#..N..#ttttttt#.c.cijc#
+#..N..#ttttttt#....ij.#
 #.hM..#ttttttt........#
 #..M..#tt123tt#########
 #..G..#tt456tt#########
@@ -24,7 +24,7 @@ grid = '''
 #..M..#tt456tt#....LQ.#
 #..S..#tt789tt....1223#
 #......ttttttt#...7889#
-#uv...#PtttttP#.......#
+#.....#PtttttP#.......#
 ##########_############
 '''
 
@@ -63,7 +63,6 @@ grid = '''
 "V" = "sideboard_rich"
 "_" = "rug"
 "b" = "bed_teal"
-"c" = "blanket_chest"
 "d" = "dresser_rich"
 "e" = "keep_rug_teal_nw"
 "f" = "keep_rug_teal_ne"
@@ -76,11 +75,41 @@ grid = '''
 "p" = "wall_portrait"
 "q" = "wall_painting"
 "t" = "floor_tile"
-"u" = "long_chest_l"
-"v" = "long_chest_r"
 "w" = "wardrobe_rich"
 "y" = "console_l"
 "z" = "console_r"
+
+[[warps]]
+at = [11, 2]
+to = "aldren_upstairs"
+pos = [10, 3]
+
+[[warps]]
+at = [11, 3]
+to = "aldren_upstairs"
+pos = [10, 3]
+
+# With his family's four shells home, the four chairs from upstairs stand at the table again. The
+# flag is set outside the door (data/maps/thornwick.toml), so they never move in front of anyone.
+[[patches]]
+at = [2, 7]
+tile = "chair_side_r"
+when = ["flag:aldren_chairs"]
+
+[[patches]]
+at = [2, 9]
+tile = "chair_side_r"
+when = ["flag:aldren_chairs"]
+
+[[patches]]
+at = [4, 6]
+tile = "chair_side_l"
+when = ["flag:aldren_chairs"]
+
+[[patches]]
+at = [4, 8]
+tile = "chair_side_l"
+when = ["flag:aldren_chairs"]
 
 [[signs]]
 at = [16, 2]
@@ -117,30 +146,44 @@ text = ["One big bed and three small ones. The small ones are made up, as if nob
 [[signs]]
 at = [3, 4]
 text = ["It is very long. There is only one chair."]
+scene = "aldren_table"
+when = ["flag:aldren_chairs"]
 
 [[signs]]
 at = [3, 5]
 text = ["It is very long. There is only one chair."]
+scene = "aldren_table"
+when = ["flag:aldren_chairs"]
 
 [[signs]]
 at = [3, 6]
 text = ["It is very long. There is only one chair."]
+scene = "aldren_table"
+when = ["flag:aldren_chairs"]
 
 [[signs]]
 at = [3, 7]
 text = ["It is very long. There is only one chair."]
+scene = "aldren_table"
+when = ["flag:aldren_chairs"]
 
 [[signs]]
 at = [3, 8]
 text = ["It is very long. There is only one chair."]
+scene = "aldren_table"
+when = ["flag:aldren_chairs"]
 
 [[signs]]
 at = [3, 9]
 text = ["It is very long. There is only one chair."]
+scene = "aldren_table"
+when = ["flag:aldren_chairs"]
 
 [[signs]]
 at = [3, 10]
 text = ["It is very long. There is only one chair."]
+scene = "aldren_table"
+when = ["flag:aldren_chairs"]
 
 [[signs]]
 at = [9, 1]
@@ -151,14 +194,6 @@ at = [12, 3]
 text = ["Low down on the banister, scratches and scribbles."]
 
 [[signs]]
-at = [11, 2]
-text = ["Low down on the banister, scratches and scribbles."]
-
-[[signs]]
-at = [11, 3]
-text = ["Low down on the banister, scratches and scribbles."]
-
-[[signs]]
 at = [13, 3]
 text = ["Low down on the banister, scratches and scribbles."]
 
@@ -166,3 +201,36 @@ text = ["Low down on the banister, scratches and scribbles."]
 npc = "aldren"
 at = [10, 6]
 facing = "left"
+
+[[chests]]
+id = "aldren_chest_sling"
+at = [16, 4]
+look = "blanket_chest"
+look_open = "blanket_chest_open"
+text = ["A sling with a broken band."]
+
+[[chests]]
+id = "aldren_chest_stones"
+at = [18, 4]
+look = "blanket_chest"
+look_open = "blanket_chest_open"
+text = ["Stones. All round, all the same. Somebody picked them out with a great deal of patience."]
+item = "good_stone"
+count = 3
+
+[[chests]]
+id = "aldren_chest_ribbon"
+at = [21, 4]
+look = "blanket_chest"
+look_open = "blanket_chest_open"
+blocked = ["It is locked. The key is tied to the handle, with a bow."]
+blocked_once = true
+text = ["A small blanket, folded in four."]
+
+[[chests]]
+id = "aldren_long_chest"
+at = [1, 12]
+look = "long_chest_l"
+look_open = "long_chest_l_open"
+wide = true
+text = ["A tablecloth for twelve. It still has its creases."]

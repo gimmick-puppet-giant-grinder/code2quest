@@ -658,8 +658,8 @@ fn the_grotto_is_reached_at_the_ebb_and_only_then() {
     ebb.recruit("mira", &c);
 
     let mouth = ways(&c, &ebb, "coast", landing, "grotto");
-    assert_eq!(mouth, BTreeSet::from([(5, 22)]), "the way into the grotto");
-    let door = ways(&c, &ebb, "grotto", (5, 22), "grotto_lair");
+    assert_eq!(mouth, BTreeSet::from([(7, 36)]), "the way into the grotto");
+    let door = ways(&c, &ebb, "grotto", (7, 36), "grotto_lair");
     assert_eq!(door, BTreeSet::from([(7, 11)]), "the way into the hall");
     let hall = Field::enter("grotto_lair", &ebb, &c);
     assert!(

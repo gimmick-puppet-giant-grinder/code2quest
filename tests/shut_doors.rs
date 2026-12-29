@@ -3,6 +3,11 @@
 //! warp on its cell it is laid shut, the same tile and look but not walked on, so the party
 //! no longer stands inside a closed door. A door with a warp stays open, whatever the warp's
 //! conditions: it is a real door, only locked for now.
+//!
+//! Reedholm is the town with the most of them, and its houses open one after the other. So that
+//! what is asked of a shut door goes on being asked of all fifteen, these tests play on a copy of
+//! the town with every house shut (`shut_town`), each with its sign. Of the game as it is they ask
+//! that each of those doors is either shut or a way in.
 
 use std::collections::{BTreeMap, BTreeSet, VecDeque};
 
@@ -40,6 +45,97 @@ const SHUT: &[(&str, (i32, i32), &str)] = &[
     ("thornwick", (83, 30), "forge"),
 ];
 
+const TOWN: &str = "data/maps/reedholm.toml";
+
+/// What the doors of Reedholm say while they are shut.
+const TOWN_SIGNS: [((i32, i32), &str); 15] = [
+    (
+        (23, 2),
+        "The door is shut. Somewhere above, a kettle starts to sing.",
+    ),
+    (
+        (30, 3),
+        "A long house on stilts. The door is latched, and a net hangs drying across it.",
+    ),
+    (
+        (38, 4),
+        "Shut. The water slaps at the stilts underneath, the only one talking.",
+    ),
+    (
+        (15, 6),
+        "The door is shut. Someone inside is singing to a baby, not very well.",
+    ),
+    (
+        (3, 9),
+        "The door is shut. Reeds are drying in bundles under the eaves.",
+    ),
+    (
+        (14, 12),
+        "The door is shut. A pot of geraniums sits on the sill.",
+    ),
+    (
+        (3, 16),
+        "Shut. There's a smell of smoked fish and pipe smoke.",
+    ),
+    (
+        (29, 16),
+        "The Heron's Rest keeps its door shut against the damp. Hollis does the talking out here.",
+    ),
+    (
+        (19, 24),
+        "The shop door is shut. Wenna sells from the step, where the fish stay cool.",
+    ),
+    (
+        (43, 31),
+        "A low house over the water. The door is shut, and an eel trap leans beside it.",
+    ),
+    (
+        (14, 33),
+        "Shut, and nobody answers. The shutters are closed too.",
+    ),
+    (
+        (31, 33),
+        "The door is shut. A child's drawing of the statue in the square is pinned to it.",
+    ),
+    (
+        (38, 40),
+        "The forge door is shut to keep the heat in. Halvard works at the anvil outside.",
+    ),
+    (
+        (52, 40),
+        "The boathouse doors are chained. Through the gap: tar, sawdust and a hull upside down on trestles.",
+    ),
+    (
+        (11, 41),
+        "Shut. Muddy boots wait on the step, toes to the door.",
+    ),
+];
+
+/// Reedholm's map with every house shut: no way in on their doors, and a sign on each.
+fn shut_town(text: &str) -> String {
+    let at = |(x, y): (i32, i32)| format!("at = [{x}, {y}]");
+    // From its header to the first empty line.
+    let mut blocks = text.split("\n[[warps]]\n");
+    let mut out = blocks.next().unwrap().to_string();
+    for block in blocks {
+        let (warp, rest) = block.split_once("\n\n").unwrap_or((block, ""));
+        let first = warp.lines().next().unwrap();
+        if TOWN_SIGNS.iter().any(|&(door, _)| first == at(door)) {
+            out.push_str("\n\n");
+            out.push_str(rest);
+        } else {
+            out.push_str("\n[[warps]]\n");
+            out.push_str(block);
+        }
+    }
+    for (door, said) in TOWN_SIGNS {
+        if !out.contains(&format!("[[signs]]\n{}\n", at(door))) {
+            out.push_str(&format!("\n[[signs]]\n{}\ntext = [{said:?}]\n", at(door)));
+        }
+    }
+    out
+}
+
 /// The real content, with `extra` appended to the files it names.
 fn assets(extra: &[(&str, &str)]) -> Assets {
     let mut files: Vec<(String, String)> = Assets::embedded()
@@ -55,10 +151,33 @@ fn assets(extra: &[(&str, &str)]) -> Assets {
     Assets::from_files(files)
 }
 
+/// The same, on the copy of Reedholm with every house shut.
+fn assets_shut(extra: &[(&str, &str)]) -> Assets {
+    let files: Vec<(String, String)> = assets(extra)
+        .under("", "")
+        .map(|(p, t)| {
+            let t = if p == TOWN {
+                shut_town(t)
+            } else {
+                t.to_string()
+            };
+            (p.to_string(), t)
+        })
+        .collect();
+    Assets::from_files(files)
+}
+
 fn load(extra: &[(&str, &str)]) -> Content {
-    let a = assets(extra);
-    let art = Art::load(&a).expect("art loads");
-    Content::load(&a, &art).unwrap_or_else(|e| panic!("{}", e.join("\n")))
+    content(&assets(extra))
+}
+
+fn load_shut(extra: &[(&str, &str)]) -> Content {
+    content(&assets_shut(extra))
+}
+
+fn content(a: &Assets) -> Content {
+    let art = Art::load(a).expect("art loads");
+    Content::load(a, &art).unwrap_or_else(|e| panic!("{}", e.join("\n")))
 }
 
 fn game(content: &Content, hour: u64) -> GameState {
@@ -94,7 +213,7 @@ fn shut_cells(c: &Content) -> Vec<(String, (i32, i32), String)> {
 
 #[test]
 fn the_doors_with_no_way_in_are_shut_and_look_the_same() {
-    let c = load(&[]);
+    let c = load_shut(&[]);
     let found = shut_cells(&c);
     let want: Vec<(String, (i32, i32), String)> = SHUT
         .iter()
@@ -127,6 +246,14 @@ fn the_doors_with_no_way_in_are_shut_and_look_the_same() {
         assert!(door.walk && c.is_door(door_of[&t]) && !c.is_door(t));
         assert!(map.def.warps.iter().all(|w| w.at != (x, y)));
     }
+    // In the game as it is each of them is one or the other, and no other door is shut.
+    let c = load(&[]);
+    let found = shut_cells(&c);
+    let still: Vec<(String, (i32, i32), String)> = want
+        .into_iter()
+        .filter(|(m, at, _)| c.map(m).def.warps.iter().all(|w| w.at != *at))
+        .collect();
+    assert_eq!(found, still);
     // Every door laid open has a warp or a trigger on it, and can be walked on.
     let mut open = 0;
     for (id, m) in c.maps.iter().filter(|(_, m)| !m.tiles.is_empty()) {
@@ -145,7 +272,7 @@ fn the_doors_with_no_way_in_are_shut_and_look_the_same() {
         }
     }
     assert_eq!(
-        open, 18,
+        open, 21,
         "doors with a warp or a trigger on them, laid open"
     );
     // A door with a trigger on it plays its scene when stepped on: it stays open too, like
@@ -193,9 +320,28 @@ fn reached(c: &Content, id: &str, walk: impl Fn(i32, i32) -> bool) -> BTreeSet<(
     seen
 }
 
+/// The copy is worth something only if it takes a way in away, and nothing else.
+#[test]
+fn the_copy_of_the_town_shuts_a_house_that_has_opened() {
+    let ways = |c: &Content| -> Vec<(i32, i32)> {
+        let warps = &c.map("reedholm").def.warps;
+        warps.iter().map(|w| w.at).collect()
+    };
+    let way = "\n[[warps]]\nat = [3, 9]\nto = \"inn\"\npos = [7, 8]\n";
+    let open = load(&[(TOWN, way)]);
+    assert!(shut_cells(&open).iter().all(|s| s.1 != (3, 9)));
+    let c = load_shut(&[(TOWN, way)]);
+    assert_eq!(shut_cells(&c).len(), SHUT.len());
+    let mut kept = ways(&load(&[]));
+    kept.retain(|at| TOWN_SIGNS.iter().all(|s| s.0 != *at));
+    let left = ways(&c);
+    assert_eq!(left, kept);
+    assert!(left.contains(&(52, 11)), "the keep's gate");
+}
+
 #[test]
 fn shutting_them_cuts_nothing_off() {
-    let c = load(&[]);
+    let c = load_shut(&[]);
     let door_of: BTreeMap<usize, usize> = c.shut.iter().map(|(&d, &s)| (s, d)).collect();
     let maps: BTreeSet<&str> = SHUT.iter().map(|s| s.0).collect();
     for id in maps {
@@ -235,7 +381,7 @@ fn a_door_with_a_warp_stays_open_whatever_its_condition() {
 
 #[test]
 fn a_sign_on_a_shut_door_is_read_from_the_cell_in_front() {
-    let a = assets(&[]);
+    let a = assets_shut(&[]);
     let art = Art::load(&a).expect("art loads");
     let content = Content::load(&a, &art).expect("content loads");
     let keys = Keymap::parse(Keymap::default_text()).unwrap();
@@ -259,7 +405,8 @@ fn a_sign_on_a_shut_door_is_read_from_the_cell_in_front() {
             Some((at, m, sign.text.first()?.clone()))
         })
         .collect();
-    assert!(signs.len() >= 3, "{signs:?}");
+    let town = signs.iter().filter(|s| s.1 == "reedholm").count();
+    assert_eq!(town, TOWN_SIGNS.len(), "{signs:?}");
     for ((x, y), m, text) in signs {
         app.warp(m, x, y + 1);
         app.session.as_mut().unwrap().banner = None;
@@ -293,9 +440,9 @@ fn a_sign_on_a_shut_door_is_read_from_the_cell_in_front() {
     }
 }
 
-/// Someone of our own in Reedholm, where no house has a way in: by day on the grass by
-/// Tobb, at dusk home to the doorstep of the long house (14,33), at night to the tiled
-/// cottage's (31,33).
+/// Someone of our own in Reedholm with its houses shut: by day on the grass by
+/// Tobb, at dusk home to the doorstep of the long house (14,33), at night to the slate
+/// cottage's (14,12): the tiled one's (31,33) is where Old Aldous and the children go in.
 const HOMER: &str = r#"
 [[npc]]
 id = "test_homer"
@@ -307,7 +454,7 @@ occupation = "Boatman"
 personality = { sociability = 0.5, honesty = 0.5, caution = 0.5 }
 schedule = [
   { time = "dusk", map = "reedholm", at = [14, 34], activity = "home from the lake" },
-  { time = "night", map = "reedholm", at = [31, 34], activity = "at the neighbours'" },
+  { time = "night", map = "reedholm", at = [14, 13], activity = "at the neighbours'" },
 ]
 talk = [{ node = "first" }]
 
@@ -319,9 +466,9 @@ const HOMER_AT: &str = "\n[[npcs]]\nnpc = \"test_homer\"\nat = [36, 27]\n";
 
 #[test]
 fn in_reedholm_people_still_get_home_in_the_evening() {
-    // Field::door only leads through warps, and no house here has one: going home is a walk
-    // to the doorstep, round the shut doors, and nobody is left stuck on the way.
-    let c = load(&[
+    // Field::door only leads through warps, and no house of the copy has one: going home is a
+    // walk to the doorstep, round the shut doors, and nobody is left stuck on the way.
+    let c = load_shut(&[
         ("data/npcs/reedholm.toml", HOMER),
         ("data/maps/reedholm.toml", HOMER_AT),
     ]);
@@ -333,7 +480,7 @@ fn in_reedholm_people_still_get_home_in_the_evening() {
     let mut g = game(&c, 12);
     let mut f = Field::enter("reedholm", &g, &c);
     let mut rng = Rng::new(7);
-    for (hour, home) in [(18, (14, 34)), (21, (31, 34)), (30, (36, 27))] {
+    for (hour, home) in [(18, (14, 34)), (21, (14, 13)), (30, (36, 27))] {
         let was = g.clone();
         g.time = GameTime(hour * 60);
         f.change_phase(&was, &g, &c);

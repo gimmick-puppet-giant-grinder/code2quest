@@ -33,6 +33,8 @@ pub struct Layer {
 pub struct Surface {
     /// Device pixels per cell, across and down.
     cell: (u32, u32),
+    /// The page's window in device pixels: up to a cell more than the grid each way.
+    window: (u32, u32),
     layers: RefCell<Vec<Layer>>,
     veils: RefCell<Vec<Rect>>,
 }
@@ -42,6 +44,7 @@ impl Default for Surface {
     fn default() -> Surface {
         Surface {
             cell: (CW as u32 * 2, CH as u32 * 2),
+            window: (0, 0),
             layers: RefCell::default(),
             veils: RefCell::default(),
         }
@@ -56,43 +59,48 @@ impl Surface {
         }
     }
 
+    /// The page's window is `size` device pixels.
+    pub fn set_window(&mut self, size: (u32, u32)) {
+        self.window = size;
+    }
+
+    /// The window in device pixels, or the cells of `screen` until the page says its size.
+    pub fn window_over(&self, screen: Rect) -> (u32, u32) {
+        match self.window {
+            (0, _) | (_, 0) => (
+                u32::from(screen.width) * self.cell.0,
+                u32::from(screen.height) * self.cell.1,
+            ),
+            window => window,
+        }
+    }
+
     /// Device pixels per cell, across and down.
     pub fn cell(&self) -> (u32, u32) {
         self.cell
     }
 
     /// Device pixels per art pixel for an image over `area` that shows at least `aim` art
-    /// pixels (`AIM` or `AIM_WIDE`).
-    fn zoom(&self, area: Rect, (aim_w, aim_h): (u32, u32)) -> u32 {
-        let (cw, ch) = self.cell;
-        let (w, h) = (u32::from(area.width) * cw, u32::from(area.height) * ch);
-        (w / aim_w).min(h / aim_h).max(1)
+    /// pixels (`AIM`, `AIM_WIDE` or a whole room).
+    pub fn zoom(&self, area: Rect, aim: (u32, u32)) -> u32 {
+        self.fitting(area, aim).max(1)
     }
 
-    /// The size in art pixels of the canvas to draw for `area`, aiming at `aim`.
-    pub fn size(&self, area: Rect, aim: (u32, u32)) -> (i32, i32) {
+    /// The largest whole zoom at which `art` pixels fit in `area`; 0 when they never do.
+    pub fn fitting(&self, area: Rect, art: (u32, u32)) -> u32 {
         let (cw, ch) = self.cell;
-        let z = self.zoom(area, aim);
+        let (w, h) = (u32::from(area.width) * cw, u32::from(area.height) * ch);
+        (w / art.0.max(1)).min(h / art.1.max(1))
+    }
+
+    /// The size in art pixels of the canvas to draw for `area` at `zoom`.
+    pub fn size(&self, area: Rect, zoom: u32) -> (i32, i32) {
+        let (cw, ch) = self.cell;
+        let z = zoom.max(1);
         (
             (u32::from(area.width) * cw / z) as i32,
             (u32::from(area.height) * ch / z) as i32,
         )
-    }
-
-    /// `size` rounded up: drawn at this size, a canvas painted over `area` covers all of it,
-    /// running less than an art pixel past its edges.
-    pub fn size_covering(&self, area: Rect) -> (i32, i32) {
-        let (cw, ch) = self.cell;
-        let z = self.zoom(area, AIM);
-        (
-            (u32::from(area.width) * cw).div_ceil(z) as i32,
-            (u32::from(area.height) * ch).div_ceil(z) as i32,
-        )
-    }
-
-    /// Show `canvas`, drawn at `size(area, aim)`, in `area`.
-    pub fn paint(&self, buf: &mut Buffer, area: Rect, aim: (u32, u32), canvas: &Canvas) {
-        self.push(buf, area, self.zoom(area, aim), canvas.clone());
     }
 
     /// Show `canvas` from the top left of `area` with square art pixels half a cell tall,
@@ -165,11 +173,40 @@ impl Surface {
         std::mem::take(&mut self.veils.borrow_mut())
     }
 
-    /// A full-screen scene `art_h` pixels tall that must cover `area` like `object-fit: cover`:
-    /// the smallest whole zoom at which it fills the height, and the canvas to draw at it.
-    /// The canvas reaches a cell past every edge, so it also fills the strip the page leaves
-    /// around the grid; the browser centres it, and what lies past the window is not seen.
-    pub fn cover(&self, area: Rect, art_h: u32) -> (u32, (i32, i32)) {
+    /// What a full-screen picture over `area` has to fill, in device pixels: the window, which
+    /// leaves a strip narrower than a cell around the grid, or the grid while the window is
+    /// not known.
+    fn screen(&self, area: Rect) -> (u32, u32) {
+        let fill = |cells: u16, cell: u32, window: u32| {
+            let grid = u32::from(cells) * cell;
+            if (grid..grid + cell).contains(&window) {
+                window
+            } else {
+                grid
+            }
+        };
+        (
+            fill(area.width, self.cell.0, self.window.0),
+            fill(area.height, self.cell.1, self.window.1),
+        )
+    }
+
+    /// A full-screen picture of `art` pixels that must cover `area` like `object-fit: cover`:
+    /// the smallest whole zoom at which it fills both the width and the height, and the canvas
+    /// to draw at it, never larger than the picture. The browser centres it on the grid.
+    pub fn cover(&self, area: Rect, art: (u32, u32)) -> (u32, (i32, i32)) {
+        let (w, h) = self.screen(area);
+        let zoom = w
+            .div_ceil(art.0.max(1))
+            .max(h.div_ceil(art.1.max(1)))
+            .max(1);
+        (zoom, (w.div_ceil(zoom) as i32, h.div_ceil(zoom) as i32))
+    }
+
+    /// The same for a picture that goes on sideways as far as it has to (the title): the
+    /// smallest whole zoom at which `art_h` rows fill the height. The canvas reaches a cell
+    /// past every edge.
+    pub fn cover_height(&self, area: Rect, art_h: u32) -> (u32, (i32, i32)) {
         let (cw, ch) = self.cell;
         let (w, h) = (u32::from(area.width) * cw, u32::from(area.height) * ch);
         let zoom = h.div_ceil(art_h.max(1)).max(1);
@@ -223,25 +260,56 @@ mod tests {
         // 339 x 228 art pixels, more than twenty tiles by twelve.
         let area = Rect::new(0, 0, 226, 76);
         assert_eq!(s.zoom(area, AIM), 12);
-        assert_eq!(s.size(area, AIM), (339, 228));
+        assert_eq!(s.size(area, 12), (339, 228));
         // Tiny areas still get one device pixel per art pixel.
         assert_eq!(s.zoom(Rect::new(0, 0, 2, 2), AIM), 1);
     }
 
     #[test]
-    fn a_cover_fills_the_height_and_spills_a_cell_past_each_edge() {
+    fn a_cover_by_height_spills_a_cell_past_each_edge() {
         let mut s = Surface::default();
         s.set_cell_size((12, 24));
         // 1920 x 1080: zoom 5 shows exactly 216 rows of art.
-        let (z, (w, h)) = s.cover(Rect::new(0, 0, 160, 45), 216);
+        let (z, (w, h)) = s.cover_height(Rect::new(0, 0, 160, 45), 216);
         assert_eq!(z, 5);
         assert_eq!((w, h), ((1920 + 24) / 5 + 1, (1080 + 48) / 5 + 1));
         // 1440 x 900: zoom 5 again, cut to 180 rows; never a smaller zoom that leaves a gap.
-        let (z, _) = s.cover(Rect::new(0, 0, 120, 37), 216);
+        let (z, _) = s.cover_height(Rect::new(0, 0, 120, 37), 216);
         assert_eq!(z, 5);
         assert!(888 / z <= 216);
         // A tiny area still draws.
-        assert_eq!(s.cover(Rect::new(0, 0, 1, 1), 216).0, 1);
+        assert_eq!(s.cover_height(Rect::new(0, 0, 1, 1), 216).0, 1);
+    }
+
+    #[test]
+    fn a_cover_fills_the_window_both_ways_and_is_never_larger_than_the_picture() {
+        const ART: (u32, u32) = (384, 216);
+        let mut s = Surface::default();
+        s.set_cell_size((12, 24));
+        // 1920 x 1080 to the pixel, and a tiny area.
+        assert_eq!(s.cover(Rect::new(0, 0, 160, 45), ART), (5, (384, 216)));
+        assert_eq!(s.cover(Rect::new(0, 0, 1, 1), ART).0, 1);
+        for (window, zoom) in [
+            ((1280, 720), 4),
+            ((1366, 640), 4),
+            ((1440, 900), 5),
+            ((1920, 950), 5),
+            // A few pixels taller than the picture at zoom 5: one step larger.
+            ((1920, 1090), 6),
+            ((2560, 1080), 7),
+            ((3440, 1440), 9),
+        ] {
+            s.set_window(window);
+            let area = Rect::new(0, 0, (window.0 / 12) as u16, (window.1 / 24) as u16);
+            let (z, (w, h)) = s.cover(area, ART);
+            assert_eq!(z, zoom, "{window:?}");
+            let (w, h) = (w as u32, h as u32);
+            assert!(w * z >= window.0 && h * z >= window.1, "{window:?}: no gap");
+            assert!(w <= ART.0 && h <= ART.1, "{window:?}: {w} x {h}");
+        }
+        // A window that is not this grid's (another size on its way) is left out.
+        s.set_window((5000, 5000));
+        assert_eq!(s.cover(Rect::new(0, 0, 160, 45), ART), (5, (384, 216)));
     }
 
     #[test]
@@ -259,9 +327,10 @@ mod tests {
         s.set_cell_size((12, 24));
         let area = Rect::new(0, 0, 4, 2);
         let mut buf = Buffer::empty(Rect::new(0, 0, 6, 3));
-        let (w, h) = s.size(area, AIM);
+        let zoom = s.zoom(area, AIM);
+        let (w, h) = s.size(area, zoom);
         let canvas = Canvas::new(w as usize, h as usize, Rgb(1, 2, 3));
-        s.paint(&mut buf, area, AIM, &canvas);
+        s.paint_at(&mut buf, area, zoom, &canvas);
         assert_eq!(buf[(3, 1)].symbol(), HOLE);
         assert_eq!(buf[(4, 1)].symbol(), " ");
         let layers = s.take_layers();

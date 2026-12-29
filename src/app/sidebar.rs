@@ -1,19 +1,19 @@
-//! The panel right of the map: where and when, the party, the quest, a map of the area and
-//! buttons for the main windows, which also answer a click. Its small pixel art (icons, bars,
-//! portraits, the map) lies on the text cells at one art pixel per pixel of the font, so an
-//! icon or a bar is centred on the text beside it.
+//! The panel right of the map: where and when, the party, the quest and buttons for the main
+//! windows, which also answer a click. Its small pixel art (icons, bars, portraits) lies on the
+//! text cells at one art pixel per pixel of the font, so an icon or a bar is centred on the
+//! text beside it.
 //!
 //! From the top: a card with the time and the gold, in a zone a card with its name and the
 //! level of its monsters, the party (a portrait, the name and the level, then HP and MP as
-//! bars with their values), the quest, the map and the buttons at the
-//! bottom. A short panel first makes the buttons one row, then drops the section titles, then
-//! gives each member two rows; the map shows only when there is room left, and spare rows
-//! show the latest messages.
+//! bars with their values), the quest and the buttons at the bottom. A short panel first makes
+//! the buttons one row, then drops the section titles, then gives each member two rows with HP
+//! and MP side by side; spare rows show the latest messages.
 
 use super::kit::{
-    AMBER, CARD, CARD_HI, EDGE, LINE, bar, cap, hp_color, key_cap, on, portrait, style, wrap,
+    AMBER, CARD, CARD_HI, EDGE, bar, cap, coffin_icon, hp_color, in_the_coffin, key_cap,
+    member_face, on, style, wrap,
 };
-use super::view::{current_goal, quest_icon, sky};
+use super::view::{current_goal, quest_color, quest_icon};
 use super::{App, Session};
 use crate::game::DayPhase;
 use crate::input::Act;
@@ -21,17 +21,11 @@ use crate::lang::{tr, trf};
 use crate::render::png::{CH, CW};
 use crate::render::{Canvas, Rgb};
 use crate::ui::icons::Icon;
-use crate::ui::{DIM, GOLD, GREEN, INK, LEMON, PANEL, RED, RUNE, SKY, TEXT};
+use crate::ui::{DIM, GOLD, GREEN, LEMON, PANEL, RED, SKY, TEXT};
 use ratatui::buffer::Buffer;
 use ratatui::layout::Rect;
 use ratatui::widgets::{Block, BorderType, Borders, Widget};
 
-/// A tile of the map, in pixels, at least and at most.
-const TILE_MIN: i32 = 3;
-const TILE_MAX: i32 = 8;
-/// The tallest map, in rows, and the shortest worth showing.
-const MAP_MAX: u16 = 14;
-const MAP_MIN: u16 = 5;
 /// Lines of the quest's objective at most.
 const GOAL_LINES: usize = 3;
 /// Rows of the zone's card, the gap below it included.
@@ -40,7 +34,7 @@ const ZONE_ROWS: u16 = 3;
 /// How the battles of a zone compare with the party. The panel says it in words as well as
 /// in colour.
 #[derive(Clone, Copy, Debug, PartialEq)]
-enum Danger {
+pub(super) enum Danger {
     /// At or below the party's level.
     Easy,
     /// One or two levels above.
@@ -86,14 +80,14 @@ fn party_level(g: &crate::game::GameState) -> u32 {
 
 /// The level of a zone's battles and how they compare with the party; None for a zone
 /// without them.
-fn zone_danger(
+pub(super) fn zone_danger(
     zone: &crate::content::Zone,
     content: &crate::content::Content,
-    party: u32,
+    g: &crate::game::GameState,
 ) -> Option<(u32, Danger)> {
-    let table = content.encounters.get(zone.encounters.as_ref()?)?;
+    let table = g.zone_table(zone, content)?;
     let level = table.level(&content.enemies);
-    Some((level, Danger::of(level, party)))
+    Some((level, Danger::of(level, party_level(g))))
 }
 
 /// The buttons, in order: the action, its icon and its name.
@@ -109,9 +103,9 @@ fn buttons() -> [(Act, Icon, &'static str); 4] {
 /// How the panel fits its rows.
 #[derive(Clone, Copy, Debug, PartialEq)]
 struct Plan {
-    /// Rows per party member: 3 (name, HP, MP) or 2 (name, HP).
+    /// Rows per party member: 3 (name, HP, MP) or 2 (name, HP and MP side by side).
     member: u16,
-    /// Whether the party, the quest and the map have a title row.
+    /// Whether the party and the quest have a title row.
     titles: bool,
     /// Buttons two rows of boxes (6 rows) or one row of small ones.
     big_buttons: bool,
@@ -158,6 +152,43 @@ impl Plan {
     }
 }
 
+/// The buttons as one row of icons and keys `cols` cells wide, the same space between each and
+/// the next; and the cells each one takes, from one to another.
+fn small_buttons(app: &App, cols: u16) -> (Canvas, Vec<(Act, u16, u16)>) {
+    /// Pixels an icon takes, and from it to its key.
+    const ICON: i32 = 11 + 3;
+    let width = i32::from(cols) * CW as i32;
+    // The keys cut short together until they all fit.
+    let keys = |most: usize| {
+        buttons().map(|(act, icon, _)| {
+            let name: String = cap(&app.ctx.keys.label(act)).chars().take(most).collect();
+            (act, icon, key_cap(&name, CARD_HI))
+        })
+    };
+    let taken = |keys: &[(Act, Icon, Canvas)]| -> i32 {
+        keys.iter().map(|(_, _, k)| ICON + k.width as i32).sum()
+    };
+    let keys = (1..=3).rev().map(keys);
+    let keys = (keys.clone().find(|k| taken(k) + 4 * 4 <= width))
+        .unwrap_or_else(|| keys.last().expect("three lengths to try"));
+    let n = keys.len() as i32;
+    let free = (width - taken(&keys)).max(0);
+    let mut c = Canvas::new(width as usize, CH, CARD_HI);
+    let mut places = Vec::new();
+    let mut x = 0;
+    for (k, (act, icon, key)) in keys.iter().enumerate() {
+        // Half a space at either end, a whole one between two.
+        let at = x + free * (2 * k as i32 + 1) / (2 * n);
+        c.blit(&icon.canvas(CARD_HI), at, 0);
+        c.blit(key, at + ICON, 0);
+        x += ICON + key.width as i32;
+        let end = x + free * (k as i32 + 1) / n;
+        let from = places.last().map_or(0, |&(_, _, to)| to);
+        places.push((*act, from, (end / CW as i32) as u16));
+    }
+    (c, places)
+}
+
 pub fn draw(app: &App, s: &Session, buf: &mut Buffer, area: Rect) {
     let t = &app.ctx.theme;
     let g = &s.g;
@@ -175,8 +206,19 @@ pub fn draw(app: &App, s: &Session, buf: &mut Buffer, area: Rect) {
         Rect::new(area.x + 1, area.y, 2, 1),
         &Icon::Pin.canvas(PANEL),
     );
-    let name = crate::ui::ellipsize(&s.field.name, usize::from(w) - 4);
+    // In the other corner the key that hides the panel, as on a window: its icon in three
+    // cells, the key and a blank. The name ends before it.
+    let key = cap(&app.ctx.keys.label(Act::Panel));
+    let key = key_cap(&key.chars().take(3).collect::<String>(), PANEL);
+    let cols = 3 + (key.width / CW) as u16;
+    let hide = Rect::new(area.right() - 2 - cols, area.y, cols + 1, 1);
+    let name = crate::ui::ellipsize(&s.field.name, usize::from(w - 5 - cols));
     buf.set_string(area.x + 3, area.y, format!(" {name} "), t.title());
+    buf.set_string(hide.x, hide.y, " ".repeat(hide.width.into()), t.title());
+    let mut c = Canvas::new(usize::from(cols) * CW, CH, PANEL);
+    c.blit(&Icon::Panel.canvas(PANEL), 3, 0);
+    c.blit(&key, 3 * CW as i32, 0);
+    surface.paint_fine(buf, Rect::new(hide.x, hide.y, cols, 1), &c);
 
     let members = g.active_members();
     let goal = current_goal(app, s);
@@ -216,12 +258,15 @@ pub fn draw(app: &App, s: &Session, buf: &mut Buffer, area: Rect) {
     surface.paint_fine(buf, Rect::new(x0 + 1, y, 2, 1), &sky.canvas(CARD));
     let clock = g.time.clock();
     buf.set_string(x0 + 4, y, &clock, style(TEXT));
-    buf.set_string(
-        x0 + 5 + clock.chars().count() as u16,
-        y,
-        phase.name(),
-        style(DIM),
-    );
+    // Beside it the part of the day, or how many times faster while the hourglass is at work.
+    let x = x0 + 5 + clock.chars().count() as u16;
+    let hurry = app.hurry();
+    if hurry > 1 {
+        surface.paint_fine(buf, Rect::new(x, y, 2, 1), &Icon::Clock.canvas(CARD));
+        buf.set_string(x + 3, y, format!("x{hurry}"), style(GOLD));
+    } else {
+        buf.set_string(x, y, phase.name(), style(DIM));
+    }
     let gold = g.gold.to_string();
     let gx = (x0 + w).saturating_sub(2 + gold.chars().count() as u16);
     buf.set_string(gx, y, &gold, style(LEMON));
@@ -237,19 +282,6 @@ pub fn draw(app: &App, s: &Session, buf: &mut Buffer, area: Rect) {
         usize::from(w) - 2,
         style(DIM),
     );
-    // The hourglass at work: how many times faster, under the gold.
-    let hurry = app.hurry();
-    if hurry > 1 {
-        let text = format!("x{hurry}");
-        let hx = (x0 + w).saturating_sub(2 + text.chars().count() as u16);
-        buf.set_string(hx.saturating_sub(1), y + 1, " ", style(DIM));
-        buf.set_string(hx, y + 1, &text, style(GOLD));
-        surface.paint_fine(
-            buf,
-            Rect::new(hx.saturating_sub(3), y + 1, 2, 1),
-            &Icon::Clock.canvas(CARD),
-        );
-    }
     y += 3;
 
     // The zone: its name, then the level of its monsters and what that means for this party,
@@ -259,7 +291,7 @@ pub fn draw(app: &App, s: &Session, buf: &mut Buffer, area: Rect) {
         surface.paint_fine(buf, Rect::new(x0 + 1, y, 2, 1), &Icon::Map.canvas(CARD));
         let zone_name = crate::ui::ellipsize(&z.name, usize::from(w) - 5);
         buf.set_string(x0 + 4, y, zone_name, style(TEXT));
-        match zone_danger(z, content, party_level(g)) {
+        match zone_danger(z, content, g) {
             Some((level, danger)) => {
                 let lv = trf("Monsters Lv {level}", &[("level", &level.to_string())]);
                 buf.set_stringn(x0 + 4, y + 1, &lv, usize::from(w) - 5, style(DIM));
@@ -282,6 +314,12 @@ pub fn draw(app: &App, s: &Session, buf: &mut Buffer, area: Rect) {
     title(buf, y, tr("Party"));
     y += u16::from(plan.titles);
     let art = &app.ctx.art;
+    // The widest HP and the widest MP: in two rows each member's stand in the same place.
+    let widest = members.iter().fold((0, 0), |(hp, mp), c| {
+        let d = c.derive(content);
+        let value = |cur: i32, max: i32| format!("{cur}/{max}").len() as u16;
+        (value(c.hp, d.max_hp).max(hp), value(c.mp, d.max_mp).max(mp))
+    });
     for (i, c) in members.iter().enumerate() {
         let rows = plan.member;
         if y + rows > bottom {
@@ -293,7 +331,7 @@ pub fn draw(app: &App, s: &Session, buf: &mut Buffer, area: Rect) {
         // A portrait in a small frame, the head and shoulders of the front frame.
         let (pw, ph) = (4 * CW as i32, i32::from(rows) * CH as i32);
         let mut pc = Canvas::new(pw as usize, ph as usize, bg);
-        let face = portrait(art, &c.sprite, &c.recolor, bg);
+        let face = member_face(art, c, bg);
         pc.blit(&face, 0, (ph - 24) / 2);
         surface.paint_fine(buf, Rect::new(x0 + 1, y, 4, rows), &pc);
         // Name, statuses and level.
@@ -304,30 +342,62 @@ pub fn draw(app: &App, s: &Session, buf: &mut Buffer, area: Rect) {
         let name = crate::ui::ellipsize(&c.name, usize::from(lx.saturating_sub(tx + 1)));
         buf.set_string(tx, y, &name, name_style);
         buf.set_string(lx, y, &lv, style(DIM));
-        if !c.statuses.is_empty() {
+        if !c.alive() {
+            let icon = coffin_icon(art, &c.id, &c.recolor, bg);
+            let ix = tx + name.chars().count() as u16 + 1;
+            if ix + 2 < lx {
+                surface.paint_fine(buf, Rect::new(ix, y, 2, 1), &icon);
+            }
+        } else if !c.statuses.is_empty() {
             let st: Vec<&str> = c.statuses.iter().map(|s| s.short()).collect();
             let sx = tx + name.chars().count() as u16 + 1;
             let room = usize::from(lx.saturating_sub(sx + 1));
             buf.set_stringn(sx, y, st.join(" "), room, style(RED));
         }
-        // HP, then MP.
+        // HP, then MP: each a row, or the two halves of one.
+        let end = x0 + w - 1;
         let gauge =
-            |buf: &mut Buffer, y: u16, icon: Icon, cur: i32, max: i32, fill: Rgb, text: Rgb| {
-                surface.paint_fine(buf, Rect::new(tx, y, 2, 1), &icon.canvas(bg));
-                surface.paint_fine(
-                    buf,
-                    Rect::new(tx + 2, y, 13, 1),
-                    &bar(13, cur, max, fill, bg),
-                );
+            |buf: &mut Buffer, x: u16, y: u16, icon: Icon, end: u16, cols, values, fill, text| {
+                let (cur, max) = values;
+                surface.paint_fine(buf, Rect::new(x, y, 2, 1), &icon.canvas(bg));
+                let at = Rect::new(x + 2, y, cols, 1);
+                surface.paint_fine(buf, at, &bar(cols, cur, max, fill, bg));
                 let v = format!("{cur}/{max}");
-                let vx = (x0 + w).saturating_sub(1 + v.chars().count() as u16);
-                buf.set_string(vx, y, v, style(text));
+                buf.set_string(end.saturating_sub(v.len() as u16), y, v, style(text));
             };
         let hp = hp_color(c.hp, d.max_hp);
         let hp_text = if hp == GREEN { TEXT } else { hp };
-        gauge(buf, y + 1, Icon::Heart, c.hp, d.max_hp, hp, hp_text);
-        if rows >= 3 && d.max_mp > 0 {
-            gauge(buf, y + 2, Icon::Drop, c.mp, d.max_mp, SKY, SKY);
+        let (hp_at, mp_at) = ((c.hp, d.max_hp), (c.mp, d.max_mp));
+        if rows >= 3 {
+            if c.alive() {
+                gauge(buf, tx, y + 1, Icon::Heart, end, 13, hp_at, hp, hp_text);
+            }
+            if d.max_mp > 0 {
+                gauge(buf, tx, y + 2, Icon::Drop, end, 13, mp_at, SKY, SKY);
+            }
+        } else if c.alive() {
+            // An icon, a bar, a space and the widest value on either side, a space between.
+            let cols = (end - tx).saturating_sub(7 + widest.0 + widest.1) / 2;
+            let cols = cols.max(1);
+            let half = tx + 3 + cols + widest.0;
+            gauge(buf, tx, y + 1, Icon::Heart, half, cols, hp_at, hp, hp_text);
+            if d.max_mp > 0 {
+                let mx = end - 3 - cols - widest.1;
+                gauge(buf, mx, y + 1, Icon::Drop, end, cols, mp_at, SKY, SKY);
+            }
+        } else if d.max_mp > 0 {
+            // No room for a bar beside the words: the MP in figures.
+            let v = format!("{}/{}", c.mp, d.max_mp);
+            let vx = end.saturating_sub(v.len() as u16);
+            // The drop too, unless it would touch the words: then the blue says it.
+            if vx - 3 > tx + in_the_coffin().chars().count() as u16 {
+                let at = Rect::new(vx - 3, y + 1, 2, 1);
+                surface.paint_fine(buf, at, &Icon::Drop.canvas(bg));
+            }
+            buf.set_string(vx, y + 1, v, style(SKY));
+        }
+        if !c.alive() {
+            buf.set_string(tx, y + 1, in_the_coffin(), style(DIM));
         }
         y += rows;
     }
@@ -337,11 +407,11 @@ pub fn draw(app: &App, s: &Session, buf: &mut Buffer, area: Rect) {
     if let (Some(goal), Some(lines)) = (&goal, &goal_lines)
         && y < bottom
     {
-        // A main quest's title is gold; a side quest's keeps the colour it had.
-        let (heading, fg) = if goal.main {
-            (tr("Main quest"), GOLD)
+        let fg = quest_color(goal.main);
+        let heading = if goal.main {
+            tr("Main quest")
         } else {
-            (tr("Side quest"), RUNE)
+            tr("Side quest")
         };
         let icon = quest_icon(goal.main);
         title(buf, y, heading);
@@ -365,63 +435,40 @@ pub fn draw(app: &App, s: &Session, buf: &mut Buffer, area: Rect) {
     // The buttons along the bottom; they press the same action as their key.
     let button_rows = if plan.big_buttons { 6 } else { 1 };
     let by = bottom.saturating_sub(button_rows);
-    if by >= y {
+    if by >= y && plan.big_buttons {
         for (k, (act, icon, label)) in buttons().into_iter().enumerate() {
-            let key = cap(&app.ctx.keys.label(act));
-            let r = if plan.big_buttons {
-                let half = w / 2;
-                let r = Rect::new(x0 + (k as u16 % 2) * half, by + (k as u16 / 2) * 3, half, 3);
-                Block::default()
-                    .borders(Borders::ALL)
-                    .border_type(BorderType::Rounded)
-                    .border_style(style(EDGE))
-                    .style(on(TEXT, CARD_HI))
-                    .render(r, buf);
-                let my = r.y + 1;
-                surface.paint_fine(buf, Rect::new(r.x + 1, my, 2, 1), &icon.canvas(CARD_HI));
-                buf.set_string(r.x + 4, my, label, style(TEXT));
-                let cap_w = key.chars().count() as u16 + 1;
-                let kx = r.right() - 1 - cap_w;
-                surface.paint_fine(buf, Rect::new(kx, my, cap_w, 1), &key_cap(&key, CARD_HI));
-                r
-            } else {
-                let slot = w / 4;
-                let r = Rect::new(x0 + k as u16 * slot, by, slot, 1);
-                buf.set_style(r, on(TEXT, CARD_HI));
-                surface.paint_fine(buf, Rect::new(r.x, by, 2, 1), &icon.canvas(CARD_HI));
-                let cap_w = (key.chars().count() as u16 + 1).min(slot - 3);
-                let name: String = key.chars().take(usize::from(cap_w) - 1).collect();
-                surface.paint_fine(
-                    buf,
-                    Rect::new(r.x + 3, by, cap_w, 1),
-                    &key_cap(&name, CARD_HI),
-                );
-                r
-            };
+            let k = k as u16;
+            let half = w / 2;
+            let r = Rect::new(x0 + (k % 2) * half, by + (k / 2) * 3, half, 3);
+            Block::default()
+                .borders(Borders::ALL)
+                .border_type(BorderType::Rounded)
+                .border_style(style(EDGE))
+                .style(on(TEXT, CARD_HI))
+                .render(r, buf);
+            let inside = r.y + 1;
+            let at = Rect::new(r.x + 1, inside, 2, 1);
+            surface.paint_fine(buf, at, &icon.canvas(CARD_HI));
+            buf.set_string(r.x + 4, inside, label, style(TEXT));
+            let key = key_cap(&cap(&app.ctx.keys.label(act)), CARD_HI);
+            let cap_w = (key.width / CW) as u16;
+            let at = Rect::new(r.right() - 1 - cap_w, inside, cap_w, 1);
+            surface.paint_fine(buf, at, &key);
+            hits.push((r, super::Click::Key(act)));
+        }
+    } else if by >= y {
+        let (c, places) = small_buttons(app, w);
+        surface.paint_fine(buf, Rect::new(x0, by, w, 1), &c);
+        for (act, from, to) in places {
+            let r = Rect::new(x0 + from, by, to - from, 1);
             hits.push((r, super::Click::Key(act)));
         }
     }
 
-    // The map above the buttons, as tall as the room left allows; spare rows above it
-    // show the latest messages.
-    let room = by.saturating_sub(y);
-    let t_rows = u16::from(plan.titles);
-    let map_rows = room
-        .saturating_sub(t_rows + 1)
-        .min(MAP_MAX)
-        .min(map_rows_for(s, w));
-    let map_rows = if map_rows >= MAP_MIN { map_rows } else { 0 };
-    let map_top = by.saturating_sub(1 + map_rows);
-    if map_rows > 0 {
-        title(buf, map_top - t_rows, tr("Map"));
-        let rect = Rect::new(x0, map_top, w, map_rows);
-        surface.paint_fine(buf, rect, &minimap(app, s, rect));
-    }
-    let log_end = if map_rows > 0 {
-        map_top - t_rows - 1
-    } else {
-        by.saturating_sub(1)
-    };
+    hits.push((hide, super::Click::Key(Act::Panel)));
+
+    // Spare rows above the buttons show the latest messages.
+    let log_end = by.saturating_sub(1);
     let log_rows = log_end.saturating_sub(y);
     if log_rows > 0 {
         // The newest messages that fit, each wrapped, oldest first.
@@ -457,99 +504,6 @@ pub fn draw(app: &App, s: &Session, buf: &mut Buffer, area: Rect) {
     }
 }
 
-/// Rows the whole map needs at the tile size it gets across `cols` cells, frame included.
-fn map_rows_for(s: &Session, cols: u16) -> u16 {
-    let f = &s.field;
-    let iw = i32::from(cols) * CW as i32 - 6;
-    let tile = (iw / f.width.max(1)).clamp(TILE_MIN, TILE_MAX);
-    ((f.height * tile + 6 + CH as i32 - 1) / CH as i32) as u16
-}
-
-/// The area around the party in a rounded frame, filling the cells of `rect`: each tile a
-/// small square of its ground colour, people in yellow, chests in gold and the hero a
-/// blinking white square. Tiles are as large as lets the whole map fit, from `TILE_MIN` to
-/// `TILE_MAX` pixels, and the frame closes around them; a larger map is centred on the hero.
-fn minimap(app: &App, s: &Session, rect: Rect) -> Canvas {
-    let content = &app.ctx.content;
-    let f = &s.field;
-    let g = &s.g;
-    let (w, h) = (
-        i32::from(rect.width) * CW as i32,
-        i32::from(rect.height) * CH as i32,
-    );
-    let mut c = Canvas::new(w as usize, h as usize, PANEL);
-    let (iw, ih) = (w - 6, h - 6);
-    let tile = (iw / f.width.max(1))
-        .min(ih / f.height.max(1))
-        .clamp(TILE_MIN, TILE_MAX);
-    // The tiles shown: the whole map, or as much of it as fits.
-    let (vw, vh) = ((iw / tile).min(f.width), (ih / tile).min(f.height));
-    let start = |pos: i32, size: i32, view: i32| (pos - view / 2).clamp(0, (size - view).max(0));
-    let (ox, oy) = (start(g.x, f.width, vw), start(g.y, f.height, vh));
-    // A frame three pixels thick with round corners, centred.
-    let (fw, fh) = (vw * tile + 6, vh * tile + 6);
-    let (fx, fy) = ((w - fw) / 2, (h - fh) / 2);
-    c.fill_rect(fx, fy, fw, fh, LINE);
-    for (x, y) in [
-        (fx, fy),
-        (fx + fw - 1, fy),
-        (fx, fy + fh - 1),
-        (fx + fw - 1, fy + fh - 1),
-    ] {
-        c.set(x, y, PANEL);
-    }
-    c.fill_rect(fx + 3, fy + 3, fw - 6, fh - 6, INK);
-    let (px, py) = (fx + 3, fy + 3);
-    let look = app.ctx.art.look(f.biome.as_deref(), sky(s));
-    let scene = &look.scene;
-    // Zones harder than the party are tinted, so danger shows before the party walks in.
-    let party = party_level(g);
-    let dangers: Vec<(&str, Option<Danger>)> = f
-        .zones(content)
-        .iter()
-        .map(|z| {
-            let d = zone_danger(z, content, party).map(|(_, d)| d);
-            (z.id.as_str(), d)
-        })
-        .collect();
-    let danger_at = |x: i32, y: i32| {
-        let z = f.zone(content, x, y)?;
-        dangers
-            .iter()
-            .find(|(id, _)| *id == z.id)
-            .and_then(|(_, d)| *d)
-    };
-    for ty in 0..vh {
-        for tx in 0..vw {
-            let (mx, my) = (ox + tx, oy + ty);
-            let Some(idx) = f.tile(mx, my) else {
-                continue;
-            };
-            let mut col = scene.named(&content.tile(idx).color);
-            match danger_at(mx, my) {
-                Some(Danger::Risky) => col = col.lerp(AMBER, 0.3),
-                Some(Danger::Deadly) => col = col.lerp(RED, 0.45),
-                _ => {}
-            }
-            if f.chest_at(mx, my)
-                .is_some_and(|ch| !ch.hidden && ch.breaks.is_none() && !g.chests.contains(&ch.id))
-            {
-                col = GOLD;
-            }
-            if f.npc_at(mx, my).is_some() {
-                col = LEMON;
-            }
-            c.fill_rect(px + tx * tile, py + ty * tile, tile, tile, col);
-        }
-    }
-    let (hx, hy) = (px + (g.x - ox) * tile, py + (g.y - oy) * tile);
-    if (app.frame / 15).is_multiple_of(2) {
-        c.fill_rect(hx - 1, hy - 1, tile + 2, tile + 2, LINE);
-        c.fill_rect(hx, hy, tile, tile, Rgb(255, 255, 255));
-    }
-    c
-}
-
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -559,10 +513,6 @@ mod tests {
         // The approved layout at 45 rows (43 inside the frame), four members, two lines of goal.
         let full = Plan::fit(43, 4, Some(2));
         assert!(full.big_buttons && full.titles && full.member == 3);
-        assert!(
-            43 - full.rows(4, Some(2)) >= MAP_MIN + 2,
-            "room for the map"
-        );
         // Shorter panels drop the big buttons, then the titles, then the MP rows.
         let short = Plan::fit(26, 4, Some(2));
         assert!(!short.big_buttons && short.titles);

@@ -1,5 +1,20 @@
 # Italiano, sopra data/scenes/reedholm.toml. Solo id e testi: il resto viene dal file inglese.
 [[scene]]
+id = "lake_first"
+
+[scene.nodes.mira]
+say = [["È un mare che ha imparato a stare fermo."]]
+
+[scene.nodes.hero]
+say = [["Dagli tempo."]]
+
+[[scene]]
+id = "inn_garlic"
+
+[scene.nodes.mira]
+say = [["Senti che odore. Ha bruciato l'aglio."]]
+
+[[scene]]
 id = "reedholm_arrival"
 
 [scene.nodes.halt]
@@ -20,12 +35,16 @@ choices = [
 ]
 
 [scene.nodes.shared]
-say = [
-  [
-    "In una notte sola. Allora non devo spiegarti niente.",
-    "Rennick, sono miei ospiti. Sali alla rocca quando vuoi. Vorrei sentire tutto, quando te la sentirai di raccontarlo.",
-  ],
-]
+say = [["In una notte sola. Allora non devo spiegarti niente."]]
+
+[scene.nodes.shared_mira]
+say = [["Mio fratello è vivo e non sa chi sono. Non so a chi di noi due sia andata peggio."]]
+
+[scene.nodes.shared_nor_i]
+say = [["Nemmeno io."]]
+
+[scene.nodes.shared_b]
+say = [["Rennick, sono miei ospiti. Sali alla rocca quando vuoi. Vorrei sentire tutto, quando te la sentirai di raccontarlo."]]
 
 [scene.nodes.guarded]
 say = [
@@ -37,6 +56,12 @@ say = [
 
 [scene.nodes.stranger]
 say = [["Allora passate in silenzio."]]
+
+[scene.nodes.stranger_mira]
+say = [["Simpatico, il generale."]]
+
+[scene.nodes.stranger_captain]
+say = [["Capitano."]]
 
 [scene.nodes.stranger_b]
 say = [["Rennick. Reedholm è aperta ai viaggiatori. Lo è sempre stata. Benvenuti, e state attenti."]]

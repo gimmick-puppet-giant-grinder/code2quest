@@ -1,6 +1,6 @@
 //! Chests drawn as something else (an old pot, a hollow tree): `look` while closed and
 //! `look_open` once opened. A hidden one shows its look even before it is found, and never
-//! the chest itself.
+//! the chest itself; one without a look never shows at all, and a glint is gone once taken.
 
 use code2quest::app::{App, Ctx, Settings, demo, view};
 use code2quest::assets::Assets;
@@ -104,14 +104,25 @@ fn a_hidden_chest_with_a_look_is_its_look_closed_and_opened_and_never_a_chest() 
     };
     assert_eq!(view::chest_sprite(c, &plain, true), Some("pot_old"));
 
-    // Without a look, as before: a hidden chest shows only once found, and as a chest.
+    // Without a look a hidden chest never shows, found or not.
     let bare = FieldChest {
         look: None,
         look_open: None,
-        ..pot
+        ..pot.clone()
     };
     assert_eq!(view::chest_sprite(c, &bare, false), None);
-    assert_eq!(view::chest_sprite(c, &bare, true), Some("chest_open"));
+    assert_eq!(view::chest_sprite(c, &bare, true), None);
+
+    // A glint is there until it is taken.
+    for glint in ["glint", "glint_faint"] {
+        let g = FieldChest {
+            look: Some(glint.into()),
+            look_open: None,
+            ..pot.clone()
+        };
+        assert_eq!(view::chest_sprite(c, &g, false), Some(glint));
+        assert_eq!(view::chest_sprite(c, &g, true), None);
+    }
 }
 
 #[test]
@@ -220,5 +231,123 @@ fn a_look_with_an_animation_moves_and_draws_like_its_tile() {
             .filter(|(d, t)| d.is_some_and(|d| d != *t))
             .count();
         assert_eq!(unlike, 0, "pixels unlike the tile's, {ticks} frames in");
+    }
+}
+
+/// The whole map the party is on, drawn from its top left corner.
+fn whole_map(app: &App) -> Vec<Vec<code2quest::render::Rgb>> {
+    let s = app.session.as_ref().unwrap();
+    let c = view::map_canvas(app, s, Rect::new(0, 0, 240, 70));
+    c.pixels.chunks(c.width).map(<[_]>::to_vec).collect()
+}
+
+#[test]
+fn what_a_hidden_chest_was_in_stays_as_it_was_and_says_nothing_of_a_chest() {
+    use code2quest::input::Act;
+    let mut found = Vec::new();
+    let ids: Vec<String> = Ctx::boot(None)
+        .unwrap()
+        .content
+        .maps
+        .keys()
+        .cloned()
+        .collect();
+    for map in ids {
+        let mut app = demo::village(Ctx::boot(None).expect("content loads"));
+        let hidden: Vec<_> = (app.ctx.content.map(&map).def.chests.iter())
+            .filter(|c| c.hidden && c.look.is_none())
+            .cloned()
+            .collect();
+        for chest in hidden {
+            found.push(chest.id.clone());
+            // Beside it, on the side one can stand on.
+            let (x, y) = chest.at;
+            app.warp(&map, x, y);
+            let s = app.session.as_ref().unwrap();
+            let sides = [
+                ((x, y + 1), Act::Up),
+                ((x, y - 1), Act::Down),
+                ((x - 1, y), Act::Right),
+                ((x + 1, y), Act::Left),
+            ];
+            let (at, act) = sides
+                .into_iter()
+                .find(|((a, b), _)| s.field.walkable(*a, *b, &app.ctx.content, &s.g))
+                .unwrap_or_else(|| panic!("{}: no way to it", chest.id));
+            app.warp(&map, at.0, at.1);
+            for _ in 0..90 {
+                app.tick();
+            }
+            app.stack.truncate(1);
+            let before = whole_map(&app);
+            let g = &mut app.session.as_mut().unwrap().g;
+            assert!(g.chests.insert(chest.id.clone()));
+            assert!(whole_map(&app) == before, "{}: drawn as it was", chest.id);
+            // Looked at again, it is what it is: its own sign, or nothing.
+            app.press(act);
+            app.press(Act::Confirm);
+            app.tick();
+            let said = demo::said(&app);
+            assert!(!said.contains("chest"), "{}: {said}", chest.id);
+        }
+    }
+    found.sort();
+    assert_eq!(
+        found,
+        [
+            "coast_pool",
+            "coast_rocks",
+            "hal_bookshelf",
+            "lighthouse_cupboard"
+        ]
+    );
+}
+
+#[test]
+fn once_the_ring_is_taken_only_its_glint_is_gone() {
+    let mut app = demo::village(Ctx::boot(None).expect("content loads"));
+    app.warp("thornwick", 4, 10);
+    for _ in 0..90 {
+        app.tick();
+    }
+    let s = app.session.as_ref().unwrap();
+    let ring = s.field.chest_at(3, 10).expect("the ring").clone();
+    assert_eq!(ring.id, "thornwick_clearing");
+    let glint = app.ctx.content.tile_index["glint"];
+    let sprite = &app.ctx.content.tile(glint).sprite;
+    let sp = app.ctx.art.sprite(sprite).unwrap();
+    let before = whole_map(&app);
+    let g = &mut app.session.as_mut().unwrap().g;
+    assert!(g.chests.insert(ring.id));
+    let after = whole_map(&app);
+    let changed: Vec<(usize, usize)> = (0..before.len())
+        .flat_map(|y| (0..before[y].len()).map(move |x| (x, y)))
+        .filter(|&(x, y)| before[y][x] != after[y][x])
+        .collect();
+    assert!(!changed.is_empty(), "the glint was drawn");
+    let span = |v: Vec<usize>| v.iter().max().unwrap() - v.iter().min().unwrap() + 1;
+    let across = span(changed.iter().map(|p| p.0).collect());
+    let down = span(changed.iter().map(|p| p.1).collect());
+    assert!(
+        across <= sp.width && down <= sp.height && changed.len() < sp.width * sp.height,
+        "no more than the glint: {across} x {down}, {} pixels",
+        changed.len()
+    );
+    // Nothing is left there to walk into.
+    let s = app.session.as_ref().unwrap();
+    assert!(s.field.walkable(3, 10, &app.ctx.content, &s.g));
+}
+
+#[test]
+fn a_look_that_is_ground_is_an_error() {
+    for (from, to) in [
+        ("look = \"pot_old\"", "look = \"sand\""),
+        ("\"pot_old_empty\"", "\"forest_floor\""),
+    ] {
+        let errors = load(&yard(&POT.replace(from, to))).unwrap_err();
+        assert!(
+            errors.iter().any(|e| e.ends_with("is a tile of ground")),
+            "{errors:?}"
+        );
     }
 }

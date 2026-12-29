@@ -7,6 +7,7 @@
 pub mod anim;
 pub mod defs;
 pub mod formulas;
+mod leftovers;
 pub mod nomads;
 pub mod overlay;
 pub mod script;
@@ -281,6 +282,11 @@ pub struct StartDef {
     /// a won battle brings no gold and says nothing about gold. Empty: always.
     #[serde(default)]
     pub spoils_gold: String,
+    /// The scene shown over an open chest with gold in it, while `spoils_gold` does not hold and
+    /// the party has no gold yet: the lid goes down again and all of it stays inside, for
+    /// another time. Empty: a chest gives its gold to anyone.
+    #[serde(default)]
+    pub chest_gold: String,
     /// The scene shown once, just before the first battle (random or the story's), with the
     /// flag `first_battle_seen`. The battle comes after it, as it was decided. Empty: none.
     #[serde(default)]
@@ -743,6 +749,7 @@ impl Content {
         c.object_size = c.largest_object(art);
         c.warnings = c.appearance_warnings(art);
         c.warnings.extend(c.biome_warnings(art));
+        c.warnings.extend(c.leftover_warnings());
         if errors.is_empty() {
             Ok(c)
         } else {
@@ -1100,6 +1107,24 @@ impl Content {
             self.check_rare(e, art, &mut err);
             self.check_phases(e, art, &mut err);
         }
+        // A pose is for the enemies whose art has it: with none, its name is wrong.
+        for s in self.skills.values() {
+            let Some(pose) = &s.pose else { continue };
+            let does = |a: &[EnemyAction]| a.iter().any(|a| a.skill == s.id);
+            let shown = self.enemies.values().any(|e| {
+                (does(&e.actions) || e.phases.iter().any(|p| does(&p.actions)))
+                    && std::iter::once(&e.sprite)
+                        .chain(e.phases.iter().map(|p| &p.sprite))
+                        .filter_map(|n| art.sprite(n))
+                        .any(|sp| sp.frame(pose).is_some())
+            });
+            if !shown {
+                err(format!(
+                    "skill {}: no enemy that uses it has a frame {pose}",
+                    s.id
+                ));
+            }
+        }
         for t in self.encounters.values() {
             for g in &t.groups {
                 for e in &g.enemies {
@@ -1111,6 +1136,14 @@ impl Content {
                         )),
                         Some(_) => {}
                     }
+                }
+            }
+            for e in &t.moves_by_weight {
+                if !t.groups.iter().any(|g| g.enemies.contains(e)) {
+                    err(format!(
+                        "encounters {}: moves_by_weight: {e} is in none of its groups",
+                        t.id
+                    ));
                 }
             }
             if let Some(b) = &t.backdrop
@@ -1374,8 +1407,13 @@ impl Content {
         }
         for q in self.quests.values() {
             for o in &q.objectives {
-                if let Err(e) = self.check_objective(&o.done) {
+                if let Err(e) = self.check_objective(&o.done, o.count) {
                     err(format!("quest {}: {e}", q.id));
+                }
+                for c in o.text_when.iter().flat_map(|t| &t.when) {
+                    if let Err(e) = self.check_cond(c) {
+                        err(format!("quest {}: text_when: {e}", q.id));
+                    }
                 }
             }
             for i in &q.reward.items {
@@ -1388,7 +1426,7 @@ impl Content {
                     err(format!("quest {}: {e}", q.id));
                 }
             }
-            for w in &q.fail_when {
+            for w in q.fail_when.iter().chain(&q.starts_when) {
                 if let Err(e) = self.check_cond(w) {
                     err(format!("quest {}: {e}", q.id));
                 }
@@ -1499,6 +1537,33 @@ impl Content {
             if m.def.generator.is_some() && !m.def.zones.is_empty() {
                 err(format!("map {id}: a generated floor has no zones"));
             }
+            // What is wrong with the rectangles of `what`, a part of this map.
+            let bad_area = |what: &str, area: &[[i32; 4]]| -> Vec<String> {
+                if area.is_empty() {
+                    return vec![format!("map {id}: {what} covers nothing")];
+                }
+                area.iter()
+                    .filter(|&&[x0, y0, x1, y1]| {
+                        x0 > x1 || y0 > y1 || !in_bounds((x0, y0)) || !in_bounds((x1, y1))
+                    })
+                    .map(|[x0, y0, x1, y1]| {
+                        format!(
+                            "map {id}: {what}: [{x0}, {y0}, {x1}, {y1}] is not a rectangle \
+                             inside the map, top-left corner first"
+                        )
+                    })
+                    .collect()
+            };
+            if m.def.generator.is_some() && !m.def.sand_scenes.is_empty() {
+                err(format!("map {id}: a generated floor has no sand scenes"));
+            }
+            for s in &m.def.sand_scenes {
+                let what = format!("sand scene {}", s.backdrop);
+                if art.sprite(&s.backdrop).is_none() {
+                    err(format!("map {id}: {what}: no such backdrop sprite"));
+                }
+                bad_area(&what, &s.area).into_iter().for_each(&mut err);
+            }
             let mut zone_ids = BTreeSet::new();
             for z in &m.def.zones {
                 if !zone_ids.insert(&z.id) {
@@ -1507,26 +1572,28 @@ impl Content {
                 if z.name.trim().is_empty() {
                     err(format!("map {id}: zone {} has no name", z.id));
                 }
-                if let Some(enc) = &z.encounters
-                    && !self.encounters.contains_key(enc)
-                {
-                    err(format!(
-                        "map {id}: zone {}: unknown encounter table {enc}",
-                        z.id
-                    ));
-                }
-                if z.area.is_empty() {
-                    err(format!("map {id}: zone {} covers nothing", z.id));
-                }
-                for &[x0, y0, x1, y1] in &z.area {
-                    if x0 > x1 || y0 > y1 || !in_bounds((x0, y0)) || !in_bounds((x1, y1)) {
+                let after = z.after.as_ref().map(|a| &a.encounters);
+                for enc in z.encounters.iter().chain(after) {
+                    if !self.encounters.contains_key(enc) {
                         err(format!(
-                            "map {id}: zone {}: [{x0}, {y0}, {x1}, {y1}] is not a rectangle \
-                             inside the map, top-left corner first",
+                            "map {id}: zone {}: unknown encounter table {enc}",
                             z.id
                         ));
                     }
                 }
+                if let Some(a) = &z.after {
+                    if a.when.is_empty() {
+                        err(format!("map {id}: zone {}: after has no conditions", z.id));
+                    }
+                    for c in &a.when {
+                        if let Err(e) = self.check_cond(c) {
+                            err(format!("map {id}: zone {}: {e}", z.id));
+                        }
+                    }
+                }
+                bad_area(&format!("zone {}", z.id), &z.area)
+                    .into_iter()
+                    .for_each(&mut err);
             }
             if m.def.generator.is_some() && !(m.def.levers.is_empty() && m.def.secrets.is_empty()) {
                 err(format!(
@@ -1535,7 +1602,7 @@ impl Content {
             }
             // Levers and secrets each want a tile of their own: Confirm finds one thing there.
             let mut taken: BTreeSet<(i32, i32)> = m.def.signs.iter().map(|x| x.at).collect();
-            taken.extend(m.def.chests.iter().map(|c| c.at));
+            taken.extend(m.def.chests.iter().flat_map(|c| c.cells()));
             let mut claim = |what: String, at: (i32, i32)| {
                 if !in_bounds(at) {
                     err(format!("map {id}: {what} at {at:?} is outside the map"));
@@ -1604,6 +1671,9 @@ impl Content {
                         err(format!("map {id}: warp at {:?}: {e}", w.at));
                     }
                 }
+            }
+            if m.def.inn_wakes_there && m.def.inn_return.is_none() {
+                err(format!("map {id}: inn_wakes_there needs an inn_return"));
             }
             if let Some(r) = &m.def.inn_return {
                 let (to, x, y) = r.place(id);
@@ -1707,11 +1777,41 @@ impl Content {
                 {
                     err(format!("map {id}: chest {} has unknown item {i}", ch.id));
                 }
-                for look in [&ch.look, &ch.look_open].into_iter().flatten() {
+                if ch.count == 0 || (ch.count > 1 && ch.item.is_none()) {
+                    err(format!(
+                        "map {id}: chest {}: count is 1 or more, of an item",
+                        ch.id
+                    ));
+                }
+                let looks = [&ch.look, &ch.look_open].into_iter().flatten();
+                let mut looks: Vec<String> = looks.cloned().collect();
+                if ch.wide {
+                    if ch.look.is_none() {
+                        err(format!(
+                            "map {id}: chest {}: a wide one needs a look",
+                            ch.id
+                        ));
+                    }
+                    for look in looks.clone() {
+                        match right_half(&look) {
+                            Some(right) => looks.push(right),
+                            None => err(format!(
+                                "map {id}: chest {}: look {look} of a wide one is not a left half (_l)",
+                                ch.id
+                            )),
+                        }
+                    }
+                }
+                for look in &looks {
                     match self.tile_index.get(look) {
                         None => err(format!("map {id}: chest {}: unknown look {look}", ch.id)),
                         Some(&t) if art.sprite(&self.tiles[t].sprite).is_none() => err(format!(
                             "map {id}: chest {}: look {look} has no sprite",
+                            ch.id
+                        )),
+                        // Drawn over the cell, a piece of ground is a bare square.
+                        Some(&t) if self.tiles[t].layer == Layer::Ground => err(format!(
+                            "map {id}: chest {}: look {look} is a tile of ground",
                             ch.id
                         )),
                         Some(_) => {}
@@ -1719,6 +1819,50 @@ impl Content {
                 }
                 if ch.look_open.is_some() && ch.look.is_none() {
                     err(format!("map {id}: chest {}: look_open needs a look", ch.id));
+                }
+                for at in ch.cells() {
+                    if !in_bounds(at) {
+                        err(format!(
+                            "map {id}: chest {} at {at:?} is outside the map",
+                            ch.id
+                        ));
+                    }
+                    // What breaks is broken before a sign there is read; any other sign would
+                    // be read in place of opening the chest.
+                    if ch.breaks.is_none() && m.def.signs.iter().any(|s| s.at == at) {
+                        err(format!(
+                            "map {id}: chest {}: the sign at {at:?} keeps it from opening",
+                            ch.id
+                        ));
+                    }
+                    // Its own drawing on the map under it would show once it is open.
+                    let under = m.tile_at(at.0, at.1).map(|t| &self.tiles[t].id);
+                    if let Some(t) = under
+                        && (looks.contains(t)
+                            || (looks.is_empty()
+                                && !ch.hidden
+                                && matches!(t.as_str(), "chest_closed" | "chest_open")))
+                    {
+                        err(format!(
+                            "map {id}: chest {}: {t} is still on the map under it at {at:?}",
+                            ch.id
+                        ));
+                    }
+                }
+                if ch.blocked_once && ch.blocked.is_empty() {
+                    err(format!(
+                        "map {id}: chest {}: blocked_once needs blocked",
+                        ch.id
+                    ));
+                }
+                if !ch.blocked.is_empty()
+                    && !ch.blocked_once
+                    && (ch.item.is_some() || ch.gold > 0 || !ch.text.is_empty())
+                {
+                    err(format!(
+                        "map {id}: chest {}: it never opens, and nobody finds what is in it",
+                        ch.id
+                    ));
                 }
                 for c in &ch.when {
                     if let Err(e) = self.check_cond(c) {
@@ -1730,6 +1874,12 @@ impl Content {
                     if ch.hidden || ch.look_open.is_some() {
                         err(format!(
                             "map {id}: chest {}: one that breaks is neither hidden nor left open",
+                            ch.id
+                        ));
+                    }
+                    if ch.wide || !ch.text.is_empty() || !ch.blocked.is_empty() {
+                        err(format!(
+                            "map {id}: chest {}: one that breaks is not wide or locked and has no text",
                             ch.id
                         ));
                     }
@@ -1839,6 +1989,7 @@ impl Content {
             for (field, scene) in [
                 ("first_battle", &self.start.first_battle),
                 ("first_defeat", &self.start.first_defeat),
+                ("chest_gold", &self.start.chest_gold),
             ] {
                 if !scene.is_empty() && !self.scenes.contains_key(scene) {
                     err(format!("start: {field}: unknown scene {scene}"));
@@ -2208,6 +2359,18 @@ impl Content {
             {
                 out.push(format!("node {name} goes to missing node {g}"));
             }
+            let leads = |from: &Node| {
+                from.go.as_ref() == Some(name)
+                    || from.choices.iter().any(|c| c.go.as_ref() == Some(name))
+            };
+            let mut before = nodes.values().filter(|n| leads(n)).peekable();
+            if node.paired
+                && (before.peek().is_none() || before.any(|n| n.say.len() != node.say.len()))
+            {
+                out.push(format!(
+                    "node {name}: paired, it needs as many variations as every node that leads to it"
+                ));
+            }
             for w in &node.when {
                 if let Err(e) = self.check_cond(w) {
                     out.push(format!("node {name}: {e}"));
@@ -2261,8 +2424,8 @@ impl Content {
 
     /// Scenes with people walking (`walk:`, `appear:`): they play from one map trigger, on a
     /// drawn map whose cells they can stand on and get to, with nothing in them that opens
-    /// a screen or moves the party or the clock, and everyone in them has somewhere to be
-    /// afterwards. Nowhere else may people be sent walking.
+    /// a screen or moves the party, but for a battle, and everyone in them has somewhere to be
+    /// afterwards. The hour may change, not the day. Nowhere else may people be sent walking.
     fn check_walking(&self, err: &mut impl FnMut(String)) {
         use script::Action as A;
         for n in self.npcs.values() {
@@ -2334,14 +2497,12 @@ impl Content {
             for (node, text, a) in &actions {
                 if matches!(
                     a,
-                    A::Battle { .. }
-                        | A::Warp(..)
+                    A::Warp(..)
                         | A::Scene(_)
                         | A::Shop(_)
                         | A::Inn(_)
                         | A::Chapel(_)
                         | A::Wake(_)
-                        | A::Wait(_)
                         | A::Create(_)
                         | A::EndChapter(_)
                 ) {
@@ -2397,7 +2558,7 @@ impl Content {
                     let d = self.tile(t);
                     d.walk && d.autotile != Some(Autotile::Roof)
                 }) && !door(at)
-                    && !m.def.chests.iter().any(|c| c.at == at)
+                    && !m.def.chests.iter().any(|c| c.cells().any(|p| p == at))
             };
             let inside = |(x, y): (i32, i32)| x >= 0 && y >= 0 && x < m.width && y < m.height;
             // Where each of them starts: where they first appear, else their spot here.
@@ -2459,7 +2620,7 @@ impl Content {
                 let d = self.tile(t);
                 d.walk && d.autotile != Some(Autotile::Roof)
             }) && !m.def.warps.iter().any(|w| w.at == (x, y))
-                && !m.def.chests.iter().any(|c| c.at == (x, y))
+                && !m.def.chests.iter().any(|c| c.cells().any(|p| p == (x, y)))
         };
         let mut seen = BTreeSet::from([from]);
         let mut queue = std::collections::VecDeque::from([from]);
@@ -2507,6 +2668,9 @@ impl Content {
                     Err(format!("unknown quest {q}"))
                 }
                 Cond::Item(i, _) if !c.items.contains_key(i) => Err(format!("unknown item {i}")),
+                Cond::Down(Some(p)) if p != "hero" && !c.companions.contains_key(p) => {
+                    Err(format!("unknown companion {p}"))
+                }
                 Cond::Party(p) if !c.companions.contains_key(p) => {
                     Err(format!("unknown companion {p}"))
                 }
@@ -2584,12 +2748,21 @@ impl Content {
         }
     }
 
-    fn check_objective(&self, text: &str) -> Result<(), String> {
+    fn check_objective(&self, text: &str, count: u32) -> Result<(), String> {
         let (kind, id) = text
             .split_once(':')
             .ok_or_else(|| format!("bad objective {text:?}"))?;
         let ok = match kind {
             "flag" => true,
+            "flags" => {
+                let n = id.split('|').filter(|f| !f.is_empty()).count();
+                if n < count as usize {
+                    return Err(format!(
+                        "objective {text:?} lists {n} flags and wants {count}"
+                    ));
+                }
+                true
+            }
             "defeat" => self.enemies.contains_key(id),
             "item" => self.items.contains_key(id),
             "talk" => self.npcs.contains_key(id),

@@ -8,7 +8,8 @@
 # ledger: at once from Ysmay (trust), after an errand for her to Corla (guarded), or from Tobb
 # himself after an errand to Hollis (stranger). Tobb's levers then set the lake: see Tobb below
 # and the patch sets at the end of data/maps/reedholm.toml.
-# Sprites are stand-ins until the town has its own people. No line counts the days:
+# Ysmay, Rennick and Tobb have their own look; the other sprites are stand-ins until the town
+# has its own people. No line counts the days:
 # the party may come here early or very late.
 
 # --- The keep -------------------------------------------------------------------------------
@@ -16,7 +17,7 @@
 [[npc]]
 id = "ysmay"
 name = "Princess Ysmay"
-sprite = "villager_f_d"
+sprite = "ysmay"
 species = "Human"
 age = 24
 occupation = "Princess of Reedholm, in mourning"
@@ -117,7 +118,7 @@ say = [[
 [[npc]]
 id = "rennick"
 name = "Captain Rennick"
-sprite = "guard"
+sprite = "rennick"
 species = "Human"
 age = 46
 occupation = "Captain of the keep's guard"
@@ -186,7 +187,7 @@ say = [
 [[npc]]
 id = "tobb"
 name = "Tobb"
-sprite = "villager_m_c"
+sprite = "tobb"
 species = "Human"
 age = 58
 occupation = "Keeper of the sluices"
@@ -225,7 +226,8 @@ do = ["set:tobb_shown"]
 go = "levers"
 
 # The levers. Open or shut each sluice, then let the water go: which result comes depends on
-# which sluices stand open (A down a mark, B up a mark, C down a mark; see the ledger).
+# which sluices stand open (A down a mark, B up a mark, C down a mark; see the ledger). What the
+# levers and the water do is told by the narrator; Tobb says the rest.
 [npc.nodes.levers]
 say = [["Which one?"], ["Right. Which lever?"], ["Say the word."]]
 choices = [
@@ -247,31 +249,37 @@ choices = [
 ]
 
 [npc.nodes.a_open]
+speaker = ""
 say = [["Tobb hauls the first lever over. Down at the canal's mouth, sluice A grinds open."]]
 do = ["set:sluice_a"]
 go = "levers"
 
 [npc.nodes.a_shut]
+speaker = ""
 say = [["Tobb pushes the first lever back. Sluice A closes."]]
 do = ["clear:sluice_a"]
 go = "levers"
 
 [npc.nodes.b_open]
+speaker = ""
 say = [["The second lever is stiff. Tobb leans on it until sluice B, up on the north pool's race, opens."]]
 do = ["set:sluice_b"]
 go = "levers"
 
 [npc.nodes.b_shut]
+speaker = ""
 say = [["Tobb pushes the second lever back. Sluice B closes."]]
 do = ["clear:sluice_b"]
 go = "levers"
 
 [npc.nodes.c_open]
+speaker = ""
 say = [["Tobb hauls the third lever over. Out at the keep's landing, sluice C swings open."]]
 do = ["set:sluice_c"]
 go = "levers"
 
 [npc.nodes.c_shut]
+speaker = ""
 say = [["Tobb pushes the third lever back. Sluice C closes."]]
 do = ["clear:sluice_c"]
 go = "levers"
@@ -280,29 +288,53 @@ go = "levers"
 say = [["Right you are. They'll keep."]]
 
 [npc.nodes.run_held]
+speaker = ""
 say = [
-  ["Tobb lets the water go, and you both watch the post. Nothing. The lake held.", "Whatever one sluice lets out, another takes back in. It's which, and with which."],
-  ["The sluices roar for a while, and the water at the post doesn't move a finger's width.", "Held again. The lake's a patient thing. More patient than me."],
+  ["Tobb lets the water go, and you both watch the post. Nothing. The lake held."],
+  ["The sluices roar for a while, and the water at the post doesn't move a finger's width."],
+]
+go = "run_held_tobb"
+
+[npc.nodes.run_held_tobb]
+paired = true
+say = [
+  ["Whatever one sluice lets out, another takes back in. It's which, and with which."],
+  ["Held again. The lake's a patient thing. More patient than me."],
 ]
 do = ["clear:lake_one_mark", "clear:reedholm_square_flooded"]
 
 [npc.nodes.run_one]
+speaker = ""
 say = [
-  ["The water slides back from the post, the width of a hand. One mark down.", "Look there, under the keep's south wall. Something's showing above the water, just the top of it. Not far enough."],
-  ["One mark down, no more. The top of whatever's under the keep is showing again.", "Closer. The king got it lower than this."],
+  ["The water slides back from the post, the width of a hand. One mark down."],
+  ["One mark down, no more. The top of whatever's under the keep is showing again."],
+]
+go = "run_one_tobb"
+
+[npc.nodes.run_one_tobb]
+paired = true
+say = [
+  ["Look there, under the keep's south wall. Something's showing above the water, just the top of it. Not far enough."],
+  ["Closer. The king got it lower than this."],
 ]
 do = ["set:lake_one_mark", "clear:reedholm_square_flooded"]
 
 [npc.nodes.run_up]
-say = [[
-  "The north race roars, and the water climbs the post instead of leaving it. One mark up.",
-  "That's the low end of the square going under. It'll drain by dawn. Wenna won't thank either of us.",
-]]
+speaker = ""
+say = [["The north race roars, and the water climbs the post instead of leaving it. One mark up."]]
+go = "run_up_tobb"
+
+[npc.nodes.run_up_tobb]
+say = [["That's the low end of the square going under. It'll drain by dawn. Wenna won't thank either of us."]]
 do = ["clear:lake_one_mark", "set:reedholm_square_flooded:1d"]
 
 [npc.nodes.run_still]
+speaker = ""
+say = [["The water slides back from the post and keeps going. One mark. Two. It stops at the gold one."]]
+go = "run_still_tobb"
+
+[npc.nodes.run_still_tobb]
 say = [[
-  "The water slides back from the post and keeps going. One mark. Two. It stops at the gold one.",
   "The King's Still. I never thought I'd see it again.",
   "And look there, under the keep's south wall. The old quay, out of the water after all these years.",
 ]]
@@ -572,6 +604,7 @@ occupation = "Child of the town"
 faction = "reedholm"
 personality = { courage = 0.8, sociability = 1.0, curiosity = 1.0 }
 knows = ["Every child in Reedholm knows the song of the sleeping quay."]
+schedule = [{ time = "night", map = "aldous_house", at = [8, 2], activity = "asleep", pose = "sleep" }]
 talk = [
   { when = ["flag:reedholm_square_flooded"], node = "flooded" },
   { node = "song" },
@@ -586,6 +619,14 @@ say = [[
   "'The mouth drinks, the keep drinks, the north pool keeps its own, and the quay wakes up alone!'",
   "That's the whole song. Ree says it's about ducks.",
 ]]
+go = "song_mira"
+
+# Once, if she is there to hear it.
+[npc.nodes.song_mira]
+when = ["party:mira", "!down:mira", "!flag:nib_mira_song"]
+speaker = "mira"
+say = [["My brother knows worse ones."]]
+do = ["set:nib_mira_song"]
 
 [[npc]]
 id = "ree"
@@ -597,6 +638,7 @@ occupation = "Child of the town"
 faction = "reedholm"
 personality = { courage = 0.4, sociability = 0.7, curiosity = 0.9 }
 knows = ["Her grandad says the quay under the lake wakes up when the water goes down."]
+schedule = [{ time = "night", map = "aldous_house", at = [10, 2], activity = "asleep", pose = "sleep" }]
 talk = [
   { when = ["flag:lake_kings_still"], node = "awake" },
   { node = "first" },
@@ -621,6 +663,7 @@ occupation = "The oldest man in Reedholm"
 faction = "reedholm"
 personality = { compassion = 0.8, curiosity = 0.5, sociability = 0.6, honesty = 0.9 }
 knows = ["A village stood where the lake is now, before a spring flood took it."]
+schedule = [{ time = "night", map = "aldous_house", at = [6, 2], activity = "asleep", pose = "sleep" }]
 talk = [{ node = "first" }]
 
 [npc.nodes.first]

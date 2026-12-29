@@ -7,8 +7,8 @@ use code2quest::content::Content;
 use code2quest::input::Keymap;
 use code2quest::render::Art;
 
-/// Day 1 of Bloom, the second season, at 08:00, when a new game starts.
-const BLOOM_1: u32 = 28 * 1440 + 480;
+/// Day 1 of Summer, the second season, at 08:00, when a new game starts.
+const SUMMER_1: u32 = 28 * 1440 + 480;
 
 fn app(minute: u32) -> App {
     let a = Assets::embedded();
@@ -20,12 +20,12 @@ fn app(minute: u32) -> App {
 }
 
 #[test]
-fn a_game_that_starts_in_bloom_does_not_live_through_the_days_before() {
-    let mut app = app(BLOOM_1);
+fn a_game_that_starts_in_summer_does_not_live_through_the_days_before() {
+    let mut app = app(SUMMER_1);
     let g = demo::demo_game(&app.ctx);
     assert_eq!(
         (g.time.day(), g.time.season(), g.time.weekday()),
-        (29, "Bloom", "Firstday")
+        (29, "Summer", "Agnese")
     );
     assert_eq!(g.world.day, 28, "the world is ready for the first day");
     app.begin(g, None);

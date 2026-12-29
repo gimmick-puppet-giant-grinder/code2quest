@@ -40,6 +40,9 @@ pub enum Cond {
     Objective(String, String),
     Item(String, u32),
     Party(String),
+    /// `down`: someone who travels in the party is in the coffin; `down:mira`, `down:hero`:
+    /// that one is.
+    Down(Option<String>),
     /// `place:thornwick`: the party is on a map of that place (`place` in the map's file).
     Place(String),
     Time(String),
@@ -96,6 +99,10 @@ pub enum Action {
     Warp(String, i32, i32),
     /// Where the party wakes after a defeat, until they next rest at an inn.
     Respawn(String, i32, i32),
+    /// `respawn:here`: the same, on the cell the party stands on now.
+    RespawnHere,
+    /// `raise:50`: who is in the coffin stands up again, with this percentage of their HP.
+    Raise(u32),
     Scene(String),
     Reputation(i32),
     Trust(String, f32),
@@ -108,6 +115,8 @@ pub enum Action {
     EndChapter(u32),
     /// `wake:6`: the night passes; it is the next day at this hour.
     Wake(u32),
+    /// `hour:15`: time passes until this hour of the same day; past it, nothing happens.
+    Hour(u32),
     /// `wait:dusk`: time passes until the next start of that part of the day (dawn, day,
     /// dusk or night).
     Wait(String),
@@ -201,6 +210,7 @@ pub fn parse_cond(text: &str) -> Result<Cond, String> {
             None if !rest.is_empty() => Cond::Item(rest.into(), 1),
             None => return Err(bad()),
         },
+        "down" => Cond::Down((!rest.is_empty()).then(|| rest.into())),
         "party" if !rest.is_empty() => Cond::Party(rest.into()),
         "place" if !rest.is_empty() => Cond::Place(rest.into()),
         "time" if matches!(rest, "dawn" | "day" | "dusk" | "night") => Cond::Time(rest.into()),
@@ -313,6 +323,11 @@ pub fn parse_action(text: &str) -> Result<Action, String> {
             arg(2)?.parse().map_err(|_| bad())?,
             arg(3)?.parse().map_err(|_| bad())?,
         ),
+        "raise" => match arg(1)?.parse() {
+            Ok(n @ 1..=100) => Action::Raise(n),
+            _ => return Err(bad()),
+        },
+        "respawn" if parts[1..] == ["here"] => Action::RespawnHere,
         "respawn" => Action::Respawn(
             arg(1)?,
             arg(2)?.parse().map_err(|_| bad())?,
@@ -376,6 +391,14 @@ pub fn parse_action(text: &str) -> Result<Action, String> {
             _ => {
                 return Err(format!(
                     "{text:?} must be create:name, create:look or create:class"
+                ));
+            }
+        },
+        "hour" => match parts.get(1).map(|h| h.parse::<u32>()) {
+            Some(Ok(h)) if h < 24 && parts.len() == 2 => Action::Hour(h),
+            _ => {
+                return Err(format!(
+                    "{text:?} needs an hour from 0 to 23, as in hour:15"
                 ));
             }
         },
@@ -500,6 +523,10 @@ mod tests {
                 parse_action(bad).unwrap_err().contains("create:name"),
                 "{bad}"
             );
+        }
+        assert_eq!(parse_action("hour:15").unwrap(), Action::Hour(15));
+        for bad in ["hour", "hour:24", "hour:dusk", "hour:15:30"] {
+            assert!(parse_action(bad).unwrap_err().contains("hour:15"), "{bad}");
         }
         for bad in ["wake", "wake:24", "wake:dawn"] {
             assert!(parse_action(bad).unwrap_err().contains("wake:6"), "{bad}");

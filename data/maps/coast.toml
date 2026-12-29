@@ -100,11 +100,14 @@ item = "herb"
 id = "coast_barrel_1"
 at = [19, 20]
 breaks = "barrel"
+item = "hard_bread"
 
 [[chests]]
 id = "coast_barrel_2"
 at = [20, 20]
 breaks = "barrel"
+item = "good_stone"
+count = 2
 
 [[chests]]
 id = "coast_rocks"
@@ -293,6 +296,6 @@ when = ["flag:night_passed", "!flag:keeper_down", "!item:shell_small", "!flag:he
 [[warps]]
 at = [7, 9]
 to = "grotto"
-pos = [5, 22]
+pos = [7, 36]
 when = ["flag:grotto_known", "party:mira"]
 blocked = "A dark opening among the rocks. Better not go in without knowing what's inside."

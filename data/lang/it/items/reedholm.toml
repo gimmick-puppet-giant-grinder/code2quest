@@ -30,6 +30,11 @@ name = "Ascia del barcaiolo"
 description = "Fatta per sagomare chiglie e passata ad altri lavori. Pesante in testa, e affamata."
 
 [[item]]
+id = "ice_axe"
+name = "Ascia da ghiaccio"
+description = "Serve una volta all'anno, quando gela il lago. Il resto del tempo si annoia."
+
+[[item]]
 id = "heron_spear"
 name = "Lancia dell'airone"
 description = "Lunga, leggera e sottile in punta, come l'uccello da cui prende il nome. Colpisce dove la si punta."
@@ -41,7 +46,7 @@ description = "Un maglio ferrato preso alla porta della rocca. Di solito basta u
 
 [[item]]
 id = "stillwater_staff"
-name = "Bastone dell'acqua ferma"
+name = "Bastone del lago"
 description = "Legno chiaro portato dalla corrente, con in cima una pietra liscia del lago. I pensieri ci si posano attorno come limo."
 
 [[item]]

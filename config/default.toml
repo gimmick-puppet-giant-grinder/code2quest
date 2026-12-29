@@ -10,3 +10,5 @@ effects = true
 language = "auto"
 # The panel beside the map (V shows or hides it): hidden, the map takes the whole screen.
 panel = true
+# The small map in the corner of the screen (N opens or closes it).
+minimap = true

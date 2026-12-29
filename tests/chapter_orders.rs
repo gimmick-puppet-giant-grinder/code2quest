@@ -117,10 +117,11 @@ fn beat_the_keeper(app: &mut App) {
     assert_eq!(map_id(app), "coast");
 }
 
-/// Nilo, back in the square, does not know his sister. From the Coast to the Vale.
+/// Nilo runs to meet the hero at the gate, and does not know his sister. From the Coast to the
+/// Vale.
 fn meet_nilo_again(app: &mut App) {
     to_town(app);
-    talk_to(app, "nilo");
+    set_off(app, "nilo_runs");
     assert!(flag(app, "nilo_met_after"));
     go_out(app, Dir::Down, "vale");
 }
@@ -482,6 +483,10 @@ fn defeats_in_a_row_and_scenes_closed_in_the_middle_never_stop_the_story() {
         lose(&mut app, "keeper", "keeper_beaten", &weak);
         assert!(flag(&app, "keeper_met"), "he remembers the hero");
         assert!(with_mira(&app));
+        // Back on foot from the bed they last slept in.
+        enter(&mut app, "inn");
+        go_out(&mut app, Dir::Down, "thornwick");
+        to_the_coast(&mut app);
         to_the_lair(&mut app);
     }
     let mut app = close_inside(app, &dir, "keeper", "battle", "keeper_beaten");

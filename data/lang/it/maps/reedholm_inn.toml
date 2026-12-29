@@ -1,0 +1,13 @@
+# Italiano, sopra data/maps/reedholm_inn.toml. Solo id e testi: il resto viene dal file inglese.
+id = "reedholm_inn"
+name = "Il Riposo dell'Airone"
+region = "Valle di Thornwick"
+
+[[signs]]
+text = ["Un airone su una zampa sola. Qualcuno gli ha disegnato un cappello."]
+
+[[signs]]
+text = ["È apparecchiato. C'è un cartellino: 'Tobb'."]
+
+[[signs]]
+text = ["È apparecchiato. C'è un cartellino: 'Tobb'."]

@@ -1,4 +1,71 @@
-# Side quests. Their givers are parked (data/npcs/thornwick.toml), so none is offered for now.
+# Side quests. The four of Thornwick come first; the givers of the others are parked
+# (data/npcs/thornwick.toml), so those are not offered for now.
+
+# --- Thornwick -----------------------------------------------------------------------------------
+# None is needed for the story and none runs out. The first three are nobody's request: they start
+# by themselves with what is found or understood, and the journal does not say who they end with.
+
+# The ring at the end of the bramble path. Choppina hands over her bracelet herself.
+[[quest]]
+id = "for_c"
+title = "For C."
+kind = "side"
+giver = "choppina"
+found = true
+description = "A wooden ring, lost at the end of a path through the brambles. Inside it says: \"For C.\""
+starts_when = ["item:wooden_ring"]
+objectives = [
+  { id = "who", text = "Find out who C. is.", done = "flag:ring_home" },
+]
+reward = { xp = 15 }
+
+# The shells already taken home count. The journal never says whose each one is: its voice does.
+# Grumbolt hands over the charm himself.
+[[quest]]
+id = "seven_shells"
+title = "Seven Shells"
+kind = "side"
+giver = "grumbolt"
+found = true
+description = "Every shell is calling somebody. You only have to listen for who it is."
+starts_when = ["flag:heard_nilo", "!flag:charm_given"]
+objectives = [
+  { id = "home", text = "Take the shells home", done = "flags:shell_1_home|shell_2_home|shell_3_home|shell_4_home|shell_5_home|shell_6_home|shell_7_home", count = 7, text_when = [
+    { when = ["any:flag:shell_1_sold|flag:shell_2_sold|flag:shell_3_sold|flag:shell_4_sold|flag:shell_5_sold|flag:shell_6_sold|flag:shell_7_sold"], text = "Take the shells home. Skrimpa still has some." },
+  ] },
+  { id = "grumbolt", text = "Call on Grumbolt", done = "flag:charm_given" },
+]
+reward = { xp = 40 }
+
+[[quest]]
+id = "sea_post"
+title = "Post from the Sea"
+kind = "side"
+giver = "scribbolo"
+found = true
+description = "A message in a bottle, in a language nobody knows. Nobody you know, at least."
+starts_when = ["item:bottle_message"]
+objectives = [
+  { id = "reader", text = "Find somebody who reads a lot", done = "flag:scribbolo_prima_bottiglia" },
+  { id = "later", text = "Go back to Scribbolo, later on", done = "flag:scribbolo_bottiglia" },
+]
+reward = { xp = 25, items = ["rock_mint", "rock_mint"] }
+
+# Skrimpa asks after the Keeper. The pot is the crown of Skarrow, in the Goblin Warren.
+[[quest]]
+id = "good_pot"
+title = "The Good Pot"
+kind = "side"
+giver = "skrimpa"
+description = "Somebody has stolen Skrimpa's golden pot. The tracks lead to the hills in the south."
+objectives = [
+  { id = "tracks", text = "Follow the tracks to the hills in the south", done = "visit:warren" },
+  { id = "pot", text = "Get the pot back", done = "flag:pot_taken" },
+  { id = "back", text = "Take it back to Skrimpa", done = "flag:pot_returned" },
+]
+reward = { xp = 40, gold = 100 }
+
+# --- The parked ones -----------------------------------------------------------------------------
 
 [[quest]]
 id = "tidewright_pages"

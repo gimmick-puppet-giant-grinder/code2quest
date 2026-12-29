@@ -1,0 +1,60 @@
+# Old Aldous's house, where he lives with his grandchildren Nib and Ree: one room, three beds in a
+# row. By day all three are out and the house is empty, its door open all the same; at night they
+# are in bed (their schedules are in data/npcs/reedholm.toml).
+
+id = "aldous_house"
+name = "Old Aldous's House"
+kind = "interior"
+region = "Thornwick Vale"
+place = "reedholm"
+music = "town"
+exit = { at = [0, 0], to = "reedholm", pos = [31, 34] }
+
+grid = '''
+############
+##oqtw##o###
+#e....B.B.B#
+#.....b.b.b#
+#s..hNg...f#
+#...hM.....#
+#P.........#
+#####_######
+'''
+
+[legend]
+"#" = "wall_wood"
+"." = "floor_wood"
+"B" = "bed_head"
+"M" = "table_long_s"
+"N" = "table_long_n"
+"P" = "plant"
+"_" = "rug"
+"b" = "bed"
+"e" = "stove"
+"f" = "fish_basket"
+"g" = "chair_side_l"
+"h" = "chair_side_r"
+"o" = "window_lake"
+"q" = "shelf_pantry"
+"s" = "crockery_stand"
+"t" = "shelf_toys"
+"w" = "drawing_duck"
+
+# The windows at night.
+[[patches]]
+at = [2, 1]
+tile = "window_lake_night"
+when = ["time:night"]
+
+[[patches]]
+at = [8, 1]
+tile = "window_lake_night"
+when = ["time:night"]
+
+[[signs]]
+at = [5, 1]
+text = ["A drawing: two children, an old man and an enormous duck. Under it is written: 'The duck is the quay'."]
+
+[[signs]]
+at = [4, 1]
+text = ["A wooden heron with one leg missing. It stands up perfectly well."]

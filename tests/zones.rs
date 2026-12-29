@@ -23,6 +23,14 @@ groups = [
 ]
 "#;
 
+/// The Vale's file without the zones of its own, everything else in it kept.
+fn without_zones(vale: &str) -> String {
+    vale.split("\n[[")
+        .filter(|block| !block.starts_with("zones]]"))
+        .collect::<Vec<_>>()
+        .join("\n[[")
+}
+
 fn files(extra: &[(&str, String)]) -> Assets {
     let files = Assets::embedded()
         .under("", "")
@@ -32,11 +40,11 @@ fn files(extra: &[(&str, String)]) -> Assets {
                 .filter(|(e, _)| *e == p)
                 .map(|(_, x)| x.as_str())
                 .collect::<String>();
-            // A test that lays its own zones over the Vale sees only those: the Vale's own
-            // come last in its file and are cut off.
+            // A test that lays its own zones over the Vale sees only those, not
+            // the Vale's own.
             let t = match more.is_empty() || !p.ends_with("maps/vale.toml") {
-                true => t,
-                false => t.split("\n[[zones]]").next().unwrap(),
+                true => t.to_string(),
+                false => without_zones(t),
             };
             (p.to_string(), format!("{t}{more}"))
         })
@@ -64,7 +72,8 @@ fn game(c: &Content, x: i32, y: i32) -> GameState {
     g
 }
 
-/// Two walkable tiles of the Vale where battles can happen, far apart.
+/// Two walkable tiles of the Vale where battles can happen, far apart. The second is on grass:
+/// a wood or a beach underfoot has a scene of its own, whatever the zone's.
 fn two_places() -> ((i32, i32), (i32, i32)) {
     let c = Content::load(
         &Assets::embedded(),
@@ -80,7 +89,10 @@ fn two_places() -> ((i32, i32), (i32, i32)) {
         })
         .collect();
     let a = open[0];
-    let b = *open.iter().rev().find(|p| p.0 > a.0 + 3).unwrap();
+    let grass = |&(x, y): &(i32, i32)| c.tile(m.tile_at(x, y).unwrap()).id == "grass";
+    let b = (open.iter().rev().copied())
+        .find(|p| p.0 > a.0 + 3 && grass(p))
+        .unwrap();
     (a, b)
 }
 
@@ -254,6 +266,30 @@ area = []
 }
 
 #[test]
+fn the_scenes_of_the_sand_are_checked() {
+    let bad = r#"
+
+[[sand_scenes]]
+backdrop = "bs_nowhere"
+area = [[0, 0, 3, 3]]
+
+[[sand_scenes]]
+backdrop = "bs_forest"
+area = [[250, 186, 256, 191]]
+"#;
+    let (_, c) = load(bad);
+    let errs = c.unwrap_err();
+    assert_eq!(
+        errs,
+        [
+            "map vale: sand scene bs_nowhere: no such backdrop sprite",
+            "map vale: sand scene bs_forest: [250, 186, 256, 191] is not a rectangle inside \
+             the map, top-left corner first",
+        ]
+    );
+}
+
+#[test]
 fn a_zone_name_can_be_translated() {
     let a = files(&[
         ("data/maps/vale.toml", zones((1, 1))),
@@ -273,6 +309,93 @@ fn a_zone_name_can_be_translated() {
         .map(|z| z.name.as_str())
         .collect();
     assert_eq!(names, ["Colline di prova", "Quiet Green"]);
+}
+
+/// The hills over the whole Vale, tamer (or without battles) until a flag of the test is set.
+fn story_zone(quiet: bool) -> String {
+    let before = if quiet { "" } else { "encounters = \"vale\"" };
+    format!(
+        r#"
+
+[[zones]]
+id = "hills"
+name = "Test Hills"
+{before}
+after = {{ when = ["flag:zz_later"], encounters = "test_hills" }}
+area = [[0, 0, 255, 191]]
+"#
+    )
+}
+
+#[test]
+fn a_zone_changes_its_battles_when_the_story_says_so() {
+    let (_, wild) = two_places();
+    let hills: BTreeSet<String> = ["rust_sentinel", "inkling"].map(String::from).into();
+    for quiet in [false, true] {
+        let (art, c) = load(&story_zone(quiet));
+        let c = c.unwrap();
+        let mut g = game(&c, wild.0, wild.1);
+        let f = Field::enter("vale", &g, &c);
+        let table = |g: &GameState| f.table(&c, g, wild).map(|t| t.id.clone());
+        let seen = |g: &GameState| {
+            let mut g = g.clone();
+            (0..3000)
+                .filter_map(|_| f.roll_encounter(&mut g, &c))
+                .flatten()
+                .collect::<BTreeSet<String>>()
+        };
+        // The panel's words for the danger, for a party of level 1.
+        let keys = Keymap::parse(Keymap::default_text()).unwrap();
+        let panel = |g: &GameState| {
+            let mut ctx = Ctx::new(art.clone(), c.clone(), Settings::default(), keys.clone());
+            ctx.set_system_lang(code2quest::lang::Lang::En);
+            let mut app = App::new(ctx);
+            app.begin(g.clone(), None);
+            let pending = std::mem::take(&mut app.queue);
+            app.stack.extend(pending);
+            app.stack.truncate(1);
+            rows(&app, 160, 45).join("\n")
+        };
+
+        let own = (!quiet).then(|| "vale".to_string());
+        assert_eq!(table(&g), own);
+        let before = seen(&g);
+        assert_eq!(before.is_empty(), quiet);
+        assert!(before.is_disjoint(&hills), "{before:?}");
+        assert!(!panel(&g).contains("Monsters Lv 6"));
+
+        g.flags.insert("zz_later".into());
+        assert_eq!(table(&g).as_deref(), Some("test_hills"));
+        assert_eq!(seen(&g), hills);
+        assert!(panel(&g).contains("Monsters Lv 6"));
+    }
+}
+
+#[test]
+fn what_a_zone_becomes_is_checked() {
+    let zone = |after: &str| {
+        let bad = format!(
+            "\n\n[[zones]]\nid = \"a\"\nname = \"A\"\nafter = {after}\narea = [[0, 0, 3, 3]]\n"
+        );
+        load(&bad).1.unwrap_err().join("\n")
+    };
+    for (after, want) in [
+        (
+            r#"{ when = ["flag:zz_later"], encounters = "nowhere" }"#,
+            "zone a: unknown encounter table nowhere",
+        ),
+        (
+            r#"{ when = [], encounters = "vale" }"#,
+            "zone a: after has no conditions",
+        ),
+        (
+            r#"{ when = ["nonsense"], encounters = "vale" }"#,
+            "zone a: bad condition",
+        ),
+    ] {
+        let errs = zone(after);
+        assert!(errs.contains(want), "missing {want:?} in:\n{errs}");
+    }
 }
 
 /// The screen as text, one string per row.

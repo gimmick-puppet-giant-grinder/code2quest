@@ -2,9 +2,9 @@
 
 What changed in each version, as a player sees it.
 
-## 0.1.3.2 (2026-12-27)
+## 0.1.3.2 (2026-12-29)
 
-- **Walking.** The hero answers at once. A quick tap always turns, a key kept down keeps you walking through doors and after menus and battles, and with two directions held the open one is taken. Crossing the Vale is twice as fast.
+- **Walking.** The hero answers at once. A quick tap always turns, a key kept down keeps you walking through doors and after menus and battles, and with two directions held the open one is taken. With two keys down for the same direction, letting one go no longer stops you. Everyone walks with both legs, not only the left one. Crossing the Vale is twice as fast.
 - **What you receive.** An item or a handful of gold opens a window of its own, with a large picture, its name, how many you got and what it is.
 - **Saltmere.** The opening, the day on the island, the morning after and the leaving are told in new words, in English and Italian. So are some of the talks on the Coast, in Thornwick and in Reedholm.
 - **Two things from home.** The hero leaves with the Lighthouse Cap and with Grandpa's Compass. If your game is already past that day, you find both in the bag.
@@ -18,6 +18,29 @@ What changed in each version, as a player sees it.
 - **Thornwick's rooms.** Windows and chimneys are drawn anew, four homes have colours of their own, and the empty house has a wall between the kitchen and the bedroom.
 - **What blocks the way.** Indoors, what stops you now shows it. You can walk over the small stools, and read a table over its chair.
 - **Hidden on the Coast.** Two things you could see and not take can be taken now.
+- **When someone falls.** Whoever is left at 0 HP after a battle no longer walks beside you: a coffin follows the party until they are raised. The Kindling Feather, which raises them, costs much less. If everyone falls, you wake where you last rested.
+- **Rest on the road.** Wayside shrines open when you ask, from any side, and there is a second one by the east bridge.
+- **More battles.** Creatures come out more often in the first meadows, in Thornwick's fields and on the Vale, and the first ones are worth more experience. Three are new: Crabboot, Snorehay and Toadbrella.
+- **The road to Reedholm.** It has battles of its own now, and the rams keep to the meadows.
+- **Battles.** Each one is set in the place and at the hour where it starts, on the beach too, and fills every window without repeating its edges. The turn order shows everyone once, and descriptions are read whole.
+- **Quests.** Main and side quests differ everywhere by colour, sign and word.
+- **The bag.** Nothing is used up before you choose "Use", and what is no help at that moment says why. Shells that look alike share one row and are listened to in turn.
+- **New things to find and buy.** Twenty-one new items in Thornwick's shops, among the first creatures, and in a few chests, crates and barrels.
+- **Chests.** Chests lift their lids, and the ones that stay shut say why.
+- **Thornwick.** You can enter it from every side on the Vale. The wolves of the old mill are there to be seen before the fight. Aldren's house has its study upstairs.
+- **The seven days.** They are named after seven sisters now, and the school has a poster of them.
+- **Birds and broken things.** Gulls and crows really fly, and the pieces of a broken crate or barrel stay on the ground.
+- **Light and shade.** Buildings no longer throw a dark strip in front of their walls, the lighthouse's windows follow the hour on every floor, and the title's sea no longer splits as the camera comes down.
+- **Chapter one.** The story of Thornwick is a chapter of its own now, with its ending on the road east. The Eternal Codex is chapter two. On the third morning Nilo runs to meet you at the gate.
+- **Four side quests.** For C., Seven Shells, Post from the Sea and The Good Pot. They start as you find things and talk to people, and none of them can be missed or run out. The Goblin Warren opens as soon as the Keeper is beaten.
+- **The grotto.** The way to the Keeper is longer, with two more chests off the path. Rest at the warm pool before his door and it heals the party, raises whoever fell, and becomes the place where you wake after a defeat.
+- **After the Keeper.** The creatures round Thornwick come in groups. The she-wolf and her cubs come home to the old mill, and once his family's four shells are home Aldren's chairs go back to his table.
+- **Reedholm.** Three houses open: the Heron's Rest, Old Aldous's and Tobb's. Ysmay, Rennick and Tobb have their own look, Mira has something to say in the city, and there are things to read in the keep. The shops ask half as much, and Halvard sells weapons at about 300 gold, a new ice axe among them. After a paid night at the Heron's Rest you wake by the inn's door.
+- **The ruins' hill.** The meadow under the ruins north of the Vale rolls like a hill, and the path climbs it by two flights of old stone steps. The ruins are larger, and battles there are fought in the open.
+- **Nightfall.** The sky behind a battle darkens little by little in the evening and clears the same way before dawn. Meadows are a dark green by night, and the beach has a scene of its own under the moon.
+- **Larger text and rooms.** Letters are larger in every common window, and small rooms fill more of the screen. The map is in the top right corner now, over the world: N or a click opens and closes it, and M is still the large one. The side panel has V in its top corner, which hides it and shows more of the world instead of zooming in; a small V at the bottom right brings it back. Its date reads "Agnese, 1st of Summer" now: the seasons are spring, summer, autumn and winter. The page's own buttons, A-, A+ and Full screen, are at the bottom left. How to play has both keys. During a conversation the view moves up when needed, so the words never cover whoever is talking.
+- **Coins and the pouch.** A chest with coins stays shut until you have a pouch, and tells you where to look for one.
+- **Small things.** The puddles on the paths look like water, carpets have their own colours on the map, and the list of saves shows the number of a chapter that has no name yet.
 - **Your saves.** Games from 0.1.3.1 go on where you left them. Starting a new game replaces your autosave only when the new hero is on the map, so you can look at the hero screens and go back.
 
 ## 0.1.3.1 (2026-12-26)

@@ -69,6 +69,8 @@ pub enum Icon {
     Rune,
     Page,
     Star,
+    /// The side panel, and the way it goes.
+    Panel,
     // Items, until each has its own picture.
     Herb,
     FlaskRed,
@@ -82,7 +84,7 @@ pub enum Icon {
 }
 
 impl Icon {
-    pub const ALL: [Icon; 36] = [
+    pub const ALL: [Icon; 37] = [
         Icon::Pin,
         Icon::Sun,
         Icon::Dusk,
@@ -110,6 +112,7 @@ impl Icon {
         Icon::Rune,
         Icon::Page,
         Icon::Star,
+        Icon::Panel,
         Icon::Herb,
         Icon::FlaskRed,
         Icon::FlaskBlue,
@@ -265,6 +268,17 @@ impl Icon {
                 ".mTTTWTTTm.",
                 ".mmTTTTTmm.",
                 "...mmmmm...",
+            ],
+            Icon::Panel => &[
+                "mmmmmmmmmmm",
+                "mssssssmWWm",
+                "mssWsssmWWm",
+                "mssWWssmWWm",
+                "mWWWWWsmWWm",
+                "mssWWssmWWm",
+                "mssWsssmWWm",
+                "mssssssmWWm",
+                "mmmmmmmmmmm",
             ],
             Icon::Sword => &[
                 ".........mm",

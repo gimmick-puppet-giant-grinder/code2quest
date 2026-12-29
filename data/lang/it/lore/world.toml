@@ -57,7 +57,7 @@ text = "Il primo foglio del Codice Eterno, il libro che gli scribi stavano scriv
 id = "rootmother"
 section = "Persone"
 title = "Vaedris, Lanterna delle Radici Profonde"
-text = "Lo spirito del ceppo più antico del Bosco Cavo. Dorme di giorno e si sveglia al tramonto, e ricorda gli scribi, il Leggimaree e il primo orzo. Concede ANIMA, la runa dell'anima, solo a chi riesce a tenerle testa."
+text = "Lo spirito del ceppo più antico del Bosco Cavo. Dorme di giorno e si sveglia al tramonto, e ricorda gli scribi e il primo orzo. Concede ANIMA, la runa dell'anima, solo a chi riesce a tenerle testa."
 
 [[entry]]
 id = "lost_runes"

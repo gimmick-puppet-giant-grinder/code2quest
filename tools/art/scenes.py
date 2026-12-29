@@ -6,7 +6,9 @@ cut by the edges in the bottom corners. The foreground is part of the picture.
 
 Sprites bs_<name> in assets/sprites/ui/scenes.sprite, frame `base`:
   vale, night (the vale at night), hills, hills_night, marsh, marsh_night, pasture,
-  pasture_night, forest, ruins (the archive), warren, grotto (the shell grotto), and the boss arenas mudscrap_king,
+  pasture_night, forest, ruins (the archive), ruins_open and ruins_open_night (the ruins' hill, in the
+  open), warren, grotto (the shell grotto), coast and coast_night (the
+  beach), and the boss arenas mudscrap_king,
   archive_warden, rootmother, greymane, weirmaw.
   howlgrima is the old mill on the river, the arena of its boss, by day.
 Light is warm from the top left; shadows are cold. Standard library only."""
@@ -1054,6 +1056,35 @@ def trunk(g, cx, top, by, w, keys='uUn', outline='m', roots=True):
                 g[y][x] = outline
 
 
+def bark(g, x0, x1, seed):
+    """Bark on the near trunks at the edges of the frame, whose columns would be flat bands: a few
+    long furrows that waver, with a lit lip here and there on their right. Drawn from x0 to x1 on the
+    wood already there, in keys that stay apart at night too."""
+    r = random.Random(seed)
+    wood = [row[:] for row in g]
+    furrow = {'n': 'u', 'U': 'u', 'u': 'K'}
+
+    def on(x, y, lip=False):
+        if x0 <= x <= x1 and 0 <= y < H and wood[y][x] in furrow:
+            g[y][x] = ('U' if wood[y][x] == 'u' and y % 2 else 'n') if lip else furrow[wood[y][x]]
+    for x in range(x0 + 1, x1 + 1, 4):
+        y = r.randrange(-10, 20)
+        while y < H:
+            n, xx = r.randint(14, 34), x + r.randint(-1, 1)
+            lip = r.randint(4, n - 7)
+            for k in range(n):
+                if k in (n // 3, 2 * n // 3):
+                    xx += r.choice((-1, 1))
+                on(xx, y + k)
+                if lip <= k < lip + 6:
+                    on(xx + 1, y + k, lip=True)
+            y += n + r.randint(10, 26)
+    for x in range(x0, x1 + 1):                                   # a short nick in every column, none left plain
+        y = r.randrange(60, 190)
+        for k in range(r.randint(3, 6)):
+            on(x, y + k, lip=wood[y][x] == 'U' and x % 3 == 0)
+
+
 def shafts(g, keys='J', strength=0.22, seed=91, region=(0, HZ + 40)):
     """Light falling in slanted bands from the top left, dithered over whatever is there."""
     r = random.Random(seed)
@@ -1105,6 +1136,8 @@ def forest(night=False, middle=112):
     f = grid(W, H)
     trunk(f, 8, 0, H + 6, 26)
     trunk(f, 378, 0, H + 6, 22)
+    bark(f, 0, 20, 191)
+    bark(f, 370, 383, 192)
     puffs(f, [(30, 0, 30), (70, -4, 22), (350, 2, 28), (310, -6, 20)], 95, dark=0.3, keys='IiigK', outline='m')
     for (cx, s) in ((50, 2.2), (90, 1.6), (300, 1.8), (346, 2.4)):
         ferns(f, cx, H - 1, s)
@@ -1633,6 +1666,428 @@ def grotto():
     return overlay(g, f)
 
 
+COAST_SEA = 58            # the sea's horizon in the coast scene
+
+
+def sea_edge(x):
+    """The row where the waves reach on the beach, in long scallops."""
+    return 88 + 3.2 * math.sin(x / 31 + 0.6) + 2.0 * math.sin(x / 13 + 2) + (x - W / 2) * 0.016
+
+
+def sea_stack(g, cx, by, w, h, seed):
+    """A rock standing in the sea, seen side on: broad at the foot, its head cut slantwise, the left
+    side lit, seams across it, a dark wet band and foam where the water breaks on it."""
+    n = PNoise(64, 5, seed)
+    for y in range(by - h, by + 1):
+        k = (y - (by - h)) / h
+        half = w * (0.52 + 0.48 * k ** 1.4)
+        lean = (1 - k) * w * 0.22
+        x0, x1 = cx - half + lean + (n(3, y) - 0.5) * 3, cx + half + lean + (n(40, y) - 0.5) * 3
+        for x in range(int(x0), int(x1) + 1):
+            if not (0 <= x < W) or y < by - h + (x - x0) / max(1, x1 - x0) * h * 0.2:
+                continue
+            u = (x - x0) / max(1, x1 - x0)
+            v = 0.95 - u * 1.0 + (n(x, y * 2) - 0.5) * 0.7
+            c = ramp_pick(v, x, y, [0.2, 0.48, 0.82], '1234', 0.06)
+            if (y + int(n(x, 9) * 3)) % 6 == 0 and u > 0.12:
+                c = '1' if u > 0.55 else '2'                         # the seams of the bed
+            if y > by - 3:
+                c = 'm' if u > 0.35 else '1'
+            if x == int(x1) or (x == int(x0) and k > 0.75):
+                c = 'm'
+            g[y][x] = c
+    for x in range(int(cx - w * 1.35), int(cx + w * 1.35) + 1):       # the foam round its foot
+        if 0 <= x < W:
+            d = abs(x - cx) / (w * 1.35)
+            y = by + int(1.8 * math.sqrt(max(0, 1 - d * d)))
+            if speck(x // 2, y, seed + 3) < 0.82:
+                g[y][x] = 'W'
+            if speck(x // 3, y, seed + 4) < 0.4:
+                g[y + 1][x] = 'D'
+
+
+def marram(g, x, by, size, seed):
+    """A tuft of beach grass: thin blades bent by the wind from the sea."""
+    r = random.Random(seed)
+    shadow(g, x + size * 0.4, by, size * 0.8, max(1.2, size * 0.14))
+    for k in range(int(size * 1.3)):
+        x0, hgt, bend = x + r.uniform(-size * 0.35, size * 0.35), r.uniform(0.5, 1) * size, r.uniform(-0.1, 0.75)
+        key = r.choice('iIIjh')
+        for i in range(int(hgt)):
+            t = i / hgt
+            xx, yy = int(round(x0 + bend * hgt * t * t + (x0 - x) * t * 0.7)), by - i
+            if 0 <= xx < W and 0 <= yy < H:
+                g[yy][xx] = 'J' if t > 0.75 and key != 'i' else key
+
+
+def coast():
+    """The beach: the open sea with stacks standing in it, a headland far off, the surf running up
+    the wet sand, and dry sand with its ripples, trodden in the middle where the fight is. Shells,
+    a drift log and beach grass; near, two dark rocks with weed on them."""
+    g = grid(W, H, SKY)
+    noise = PNoise(W * 2, 40, 141)
+    fine = PNoise(W * 2, 9, 142)
+    head = lambda x: COAST_SEA - max(0.0, 15 * (1 - (x / 118) ** 2.2)) - noise(x, 0) * 3 * (x < 112)
+    for x in range(0, 116):                                          # the headland, grass over pale cliffs
+        top = int(head(x))
+        for y in range(top, COAST_SEA):
+            k = (y - top) / max(1, COAST_SEA - top)
+            g[y][x] = 'j' if y == top else 'I' if k < 0.36 + (fine(x, 3) - 0.5) * 0.4 else \
+                ramp_pick(0.75 - k * 0.4 + (fine(x * 1.4, y * 0.3) - 0.5) * 0.9, x, y, [0.35, 0.65], '4C5', 0.08)
+    for y in range(COAST_SEA, H):                                    # the sea, deep far off, green near the sand
+        for x in range(W):
+            e = sea_edge(x)
+            if y >= e:
+                continue
+            k = (y - COAST_SEA) / (e - COAST_SEA)
+            g[y][x] = ramp_pick(k + (noise(x, y * 5) - 0.5) * 0.3, x, y, [0.2, 0.55, 0.88], 'BAdD', 0.12)
+            if y == COAST_SEA:
+                g[y][x] = 'D' if speck(x // 3, y, 143) < 0.6 else 'C'
+    r = random.Random(144)
+    for _ in range(150):                                             # wavelets, longer the nearer they are
+        x, y = r.randrange(W), r.randrange(COAST_SEA + 2, 86)
+        k = (y - COAST_SEA) / 30
+        for i in range(int(2 + k * 11 * r.random())):
+            if x + i < W and y < sea_edge(x + i) - 4:
+                g[y][x + i] = 'W' if r.random() < 0.12 + k * 0.1 else 'D' if k > 0.35 else 'C'
+    for back, wide, hole in ((13, 1.2, 0.5), (6.5, 1.8, 0.3)):       # two rollers coming in
+        for x in range(W):
+            m = noise(x * 1.2 + back * 31, back) - hole
+            if m > 0:
+                y = int(sea_edge(x) * 0.999 - back + 1.3 * math.sin(x / 9 + back))
+                for i in range(1 + int(wide * min(1, m * 5))):
+                    g[y + i][x] = 'W'
+                g[y + 1 + int(wide * min(1, m * 5))][x] = 'd'
+    def bare(x, y):
+        wx, wz = world(x, y)
+        ex, ez = world(W / 2, 114)
+        return 1 - math.hypot((wx - ex) / 44, (wz - ez) / 28) + (bf.PN_EDGE(wx * 0.6 + 91, wz * 0.6) - 0.5) * 0.7
+    for x in range(W):                                               # the sand
+        e = sea_edge(x)
+        for y in range(int(math.ceil(e)), H):
+            d, t = y - e, depth(y)
+            wx, wz = world(x, y)
+            v = bf.PN_SOIL(wx, wz) * 0.6 + bf.PN_LUSH(wx, wz) * 0.4 - max(0.0, t - 0.5) * 0.55
+            c = ramp_pick(v, x, y, [0.12, 0.36, 0.6], 'zXZE', 0.07)
+            rip = math.sin(wz * 1.5 + bf.PN_EDGE(wx * 0.5, wz * 0.5) * 16)    # the ripples of the wind
+            if rip > 0.93 and t < 0.75 and bf.PN_LUSH(wx + 40, wz) > 0.5 and t > 0.12:
+                c = {'E': 'Z', 'Z': 'X', 'X': 'z', 'z': 'U'}[c]
+            b = bare(x, y)
+            if b > 0.12:                                             # trodden, darker, no ripples
+                c = ramp_pick(bf.PN_SOIL(wx, wz) - (b > 0.5) * 0.05, x, y, [0.36, 0.62], 'zXZ', 0.06)
+            elif b > 0 and bayer(x, y) < b / 0.12:
+                c = 'X'
+            wet = 10 + 3 * math.sin(x / 19)
+            if d < wet and b < 0.12:                                 # wet, holding the light of the sky
+                c = 'X' if bayer(x, y) < 1.3 - d / wet else c
+                if d < 5 and speck(x // 5, y, 145) < 0.3:
+                    c = 'x'
+            if d < 1.6:
+                c = 'W'
+            elif d < 2.8:
+                c = '5' if speck(x // 2, y, 146) < 0.5 else 'z'
+            g[y][x] = c
+    for x in range(W):                                               # the tide line: weed and broken shell
+        y = int(sea_edge(x + 40) + 14 + 2 * math.sin(x / 23))
+        if bare(x, y) < 0 and speck(x // 2, 5, 147) < 0.34:
+            g[y][x] = r.choice('uizW')
+    for cx, by, w, h, seed in ((292, 72, 9, 17, 151), (318, 76, 15, 31, 152), (344, 73, 7, 12, 153), (196, 66, 5, 7, 154)):
+        sea_stack(g, cx, by, w, h, seed)
+    for _ in range(330):                                             # grains and little stones
+        x, y = r.randrange(W), r.randrange(104, H - 4)
+        if g[y][x] in 'XZEz':
+            put(g, x, y, [r.choice('zXw')] if r.random() < 0.8 or depth(y) < 0.4 else ['wx', '.z'])
+    things = []
+    for x, by, rad, i in ((52, 112, 3.6, 1), (118, 150, 5, 0), (330, 156, 6, 2), (276, 98, 3, 0), (356, 116, 4, 1), (84, 176, 5.5, 2)):
+        things.append((by, lambda g, a=(x, by, rad, i): (
+            shadow(g, a[0] + a[2] * .5, a[1], a[2] * 1.4, 1.8),
+            wall_shell(g, a[0], a[1] - a[2] * .8, a[2], SHELL_KEYS[a[3]], 'whelk' if a[3] % 2 else 'fan'))))
+    things.append((132, lambda g: driftwood(g, 28, 134, 44)))
+    things.append((150, lambda g: stones(g, ((312, 126, 1), (322, 130, 0), (96, 104, 0), (258, 168, 0)))))
+    for x, by, size, seed in ((372, 104, 9, 161), (358, 106, 7, 162), (8, 106, 9, 163), (20, 110, 7, 164), (374, 138, 13, 165), (6, 150, 14, 166)):
+        things.append((by, lambda g, a=(x, by, size, seed): marram(g, *a)))
+    draw_sorted(g, things)
+    f = grid(W, H)
+    boulder_front(f, ((-6, 160, 44), (44, 184, 30), (18, 192, 26), (78, 203, 16)))
+    boulder_front(f, ((388, 156, 46), (344, 186, 26), (366, 194, 26), (322, 205, 14)))
+    for y in range(H - 60, H):                                       # weed and barnacles on the near rocks
+        for x in range(W):
+            if f[y][x] != '.':
+                if fine(x, y) > 0.6 and f[y - 1][x] != '.':
+                    f[y][x] = 'g' if speck(x, y, 171) < 0.55 else 'i' if f[y][x] in '21' else 'K'
+                elif speck(x, y, 172) < 0.03 and f[y][x] in '21':
+                    f[y][x] = '4'
+    return overlay(g, f)
+
+
+def boulder_front(g, items):
+    """Dark rocks close to the eye, cut by the picture's edge, back to front: (centre, top row, half
+    width). Rounded, lit on top and to the left, ink where one stands before another."""
+    lump = PNoise(512, 14, 191)
+    fine = PNoise(512, 5, 192)
+    for i, (cx, ty, hw) in enumerate(items):
+        for x in range(max(0, cx - hw), min(W, cx + hw + 1)):
+            u = (x - cx) / hw
+            top = H + 6 - (H + 6 - ty) * (1 - min(1, u * u)) ** 0.42 + (lump(x, i * 9 + ty) - 0.5) * 9
+            for y in range(max(0, int(top)), H):
+                d = y - top
+                v = 0.9 - d / 26 - u * 0.4 + (fine(x, y) - 0.5) * 0.5
+                g[y][x] = 'K' if d < 1 else ramp_pick(v, x, y, [0.12, 0.55, 0.95], 'Km12', 0.07)
+
+
+def driftwood(g, x0, by, n):
+    """A bleached trunk the sea has left: bent, grey, a broken branch up, half sunk in the sand."""
+    shadow(g, x0 + n * 0.55, by + 1, n * 0.55, 2.4)
+    for k in range(n):
+        y0 = by - 2 - int(2.5 * math.sin(k / n * 3.0))
+        thick = 5 - int(k / n * 3)
+        for j in range(thick):
+            c = '5' if j == 0 else '4' if j < thick - 2 else '3' if j < thick - 1 else '1'
+            if 0 < j < thick - 1 and speck((x0 + k) // 4, j, 181) < 0.25:
+                c = '2'
+            g[y0 - thick + j + 1][x0 + k] = c
+    for i in range(9):
+        x, y = x0 + int(n * 0.62) + i // 2, by - 6 - i
+        g[y][x] = '5'; g[y][x + 1] = '3' if i < 7 else '.' if g[y][x + 1] == '.' else g[y][x + 1]
+
+
+def masonry(x, y, by, seed, bw, bh):
+    """The blocks of a wall whose foot is at `by`: (tone, joint). The joints are staggered and
+    a little uneven, and every block has a tone of its own."""
+    row = (by - y) // bh
+    k = x + (bw // 2 if row % 2 else 0) + int(speck(row, 3, seed) * 3)
+    joint = (by - y) % bh == 0 or k % bw == 0
+    return (speck(k // bw, row, seed + 1) - 0.5) * 0.5 + (speck(x, y, seed + 2) - 0.5) * 0.12, joint
+
+
+def broken_wall(g, x0, x1, by, top_at, seed, bw=9, bh=5, side=4, hole=None):
+    """What stands of a wall, seen from the front: its broken top steps down block by block along
+    top_at(x), the light falls on its head and its left end, its right end (`side` wide) is in
+    the shade, moss lies on the head and grass grows at the foot. hole(x, y) leaves an opening."""
+    def solid(x, y):
+        if not x0 <= x < x1 or y > by:
+            return False
+        row = (by - y) // bh
+        k = (x + (bw // 2 if row % 2 else 0) + int(speck(row, 3, seed) * 3)) // bw
+        mid = min(x1 - 1, max(x0, k * bw + (0 if row % 2 else bw // 2)))
+        return by - top_at(mid) >= row * bh and not (hole and hole(x, y))
+    shadow(g, (x0 + x1) / 2 + 8, by + 1, (x1 - x0) * 0.62, 4)
+    for y in range(max(0, by - 80), by + 1):
+        for x in range(max(0, x0), min(W, x1)):
+            if not solid(x, y):
+                continue
+            tone, joint = masonry(x, y, by, seed, bw, bh)
+            u = (x - x0) / (x1 - x0)
+            v = 0.72 - u * 0.3 + tone - (0.14 if y > by - 4 else 0)
+            dark = x >= x1 - side or not solid(x + side, y)          # turned away from the light
+            c = ramp_pick(v - (0.42 if dark else 0), x, y, [0.16, 0.44, 0.78], '1234', 0.05)
+            if joint:
+                c = '1' if dark else '2'
+            if not solid(x, y - 1):
+                c = '4' if dark else '5'                             # the head of the wall
+                if speck(x // 3, y, seed + 5) < 0.5:
+                    c = 'I' if dark else 'j'
+            elif not solid(x, y - 2) and speck(x // 3, y - 1, seed + 5) < 0.35:
+                c = 'i' if dark else 'I'
+            elif not solid(x - 1, y) and not dark:
+                c = '5' if not joint else '3'
+            if not solid(x + 1, y):
+                c = 'm'
+            g[y][x] = c
+    grass_foot(g, x0, x1, by, seed)
+
+
+def grass_foot(g, x0, x1, by, seed):
+    """Blades of grass over the foot of a wall or a stone, so that it stands in the meadow."""
+    for x in range(max(0, x0 - 2), min(W, x1 + 2)):
+        for k in range(int(speck(x, by, seed + 7) * (2 + depth(by) * 5))):
+            if 0 <= by + 1 - k < H:
+                g[by + 1 - k][x] = 'I' if k < 2 else 'j'
+
+
+def round_tower(g, cx, by, r, top_at, seed, bh=5):
+    """The stump of a round tower, its courses bowed, broken open at the top: past the near lip
+    the far side of the wall shows its dark inside."""
+    shadow(g, cx + r * 0.9, by + 1, r * 1.5, 5)
+    for x in range(cx - r, cx + r + 1):
+        u = (x - cx) / (r + 0.5)
+        bow = int(round(math.sqrt(1 - u * u) * r * 0.26))
+        foot = by - int(r * 0.26) + bow
+        near = int(top_at(x)) + bow
+        near += (foot - near) % bh                                   # it breaks between two courses
+        back = top_at(cx - (x - cx) * 0.8) - bow - 4
+        for y in range(max(0, int(back)), near):                     # the inside of the far wall
+            tone, joint = masonry(x, y, foot, seed + 9, 7, bh)
+            g[y][x] = 'm' if joint or u < -0.35 else '1' if u < 0.4 else '2'
+            if y == int(back):
+                g[y][x] = '4' if u > -0.5 else '3'
+        for y in range(max(0, near), foot + 1):
+            wx = int(math.asin(max(-1, min(1, u))) * r)
+            tone, joint = masonry(wx + 200, y, foot, seed, 8, bh)
+            v = 0.74 - (u + 0.35) ** 2 * 0.62 + tone * 0.8 - (0.12 if y > foot - 5 else 0)
+            c = ramp_pick(v, x, y, [0.1, 0.36, 0.7], '1234', 0.06)
+            if joint:
+                c = '1' if u > 0.35 else '2'
+            if y == near:
+                c = '5' if u < 0.4 else '4'
+            if y < near + 2 + speck(x // 2, 1, seed + 5) * 5 and speck(x // 4, 2, seed + 6) < 0.45:
+                c = 'j' if u < 0 and y < near + 2 else 'I' if u < 0.4 else 'i'
+            if abs(x - cx) == r:
+                c = '3' if u < 0 else 'm'
+            g[y][x] = c
+        for k in range(int(speck(x, by, seed + 7) * 5)):
+            g[foot + 1 - k][x] = 'I' if k < 2 else 'j'
+
+
+def fallen_block(g, x, by, w, h, seed, slant=2):
+    """A squared block come down from a wall: its lit top, its front, moss, grass at its foot."""
+    top = max(2, h // 2)
+    shadow(g, x + w * 0.75, by, w * 0.8, max(1.6, h * 0.3))
+    for y in range(by - h - top, by + 1):
+        for xx in range(x, x + w + slant):
+            d = by - h - y                                           # above the front: the top face
+            lean = min(slant, max(0, int(d * slant / top) + 1)) if d > 0 else 0
+            if not (0 <= xx < W and 0 <= y < H) or not x + lean <= xx < x + w + (lean if d > 0 else 0):
+                continue
+            n = speck(xx, y, seed)
+            if d > 0:
+                c = 'I' if speck(xx // 3, y, seed + 1) < 0.14 else '4' if n < 0.18 or xx > x + w - 2 else '5'
+            else:
+                u = (xx - x) / w
+                c = '4' if u < 0.12 else '3' if u < 0.72 + (n - 0.5) * 0.2 else '2'
+                if y == by:
+                    c = '1'
+                elif speck(xx // 2, y // 2, seed + 2) < 0.08:
+                    c = '2'
+                if xx == x + w - 1:
+                    c = 'm'
+            g[y][xx] = c
+    grass_foot(g, x, x + w, by, seed)
+
+
+def paving(g, slabs, seed):
+    """Old paving showing through the grass, flat on the ground: (x, y, width, rows)."""
+    for i, (x0, y0, w, rows) in enumerate(slabs):
+        for y in range(y0, y0 + rows):
+            lean = int((x0 + w / 2 - W / 2) * (y - y0) * 0.006)
+            for x in range(x0 + lean, x0 + lean + w):
+                e = min(x - x0 - lean, x0 + lean + w - 1 - x, (y - y0) * 2, (y0 + rows - 1 - y) * 2)
+                if not (0 <= x < W and 0 <= y < H) or speck(x // 2, y, seed + i) < 0.42 - e * 0.2:
+                    continue                                         # the turf has crept over the edge
+                n = bf.PN_FINE(x * 1.3 + i * 40, y * 2.2)
+                c = ramp_pick(0.35 + n * 0.6, x, y, [0.62, 0.95], '345', 0.06)
+                if y == y0 + rows - 1 or x == x0 + lean + w - 1:
+                    c = '2'
+                elif speck(x // 2, y, seed + 90 + i) < 0.1:
+                    c = 'I'
+                g[y][x] = c
+
+
+RUIN_HILLS = ((20, 74, 13), (142, 58, 17), (226, 66, 10), (330, 84, 21))     # far off: centre, half width, height
+RUIN_RISES = ((84, 70, 8), (196, 52, 6), (262, 48, 9), (372, 60, 7))        # nearer, green
+
+
+def conifer(g, cx, by, h, seed):
+    """A far fir over the wood's round crowns, like the ones west of the hill."""
+    for y in range(by - h, by):
+        k = (y - by + h) / h
+        half = (0.4 + k * h * 0.3) * (0.7 + 0.3 * ((y - by + h) % 4) / 3)
+        for x in range(int(cx - half), int(cx + half) + 1):
+            if 0 <= x < W and 0 <= y < H:
+                g[y][x] = 'h' if x < cx - half * 0.3 and speck(x, y, seed) < 0.6 else 'g'
+
+
+def ruins_horizon(g, noise):
+    """What lies past the ruins' hill, down to the hill's own edge: pale hills far off and two green
+    rises before them, no sea, since from half of the hill none is in sight."""
+    rough = PNoise(W * 2, 80, 207)
+    def far(x):
+        rise = max(h * max(0.0, 1 - ((x - c) / w) ** 2) for c, w, h in RUIN_HILLS)
+        return 50 - rise + (rough(x, 0) - 0.5) * 5
+    ridge_lit(g, far, HZ + 6, 'DDd', 0)
+    def mid(x):
+        rise = max(h * max(0.0, 1 - ((x - c) / w) ** 2) for c, w, h in RUIN_RISES)
+        return 55 - rise + (noise(x, 0) - 0.5) * 5
+    ridge_lit(g, mid, HZ + 6, 'JjI', 1)
+
+
+def ruins_open():
+    """The ruins' hill in the Vale, in the open: a grassy top with hills beyond, the wood on its
+    west side, the stumps of two round towers on their footing as on the map, the end of a hall
+    with its arch still up, low walls and fallen blocks in the grass, and the earth path that
+    climbs to them. The things stand left and right of the fight; the middle is trodden earth."""
+    g = grid(W, H, SKY)
+    noise = PNoise(W * 2, 46, 201)
+    r = random.Random(202)
+    pl = bf.planes(FIELD_PLANES + 4)
+    ruins_horizon(g, noise)
+    firs = [(r.uniform(-4, 74), r.uniform(9, 15)) for _ in range(13)]
+    for x, h in firs[:7]:
+        conifer(g, int(x), int(pl[0][max(0, min(W - 1, int(x)))]) + 1, int(h), 204)
+    puffs(g, [(x, pl[0][max(0, min(W - 1, int(x)))] - 3 - r.uniform(0, 5) * (1 - x / 96), r.uniform(3, 5.4))
+              for x in [i * 3.4 - 4 for i in range(27)]], 205, keys='jIiVV')
+    for x, h in firs[7:]:
+        conifer(g, int(x), int(pl[0][max(0, min(W - 1, int(x)))]) + 2, int(h * 0.8), 206)
+    birds(g, ((132, 24), (140, 21), (262, 29)))
+    meadow(g, grass=('jJ', 'IjjJ', 'iIhj'), flower_keys='WLWWL', flowers=56, shape=4, relief=True)
+    for y in range(80, 106):                                         # the path up to the towers
+        cx = 116 + (y - 80) * 1.5 + 4 * math.sin(y / 5)
+        half = 3.5 + (y - 80) * 0.28
+        for x in range(int(cx - half - 3), int(cx + half + 4)):
+            v = 1 - abs(x - cx) / half + (bf.PN_FINE(x * 1.5, y * 3) - 0.5) * 0.9
+            if v > 0.12 and g[y][x] in 'JjIhiD09':
+                g[y][x] = 'z' if v < 0.24 and x < cx else ramp_pick(bf.PN_SOIL(x, y * 3), x, y, [0.4, 0.62], 'XZE', 0.06)
+    paving(g, ((96, 112, 17, 5), (78, 118, 14, 5), (100, 119, 12, 4), (276, 108, 16, 5), (296, 114, 19, 6),
+               (274, 116, 13, 4), (104, 152, 20, 7), (274, 156, 23, 8), (302, 160, 15, 7)), 210)
+    things = []
+    ragged = PNoise(W * 2, 5, 211)
+
+    def far_walls(g):                                                # the line of a room, at the hill's far edge
+        broken_wall(g, 176, 200, 74, lambda x: 66 + (x - 176) * 0.22 + ragged(x, 1) * 2, 212, 6, 3, 2)
+        broken_wall(g, 216, 234, 76, lambda x: 72 - (x - 216) * 0.3 + ragged(x, 2) * 3, 213, 6, 3, 2)
+    things.append((76, far_walls))
+
+    def towers(g):
+        round_tower(g, 62, 88, 17, lambda x: 25 + max(0, x - 58) * 0.75 + ragged(x, 3) * 5, 214)
+        round_tower(g, 101, 87, 11, lambda x: 60 - (x - 101) * 0.35 + ragged(x, 4) * 5, 215)
+        broken_wall(g, 74, 95, 88, lambda x: 76 + ragged(x, 5) * 5, 216, 8, 4, 2)
+    things.append((88, towers))
+
+    def hall(g):                                                     # the end of a hall, its arch still standing
+        cx, rad, spring = 308, 13, 62
+        def hole(x, y):
+            return abs(x - cx) < rad and (y >= spring or (x - cx) ** 2 + (y - spring) ** 2 < rad * rad)
+        broken_wall(g, 282, 346, 94, lambda x: 36 + max(0, 296 - x) * 1.5 + max(0, x - 322) * 1.9 + ragged(x, 6) * 4 * (x < 322),
+                    217, 10, 6, 4, hole)
+        for a in range(0, 181, 1):                                   # the arch's own ring of stones
+            for d in range(4):
+                x = int(round(cx - math.cos(math.radians(a)) * (rad + d)))
+                y = int(round(spring - math.sin(math.radians(a)) * (rad + d)))
+                c = '5' if a < 80 else '4' if a < 130 else '3'
+                g[y][x] = '2' if a % 20 < 2 else 'm' if d == 0 else c
+        for y in range(spring, 94):                                  # the thickness of the wall, inside the opening
+            for x in range(cx - rad + 1, cx - rad + 5):
+                g[y][x] = '1' if (94 - y) % 6 and x < cx - rad + 4 else 'm'
+    things.append((94, hall))
+    for x, by, w, h, seed in ((118, 96, 8, 4, 221), (36, 106, 15, 7, 222), (57, 112, 9, 4, 223), (262, 92, 9, 4, 224),
+                              (330, 112, 15, 7, 225), (350, 104, 9, 5, 226), (66, 146, 17, 8, 227), (318, 146, 13, 6, 228),
+                              (28, 134, 10, 5, 229)):
+        things.append((by, lambda g, a=(x, by, w, h, seed): fallen_block(g, *a)))
+    things.append((98, lambda g: boulder(g, 14, 98, 9, 10, 231)))
+    things.append((126, lambda g: boulder(g, 350, 130, 10, 11, 232)))
+    things.append((140, lambda g: stones(g, ((84, 104, 0), (112, 134, 0), (270, 134, 1), (92, 160, 1), (290, 144, 0), (48, 122, 0)))))
+    draw_sorted(g, things)
+    f = grid(W, H)
+    bushes_front(f, seed=233, fruit=9)
+    for x, by, w, h, seed in ((58, 214, 30, 15, 234), (302, 215, 30, 13, 235)):   # two dark blocks near the eye
+        fallen_block(f, x, by, w, h, seed, slant=5)
+        for y in range(max(0, by - h * 2), H):
+            for xx in range(x, min(W, x + w + 6)):
+                f[y][xx] = {'5': '3', '4': '2', '3': '1', '2': '1', '1': 'm', 'j': 'I', 'I': 'i'}.get(f[y][xx], f[y][xx])
+    tall_grass_front(f, seed=236)
+    return overlay(g, f)
+
+
 def vale():
     return overlay(bf.ground(), bf.front(0))
 
@@ -1650,6 +2105,29 @@ def night_of(day_fn, moon, soft=False):
             sky_night(g, moon)
         return g
     return make
+
+
+# The ground of a meadow by night: the grass, the bushes and the earth from the hills down. There
+# the game shows the day drawing in the map's own night colours. MEADOW_TOP is the first row its
+# green begins on, by scene; the sky, the mountains and the branch across the Vale's sky stay above.
+MEADOW_TOP = {'vale': 42, 'hills': 34, 'pasture': 36, 'marsh': 44, 'ruins_open': 34}
+MEADOW_GREEN = 'JjIiGgHh0987VQ'
+MEADOW_EARTH = 'XZzeE'          # of the fields and paths far off, from row 62
+MEADOW_NEAR = 74                # from here down everything lies on the ground
+NOT_GROUND = 'aAdDtTWLYOo5'     # water, lights and flowers keep the night's drawing
+
+
+def night_ground(name, night, day):
+    """Which pixels of the night drawing are its ground: ink there, cream on all the rest."""
+    g = grid(W, H, 'W')
+    for y in range(MEADOW_TOP[name], H):
+        for x in range(W):
+            k = day[y][x]
+            branch = name == 'vale' and y < 44 and x < 75
+            ground = y >= MEADOW_NEAR or y >= 62 and k in MEADOW_EARTH or k in MEADOW_GREEN and not branch
+            if ground and k not in NOT_GROUND and night[y][x] not in 'LYHO':
+                g[y][x] = 'K'
+    return g
 
 
 def with_sky(fn, soft=False):
@@ -1689,8 +2167,12 @@ SCENES = {
     'marsh_night': night_of(with_sky(marsh), (200, 14)),
     'forest': forest,
     'ruins': archive,
+    'ruins_open': with_sky(ruins_open, soft=True),
+    'ruins_open_night': night_of(with_sky(ruins_open, soft=True), (214, 16), soft=True),
     'warren': warren,
     'grotto': grotto,
+    'coast': with_sky(coast, soft=True),
+    'coast_night': lambda: coast_night(),
     'mudscrap_king': lambda: warren(king=True),
     'archive_warden': lambda: archive(warden=True),
     'rootmother': rootmother,
@@ -1698,6 +2180,28 @@ SCENES = {
     'howlgrima': with_sky(howlgrima, soft=True),
     'weirmaw': weirmaw,
 }
+
+
+COAST_NIGHT = dict(NIGHT, B='b', A='b', d='a', D='A', C='2', W='4', E='3', Z='l', X='2', z='1', x='1', e='2', U='1', S='s', s='k', k='u', **{'5': '4'})
+COAST_MOON = (246, 17)
+
+
+def coast_night():
+    """The beach at night, the same picture under the moon: a dark sea whose surf still shows pale,
+    the moon broken on the water below it, the wet sand and the dry a step apart."""
+    g = with_sky(coast, soft=True)(sky=False)
+    sea = {(x, y) for y in range(COAST_SEA, 92) for x in range(W) if g[y][x] in 'BAdD'}
+    relight(g, COAST_NIGHT)
+    bf.sky_night_soft(g, COAST_MOON, 6, bottom=COAST_SEA, where=lambda x, y: g[y][x] == SKY)
+    r = random.Random(174)
+    for y in range(COAST_SEA + 1, 90):                               # the moon's path, wider and looser as it nears
+        k = (y - COAST_SEA) / 32
+        for _ in range(3):
+            x0, n = int(r.gauss(COAST_MOON[0], 2 + k * 9)), r.randint(1, 2 + int(k * 5))
+            for x in range(x0, x0 + n):
+                if (x, y) in sea and r.random() < 0.75 - k * 0.25:
+                    g[y][x] = '5' if abs(x - COAST_MOON[0]) < 3 + k * 5 else '3'
+    return g
 
 
 def night_vale():
@@ -1715,5 +2219,14 @@ def build(name):
     return g
 
 
+def frames(name):
+    """The scene, and for a meadow by night the frame `ground` too."""
+    out = [('base', build(name))]
+    day = {'night': 'vale'}.get(name, name.removesuffix('_night'))
+    if day != name and day in MEADOW_TOP:
+        out.append(('ground', night_ground(day, out[0][1], build(day))))
+    return out
+
+
 def sprites():
-    return [(OUT, sprite_text(f'bs_{name}', W, H, [('base', build(name))])) for name in SCENES]
+    return [(OUT, sprite_text(f'bs_{name}', W, H, frames(name))) for name in SCENES]

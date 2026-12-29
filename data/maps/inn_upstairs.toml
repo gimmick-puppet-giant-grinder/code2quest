@@ -14,14 +14,14 @@ grid = '''
 ####################
 ###o#####w######o###
 #nH.HnR#taXVW#nH..y#
-#cb.b..#.Adef#cb...#
+#.b.b..#.Adef#.b...#
 #..................#
 ########.....#######
 ###w####.123.###w###
 #nJKnm.#.456.#zH.Hz#
 #.LQ.....789...b.b.#
-#.ij...#.....#.c.c.#
-#.kl...#uv..P#.....#
+#.ij...#.....#.....#
+#.kl...#....P#.....#
 ####################
 '''
 
@@ -50,7 +50,6 @@ grid = '''
 "W" = "stair_down_e_n"
 "X" = "stair_down_w_n"
 "b" = "bed"
-"c" = "blanket_chest"
 "d" = "stair_down_w_s"
 "e" = "stair_down_m_s"
 "f" = "stair_down_e_s"
@@ -62,8 +61,6 @@ grid = '''
 "n" = "nightstand_wall"
 "o" = "window_inn"
 "t" = "dresser_low"
-"u" = "long_chest_l"
-"v" = "long_chest_r"
 "w" = "wall_painting"
 "y" = "wash_basin"
 "z" = "sacks"
@@ -85,3 +82,38 @@ text = ["Beyond the trees you can just make out the sea."]
 [[signs]]
 at = [16, 1]
 text = ["Beyond the trees you can just make out the sea."]
+
+[[chests]]
+id = "inn_chest_blanket"
+at = [1, 3]
+look = "blanket_chest"
+look_open = "blanket_chest_open"
+text = ["An extra blanket. It itches even when it is folded."]
+item = "herb"
+
+[[chests]]
+id = "inn_chest_rolling"
+at = [14, 3]
+look = "blanket_chest"
+blocked = ["It is locked. Inside, something rolls."]
+
+[[chests]]
+id = "inn_chest_sheets"
+at = [15, 9]
+look = "blanket_chest"
+look_open = "blanket_chest_open"
+text = ["Sheets. Under them, more sheets. Burpina doesn't joke about it."]
+
+[[chests]]
+id = "inn_chest_tonic"
+at = [17, 9]
+look = "blanket_chest"
+look_open = "blanket_chest_open"
+item = "tonic"
+
+[[chests]]
+id = "inn_long_chest"
+at = [8, 10]
+look = "long_chest_l"
+wide = true
+blocked = ["It is locked. There is a note: 'It isn't broth. Stop sniffing. B.'"]

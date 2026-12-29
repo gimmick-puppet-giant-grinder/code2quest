@@ -155,3 +155,8 @@ description = "Non suona ancora. Mira non lo lascia toccare a nessuno."
 id = "grandpa_compass"
 name = "Bussola del nonno"
 description = "Girava a vuoto da sempre. Una mattina si è decisa."
+
+[[item]]
+id = "golden_pot"
+name = "Pentola dorata"
+description = "Pesante, dorata, ammaccata da un lato. Sa ancora di stufato."

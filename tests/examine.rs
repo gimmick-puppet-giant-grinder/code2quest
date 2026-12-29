@@ -302,9 +302,14 @@ fn few_kinds_of_tile_have_a_text() {
 #[test]
 fn a_hidden_chest_once_emptied_is_a_shelf_again() {
     let mut app = app();
-    // The page is behind the books only once the first chapter is over.
+    // The page is behind the books only for whoever has the quest, which Nell gives.
+    let mut content = app.ctx.content.clone();
+    content.npcs.get_mut("nell").unwrap().parked = false;
+    app.ctx.content = content;
     let s = app.session.as_mut().unwrap();
-    s.g.flags.insert("thornwick_done".into());
+    s.g.start_quest("tidewright_pages", &app.ctx.content);
+    // What it says on starting was read when Nell gave it.
+    app.messages();
     let want = shelf_line(&app);
     face_shelf(&mut app, 2);
     app.press(Act::Confirm);
@@ -328,6 +333,14 @@ fn a_shelf_hides_nothing_until_its_condition_holds() {
     assert!(text.contains(&want), "only what the shelf says: {text}");
     let page = app.ctx.content.item("tidewright_page_5").name.clone();
     assert!(!text.contains(&page), "{text}");
+    close_talk(&mut app);
+    // The end of the chapter does not bring it out either.
+    let s = app.session.as_mut().unwrap();
+    s.g.flags.insert("thornwick_done".into());
+    face_shelf(&mut app, 2);
+    app.press(Act::Confirm);
+    let text = screen_text(&mut app);
+    assert!(text.contains(&want) && !text.contains(&page), "{text}");
     close_talk(&mut app);
     let g = &app.session.as_ref().unwrap().g;
     assert!(!g.chests.contains("hal_bookshelf"), "nothing opened");
@@ -365,5 +378,61 @@ fn check_refuses_texts_for_tiles_that_are_not_there() {
                 .any(|e| e.contains("examine") && e.contains(want)),
             "{text:?} in {path} should fail with {want:?}, got {errors:?}"
         );
+    }
+}
+
+/// The poster of the seven days on the school's wall, read from the cell below it: what it says
+/// and what is written under Fosca, in both languages, the same each time and on every day.
+#[test]
+fn the_poster_at_school_tells_the_seven_days() {
+    for (lang, pages) in [
+        (
+            Lang::En,
+            [
+                "A poster coloured by hand: \"Seven sisters carry the sun, a day each. Agnese, \
+                 Berta, Clelia, Dina, Elma, Fosca and Gilda.\"",
+                "Fosca is drawn with her feet in the water. Underneath it says: \"It rains on \
+                 Fosca, because she drops it in the sea.\"",
+            ],
+        ),
+        (
+            Lang::It,
+            [
+                "Un cartellone colorato a mano: \"Sette sorelle portano il sole, un giorno per \
+                 una. Agnese, Berta, Clelia, Dina, Elma, Fosca e Gilda.\"",
+                "Fosca è disegnata con i piedi nell'acqua. Sotto c'è scritto: \"Di Fosca piove, \
+                 perché lo fa cadere in mare.\"",
+            ],
+        ),
+    ] {
+        let mut app = app_in(lang);
+        for flags in [&[][..], &[], &["night_passed"], &["keeper_down"]] {
+            let g = &mut app.session.as_mut().unwrap().g;
+            g.flags.extend(flags.iter().map(|f| f.to_string()));
+            app.warp("school", 11, 2);
+            let s = app.session.as_mut().unwrap();
+            s.banner = None;
+            s.g.facing = Dir::Up;
+            assert_eq!((s.g.x, s.g.y), (11, 2), "below the poster");
+            app.press(Act::Confirm);
+            assert_eq!(top(&app), "talk", "{lang:?}: the poster is read");
+            // A page longer than the box goes on in the next step.
+            let mut said: Vec<String> = Vec::new();
+            for _ in 0..50 {
+                if top(&app) != "talk" {
+                    break;
+                }
+                let step = demo::said(&app);
+                if !step.is_empty() && said.last() != Some(&step) {
+                    said.push(step);
+                }
+                app.press(Act::Confirm);
+                for _ in 0..4 {
+                    app.tick();
+                }
+            }
+            assert_eq!(top(&app), "explore", "{lang:?}: it ends");
+            assert_eq!(said.join(" "), pages.join(" "), "{lang:?} {flags:?}");
+        }
     }
 }
