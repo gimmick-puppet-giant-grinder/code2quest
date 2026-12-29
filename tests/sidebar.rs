@@ -74,15 +74,19 @@ fn the_panel_fits_every_height() {
     }
 }
 
-/// The panel says how to hide it, in every window and language: a button with its key at the
-/// bottom, that a click presses too.
+/// The key that hides the panel is in its top right corner in every window, clear of the name
+/// of the place however long, and a click presses it.
 #[test]
 fn the_panel_shows_the_key_that_hides_it() {
     let mut app = village();
-    for (lang, words) in [("en", "Hide the panel"), ("it", "Nascondi il pannello")] {
-        let mut s = app.ctx.settings.clone();
-        s.language = lang.into();
-        app.set_settings(s);
+    let names = [
+        "Thornwick",
+        "The Lighthouse, Mum and Dad's room",
+        "Archivio Sommerso, Scaffali allagati",
+        "Twenty letters, all.",
+    ];
+    for name in names {
+        app.session.as_mut().unwrap().field.name = name.into();
         for (w, h) in [
             (106, 24),
             (113, 25),
@@ -94,24 +98,29 @@ fn the_panel_shows_the_key_that_hides_it() {
             app.surface.take_layers();
             let hits = hits(&app, w, h);
             let layers = app.surface.take_layers();
-            let at = format!("{lang} {w}x{h}: {hits:?}");
+            let at = format!("{name} {w}x{h}: {hits:?}");
             // Side by side or one over the other, never one on another.
             for (i, (a, _)) in hits.iter().enumerate() {
                 assert!(a.width >= 4 && a.x > w - 32 && a.right() < w, "{at}");
                 let rest = &hits[i + 1..];
                 assert!(rest.iter().all(|(b, _)| !a.intersects(*b)), "{at}");
             }
-            let (r, _) = hits.iter().find(|h| h.1 == Act::Panel).expect("a button");
+            let (r, _) = hits.iter().find(|h| h.1 == Act::Panel).expect("a key");
+            assert_eq!((r.y, r.right()), (0, w - 1), "{at}");
             let drawn = layers.iter().filter(|l| l.area.intersects(*r)).count();
-            // Its icon and its key, or the row of all of them.
-            let in_words = text(&app, w, h).contains(words);
-            assert_eq!(drawn, if in_words { 2 } else { 1 }, "{at}");
+            assert_eq!(drawn, 1, "its icon and its key: {at}");
+            let shown = text(&app, w, h);
+            let top: Vec<char> = shown.lines().next().unwrap().chars().collect();
+            // A blank or the frame's line before it, and none of the name under it.
+            assert!([' ', '─'].contains(&top[usize::from(r.x) - 1]), "{at}");
+            let under = &top[usize::from(r.x)..usize::from(r.right())];
+            assert!(under.iter().all(|c| *c == ' '), "{at}");
             app.click(r.x + r.width / 2, r.y);
             assert!(!app.ctx.settings.panel, "{at}");
             app.press(Act::Panel);
         }
-        assert!(text(&app, 106, 30).contains(words), "in words with room");
     }
+    assert!(text(&app, 106, 30).contains(names[3]), "a name that fits");
 }
 
 /// In a low window, in a zone and with a long objective, everyone's HP and MP are there, with
