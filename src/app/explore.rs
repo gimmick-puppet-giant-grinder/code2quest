@@ -72,6 +72,7 @@ fn commands(act: Act) -> bool {
             | Act::Save
             | Act::Help
             | Act::Panel
+            | Act::Minimap
     )
 }
 
@@ -110,6 +111,16 @@ fn command(app: &mut App, act: Option<Act>) {
         Some(Act::Panel) => {
             let mut s = app.ctx.settings.clone();
             s.panel = !s.panel;
+            app.set_settings(s);
+            return;
+        }
+        // Nothing to open where it has no place: in a room seen whole, on a small screen.
+        Some(Act::Minimap) => {
+            if !app.minimap_here.get() {
+                return;
+            }
+            let mut s = app.ctx.settings.clone();
+            s.minimap = !s.minimap;
             app.set_settings(s);
             return;
         }
@@ -175,6 +186,7 @@ pub fn help_card(app: &App) -> Card {
             (key(Act::Save), tr("save")),
             (key(Act::Hasten), tr("hold to hurry, with an hourglass")),
             (key(Act::Panel), tr("show or hide the panel")),
+            (key(Act::Minimap), tr("open or close the small map")),
             ("Ctrl+C".into(), tr("save and quit")),
         ]),
     )

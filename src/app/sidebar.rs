@@ -1,20 +1,19 @@
-//! The panel right of the map: where and when, the party, the quest, a map of the area and
-//! buttons for the main windows, which also answer a click. Its small pixel art (icons, bars,
-//! portraits, the map) lies on the text cells at one art pixel per pixel of the font, so an
-//! icon or a bar is centred on the text beside it.
+//! The panel right of the map: where and when, the party, the quest and buttons for the main
+//! windows, which also answer a click. Its small pixel art (icons, bars, portraits) lies on the
+//! text cells at one art pixel per pixel of the font, so an icon or a bar is centred on the
+//! text beside it.
 //!
 //! From the top: a card with the time and the gold, in a zone a card with its name and the
 //! level of its monsters, the party (a portrait, the name and the level, then HP and MP as
-//! bars with their values), the quest, the map and the buttons at the
-//! bottom. A short panel first makes the buttons one row, then drops the section titles, then
-//! gives each member two rows with HP and MP side by side; the map shows only when there is
-//! room left, and spare rows show the latest messages.
+//! bars with their values), the quest and the buttons at the bottom. A short panel first makes
+//! the buttons one row, then drops the section titles, then gives each member two rows with HP
+//! and MP side by side; spare rows show the latest messages.
 
 use super::kit::{
-    AMBER, CARD, CARD_HI, EDGE, LINE, bar, cap, coffin_icon, hp_color, in_the_coffin, key_cap,
+    AMBER, CARD, CARD_HI, EDGE, bar, cap, coffin_icon, hp_color, in_the_coffin, key_cap,
     member_face, on, style, wrap,
 };
-use super::view::{current_goal, quest_color, quest_icon, sky};
+use super::view::{current_goal, quest_color, quest_icon};
 use super::{App, Session};
 use crate::game::DayPhase;
 use crate::input::Act;
@@ -22,17 +21,11 @@ use crate::lang::{tr, trf};
 use crate::render::png::{CH, CW};
 use crate::render::{Canvas, Rgb};
 use crate::ui::icons::Icon;
-use crate::ui::{DIM, GOLD, GREEN, INK, LEMON, PANEL, RED, SKY, TEXT};
+use crate::ui::{DIM, GOLD, GREEN, LEMON, PANEL, RED, SKY, TEXT};
 use ratatui::buffer::Buffer;
 use ratatui::layout::Rect;
 use ratatui::widgets::{Block, BorderType, Borders, Widget};
 
-/// A tile of the map, in pixels, at least and at most.
-const TILE_MIN: i32 = 3;
-const TILE_MAX: i32 = 8;
-/// The tallest map, in rows, and the shortest worth showing.
-const MAP_MAX: u16 = 14;
-const MAP_MIN: u16 = 5;
 /// Lines of the quest's objective at most.
 const GOAL_LINES: usize = 3;
 /// Rows of the zone's card, the gap below it included.
@@ -41,7 +34,7 @@ const ZONE_ROWS: u16 = 3;
 /// How the battles of a zone compare with the party. The panel says it in words as well as
 /// in colour.
 #[derive(Clone, Copy, Debug, PartialEq)]
-enum Danger {
+pub(super) enum Danger {
     /// At or below the party's level.
     Easy,
     /// One or two levels above.
@@ -87,7 +80,7 @@ fn party_level(g: &crate::game::GameState) -> u32 {
 
 /// The level of a zone's battles and how they compare with the party; None for a zone
 /// without them.
-fn zone_danger(
+pub(super) fn zone_danger(
     zone: &crate::content::Zone,
     content: &crate::content::Content,
     g: &crate::game::GameState,
@@ -112,7 +105,7 @@ fn buttons() -> [(Act, Icon, &'static str); 4] {
 struct Plan {
     /// Rows per party member: 3 (name, HP, MP) or 2 (name, HP and MP side by side).
     member: u16,
-    /// Whether the party, the quest and the map have a title row.
+    /// Whether the party and the quest have a title row.
     titles: bool,
     /// Buttons two rows of boxes (6 rows) or one row of small ones.
     big_buttons: bool,
@@ -441,26 +434,8 @@ pub fn draw(app: &App, s: &Session, buf: &mut Buffer, area: Rect) {
         }
     }
 
-    // The map above the buttons, as tall as the room left allows; spare rows above it
-    // show the latest messages.
-    let room = by.saturating_sub(y);
-    let t_rows = u16::from(plan.titles);
-    let map_rows = room
-        .saturating_sub(t_rows + 1)
-        .min(MAP_MAX)
-        .min(map_rows_for(s, w));
-    let map_rows = if map_rows >= MAP_MIN { map_rows } else { 0 };
-    let map_top = by.saturating_sub(1 + map_rows);
-    if map_rows > 0 {
-        title(buf, map_top - t_rows, tr("Map"));
-        let rect = Rect::new(x0, map_top, w, map_rows);
-        surface.paint_fine(buf, rect, &minimap(app, s, rect));
-    }
-    let log_end = if map_rows > 0 {
-        map_top - t_rows - 1
-    } else {
-        by.saturating_sub(1)
-    };
+    // Spare rows above the buttons show the latest messages.
+    let log_end = by.saturating_sub(1);
     let log_rows = log_end.saturating_sub(y);
     if log_rows > 0 {
         // The newest messages that fit, each wrapped, oldest first.
@@ -496,98 +471,6 @@ pub fn draw(app: &App, s: &Session, buf: &mut Buffer, area: Rect) {
     }
 }
 
-/// Rows the whole map needs at the tile size it gets across `cols` cells, frame included.
-fn map_rows_for(s: &Session, cols: u16) -> u16 {
-    let f = &s.field;
-    let iw = i32::from(cols) * CW as i32 - 6;
-    let tile = (iw / f.width.max(1)).clamp(TILE_MIN, TILE_MAX);
-    ((f.height * tile + 6 + CH as i32 - 1) / CH as i32) as u16
-}
-
-/// The area around the party in a rounded frame, filling the cells of `rect`: each tile a
-/// small square of its ground colour, people in yellow, chests in gold and the hero a
-/// blinking white square. Tiles are as large as lets the whole map fit, from `TILE_MIN` to
-/// `TILE_MAX` pixels, and the frame closes around them; a larger map is centred on the hero.
-fn minimap(app: &App, s: &Session, rect: Rect) -> Canvas {
-    let content = &app.ctx.content;
-    let f = &s.field;
-    let g = &s.g;
-    let (w, h) = (
-        i32::from(rect.width) * CW as i32,
-        i32::from(rect.height) * CH as i32,
-    );
-    let mut c = Canvas::new(w as usize, h as usize, PANEL);
-    let (iw, ih) = (w - 6, h - 6);
-    let tile = (iw / f.width.max(1))
-        .min(ih / f.height.max(1))
-        .clamp(TILE_MIN, TILE_MAX);
-    // The tiles shown: the whole map, or as much of it as fits.
-    let (vw, vh) = ((iw / tile).min(f.width), (ih / tile).min(f.height));
-    let start = |pos: i32, size: i32, view: i32| (pos - view / 2).clamp(0, (size - view).max(0));
-    let (ox, oy) = (start(g.x, f.width, vw), start(g.y, f.height, vh));
-    // A frame three pixels thick with round corners, centred.
-    let (fw, fh) = (vw * tile + 6, vh * tile + 6);
-    let (fx, fy) = ((w - fw) / 2, (h - fh) / 2);
-    c.fill_rect(fx, fy, fw, fh, LINE);
-    for (x, y) in [
-        (fx, fy),
-        (fx + fw - 1, fy),
-        (fx, fy + fh - 1),
-        (fx + fw - 1, fy + fh - 1),
-    ] {
-        c.set(x, y, PANEL);
-    }
-    c.fill_rect(fx + 3, fy + 3, fw - 6, fh - 6, INK);
-    let (px, py) = (fx + 3, fy + 3);
-    let look = app.ctx.art.look(f.biome.as_deref(), sky(s));
-    let scene = &look.scene;
-    // Zones harder than the party are tinted, so danger shows before the party walks in.
-    let dangers: Vec<(&str, Option<Danger>)> = f
-        .zones(content)
-        .iter()
-        .map(|z| {
-            let d = zone_danger(z, content, g).map(|(_, d)| d);
-            (z.id.as_str(), d)
-        })
-        .collect();
-    let danger_at = |x: i32, y: i32| {
-        let z = f.zone(content, x, y)?;
-        dangers
-            .iter()
-            .find(|(id, _)| *id == z.id)
-            .and_then(|(_, d)| *d)
-    };
-    for ty in 0..vh {
-        for tx in 0..vw {
-            let (mx, my) = (ox + tx, oy + ty);
-            let Some(idx) = f.tile(mx, my) else {
-                continue;
-            };
-            let mut col = scene.named(&content.tile(idx).color);
-            match danger_at(mx, my) {
-                Some(Danger::Risky) => col = col.lerp(AMBER, 0.3),
-                Some(Danger::Deadly) => col = col.lerp(RED, 0.45),
-                _ => {}
-            }
-            if f.chest_at(mx, my).is_some_and(|ch| {
-                !ch.hidden && ch.breaks.is_none() && ch.opens() && !g.chests.contains(&ch.id)
-            }) {
-                col = GOLD;
-            }
-            if f.npc_at(mx, my).is_some() {
-                col = LEMON;
-            }
-            c.fill_rect(px + tx * tile, py + ty * tile, tile, tile, col);
-        }
-    }
-    let (hx, hy) = (px + (g.x - ox) * tile, py + (g.y - oy) * tile);
-    if (app.frame / 15).is_multiple_of(2) {
-        c.fill_rect(hx - 1, hy - 1, tile + 2, tile + 2, LINE);
-        c.fill_rect(hx, hy, tile, tile, Rgb(255, 255, 255));
-    }
-    c
-}
-
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -597,10 +480,6 @@ mod tests {
         // The approved layout at 45 rows (43 inside the frame), four members, two lines of goal.
         let full = Plan::fit(43, 4, Some(2));
         assert!(full.big_buttons && full.titles && full.member == 3);
-        assert!(
-            43 - full.rows(4, Some(2)) >= MAP_MIN + 2,
-            "room for the map"
-        );
         // Shorter panels drop the big buttons, then the titles, then the MP rows.
         let short = Plan::fit(26, 4, Some(2));
         assert!(!short.big_buttons && short.titles);

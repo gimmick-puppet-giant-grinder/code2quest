@@ -16,7 +16,10 @@ fn hits(app: &App, w: u16, h: u16) -> Vec<(Rect, Act)> {
         Click::Key(a) => (*r, *a),
         Click::Pick(_) => panic!("the panel has only keys"),
     };
-    app.hits.borrow().iter().map(key).collect()
+    // The small map answers a click too, but it is not the panel's (see tests/minimap.rs).
+    let hits = app.hits.borrow();
+    let hits = hits.iter().map(key).filter(|h| h.1 != Act::Minimap);
+    hits.collect()
 }
 
 fn text(app: &App, w: u16, h: u16) -> String {

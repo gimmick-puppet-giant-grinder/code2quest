@@ -23,3 +23,5 @@ help = ["h", "?", "f1"]
 hasten = ["f"]
 # Shows or hides the panel beside the map.
 panel = ["v"]
+# Opens or closes the small map in the corner.
+minimap = ["n"]

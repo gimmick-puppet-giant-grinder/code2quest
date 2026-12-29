@@ -22,7 +22,7 @@ pub const HOLD: u64 = FPS / 2;
 
 /// Rows of the card, and of the page without its frame, title and last line.
 const CARD_ROWS: i32 = 17;
-const PAGE_ROWS: i32 = 11;
+const PAGE_ROWS: i32 = 12;
 
 impl App {
     /// Bring up the card if it is due and nothing else has the hero.
@@ -66,7 +66,8 @@ pub fn page(app: &App, card: bool) -> Page {
     let sets_w = (sets.len() as i32 * (SET_W + SET_GAP) - SET_GAP).max(0);
     let (confirm, cancel) = (key(Act::Confirm), key(Act::Cancel));
     let panel = key(Act::Panel);
-    let caps = [&confirm, &cancel, &panel];
+    let minimap = key(Act::Minimap);
+    let caps = [&confirm, &cancel, &panel, &minimap];
     let widest_cap = caps.iter().map(|c| len(c) + 1).max().unwrap_or(0);
     let left = [sets_w, len(&walk), widest_cap];
     let left = left.into_iter().max().unwrap_or(0);
@@ -75,6 +76,7 @@ pub fn page(app: &App, card: bool) -> Page {
         tr("Talk, look, confirm"),
         tr("Menu, go back"),
         tr("Show or hide the panel"),
+        tr("Open or close the small map"),
     ];
     let right = what.iter().map(|w| len(w)).max().unwrap_or(0);
     const GAP: i32 = 4;
@@ -125,7 +127,7 @@ pub fn page(app: &App, card: bool) -> Page {
         cap_at(&mut p, x + (left - len(name) - 1) / 2, y, name);
         p.put(words_x, y, what[i + 1], TEXT);
     }
-    p.centred(top + 10, note, TEXT, 1);
+    p.centred(top + 11, note, TEXT, 1);
     if card {
         let go = format!("{confirm}: {}", tr("begin"));
         p.centred(top + 12, &go, LEMON, 1);

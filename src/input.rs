@@ -30,9 +30,11 @@ pub enum Act {
     Hasten,
     /// Shows or hides the panel beside the map.
     Panel,
+    /// Opens or closes the small map in the corner.
+    Minimap,
 }
 
-const ORDER: [(Act, &str); 18] = [
+const ORDER: [(Act, &str); 19] = [
     (Act::Up, "up"),
     (Act::Down, "down"),
     (Act::Left, "left"),
@@ -51,6 +53,7 @@ const ORDER: [(Act, &str); 18] = [
     (Act::Help, "help"),
     (Act::Hasten, "hasten"),
     (Act::Panel, "panel"),
+    (Act::Minimap, "minimap"),
 ];
 
 /// How many actions there are.

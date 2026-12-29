@@ -219,6 +219,14 @@ pub fn draw_explore(app: &App, buf: &mut Buffer, area: Rect) {
     super::banner::draw(app, &mut canvas);
     app.fade_scene(&mut canvas);
     app.surface.paint_at(buf, map_area, zoom, &canvas);
+    let (hero, cam) = (hero_at(s), camera(s, app.surface.size(map_area, zoom)));
+    let scene = super::minimap::Scene {
+        area: map_area,
+        zoom,
+        canvas: &canvas,
+        hero: (hero.0 - cam.0, hero.1 - cam.1 - app.lift),
+    };
+    super::minimap::draw(app, s, buf, &scene);
     match side {
         Some(r) => super::sidebar::draw(app, s, buf, r),
         None if !panel => {}

@@ -71,6 +71,8 @@ The page is served by the game itself, only to this computer (`127.0.0.1`), and 
 | Esc or X | back |
 | Tab | menu |
 | I, C, P, M, J, K, B | items, character, party, map, journal, codex, bestiary |
+| V | show or hide the panel |
+| N | open or close the small map |
 | Shift+S | save |
 | H or ? | help |
 

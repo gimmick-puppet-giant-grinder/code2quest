@@ -49,6 +49,7 @@ pub fn act_help(a: Act) -> &'static str {
         Act::Panel => {
             tr("Shows or hides the panel beside the map. Hidden, the map takes the whole screen.")
         }
+        Act::Minimap => tr("Opens or closes the small map in the corner."),
     }
 }
 
@@ -73,6 +74,7 @@ pub fn act_label(a: Act) -> &'static str {
         Act::Help => tr("Keys"),
         Act::Hasten => tr("Hold to hurry"),
         Act::Panel => tr("Panel"),
+        Act::Minimap => tr("Small map"),
     }
 }
 

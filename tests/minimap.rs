@@ -1,0 +1,216 @@
+//! The small map in the top right corner: it opens and closes with a key of its own (N unless
+//! the player changes it) or a click, the choice is kept for the next game, and it makes way
+//! for whatever needs the room.
+
+use code2quest::app::talk::Talk;
+use code2quest::app::{App, Click, Ctx, Mode, Settings, demo, view};
+use code2quest::input::{Act, Keymap};
+use code2quest::key::{KeyCode, KeyEvent};
+use code2quest::render::surface::Layer;
+use code2quest::web::proto::grid_for;
+use ratatui::layout::Rect;
+use std::collections::BTreeMap;
+
+/// The common windows, the lowest ones too.
+const WINDOWS: [(u32, u32); 7] = [
+    (1920, 1080),
+    (1920, 950),
+    (1920, 911),
+    (1366, 640),
+    (1366, 607),
+    (1280, 720),
+    (2560, 1440),
+];
+
+fn village() -> App {
+    let mut app = demo::village(Ctx::boot(None).expect("content loads"));
+    app.session.as_mut().unwrap().banner = None;
+    app
+}
+
+fn set(app: &mut App, panel: bool, minimap: bool) {
+    let mut s = app.ctx.settings.clone();
+    (s.panel, s.minimap) = (panel, minimap);
+    app.set_settings(s);
+}
+
+/// The small map or its mark on a screen of `w` x `h` cells, as painted, and all the layers.
+fn corner(app: &App, (w, h): (u16, u16)) -> (Option<Layer>, Vec<Layer>) {
+    app.surface.take_layers();
+    demo::render(app, w, h);
+    let layers = app.surface.take_layers();
+    let hits = app.hits.borrow();
+    let at = (hits.iter()).find(|(_, c)| *c == Click::Key(Act::Minimap));
+    let layer = at.map(|(r, _)| {
+        let found = layers.iter().find(|l| l.area == *r);
+        found.expect("painted where it is clicked").clone()
+    });
+    (layer, layers)
+}
+
+/// The cells it takes: the map is tall, the mark is small.
+fn cells(app: &App, grid: (u16, u16)) -> Option<Rect> {
+    corner(app, grid).0.map(|l| l.area)
+}
+
+const GRID: (u16, u16) = (106, 30);
+const MAP: (u16, u16) = (22, 9);
+
+fn is_map(r: Rect) -> bool {
+    (r.width, r.height) == MAP
+}
+
+fn is_mark(r: Rect) -> bool {
+    r.width <= 6 && r.height <= 2
+}
+
+#[test]
+fn it_has_its_own_free_key_that_can_be_changed() {
+    let k = Keymap::parse(Keymap::default_text()).unwrap();
+    assert_eq!(Act::parse("minimap"), Some(Act::Minimap));
+    assert_eq!(k.keys(Act::Minimap), ["n"]);
+    assert_eq!(k.owner("n"), Some(Act::Minimap));
+    for a in Act::all().filter(|&a| a != Act::Minimap) {
+        assert!(!k.keys(a).iter().any(|key| key == "n"), "{a:?} has N too");
+    }
+    // The large map keeps M.
+    assert_eq!(k.owner("m"), Some(Act::Map));
+    let own = BTreeMap::from([("minimap".to_string(), vec!["l".to_string()])]);
+    assert_eq!(k.with(&own).owner("l"), Some(Act::Minimap));
+    // Whoever had already given N to something else keeps it there.
+    let own = BTreeMap::from([("inventory".to_string(), vec!["n".to_string()])]);
+    let n = KeyEvent::from(KeyCode::Char('n'));
+    assert_eq!(k.with(&own).action(&n), Some(Act::Inventory));
+}
+
+#[test]
+fn it_starts_open_and_the_choice_is_kept_for_the_next_game() {
+    let dir = std::env::temp_dir().join(format!("c2q-minimap-{}", std::process::id()));
+    std::fs::create_dir_all(&dir).unwrap();
+    assert!(Settings::load(None).minimap);
+    let mut app = village();
+    app.press(Act::Minimap);
+    assert!(!app.ctx.settings.minimap);
+    app.ctx.settings.save(Some(&dir));
+    assert!(!Settings::load(Some(&dir)).minimap);
+    // Settings written before it could close keep the rest and show it.
+    std::fs::write(dir.join("settings.toml"), "panel = false\n").unwrap();
+    let old = Settings::load(Some(&dir));
+    assert!(old.minimap && !old.panel);
+    std::fs::remove_dir_all(&dir).unwrap();
+}
+
+#[test]
+fn it_opens_and_closes_in_every_window_with_the_panel_open_and_closed() {
+    let mut app = village();
+    for (w, h) in WINDOWS {
+        let (cols, rows, _) = grid_for(w, h, 100, 0);
+        for panel in [true, false] {
+            set(&mut app, panel, true);
+            let area = view::layout(Rect::new(0, 0, cols, rows), panel).0;
+            let open = cells(&app, (cols, rows)).expect("the map");
+            app.press(Act::Minimap);
+            let closed = cells(&app, (cols, rows)).expect("the mark");
+            app.press(Act::Minimap);
+            assert_eq!(cells(&app, (cols, rows)), Some(open), "back as it was");
+            let at = format!("{w}x{h}, panel {panel}: {open:?} {closed:?}");
+            assert!(is_map(open) && is_mark(closed), "{at}");
+            for r in [open, closed] {
+                // In the corner of the map, below the page's own buttons.
+                assert_eq!((r.right(), r.y), (area.right() - 1, 2), "{at}");
+                assert!(r.bottom() < area.bottom(), "{at}");
+            }
+        }
+    }
+}
+
+#[test]
+fn a_click_on_it_or_on_its_mark_does_what_the_key_does() {
+    let mut app = village();
+    let open = cells(&app, GRID).unwrap();
+    // Anywhere else on the map nothing happens.
+    app.click(open.x - 2, open.y);
+    assert!(app.ctx.settings.minimap);
+    app.click(open.x + 1, open.y + 1);
+    assert!(!app.ctx.settings.minimap);
+    let mark = cells(&app, GRID).unwrap();
+    // Where the map was there is only the game now.
+    app.click(open.x + 1, open.y + 4);
+    assert!(!app.ctx.settings.minimap);
+    app.click(mark.x + 1, mark.y);
+    assert!(app.ctx.settings.minimap);
+    assert_eq!(cells(&app, GRID), Some(open));
+}
+
+#[test]
+fn the_panel_never_has_a_map_of_its_own() {
+    let mut app = village();
+    for minimap in [true, false] {
+        set(&mut app, true, minimap);
+        for (w, h) in [(106, 25), (106, 30), (133, 37), (160, 45), (160, 60)] {
+            let side = view::layout(Rect::new(0, 0, w, h), true).1.unwrap();
+            let (_, layers) = corner(&app, (w, h));
+            let large = |l: &&Layer| l.area.x >= side.x && l.area.height > 3;
+            assert!(layers.iter().find(large).is_none(), "{w}x{h}");
+        }
+    }
+}
+
+#[test]
+fn it_makes_way_for_a_conversation_and_comes_back_as_it_was() {
+    for minimap in [true, false] {
+        let mut app = village();
+        set(&mut app, true, minimap);
+        let before = cells(&app, GRID);
+        let npc = app.session.as_ref().unwrap().field.npcs[0].npc.clone();
+        let talk = Talk::npc(&mut app, &npc).unwrap();
+        app.stack.push(Mode::Talk(Box::new(talk)));
+        let (hit, layers) = corner(&app, GRID);
+        assert!(hit.is_none());
+        let at = before.unwrap();
+        assert!(!layers.iter().any(|l| l.area == at), "still painted");
+        app.stack.pop();
+        assert_eq!(cells(&app, GRID), before);
+        assert_eq!(app.ctx.settings.minimap, minimap);
+    }
+}
+
+#[test]
+fn a_room_seen_whole_and_a_small_screen_have_none() {
+    let mut app = village();
+    // A phone: too little of the map is left.
+    assert_eq!(cells(&app, (60, 34)), None);
+    app.press(Act::Minimap);
+    assert!(app.ctx.settings.minimap, "nothing to close");
+    let d = app.ctx.content.map("thornwick_cottage").clone();
+    app.warp("thornwick_cottage", d.width / 2, d.height / 2 + 1);
+    app.stack.truncate(1);
+    app.session.as_mut().unwrap().banner = None;
+    assert_eq!(cells(&app, GRID), None);
+    app.press(Act::Minimap);
+    assert!(app.ctx.settings.minimap, "nothing to close");
+}
+
+/// The hero under it, or two steps from it, shows through.
+#[test]
+fn it_turns_faint_over_the_hero() {
+    let mut app = village();
+    // 1280x720, two pixels to a pixel of the font.
+    app.surface.set_cell_size((12, 24));
+    app.surface.set_window((1280, 720));
+    // The colour of its frame, unless the game shows through.
+    let frame = |app: &App| {
+        let c = corner(app, GRID).0.expect("the map").canvas;
+        c.get(c.width / 2, 1)
+    };
+    let solid = frame(&app);
+    app.warp("reedholm", 58, 6);
+    app.stack.truncate(1);
+    app.session.as_mut().unwrap().banner = None;
+    assert_ne!(frame(&app), solid);
+    // Away from it, solid again.
+    app.warp("reedholm", 20, 40);
+    app.stack.truncate(1);
+    app.session.as_mut().unwrap().banner = None;
+    assert_eq!(frame(&app), solid);
+}

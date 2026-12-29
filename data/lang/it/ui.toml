@@ -505,6 +505,10 @@
 "save and quit" = "salva ed esci"
 "show or hide the panel" = "mostra o nascondi il pannello"
 "Panel" = "Pannello"
+"open or close the small map" = "apri o chiudi la mappina"
+"Open or close the small map" = "Apri o chiudi la mappina"
+"Small map" = "Mappina"
+"Opens or closes the small map in the corner." = "Apre o chiude la mappina nell'angolo."
 "Shows or hides the panel beside the map. Hidden, the map takes the whole screen." = "Mostra o nasconde il pannello accanto alla mappa. Nascosto, la mappa occupa tutto lo schermo."
 
 # Credits
