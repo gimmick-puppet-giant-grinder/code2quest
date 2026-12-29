@@ -18,6 +18,8 @@ use std::collections::VecDeque;
 
 #[derive(Clone, Debug, PartialEq)]
 pub struct Speaker {
+    /// Who it is in the content: someone on the map, one of the party or "hero".
+    pub id: String,
     pub name: String,
     pub sprite: Option<String>,
     pub recolor: Vec<(char, char)>,
@@ -565,6 +567,7 @@ impl Talk {
         if id == "hero" {
             let h = app.session.as_ref()?.g.hero();
             return Some(Speaker {
+                id: id.to_string(),
                 name: h.name.clone(),
                 sprite: Some(h.sprite.clone()),
                 recolor: h.recolor.clone(),
@@ -572,6 +575,7 @@ impl Talk {
         }
         if let Some(n) = c.npcs.get(id) {
             return Some(Speaker {
+                id: id.to_string(),
                 name: n.name.clone(),
                 sprite: Some(n.sprite.clone()),
                 recolor: n.recolor.clone(),
@@ -579,6 +583,7 @@ impl Talk {
         }
         if let Some(m) = c.companions.get(id) {
             return Some(Speaker {
+                id: id.to_string(),
                 name: m.name.clone(),
                 sprite: Some(m.sprite.clone()),
                 recolor: Vec::new(),
@@ -587,6 +592,7 @@ impl Talk {
         // An enemy that speaks has a name and no face.
         let name = c.enemies.get(id).map_or(id, |e| e.name.as_str());
         Some(Speaker {
+            id: id.to_string(),
             name: name.to_string(),
             sprite: None,
             recolor: Vec::new(),
@@ -1228,6 +1234,11 @@ impl Talk {
         }
     }
 
+    /// Who says the line on screen.
+    pub fn speaking(&self) -> Option<&str> {
+        self.line.as_ref()?.0.as_ref().map(|s| s.id.as_str())
+    }
+
     pub fn draw(&self, app: &App, buf: &mut Buffer, area: Rect) {
         if self.walking {
             return;
@@ -1255,7 +1266,7 @@ impl Talk {
         }
         let t = &app.ctx.theme;
         let tall = large_words(area);
-        let h = if tall { 10 } else { 7 }.min(area.height);
+        let h = box_rows(area);
         // Over the panel the box goes from edge to edge, so no strip of it is left beside.
         let over_panel = app.ctx.settings.panel && super::view::panel_crowds(buf.area);
         let w = if over_panel {
@@ -1672,6 +1683,11 @@ impl Fit {
 /// few enough to read at a glance.
 pub const PAGE_CHARS: usize = 36;
 pub const PAGE_LINES: usize = 3;
+/// Rows the box takes at the bottom of `area`.
+pub fn box_rows(area: Rect) -> u16 {
+    if large_words(area) { 10 } else { 7 }.min(area.height)
+}
+
 /// The box over the map is never wider than this, in cells, unless it covers the panel.
 const BOX_W: u16 = 96;
 const CW: i32 = crate::render::png::CW as i32;

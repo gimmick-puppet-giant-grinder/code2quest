@@ -2,10 +2,12 @@
 //! every room in the windows people play in, with the panel beside the map open and closed.
 
 use code2quest::app::menu::{Menu, Page};
+use code2quest::app::talk::Talk;
 use code2quest::app::town::Shop;
 use code2quest::app::{App, Ctx, Mode, Settings, demo, view};
-use code2quest::content::MapKind;
+use code2quest::content::{Content, MapKind};
 use code2quest::field::Field;
+use code2quest::game::GameState;
 use code2quest::input::Act;
 use code2quest::lang::tr;
 use code2quest::render::png::{CH, CW};
@@ -287,6 +289,84 @@ fn a_conversation_leaves_no_strip_of_the_panel_beside_it() {
     set_panel(&mut app, false);
     let screen = open(&mut app, (1280, 720));
     assert_eq!(corners(&app, screen), (Some(5), Some(100)));
+}
+
+/// The lowest cell of a room where two people can stand side by side.
+fn lowest_pair(f: &Field, content: &Content, g: &GameState) -> (i32, i32) {
+    let free = |x, y| f.walkable(x, y, content, g);
+    (0..f.height)
+        .rev()
+        .flat_map(|y| (1..f.width).map(move |x| (x, y)))
+        .find(|&(x, y)| free(x, y) && free(x - 1, y))
+        .expect("two free cells")
+}
+
+/// Whoever talks at the bottom of a room stands whole over the box of the words: the view rises
+/// for them a little at a time, stays there while they talk and comes back down after.
+#[test]
+fn whoever_talks_at_the_bottom_of_a_room_stands_over_the_box() {
+    for (window, panel) in [
+        ((1280, 720), true),
+        ((1280, 720), false),
+        ((1920, 1080), true),
+        ((1920, 1080), false),
+    ] {
+        let mut app = village();
+        set_panel(&mut app, panel);
+        let screen = open(&mut app, window);
+        let at = format!("{window:?}, panel {panel}");
+        let content = app.ctx.content.clone();
+        let s = app.session.as_mut().unwrap();
+        s.g.map = "lighthouse".into();
+        s.field = Field::enter("lighthouse", &s.g, &content);
+        let (x, y) = lowest_pair(&s.field, &content, &s.g);
+        (s.g.x, s.g.y) = (x, y);
+        let gran = s.field.npcs.iter_mut().find(|n| n.npc == "gran").unwrap();
+        (gran.x, gran.y) = (x - 1, y);
+        // Each frame drawn, as in the game: how low the feet of the two are.
+        let feet = |app: &mut App, frames: usize| -> Vec<i32> {
+            (0..frames)
+                .map(|_| {
+                    demo::render(app, screen.width, screen.height);
+                    app.tick();
+                    let s = app.session.as_ref().unwrap();
+                    view::row_on_screen(app, s, screen, y).1
+                })
+                .collect()
+        };
+        let before = feet(&mut app, 3);
+        let zoom = view::zoom(&app, &app.session.as_ref().unwrap().field, screen);
+        let row = app.surface.cell().1 as i32;
+        let top = i32::from(screen.height - code2quest::app::talk::box_rows(screen)) * row;
+        assert!(before[2] > top, "{at}: the box would cover them");
+
+        let talk = Talk::npc(&mut app, "gran").expect("Gran has something to say");
+        app.stack.push(Mode::Talk(Box::new(talk)));
+        let up = feet(&mut app, 60);
+        let still = *up.last().unwrap();
+        assert!(still <= top, "{at}: feet at {still}, the box from {top}");
+        assert!(
+            still > top - 16 * zoom as i32,
+            "{at}: no higher than needed"
+        );
+        let same = view::zoom(&app, &app.session.as_ref().unwrap().field, screen);
+        assert_eq!(same, zoom, "{at}");
+
+        while matches!(app.stack.last(), Some(Mode::Talk(_))) {
+            app.press(Act::Confirm);
+            for f in feet(&mut app, 2) {
+                assert!(f <= top || app.stack.len() == 1, "{at}: feet at {f}");
+            }
+        }
+        let down = feet(&mut app, 60);
+        assert_eq!(down.last(), before.last(), "{at}: back where it was");
+        // Never a jump: a few art pixels a frame at most.
+        for way in [&up, &down] {
+            for w in way.windows(2) {
+                assert!((w[1] - w[0]).abs() <= 3 * zoom as i32, "{at}: {w:?}");
+            }
+        }
+    }
 }
 
 /// Every number, word and piece of gear of every member, whole, whether the page shows all of

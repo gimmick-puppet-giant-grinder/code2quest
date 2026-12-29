@@ -213,7 +213,8 @@ pub fn draw_explore(app: &App, buf: &mut Buffer, area: Rect) {
     let panel = app.ctx.settings.panel;
     let (map_area, side) = layout(area, panel);
     let zoom = zoom(app, &s.field, area);
-    let mut canvas = map_canvas_at(app, s, map_area, zoom);
+    app.lift_to.set(lift_for(app, s, area, map_area, zoom));
+    let mut canvas = map_canvas_at(app, s, map_area, zoom, app.lift);
     super::banner::draw(app, &mut canvas);
     app.fade_scene(&mut canvas);
     app.surface.paint_at(buf, map_area, zoom, &canvas);
@@ -321,11 +322,80 @@ pub fn zoom(app: &App, f: &crate::field::Field, screen: Rect) -> u32 {
 
 /// The visible part of the map alone over `area`, with nothing beside it.
 pub fn map_canvas(app: &App, s: &Session, area: Rect) -> Canvas {
-    map_canvas_at(app, s, area, zoom_over(app, &s.field, area, false))
+    map_canvas_at(app, s, area, zoom_over(app, &s.field, area, false), 0)
+}
+
+/// Where the hero stands in art pixels, a step in progress included.
+fn hero_at(s: &Session) -> (i32, i32) {
+    let (mut px, mut py) = (s.g.x * TILE, s.g.y * TILE);
+    if let Some(w) = &s.walk {
+        let frames = s.step_frames();
+        let left = frames.saturating_sub(w.frame);
+        let (ox, oy) = step_offset(s.g.facing, left, frames);
+        px += ox;
+        py += oy;
+    }
+    (px, py)
+}
+
+/// The top left of a view of `cw` x `ch` art pixels: around the hero, short of the map's edges,
+/// or with a smaller map in the middle.
+fn camera(s: &Session, (cw, ch): (i32, i32)) -> (i32, i32) {
+    let (px, py) = hero_at(s);
+    let along = |map: i32, view: i32, at: i32| {
+        if map <= view {
+            -(view - map) / 2
+        } else {
+            (at + TILE / 2 - view / 2).clamp(0, map - view)
+        }
+    };
+    let f = &s.field;
+    (
+        along(f.width * TILE, cw, px),
+        along(f.height * TILE, ch, py),
+    )
+}
+
+/// Art pixels left between the feet of whoever talks and the box of the words.
+const OVER_BOX: i32 = 2;
+
+/// How far the view has to rise, in art pixels, for the hero and whoever speaks to stand whole
+/// over the box of a conversation. It does not come down again before the conversation ends.
+fn lift_for(app: &App, s: &Session, screen: Rect, map_area: Rect, zoom: u32) -> i32 {
+    let Some(talk) = app.talk() else {
+        return 0;
+    };
+    let room = if panel_crowds(screen) {
+        screen
+    } else {
+        map_area
+    };
+    let size = app.surface.size(map_area, zoom);
+    let top = room.bottom() - super::talk::box_rows(room);
+    let rows = i32::from(top.saturating_sub(map_area.y).min(map_area.height));
+    let shown = rows * size.1 / i32::from(map_area.height.max(1));
+    let speaker = (s.field.npcs.iter())
+        .find(|n| talk.speaking() == Some(n.npc.as_str()))
+        .map_or(0, |n| n.y * TILE);
+    let feet = hero_at(s).1.max(speaker) + TILE;
+    let most = size.1 - shown + OVER_BOX;
+    (feet + OVER_BOX - camera(s, size).1 - shown)
+        .max(app.lift_to.get())
+        .clamp(0, most)
+}
+
+/// The rows of the screen, in device pixels, between which the map shows a cell of row `y`.
+pub fn row_on_screen(app: &App, s: &Session, screen: Rect, y: i32) -> (i32, i32) {
+    let area = layout(screen, app.ctx.settings.panel).0;
+    let zoom = zoom(app, &s.field, screen);
+    let top = y * TILE - camera(s, app.surface.size(area, zoom)).1 - app.lift;
+    let z = zoom as i32;
+    (top * z, (top + TILE) * z)
 }
 
 /// Render the visible part of the map into a canvas of `app.surface.size(area, zoom)` pixels.
-fn map_canvas_at(app: &App, s: &Session, area: Rect, zoom: u32) -> Canvas {
+/// The view is `lift` art pixels lower on the map than around the hero.
+fn map_canvas_at(app: &App, s: &Session, area: Rect, zoom: u32, lift: i32) -> Canvas {
     let art = &app.ctx.art;
     let content = &app.ctx.content;
     let (cw, ch) = app.surface.size(area, zoom);
@@ -335,28 +405,12 @@ fn map_canvas_at(app: &App, s: &Session, area: Rect, zoom: u32) -> Canvas {
     // The scene's clock, still while the screen goes dark.
     let clock = app.scene_frame();
 
-    // Player pixel position, including a step in progress.
-    let (mut px, mut py) = (g.x * TILE, g.y * TILE);
     let walking = s.walk.as_ref();
     let frames = s.step_frames();
-    if let Some(w) = walking {
-        let left = frames.saturating_sub(w.frame);
-        let (ox, oy) = step_offset(g.facing, left, frames);
-        px += ox;
-        py += oy;
-    }
-    let map_w = f.width * TILE;
-    let map_h = f.height * TILE;
-    let cam_x = if map_w <= cw {
-        -(cw - map_w) / 2
-    } else {
-        (px + TILE / 2 - cw / 2).clamp(0, map_w - cw)
-    };
-    let cam_y = if map_h <= ch {
-        -(ch - map_h) / 2
-    } else {
-        (py + TILE / 2 - ch / 2).clamp(0, map_h - ch)
-    };
+    let (map_w, map_h) = (f.width * TILE, f.height * TILE);
+    let (px, py) = hero_at(s);
+    let (cam_x, cam_y) = camera(s, (cw, ch));
+    let cam_y = cam_y + lift;
 
     let x0 = cam_x.div_euclid(TILE);
     let y0 = cam_y.div_euclid(TILE);
