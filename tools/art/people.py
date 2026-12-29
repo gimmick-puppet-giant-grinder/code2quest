@@ -236,7 +236,8 @@ BODIES['bare'] = {v: [r.replace('D#D', 's#S').replace('cD#', 'sS#').replace('#Cc
 BODIES['bare']['left'] = ['.....cDDCCc.....', '.....cS#CCc.....', '.....cS#CCc.....', '.....gs#Ggg.....',
                           '.....cCCCCc.....']
 
-# Legs: three rows under the body, per walk step (0 standing, 1 and 3 the two feet).
+# Legs: three rows under the body, per walk step (0 standing, 1 and 3 the two feet). From the side both
+# strides are as wide: in 3 the far leg is in front, in the dark key, and the near one behind, lit.
 LEGS = {
     'tunic': {
         ('down', 0): ['.....pP..Pp.....', '.....pP..Pp.....', '....fFF..FFf....'],
@@ -245,7 +246,7 @@ LEGS = {
         ('up', 1): ['.....pP..Pp.....', '.....pP..FFf....', '....fFF.........'],
         ('left', 0): ['......pPp.......', '......pPp.......', '.....fFFf.......'],
         ('left', 1): ['.....pP.pP......', '....pP...pP.....', '...fFF....fF....'],
-        ('left', 3): ['......pPp.......', '.....pPPp.......', '....fFFfF.......'],
+        ('left', 3): ['.....pp.PPp.....', '....pp...PPp....', '...fff...fFF....'],
     },
     'robe': {
         ('down', 0): ['...cCCCCCCCCc...', '..cDCCCCCCCCCc..', '....fFF..FFf....'],
@@ -254,7 +255,7 @@ LEGS = {
         ('up', 1): ['...cCCCCCCCCc...', '..cDCCCCCCCCCc..', '....fFF.........'],
         ('left', 0): ['....cDCCCCc.....', '...cDCCCCCCc....', '.....fFFf.......'],
         ('left', 1): ['....cDCCCCCc....', '...cDCCCCCCCc...', '...fFF....fF....'],
-        ('left', 3): ['....cDCCCCc.....', '...cDCCCCCCc....', '....fFFfF.......'],
+        ('left', 3): ['....cCCDCCCc....', '...cCCCDCCCCc...', '...fff...fFF....'],
     },
 }
 LEGS['bare'] = LEGS['tunic']
