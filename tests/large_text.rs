@@ -93,6 +93,40 @@ fn letters_are_a_thirty_eighth_of_the_window_or_more() {
     }
 }
 
+/// The world is as large as it was in the other windows people play in too, the nearly square
+/// ones among them, open and closed.
+#[test]
+fn the_vale_and_towns_keep_their_zoom_in_every_window() {
+    let mut app = village();
+    let content = app.ctx.content.clone();
+    for (window, ratio, town) in [
+        ((1600, 900), 100, 3),
+        ((1536, 864), 125, 3),
+        ((1280, 1024), 100, 2),
+        ((1366, 768), 100, 3),
+        ((1440, 900), 100, 3),
+        ((1600, 1200), 100, 3),
+        ((1680, 1050), 100, 4),
+        ((1920, 1200), 100, 4),
+        ((2880, 1800), 200, 7),
+        ((3840, 2160), 200, 9),
+    ] {
+        let (cols, rows, scale) = grid_for(window.0, window.1, ratio, 0);
+        let s = u32::from(scale);
+        app.surface.set_cell_size((CW as u32 * s, CH as u32 * s));
+        app.surface.set_window(window);
+        let screen = Rect::new(0, 0, cols, rows);
+        for id in ["vale", "thornwick"] {
+            let f = Field::enter(id, &app.session.as_ref().unwrap().g, &content);
+            for panel in [true, false] {
+                set_panel(&mut app, panel);
+                let z = view::zoom(&app, &f, screen);
+                assert_eq!(z, town, "{id} at {window:?}, panel {panel}");
+            }
+        }
+    }
+}
+
 /// How many device pixels the map has on a screen of `screen`, across and down.
 fn map_size(app: &App, screen: Rect) -> (u32, u32) {
     let area = view::layout(screen, app.ctx.settings.panel).0;

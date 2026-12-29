@@ -64,6 +64,17 @@ impl Surface {
         self.window = size;
     }
 
+    /// The window in device pixels, or the cells of `screen` until the page says its size.
+    pub fn window_over(&self, screen: Rect) -> (u32, u32) {
+        match self.window {
+            (0, _) | (_, 0) => (
+                u32::from(screen.width) * self.cell.0,
+                u32::from(screen.height) * self.cell.1,
+            ),
+            window => window,
+        }
+    }
+
     /// Device pixels per cell, across and down.
     pub fn cell(&self) -> (u32, u32) {
         self.cell

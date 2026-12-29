@@ -8,6 +8,7 @@ use crate::field::NPC_STEP_FRAMES;
 use crate::game::{Character, DayPhase, Dir};
 use crate::lang::{tr, trf};
 use crate::render::Light;
+use crate::render::png::{CH, CW};
 use crate::render::{Art, Canvas, DrawOpts, Rgb, Sky, Sprite};
 use crate::ui::icons::Icon;
 use crate::ui::{GOLD, INK, RUNE};
@@ -259,19 +260,12 @@ pub fn sky(s: &Session) -> Sky {
     }
 }
 
-/// How much of a map the view aims to show: more of a wide one, drawn smaller. Beside the panel
-/// it does with nine tenths of the width, so the panel's letters can grow and towns keep their
-/// zoom.
-pub fn aim(f: &crate::field::Field, beside_panel: bool) -> (u32, u32) {
-    let (w, h) = if f.wide {
+/// How much of a map the view aims to show: more of a wide one, drawn smaller.
+pub fn aim(f: &crate::field::Field) -> (u32, u32) {
+    if f.wide {
         crate::render::surface::AIM_WIDE
     } else {
         crate::render::surface::AIM
-    };
-    if beside_panel {
-        (w * 9 / 10, h)
-    } else {
-        (w, h)
     }
 }
 
@@ -289,11 +283,33 @@ fn room(f: &crate::field::Field) -> Option<(u32, u32)> {
         .then(|| ((f.width * TILE) as u32, (f.height * TILE) as u32))
 }
 
-/// Device pixels per art pixel for a map that has `area` to itself. A room indoors that fits
-/// whole is drawn as large as it still does, up to `ROOM_STEPS` past the zoom a town has there;
-/// one that does not fit is drawn like a town.
-fn zoom_over(app: &App, f: &crate::field::Field, area: Rect, beside_panel: bool) -> u32 {
-    let usual = app.surface.zoom(area, aim(f, beside_panel));
+/// Rows of letters the window is measured in for the zoom of a town, and the fewest rows and
+/// columns.
+const MEASURE_ROWS: u32 = 45;
+const MEASURE_MIN: (u32, u32) = (100, 34);
+
+/// Device pixels per art pixel for a town or the open land. It follows the window alone: the
+/// room beside a panel in letters of about a forty-fifth of its height, whatever the size of
+/// the letters on the screen, so larger ones never change how large the world is drawn.
+fn town_zoom(app: &App, f: &crate::field::Field, screen: Rect) -> u32 {
+    let (w, h) = app.surface.window_over(screen);
+    let grid = |s: u32| (w / (CW as u32 * s), h / (CH as u32 * s));
+    let scale = (1..=h.div_ceil(CH as u32 * MEASURE_MIN.1).max(1))
+        .filter(|&s| grid(s).0 >= MEASURE_MIN.0 && grid(s).1 >= MEASURE_MIN.1)
+        .min_by_key(|&s| (grid(s).1.abs_diff(MEASURE_ROWS), std::cmp::Reverse(s)))
+        .unwrap_or(1);
+    let (cols, rows) = grid(scale);
+    let beside = layout(Rect::new(0, 0, cols as u16, rows as u16), true).0;
+    let (aim_w, aim_h) = aim(f);
+    let across = u32::from(beside.width) * CW as u32 * scale / aim_w;
+    let down = u32::from(beside.height) * CH as u32 * scale / aim_h;
+    across.min(down).max(1)
+}
+
+/// Device pixels per art pixel for a map over `area` where a town has `usual`. A room indoors
+/// that fits whole is drawn as large as it still does, up to `ROOM_STEPS` past the zoom of a
+/// town; one that does not fit is drawn like a town.
+fn zoom_over(app: &App, f: &crate::field::Field, area: Rect, usual: u32) -> u32 {
     match room(f) {
         None => usual,
         Some(room) => (app.surface.fitting(area, room))
@@ -305,16 +321,12 @@ fn zoom_over(app: &App, f: &crate::field::Field, area: Rect, beside_panel: bool)
 /// Device pixels per art pixel for the map on a screen of `screen`: with the panel closed, the
 /// zoom it has beside the panel, or up to `CLOSER_OUTDOORS` or `CLOSER_INDOORS` more.
 pub fn zoom(app: &App, f: &crate::field::Field, screen: Rect) -> u32 {
-    let (beside, side) = layout(screen, true);
-    let open = zoom_over(app, f, beside, side.is_some());
+    let open = zoom_over(app, f, layout(screen, true).0, town_zoom(app, f, screen));
     if app.ctx.settings.panel {
         return open;
     }
     let most = match room(f) {
-        None => app
-            .surface
-            .zoom(screen, aim(f, false))
-            .min(open + CLOSER_OUTDOORS),
+        None => app.surface.zoom(screen, aim(f)).min(open + CLOSER_OUTDOORS),
         Some(room) => (app.surface.fitting(screen, room)).min(open + CLOSER_INDOORS),
     };
     most.max(open)
@@ -322,7 +334,8 @@ pub fn zoom(app: &App, f: &crate::field::Field, screen: Rect) -> u32 {
 
 /// The visible part of the map alone over `area`, with nothing beside it.
 pub fn map_canvas(app: &App, s: &Session, area: Rect) -> Canvas {
-    map_canvas_at(app, s, area, zoom_over(app, &s.field, area, false), 0)
+    let usual = app.surface.zoom(area, aim(&s.field));
+    map_canvas_at(app, s, area, zoom_over(app, &s.field, area, usual), 0)
 }
 
 /// Where the hero stands in art pixels, a step in progress included.
