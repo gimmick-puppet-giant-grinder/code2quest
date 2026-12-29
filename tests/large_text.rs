@@ -258,6 +258,11 @@ fn a_room_is_in_the_middle_and_all_of_it_at_one_zoom() {
         let (mark, right, bottom) = (layers[1].area, area.right(), area.bottom());
         assert_eq!((mark.right(), mark.bottom()), (right - 1, bottom - 1));
         assert!(mark.width <= 8 && mark.height <= 3, "{window:?}: {mark:?}");
+        // And beside the room, whose right edge is half its width from the middle.
+        let (f, room) = (&app.session.as_ref().unwrap().field, &layers[0]);
+        let edge = (room.canvas.width as i32 + f.width * view::TILE) / 2 * room.zoom as i32;
+        let cell = CW as i32 * i32::from(grid_for(window.0, window.1, 100, 0).2);
+        assert!(i32::from(mark.x) * cell >= edge, "{window:?}: {mark:?}");
         let f = &app.session.as_ref().unwrap().field;
         assert_eq!(layers[0].zoom, view::zoom(&app, f, area), "{window:?}");
         let c = &layers[0].canvas;
