@@ -61,12 +61,7 @@ fn on_vale(edit: impl Fn(String) -> String) -> App {
     let art = Art::load(&a).expect("art loads");
     let content = Content::load(&a, &art).expect("content loads");
     let keys = Keymap::parse(Keymap::default_text()).unwrap();
-    // The panel open by the player's choice, beside the map on every screen.
-    let settings = Settings {
-        panel_chosen: true,
-        ..Settings::default()
-    };
-    let app = demo::screen(Ctx::new(art, content, settings, keys), "field");
+    let app = demo::screen(Ctx::new(art, content, Settings::default(), keys), "field");
     assert_eq!(app.session.as_ref().unwrap().field.map_id, "vale");
     app
 }
@@ -101,7 +96,7 @@ fn map_layer(app: &mut App, w: u32, h: u32) -> Layer {
 fn a_wide_map_is_drawn_smaller_and_any_other_as_before() {
     // Zoom and canvas, as the view drew them before maps could be wide, then wide.
     let screens = [
-        (1920, 1080, 4, (333, 270), 2, (666, 540)),
+        (1920, 1080, 4, (333, 270), 3, (444, 360)),
         (1366, 768, 3, (324, 256), 2, (486, 384)),
     ];
     let mut plain = on_vale(|t| t);
@@ -122,15 +117,14 @@ fn a_wide_map_is_drawn_smaller_and_any_other_as_before() {
         let l = map_layer(&mut wide, w, h);
         assert_eq!(l.zoom, wide_zoom, "{w}");
         assert_eq!((l.canvas.width, l.canvas.height), wide_size, "{w}");
-        // At least thirty tiles by eighteen in view.
+        // At least twenty-seven tiles by eighteen in view, beside the panel.
         assert!(
-            l.canvas.width >= 30 * 16 && l.canvas.height >= 18 * 16,
+            l.canvas.width >= 27 * 16 && l.canvas.height >= 18 * 16,
             "{w}"
         );
     }
     // Towns stay as they were.
     let mut town = demo::screen(Ctx::boot(None).unwrap(), "village");
-    town.ctx.settings.panel_chosen = true;
     assert!(!town.session.as_ref().unwrap().field.wide);
     assert_eq!(map_layer(&mut town, 1920, 1080).zoom, 4);
 }

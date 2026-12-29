@@ -828,9 +828,14 @@ pub struct App {
     pub page_ask: Option<PageAsk>,
     /// A scene change (another map, a battle, the map after it) fading through black.
     fade: Option<Fade>,
-    /// The screen last drawn, in cells.
-    drawn: std::cell::Cell<Rect>,
+    /// How far the view of the map is raised over the words of a conversation, in art pixels,
+    /// and how far it has to be, as the map was last drawn: it gets there a little each frame.
+    lift: i32,
+    lift_to: std::cell::Cell<i32>,
 }
+
+/// Art pixels the view rises or falls in a frame at most.
+const LIFT_STEP: i32 = 3;
 
 impl App {
     pub fn new(ctx: Ctx) -> App {
@@ -854,25 +859,9 @@ impl App {
             hits: std::cell::RefCell::default(),
             page_ask: None,
             fade: None,
-            drawn: std::cell::Cell::default(),
+            lift: 0,
+            lift_to: std::cell::Cell::new(0),
         }
-    }
-
-    /// Whether the panel beside the map shows on a screen of `area`: as the player chose with
-    /// its key, or until then as in the settings, but closed where it would take more than a
-    /// quarter of the width.
-    pub fn panel_shown(&self, area: Rect) -> bool {
-        let s = &self.ctx.settings;
-        s.panel && (s.panel_chosen || !view::panel_crowds(area))
-    }
-
-    /// The panel's key: hide it if it shows on the screen last drawn, or show it. Kept for the
-    /// next game too, like any setting.
-    fn toggle_panel(&mut self) {
-        let mut s = self.ctx.settings.clone();
-        s.panel = !self.panel_shown(self.drawn.get());
-        s.panel_chosen = true;
-        self.set_settings(s);
     }
 
     /// Take new settings; the map's name, kept on the field, follows the language.
@@ -1066,6 +1055,7 @@ impl App {
             self.cut();
         }
         self.with_top(|m, app| m.tick(app));
+        self.lift_view();
         self.open_chapter();
         self.start_quests();
         self.world_step();
@@ -1083,6 +1073,25 @@ impl App {
         {
             self.toast = None;
         }
+    }
+
+    /// Bring the view of the map nearer to the height the last drawing asked for.
+    fn lift_view(&mut self) {
+        let left = self.lift_to.get() - self.lift;
+        self.lift += if self.ctx.settings.effects {
+            // Slower as it arrives.
+            left.signum() * ((left.abs() + 3) / 4).min(LIFT_STEP)
+        } else {
+            left
+        };
+    }
+
+    /// The conversation going on, under a shop or a menu it opened too.
+    fn talk(&self) -> Option<&talk::Talk> {
+        self.stack.iter().rev().find_map(|m| match m {
+            Mode::Talk(t) => Some(&**t),
+            _ => None,
+        })
     }
 
     /// A story frame fills the screen under whatever is open on top of it.
@@ -1161,7 +1170,6 @@ impl App {
         self.ctx.enter_lang();
         let t = &self.ctx.theme;
         self.hits.borrow_mut().clear();
-        self.drawn.set(area);
         buf.set_style(area, t.base());
         let start = self.stack.iter().rposition(|m| m.opaque()).unwrap_or(0);
         // Windows over the field open over the map and not over the panel, unless the panel
@@ -1180,7 +1188,7 @@ impl App {
             }
             m.draw(self, buf, room);
             if matches!(m, Mode::Explore) && !view::panel_crowds(area) {
-                room = view::layout(area, self.panel_shown(area)).0;
+                room = view::layout(area, self.ctx.settings.panel).0;
             }
         }
         // A scene's fade darkens the whole screen, the panel beside the map too.

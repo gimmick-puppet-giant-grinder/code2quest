@@ -1,27 +1,28 @@
 //! Words and rooms as large as the window allows: the size of the letters and the zoom of
-//! every room in the windows people play in, and the panel closed where it would crowd the
-//! map.
+//! every room in the windows people play in, with the panel beside the map open and closed.
 
 use code2quest::app::menu::{Menu, Page};
+use code2quest::app::talk::Talk;
 use code2quest::app::town::Shop;
 use code2quest::app::{App, Ctx, Mode, Settings, demo, view};
-use code2quest::content::MapKind;
+use code2quest::content::{Content, MapKind};
 use code2quest::field::Field;
+use code2quest::game::GameState;
 use code2quest::input::Act;
 use code2quest::lang::tr;
 use code2quest::render::png::{CH, CW};
-use code2quest::render::surface::AIM;
 use code2quest::ui::INK;
 use code2quest::web::proto::grid_for;
 use ratatui::layout::Rect;
 
-/// Each window with the height of its letters and the zoom of a town there, in device pixels.
+/// Each window with the height of its letters and the zoom of a town there, in device pixels:
+/// the zoom beside the panel is the one towns and the Vale had before the letters grew.
 const WINDOWS: [((u32, u32), u32, u32); 5] = [
     ((1280, 720), 24, 3),
     ((1366, 640), 24, 3),
     ((1920, 950), 36, 4),
-    ((1920, 1080), 36, 5),
-    ((2560, 1440), 48, 7),
+    ((1920, 1080), 36, 4),
+    ((2560, 1440), 48, 6),
 ];
 
 /// The game on a page of `w` x `h` device pixels, and its grid.
@@ -53,9 +54,8 @@ fn text(app: &App, (cols, rows): (u16, u16)) -> String {
     demo::text(&demo::render(app, cols, rows))
 }
 
-/// Where the map goes on a screen of `area`.
-fn map_area(app: &App, area: Rect) -> Rect {
-    view::layout(area, app.panel_shown(area)).0
+fn set_panel(app: &mut App, open: bool) {
+    app.ctx.settings.panel = open;
 }
 
 #[test]
@@ -93,63 +93,100 @@ fn letters_are_a_thirty_eighth_of_the_window_or_more() {
     }
 }
 
+/// How many device pixels the map has on a screen of `screen`, across and down.
+fn map_size(app: &App, screen: Rect) -> (u32, u32) {
+    let area = view::layout(screen, app.ctx.settings.panel).0;
+    let (cw, ch) = app.surface.cell();
+    (u32::from(area.width) * cw, u32::from(area.height) * ch)
+}
+
+#[test]
+fn towns_and_the_vale_keep_their_zoom_with_the_panel_open_and_closed() {
+    let mut app = village();
+    let content = app.ctx.content.clone();
+    for (window, _, town) in WINDOWS {
+        let screen = open(&mut app, window);
+        for id in content.maps.keys() {
+            let f = Field::enter(id, &app.session.as_ref().unwrap().g, &content);
+            if matches!(f.kind, MapKind::Interior | MapKind::Dungeon) {
+                continue;
+            }
+            assert!(!f.wide, "{id}");
+            for panel in [true, false] {
+                set_panel(&mut app, panel);
+                let z = view::zoom(&app, &f, screen);
+                assert_eq!(z, town, "{id} at {window:?}, panel {panel}");
+            }
+        }
+        // Eighteen tiles by twelve at least are in view beside the panel.
+        set_panel(&mut app, true);
+        let (w, h) = map_size(&app, screen);
+        assert!(w / town >= 18 * 16 && h / town >= 12 * 16, "{window:?}");
+    }
+}
+
 #[test]
 fn a_room_that_fits_is_shown_whole_and_as_large_as_it_can_be() {
     let mut app = village();
     let content = app.ctx.content.clone();
     let mut rooms = 0;
     for (window, _, town) in WINDOWS {
-        let area = open(&mut app, window);
-        let area = map_area(&app, area);
-        let (cw, ch) = app.surface.cell();
-        let (w, h) = (u32::from(area.width) * cw, u32::from(area.height) * ch);
+        let screen = open(&mut app, window);
         for id in content.maps.keys() {
             let f = Field::enter(id, &app.session.as_ref().unwrap().g, &content);
-            let z = view::zoom(&app, &f, area);
-            let at = format!("{id} at {window:?}");
             if !matches!(f.kind, MapKind::Interior | MapKind::Dungeon) {
-                assert_eq!(z, app.surface.zoom(area, view::aim(&f)), "{at}: as before");
-                if !f.wide {
-                    assert_eq!(z, town, "{at}");
-                }
                 continue;
             }
             rooms += 1;
-            let fits = |z: u32| {
+            let at = format!("{id} at {window:?}");
+            let fits = |(w, h): (u32, u32), z: u32| {
                 let px = view::TILE as u32 * z;
                 f.width as u32 * px <= w && f.height as u32 * px <= h
             };
-            if fits(town) {
-                assert!(fits(z), "{at}: whole");
+            set_panel(&mut app, true);
+            let beside = map_size(&app, screen);
+            let z = view::zoom(&app, &f, screen);
+            if fits(beside, town) {
+                assert!(fits(beside, z), "{at}: whole");
                 assert!(
-                    z == town + 2 || !fits(z + 1),
+                    z == town + 2 || !fits(beside, z + 1),
                     "{at}: {z}, and more would fit"
                 );
                 assert!((town..=town + 2).contains(&z), "{at}: {z}, a town {town}");
             } else {
                 assert_eq!(z, town, "{at}: larger than the screen, as before");
             }
+            // With the panel closed, one step more at most, and only whole.
+            set_panel(&mut app, false);
+            let whole = map_size(&app, screen);
+            let closed = view::zoom(&app, &f, screen);
+            let want = z + u32::from(fits(whole, z + 1));
+            assert_eq!(closed, want, "{at}: {z} beside the panel");
         }
     }
     assert!(rooms >= 5 * 25, "{rooms}");
 }
 
-/// The zoom of some rooms, written out: small, long, tall, and one that never fits.
+/// The zoom of some rooms, written out, beside the panel and with it closed: small, long, tall,
+/// and one that never fits.
 #[test]
 fn small_houses_fill_more_of_the_window() {
     let mut app = village();
     let content = app.ctx.content.clone();
-    for (id, zooms) in [
-        ("thornwick_cottage", [5, 5, 6, 7, 9]),
-        ("shop", [4, 4, 6, 6, 8]),
-        ("chapel", [3, 3, 4, 5, 7]),
-        ("reedholm_keep", [3, 3, 4, 5, 7]),
+    for (id, beside, alone) in [
+        ("thornwick_cottage", [4, 5, 6, 6, 8], [5, 5, 7, 7, 9]),
+        ("shop", [3, 3, 4, 4, 6], [4, 4, 5, 5, 7]),
+        ("chapel", [3, 3, 4, 5, 7], [3, 3, 4, 5, 7]),
+        ("reedholm_keep", [3, 3, 4, 4, 6], [3, 3, 4, 4, 6]),
     ] {
-        for ((window, _, _), zoom) in WINDOWS.into_iter().zip(zooms) {
-            let area = open(&mut app, window);
+        for (k, (window, _, _)) in WINDOWS.into_iter().enumerate() {
+            let screen = open(&mut app, window);
             let f = Field::enter(id, &app.session.as_ref().unwrap().g, &content);
-            let area = map_area(&app, area);
-            assert_eq!(view::zoom(&app, &f, area), zoom, "{id} at {window:?}");
+            for (panel, zoom) in [(true, beside[k]), (false, alone[k])] {
+                set_panel(&mut app, panel);
+                let z = view::zoom(&app, &f, screen);
+                assert_eq!(z, zoom, "{id} at {window:?}, panel {panel}");
+            }
         }
     }
 }
@@ -164,6 +201,7 @@ fn a_room_is_in_the_middle_and_all_of_it_at_one_zoom() {
     let s = app.session.as_mut().unwrap();
     assert_eq!(s.field.map_id, "thornwick_cottage");
     s.banner = None;
+    set_panel(&mut app, false);
     for (window, _, _) in WINDOWS {
         let area = open(&mut app, window);
         app.surface.take_layers();
@@ -195,42 +233,20 @@ fn a_room_is_in_the_middle_and_all_of_it_at_one_zoom() {
 }
 
 #[test]
-fn a_panel_wider_than_a_quarter_starts_closed_and_its_key_opens_it() {
+fn the_panel_starts_open_and_the_players_choice_is_kept() {
     let mut app = village();
     for (window, _, _) in WINDOWS {
-        let area = open(&mut app, window);
-        assert!(!app.panel_shown(area), "{window:?}");
+        let screen = open(&mut app, window);
+        assert!(app.ctx.settings.panel);
+        let shown = text(&app, (screen.width, screen.height));
+        assert!(shown.contains(tr("Party")), "{window:?}\n{shown}");
     }
-    // Just a quarter, and a little more.
-    assert!(app.panel_shown(Rect::new(0, 0, 128, 36)));
-    assert!(!app.panel_shown(Rect::new(0, 0, 127, 36)));
-
-    let area = open(&mut app, (1280, 720));
-    let shown = |app: &App| {
-        demo::render(app, area.width, area.height);
-        app.panel_shown(area)
-    };
-    assert!(!shown(&app));
     app.press(Act::Panel);
-    assert!(shown(&app), "one press opens it");
-    assert_eq!(map_area(&app, area).width, area.width - 32);
-    // The next game starts from the same settings.
     let mut next = village();
     next.set_settings(app.ctx.settings.clone());
-    assert!(next.panel_shown(area), "open as the player left it");
-    app.press(Act::Panel);
-    assert!(!shown(&app));
-    // Closed by the player, it is closed on a wide screen too.
-    assert!(!app.panel_shown(Rect::new(0, 0, 160, 45)));
-}
-
-/// The zoom of a town is the one it had: only how much of the map is in view changes.
-#[test]
-fn towns_keep_their_zoom_beside_the_panel() {
-    let mut app = village();
-    let area = open(&mut app, (1920, 1080));
-    let beside = view::layout(area, true).0;
-    assert_eq!(app.surface.zoom(beside, AIM), 4);
+    let screen = open(&mut next, (1280, 720));
+    let shown = text(&next, (screen.width, screen.height));
+    assert!(!shown.contains(tr("Party")), "{shown}");
 }
 
 #[test]
@@ -243,10 +259,112 @@ fn a_conversation_keeps_its_words_at_twice_the_size() {
         // Words at the size of the interface are in the cells; larger ones are a picture. With
         // the panel open too.
         for panel in [false, true] {
-            app.ctx.settings.panel = panel;
-            app.ctx.settings.panel_chosen = true;
+            set_panel(&mut app, panel);
             let cells = text(&app, (area.width, area.height));
             assert!(!cells.contains(word), "{window:?}: {word}\n{cells}");
+        }
+    }
+}
+
+/// Where a conversation covers the panel it covers it from edge to edge: nothing of the panel
+/// shows beside the box.
+#[test]
+fn a_conversation_leaves_no_strip_of_the_panel_beside_it() {
+    let mut app = demo::screen(Ctx::boot(None).expect("content loads"), "dialogue");
+    set_panel(&mut app, true);
+    // The corners of the box, on the last row of the screen.
+    let corners = |app: &App, screen: Rect| {
+        let buf = demo::render(app, screen.width, screen.height);
+        let row = screen.bottom() - 1;
+        let at = |c: &str| (0..screen.width).find(|&x| buf[(x, row)].symbol() == c);
+        (at("╰").or(at("└")), at("╯").or(at("┘")))
+    };
+    let square = [(1280, 1024)];
+    for window in WINDOWS.into_iter().map(|w| w.0).chain(square) {
+        let screen = open(&mut app, window);
+        let edges = (Some(0), Some(screen.width - 1));
+        assert_eq!(corners(&app, screen), edges, "{window:?}");
+    }
+    // With the panel closed the box is as wide as it was, in the middle.
+    set_panel(&mut app, false);
+    let screen = open(&mut app, (1280, 720));
+    assert_eq!(corners(&app, screen), (Some(5), Some(100)));
+}
+
+/// The lowest cell of a room where two people can stand side by side.
+fn lowest_pair(f: &Field, content: &Content, g: &GameState) -> (i32, i32) {
+    let free = |x, y| f.walkable(x, y, content, g);
+    (0..f.height)
+        .rev()
+        .flat_map(|y| (1..f.width).map(move |x| (x, y)))
+        .find(|&(x, y)| free(x, y) && free(x - 1, y))
+        .expect("two free cells")
+}
+
+/// Whoever talks at the bottom of a room stands whole over the box of the words: the view rises
+/// for them a little at a time, stays there while they talk and comes back down after.
+#[test]
+fn whoever_talks_at_the_bottom_of_a_room_stands_over_the_box() {
+    for (window, panel) in [
+        ((1280, 720), true),
+        ((1280, 720), false),
+        ((1920, 1080), true),
+        ((1920, 1080), false),
+    ] {
+        let mut app = village();
+        set_panel(&mut app, panel);
+        let screen = open(&mut app, window);
+        let at = format!("{window:?}, panel {panel}");
+        let content = app.ctx.content.clone();
+        let s = app.session.as_mut().unwrap();
+        s.g.map = "lighthouse".into();
+        s.field = Field::enter("lighthouse", &s.g, &content);
+        let (x, y) = lowest_pair(&s.field, &content, &s.g);
+        (s.g.x, s.g.y) = (x, y);
+        let gran = s.field.npcs.iter_mut().find(|n| n.npc == "gran").unwrap();
+        (gran.x, gran.y) = (x - 1, y);
+        // Each frame drawn, as in the game: how low the feet of the two are.
+        let feet = |app: &mut App, frames: usize| -> Vec<i32> {
+            (0..frames)
+                .map(|_| {
+                    demo::render(app, screen.width, screen.height);
+                    app.tick();
+                    let s = app.session.as_ref().unwrap();
+                    view::row_on_screen(app, s, screen, y).1
+                })
+                .collect()
+        };
+        let before = feet(&mut app, 3);
+        let zoom = view::zoom(&app, &app.session.as_ref().unwrap().field, screen);
+        let row = app.surface.cell().1 as i32;
+        let top = i32::from(screen.height - code2quest::app::talk::box_rows(screen)) * row;
+        assert!(before[2] > top, "{at}: the box would cover them");
+
+        let talk = Talk::npc(&mut app, "gran").expect("Gran has something to say");
+        app.stack.push(Mode::Talk(Box::new(talk)));
+        let up = feet(&mut app, 60);
+        let still = *up.last().unwrap();
+        assert!(still <= top, "{at}: feet at {still}, the box from {top}");
+        assert!(
+            still > top - 16 * zoom as i32,
+            "{at}: no higher than needed"
+        );
+        let same = view::zoom(&app, &app.session.as_ref().unwrap().field, screen);
+        assert_eq!(same, zoom, "{at}");
+
+        while matches!(app.stack.last(), Some(Mode::Talk(_))) {
+            app.press(Act::Confirm);
+            for f in feet(&mut app, 2) {
+                assert!(f <= top || app.stack.len() == 1, "{at}: feet at {f}");
+            }
+        }
+        let down = feet(&mut app, 60);
+        assert_eq!(down.last(), before.last(), "{at}: back where it was");
+        // Never a jump: a few art pixels a frame at most.
+        for way in [&up, &down] {
+            for w in way.windows(2) {
+                assert!((w[1] - w[0]).abs() <= 3 * zoom as i32, "{at}: {w:?}");
+            }
         }
     }
 }
@@ -338,11 +456,10 @@ fn the_menu_is_as_wide_whether_the_panel_is_open_or_not() {
     let mut app = village();
     app.stack
         .push(Mode::Menu(Box::new(Menu::open(&app, Page::Items))));
-    app.ctx.settings.panel_chosen = true;
     for grid in GRIDS {
-        app.ctx.settings.panel = false;
+        set_panel(&mut app, false);
         let closed = text(&app, grid);
-        app.ctx.settings.panel = true;
+        set_panel(&mut app, true);
         assert_eq!(text(&app, grid), closed, "{grid:?}");
     }
 }
