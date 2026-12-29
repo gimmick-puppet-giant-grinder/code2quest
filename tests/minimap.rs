@@ -163,8 +163,8 @@ fn the_panel_never_has_a_map_of_its_own() {
         for (w, h) in [(106, 25), (106, 30), (133, 37), (160, 45), (160, 60)] {
             let side = view::layout(Rect::new(0, 0, w, h), true).1.unwrap();
             let (_, layers) = corner(&app, (w, h));
-            let large = |l: &&Layer| l.area.x >= side.x && l.area.height > 3;
-            assert!(layers.iter().find(large).is_none(), "{w}x{h}");
+            let large = |l: &Layer| l.area.x >= side.x && l.area.height > 3;
+            assert!(!layers.iter().any(large), "{w}x{h}");
         }
     }
 }
