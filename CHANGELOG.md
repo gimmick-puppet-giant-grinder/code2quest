@@ -4,7 +4,7 @@ What changed in each version, as a player sees it.
 
 ## 0.1.3.2 (2026-12-27)
 
-- **Walking.** The hero answers at once. A quick tap always turns, a key kept down keeps you walking through doors and after menus and battles, and with two directions held the open one is taken. With two keys down for the same direction, letting one go no longer stops you. Crossing the Vale is twice as fast.
+- **Walking.** The hero answers at once. A quick tap always turns, a key kept down keeps you walking through doors and after menus and battles, and with two directions held the open one is taken. With two keys down for the same direction, letting one go no longer stops you. Everyone walks with both legs, not only the left one. Crossing the Vale is twice as fast.
 - **What you receive.** An item or a handful of gold opens a window of its own, with a large picture, its name, how many you got and what it is.
 - **Saltmere.** The opening, the day on the island, the morning after and the leaving are told in new words, in English and Italian. So are some of the talks on the Coast, in Thornwick and in Reedholm.
 - **Two things from home.** The hero leaves with the Lighthouse Cap and with Grandpa's Compass. If your game is already past that day, you find both in the bag.
@@ -38,7 +38,7 @@ What changed in each version, as a player sees it.
 - **Reedholm.** Three houses open: the Heron's Rest, Old Aldous's and Tobb's. Ysmay, Rennick and Tobb have their own look, Mira has something to say in the city, and there are things to read in the keep. The shops ask half as much, and Halvard sells weapons at about 300 gold, a new ice axe among them. After a paid night at the Heron's Rest you wake by the inn's door.
 - **The ruins' hill.** The meadow under the ruins north of the Vale rolls like a hill, and the path climbs it by two flights of old stone steps. The ruins are larger, and battles there are fought in the open.
 - **Nightfall.** The sky behind a battle darkens little by little in the evening and clears the same way before dawn. Meadows are a dark green by night, and the beach has a scene of its own under the moon.
-- **Larger text and rooms.** Letters are larger in every common window, and small rooms fill more of the screen. The small map is in the top right corner now, over the world: N or a click opens and closes it, and M is still the large one. Hiding the side panel with V shows more of the world instead of zooming in, and How to play has both keys. During a conversation the view moves up when needed, so the words never cover whoever is talking.
+- **Larger text and rooms.** Letters are larger in every common window, and small rooms fill more of the screen. The map is in the top right corner now, over the world: N or a click opens and closes it, and M is still the large one. The side panel has a button for V, which hides it and shows more of the world instead of zooming in; a small V at the bottom right brings it back. How to play has both keys. During a conversation the view moves up when needed, so the words never cover whoever is talking.
 - **Coins and the pouch.** A chest with coins stays shut until you have a pouch, and tells you where to look for one.
 - **Small things.** The puddles on the paths look like water, carpets have their own colours on the map, and the list of saves shows the number of a chapter that has no name yet.
 - **Your saves.** Games from 0.1.3.1 go on where you left them. Starting a new game replaces your autosave only when the new hero is on the map, so you can look at the hero screens and go back.
