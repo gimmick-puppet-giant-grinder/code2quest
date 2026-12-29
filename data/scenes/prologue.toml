@@ -225,7 +225,7 @@ go = "date"
 
 [scene.nodes.date]
 frame = "st4_date"
-caption = "1st of Bloom, year ????"
+caption = "1st of Summer, year ????"
 say = [["Years later."]]
 
 # --- The anniversary ------------------------------------------------------------------------------

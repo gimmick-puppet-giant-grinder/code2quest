@@ -33,7 +33,7 @@ Bozza del 2026-12-19. Ogni nome si traduce una volta sola, qui, e poi si usa sem
 | Quest | missione | |
 | Bounty | taglia | "Taglia: ..." |
 | Day, Dawn, Dusk, Night | giorno, alba, tramonto, notte | |
-| Thaw, Bloom, Harvest, Frost | Disgelo, Fioritura, Raccolto, Gelo | le quattro stagioni del calendario |
+| Spring, Summer, Autumn, Winter | Primavera, Estate, Autunno, Inverno | le quattro stagioni del calendario, maiuscole solo nelle date: "1° d'Estate", "24 di Primavera"; ° solo per il primo giorno |
 | Agnese, Berta, Clelia, Dina, Elma, Fosca, Gilda | Agnese, Berta, Clelia, Dina, Elma, Fosca, Gilda | i giorni: sette sorelle, dalla A alla G, uguali nelle due lingue; nei dialoghi senza articolo: "Di Fosca piove" |
 
 ## Elementi e stati
