@@ -252,9 +252,12 @@ fn a_room_is_in_the_middle_and_all_of_it_at_one_zoom() {
         let layers = app.surface.take_layers();
         assert_eq!(
             layers.len(),
-            1,
-            "{window:?}: the room and its people, one picture"
+            2,
+            "{window:?}: the room and its people, one picture, and the mark of the panel"
         );
+        let (mark, right, bottom) = (layers[1].area, area.right(), area.bottom());
+        assert_eq!((mark.right(), mark.bottom()), (right - 1, bottom - 1));
+        assert!(mark.width <= 8 && mark.height <= 3, "{window:?}: {mark:?}");
         let f = &app.session.as_ref().unwrap().field;
         assert_eq!(layers[0].zoom, view::zoom(&app, f, area), "{window:?}");
         let c = &layers[0].canvas;
