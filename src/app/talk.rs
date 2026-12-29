@@ -1256,7 +1256,13 @@ impl Talk {
         let t = &app.ctx.theme;
         let tall = large_words(area);
         let h = if tall { 10 } else { 7 }.min(area.height);
-        let w = area.width.min(BOX_W);
+        // Over the panel the box goes from edge to edge, so no strip of it is left beside.
+        let over_panel = app.ctx.settings.panel && super::view::panel_crowds(buf.area);
+        let w = if over_panel {
+            area.width
+        } else {
+            area.width.min(BOX_W)
+        };
         let rect = Rect::new(
             area.x + (area.width - w) / 2,
             area.bottom().saturating_sub(h),
@@ -1666,7 +1672,7 @@ impl Fit {
 /// few enough to read at a glance.
 pub const PAGE_CHARS: usize = 36;
 pub const PAGE_LINES: usize = 3;
-/// The box over the map is never wider than this, in cells.
+/// The box over the map is never wider than this, in cells, unless it covers the panel.
 const BOX_W: u16 = 96;
 const CW: i32 = crate::render::png::CW as i32;
 const CH: i32 = crate::render::png::CH as i32;

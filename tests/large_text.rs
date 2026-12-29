@@ -237,14 +237,14 @@ fn the_panel_starts_open_and_the_players_choice_is_kept() {
         let screen = open(&mut app, window);
         assert!(app.ctx.settings.panel);
         let shown = text(&app, (screen.width, screen.height));
-        assert!(shown.contains(tr("Main quest")), "{window:?}\n{shown}");
+        assert!(shown.contains(tr("Party")), "{window:?}\n{shown}");
     }
     app.press(Act::Panel);
     let mut next = village();
     next.set_settings(app.ctx.settings.clone());
     let screen = open(&mut next, (1280, 720));
     let shown = text(&next, (screen.width, screen.height));
-    assert!(!shown.contains(tr("Main quest")), "{shown}");
+    assert!(!shown.contains(tr("Party")), "{shown}");
 }
 
 #[test]
@@ -262,6 +262,31 @@ fn a_conversation_keeps_its_words_at_twice_the_size() {
             assert!(!cells.contains(word), "{window:?}: {word}\n{cells}");
         }
     }
+}
+
+/// Where a conversation covers the panel it covers it from edge to edge: nothing of the panel
+/// shows beside the box.
+#[test]
+fn a_conversation_leaves_no_strip_of_the_panel_beside_it() {
+    let mut app = demo::screen(Ctx::boot(None).expect("content loads"), "dialogue");
+    set_panel(&mut app, true);
+    // The corners of the box, on the last row of the screen.
+    let corners = |app: &App, screen: Rect| {
+        let buf = demo::render(app, screen.width, screen.height);
+        let row = screen.bottom() - 1;
+        let at = |c: &str| (0..screen.width).find(|&x| buf[(x, row)].symbol() == c);
+        (at("╰").or(at("└")), at("╯").or(at("┘")))
+    };
+    let square = [(1280, 1024)];
+    for window in WINDOWS.into_iter().map(|w| w.0).chain(square) {
+        let screen = open(&mut app, window);
+        let edges = (Some(0), Some(screen.width - 1));
+        assert_eq!(corners(&app, screen), edges, "{window:?}");
+    }
+    // With the panel closed the box is as wide as it was, in the middle.
+    set_panel(&mut app, false);
+    let screen = open(&mut app, (1280, 720));
+    assert_eq!(corners(&app, screen), (Some(5), Some(100)));
 }
 
 /// Every number, word and piece of gear of every member, whole, whether the page shows all of
