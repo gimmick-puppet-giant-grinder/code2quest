@@ -53,3 +53,11 @@ debug = "line-tables-only"
 
 [profile.dev.package."*"]
 debug = false
+
+# The tests run whole games, tick by tick: lightly optimised they take a fraction of the time,
+# for a slower build. The checks that stop a test when a number overflows stay on. The game's
+# own builds use the other profiles.
+[profile.test]
+opt-level = 1
+debug-assertions = true
+overflow-checks = true

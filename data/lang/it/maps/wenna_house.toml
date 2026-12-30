@@ -1,0 +1,9 @@
+# Italiano, sopra data/maps/wenna_house.toml. Solo id e testi: il resto viene dal file inglese.
+id = "wenna_house"
+name = "La bottega di Wenna"
+region = "Valle di Thornwick"
+
+[[signs]]
+text = ["Unguento per le scottature. Paté di persico. Stesso vasetto, etichetta minuscola."]
+
+[[signs]]

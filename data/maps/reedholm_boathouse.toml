@@ -1,0 +1,189 @@
+# Corla's boathouse: a hull on the trestles, the tar fresh, and the keep's barge, until Corla sends it
+# to the landing.
+
+id = "reedholm_boathouse"
+name = "Corla's Boathouse"
+kind = "interior"
+region = "Thornwick Vale"
+place = "reedholm"
+music = "town"
+exit = { at = [0, 0], to = "reedholm", pos = [52, 41] }
+
+grid = '''
+#############
+##o##123##o##
+#...........#
+#mlACD..JLM.#
+#nlEFG..NOQ.#
+#..IKU..RST.#
+#B........xx#
+######_######
+'''
+
+[legend]
+"#" = "wall_boards"
+"." = "floor_wood"
+"1" = "boat_models_l"
+"2" = "boat_models_m"
+"3" = "boat_models_r"
+"A" = "hull_nw"
+"B" = "barrel"
+"C" = "hull_nc"
+"D" = "hull_ne"
+"E" = "hull_mw"
+"F" = "hull_mc"
+"G" = "hull_me"
+"I" = "hull_sw"
+"J" = "keep_barge_nw"
+"K" = "hull_sc"
+"L" = "keep_barge_nc"
+"M" = "keep_barge_ne"
+"N" = "keep_barge_mw"
+"O" = "keep_barge_mc"
+"Q" = "keep_barge_me"
+"R" = "keep_barge_sw"
+"S" = "keep_barge_sc"
+"T" = "keep_barge_se"
+"U" = "hull_se"
+"_" = "rug"
+"l" = "chair_in_l"
+"m" = "side_shelf_l"
+"n" = "side_shelf_l"
+"o" = "window_lake"
+"x" = "crate"
+
+[[patches]]
+at = [2, 1]
+tile = "window_lake_night"
+when = ["time:night"]
+
+[[patches]]
+at = [10, 1]
+tile = "window_lake_night"
+when = ["time:night"]
+
+# The barge is gone once Corla has sent it to the landing.
+[[patches]]
+at = [8, 3]
+tile = "floor_wood"
+when = ["flag:corla_boat"]
+
+[[patches]]
+at = [9, 3]
+tile = "floor_wood"
+when = ["flag:corla_boat"]
+
+[[patches]]
+at = [10, 3]
+tile = "floor_wood"
+when = ["flag:corla_boat"]
+
+[[patches]]
+at = [8, 4]
+tile = "floor_wood"
+when = ["flag:corla_boat"]
+
+[[patches]]
+at = [9, 4]
+tile = "floor_wood"
+when = ["flag:corla_boat"]
+
+[[patches]]
+at = [10, 4]
+tile = "floor_wood"
+when = ["flag:corla_boat"]
+
+[[patches]]
+at = [8, 5]
+tile = "floor_wood"
+when = ["flag:corla_boat"]
+
+[[patches]]
+at = [9, 5]
+tile = "floor_wood"
+when = ["flag:corla_boat"]
+
+[[patches]]
+at = [10, 5]
+tile = "floor_wood"
+when = ["flag:corla_boat"]
+
+[[signs]]
+at = [5, 1]
+text = ["A small boat for every big one. The oldest are her mother's. They're also the best."]
+
+[[signs]]
+at = [6, 1]
+text = ["A small boat for every big one. The oldest are her mother's. They're also the best."]
+
+[[signs]]
+at = [7, 1]
+text = ["A small boat for every big one. The oldest are her mother's. They're also the best."]
+
+[[signs]]
+at = [3, 3]
+text = ["The tar is fresh. There's a sign: 'Do not touch'. There's a handprint, too."]
+
+[[signs]]
+at = [4, 3]
+text = ["The tar is fresh. There's a sign: 'Do not touch'. There's a handprint, too."]
+
+[[signs]]
+at = [5, 3]
+text = ["The tar is fresh. There's a sign: 'Do not touch'. There's a handprint, too."]
+
+[[signs]]
+at = [5, 4]
+text = ["The tar is fresh. There's a sign: 'Do not touch'. There's a handprint, too."]
+
+[[signs]]
+at = [3, 5]
+text = ["The tar is fresh. There's a sign: 'Do not touch'. There's a handprint, too."]
+
+[[signs]]
+at = [4, 5]
+text = ["The tar is fresh. There's a sign: 'Do not touch'. There's a handprint, too."]
+
+[[signs]]
+at = [5, 5]
+text = ["The tar is fresh. There's a sign: 'Do not touch'. There's a handprint, too."]
+
+[[signs]]
+at = [8, 3]
+scene = "keep_barge"
+when = ["!flag:corla_boat"]
+
+[[signs]]
+at = [9, 3]
+scene = "keep_barge"
+when = ["!flag:corla_boat"]
+
+[[signs]]
+at = [10, 3]
+scene = "keep_barge"
+when = ["!flag:corla_boat"]
+
+[[signs]]
+at = [8, 4]
+scene = "keep_barge"
+when = ["!flag:corla_boat"]
+
+[[signs]]
+at = [10, 4]
+scene = "keep_barge"
+when = ["!flag:corla_boat"]
+
+[[signs]]
+at = [8, 5]
+scene = "keep_barge"
+when = ["!flag:corla_boat"]
+
+[[signs]]
+at = [9, 5]
+scene = "keep_barge"
+when = ["!flag:corla_boat"]
+
+[[signs]]
+at = [10, 5]
+scene = "keep_barge"
+when = ["!flag:corla_boat"]

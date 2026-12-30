@@ -167,10 +167,10 @@ frame f0
 ..KuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuK..
 .KK222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222KK.
 K5555555144444455444414441444444144441444455514444455555514414444444444444143343333331313333333314444444333331444413333333333331333331333333313K
-K4444444133333344333313331333333133331333344413333344444413313333333333333132232222221212222222213333333222221333312222222222221222221222222212K
-K4444444133333344333313331333333133331333344413333344444413313333333333333132232222221212222222213333333222221333312222222222221222221222222212K
-K1111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111K
-K5555515555515555555555551551444444444444415555555551444444444144444414444444444143144444413333331331333333331333333331333333333333313331333333K
+K4444444133333344333313331333333133331222233313333344444413313333322222222K32232222221212222222213333333222221333312222222222221222221222222212K
+K3333433K2222223322221333133334313322K.......K22222433333K22K22222.........2112111222121222222221333333322222133331222222222111431111K2222111K1K
+.....K...............KKKKKKKKK22KKK...............4332............................KKKK1111KKKKKKKKKKKKKKKKKKK111111KKKKKKKKK..4332....KKKK......
+..................................................2221................................3333...................K22222...........2221..............
 frame n0
 .......................KKKKKKKKKKK.........................................................................KKKKKKKKKKK..........................
 ......................K55555555555K.......................................................................K55555555555K.........................
@@ -337,10 +337,10 @@ frame n0
 ..KuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuK..
 .KK222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222KK.
 K5555555144444455444414441444444144441444455514444455555514414444444444444143343333331313333333314444444333331444413333333333331333331333333313K
-K4444444133333344333313331333333133331333344413333344444413313333333333333132232222221212222222213333333222221333312222222222221222221222222212K
-K4444444133333344333313331333333133331333344413333344444413313333333333333132232222221212222222213333333222221333312222222222221222221222222212K
-K1111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111K
-K5555515555515555555555551551444444444444415555555551444444444144444414444444444143144444413333331331333333331333333331333333333333313331333333K
+K4444444133333344333313331333333133331222233313333344444413313333322222222K32232222221212222222213333333222221333312222222222221222221222222212K
+K3333433K2222223322221333133334313322K.......K22222433333K22K22222.........2112111222121222222221333333322222133331222222222111431111K2222111K1K
+.....K...............KKKKKKKKK22KKK...............4332............................KKKK1111KKKKKKKKKKKKKKKKKKK111111KKKKKKKKK..4332....KKKK......
+..................................................2221................................3333...................K22222...........2221..............
 
 # The Warmwell, the bathhouse, whole: eleven tiles across, four rows back. From tools/art/buildings.py.
 sprite warmwell
@@ -532,15 +532,15 @@ KKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKtttmttTTTKEEEEEEEEEEEEEEEEEEE
 ..KfffffffffffefffffffffffffefffffffffffffefffffffffffffeffEEexffffffffEEex33nUUuUUuUUuUUuUUuUUuUUu22EEfEEexEEEExEEfEEexEEEEEExEEEeeeeeeeeeexeeeeeeeeeeeeexeeeeeeeeeeeeexeeeeK..
 ..Kfffffffffffefffffffffffffefffffffffffffefffffffffffffefffeeefffffffffeee444444444444444444444444444EffeeeEEEExEEffeeeEEEEEExEEEeeeeeeeeeexeeeeeeeeeeeeexeeeeeeeeeeeeexeeeeK..
 .KKfffffffffffefffffffffffffefffffffffffffefffffffffffffefffeeefffffffffeeeEEEEEEEEEeEEEEEEEEEEEEEeEEEEffeeeEEEExEEffeeeEEEEEExEEEeeeeeeeeeexeeeeeeeeeeeeexeeeeeeeeeeeeexeeeeKK.
-K333333333333333333333333333333333333333333333333333fffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff22222222222222222222222222222222222222222222222222K
-K333333333333333333333333333333333333333333333333eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee22222222222222222222222222222222222222222222222K
-K333333333333333333333333333333333333333333333eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee22222222222222222222222222222222222222222222K
-K333333333333333333333333333333333333333333fffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff22222222222222222222222222222222222222222K
-K333333333333333333333333333333333333333eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee22222222222222222222222222222222222222K
-K333333333333333333333333333333333333eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee22222222222222222222222222222222222K
-K333333333333333333333333333333333fffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff22222222222222222222222222222222K
-K333333333333333333333333333333eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee22222222222222222222222222222K
-K333333333333333333333333333eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee22222222222222222222222222K
+K444444444442444444444444444424444444444444444244444fffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff33333313333333333333333133333333333333331222222222K
+K333333333332444444444444444423333333333333333244eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee22212222222222222222122222222222222221111111111K
+K333333333332444444444444444423333333333333333eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee12222222222222222122222222222222221111111111K
+K333333333332444444444444444423333333333333fffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff22222222222222122222222222222221111111111K
+K222222222222222222222222222222222222222eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee11111111111111111111111111111111111111K
+K444233333333333333332433333333333333eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeXXXeeeeeeeeeee12222222222222222112222222222222221K
+K444232222232333333324332222222223ffEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEfffffffffffffffffffffffEEEEEEEffffffffffffffffffEEEEEEE43..EEEfffffffffff22222222221111K.111431222221111KK
+K43312.....2.2222222.2221........XXX.......................43.........XXXXXXXXeeeeeeeeeeeXXXX.......XXXXXXXXXXeeeXXXXX......4332....XXXXXXXXXXXXXX1111111.........22.11111......
+K3.........................................................22.................XXXXXXXXXXX.....................XXX...........2221................................................
 frame f1
 ................................................................................................................................................................................
 ................................................................................................................................................................................
@@ -728,15 +728,15 @@ KKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKtttmttTTTKEEEEEEEEEEEEEEEEEEE
 ..KfffffffffffefffffffffffffefffffffffffffefffffffffffffeffEEexffffffffEEex33nUUuUUuUUuUUuUUuUUuUUu22EEfEEexEEEExEEfEEexEEEEEExEEEeeeeeeeeeexeeeeeeeeeeeeexeeeeeeeeeeeeexeeeeK..
 ..Kfffffffffffefffffffffffffefffffffffffffefffffffffffffefffeeefffffffffeee444444444444444444444444444EffeeeEEEExEEffeeeEEEEEExEEEeeeeeeeeeexeeeeeeeeeeeeexeeeeeeeeeeeeexeeeeK..
 .KKfffffffffffefffffffffffffefffffffffffffefffffffffffffefffeeefffffffffeeeEEEEEEEEEeEEEEEEEEEEEEEeEEEEffeeeEEEExEEffeeeEEEEEExEEEeeeeeeeeeexeeeeeeeeeeeeexeeeeeeeeeeeeexeeeeKK.
-K333333333333333333333333333333333333333333333333333fffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff22222222222222222222222222222222222222222222222222K
-K333333333333333333333333333333333333333333333333eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee22222222222222222222222222222222222222222222222K
-K333333333333333333333333333333333333333333333eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee22222222222222222222222222222222222222222222K
-K333333333333333333333333333333333333333333fffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff22222222222222222222222222222222222222222K
-K333333333333333333333333333333333333333eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee22222222222222222222222222222222222222K
-K333333333333333333333333333333333333eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee22222222222222222222222222222222222K
-K333333333333333333333333333333333fffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff22222222222222222222222222222222K
-K333333333333333333333333333333eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee22222222222222222222222222222K
-K333333333333333333333333333eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee22222222222222222222222222K
+K444444444442444444444444444424444444444444444244444fffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff33333313333333333333333133333333333333331222222222K
+K333333333332444444444444444423333333333333333244eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee22212222222222222222122222222222222221111111111K
+K333333333332444444444444444423333333333333333eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee12222222222222222122222222222222221111111111K
+K333333333332444444444444444423333333333333fffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff22222222222222122222222222222221111111111K
+K222222222222222222222222222222222222222eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee11111111111111111111111111111111111111K
+K444233333333333333332433333333333333eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeXXXeeeeeeeeeee12222222222222222112222222222222221K
+K444232222232333333324332222222223ffEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEfffffffffffffffffffffffEEEEEEEffffffffffffffffffEEEEEEE43..EEEfffffffffff22222222221111K.111431222221111KK
+K43312.....2.2222222.2221........XXX.......................43.........XXXXXXXXeeeeeeeeeeeXXXX.......XXXXXXXXXXeeeXXXXX......4332....XXXXXXXXXXXXXX1111111.........22.11111......
+K3.........................................................22.................XXXXXXXXXXX.....................XXX...........2221................................................
 frame f2
 ................................................................................................................................................................................
 ................................................................................................................................................................................
@@ -924,15 +924,15 @@ KKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKtttmttTTTKEEEEEEEEEEEEEEEEEEE
 ..KfffffffffffefffffffffffffefffffffffffffefffffffffffffeffEEexffffffffEEex33nUUuUUuUUuUUuUUuUUuUUu22EEfEEexEEEExEEfEEexEEEEEExEEEeeeeeeeeeexeeeeeeeeeeeeexeeeeeeeeeeeeexeeeeK..
 ..Kfffffffffffefffffffffffffefffffffffffffefffffffffffffefffeeefffffffffeee444444444444444444444444444EffeeeEEEExEEffeeeEEEEEExEEEeeeeeeeeeexeeeeeeeeeeeeexeeeeeeeeeeeeexeeeeK..
 .KKfffffffffffefffffffffffffefffffffffffffefffffffffffffefffeeefffffffffeeeEEEEEEEEEeEEEEEEEEEEEEEeEEEEffeeeEEEExEEffeeeEEEEEExEEEeeeeeeeeeexeeeeeeeeeeeeexeeeeeeeeeeeeexeeeeKK.
-K333333333333333333333333333333333333333333333333333fffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff22222222222222222222222222222222222222222222222222K
-K333333333333333333333333333333333333333333333333eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee22222222222222222222222222222222222222222222222K
-K333333333333333333333333333333333333333333333eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee22222222222222222222222222222222222222222222K
-K333333333333333333333333333333333333333333fffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff22222222222222222222222222222222222222222K
-K333333333333333333333333333333333333333eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee22222222222222222222222222222222222222K
-K333333333333333333333333333333333333eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee22222222222222222222222222222222222K
-K333333333333333333333333333333333fffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff22222222222222222222222222222222K
-K333333333333333333333333333333eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee22222222222222222222222222222K
-K333333333333333333333333333eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee22222222222222222222222222K
+K444444444442444444444444444424444444444444444244444fffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff33333313333333333333333133333333333333331222222222K
+K333333333332444444444444444423333333333333333244eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee22212222222222222222122222222222222221111111111K
+K333333333332444444444444444423333333333333333eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee12222222222222222122222222222222221111111111K
+K333333333332444444444444444423333333333333fffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff22222222222222122222222222222221111111111K
+K222222222222222222222222222222222222222eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee11111111111111111111111111111111111111K
+K444233333333333333332433333333333333eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeXXXeeeeeeeeeee12222222222222222112222222222222221K
+K444232222232333333324332222222223ffEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEfffffffffffffffffffffffEEEEEEEffffffffffffffffffEEEEEEE43..EEEfffffffffff22222222221111K.111431222221111KK
+K43312.....2.2222222.2221........XXX.......................43.........XXXXXXXXeeeeeeeeeeeXXXX.......XXXXXXXXXXeeeXXXXX......4332....XXXXXXXXXXXXXX1111111.........22.11111......
+K3.........................................................22.................XXXXXXXXXXX.....................XXX...........2221................................................
 frame f3
 ................................................................................................................................................................................
 ................................................................................................................................................................................
@@ -1120,15 +1120,15 @@ KKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKtttmttTTTKEEEEEEEEEEEEEEEEEEE
 ..KfffffffffffefffffffffffffefffffffffffffefffffffffffffeffEEexffffffffEEex33nUUuUUuUUuUUuUUuUUuUUu22EEfEEexEEEExEEfEEexEEEEEExEEEeeeeeeeeeexeeeeeeeeeeeeexeeeeeeeeeeeeexeeeeK..
 ..Kfffffffffffefffffffffffffefffffffffffffefffffffffffffefffeeefffffffffeee444444444444444444444444444EffeeeEEEExEEffeeeEEEEEExEEEeeeeeeeeeexeeeeeeeeeeeeexeeeeeeeeeeeeexeeeeK..
 .KKfffffffffffefffffffffffffefffffffffffffefffffffffffffefffeeefffffffffeeeEEEEEEEEEeEEEEEEEEEEEEEeEEEEffeeeEEEExEEffeeeEEEEEExEEEeeeeeeeeeexeeeeeeeeeeeeexeeeeeeeeeeeeexeeeeKK.
-K333333333333333333333333333333333333333333333333333fffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff22222222222222222222222222222222222222222222222222K
-K333333333333333333333333333333333333333333333333eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee22222222222222222222222222222222222222222222222K
-K333333333333333333333333333333333333333333333eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee22222222222222222222222222222222222222222222K
-K333333333333333333333333333333333333333333fffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff22222222222222222222222222222222222222222K
-K333333333333333333333333333333333333333eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee22222222222222222222222222222222222222K
-K333333333333333333333333333333333333eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee22222222222222222222222222222222222K
-K333333333333333333333333333333333fffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff22222222222222222222222222222222K
-K333333333333333333333333333333eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee22222222222222222222222222222K
-K333333333333333333333333333eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee22222222222222222222222222K
+K444444444442444444444444444424444444444444444244444fffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff33333313333333333333333133333333333333331222222222K
+K333333333332444444444444444423333333333333333244eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee22212222222222222222122222222222222221111111111K
+K333333333332444444444444444423333333333333333eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee12222222222222222122222222222222221111111111K
+K333333333332444444444444444423333333333333fffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff22222222222222122222222222222221111111111K
+K222222222222222222222222222222222222222eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee11111111111111111111111111111111111111K
+K444233333333333333332433333333333333eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeXXXeeeeeeeeeee12222222222222222112222222222222221K
+K444232222232333333324332222222223ffEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEfffffffffffffffffffffffEEEEEEEffffffffffffffffffEEEEEEE43..EEEfffffffffff22222222221111K.111431222221111KK
+K43312.....2.2222222.2221........XXX.......................43.........XXXXXXXXeeeeeeeeeeeXXXX.......XXXXXXXXXXeeeXXXXX......4332....XXXXXXXXXXXXXX1111111.........22.11111......
+K3.........................................................22.................XXXXXXXXXXX.....................XXX...........2221................................................
 frame f4
 ................................................................................................................................................................................
 ................................................................................................................................................................................
@@ -1316,15 +1316,15 @@ KKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKtttmttTTTKEEEEEEEEEEEEEEEEEEE
 ..KfffffffffffefffffffffffffefffffffffffffefffffffffffffeffEEexffffffffEEex33nUUuUUuUUuUUuUUuUUuUUu22EEfEEexEEEExEEfEEexEEEEEExEEEeeeeeeeeeexeeeeeeeeeeeeexeeeeeeeeeeeeexeeeeK..
 ..Kfffffffffffefffffffffffffefffffffffffffefffffffffffffefffeeefffffffffeee444444444444444444444444444EffeeeEEEExEEffeeeEEEEEExEEEeeeeeeeeeexeeeeeeeeeeeeexeeeeeeeeeeeeexeeeeK..
 .KKfffffffffffefffffffffffffefffffffffffffefffffffffffffefffeeefffffffffeeeEEEEEEEEEeEEEEEEEEEEEEEeEEEEffeeeEEEExEEffeeeEEEEEExEEEeeeeeeeeeexeeeeeeeeeeeeexeeeeeeeeeeeeexeeeeKK.
-K333333333333333333333333333333333333333333333333333fffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff22222222222222222222222222222222222222222222222222K
-K333333333333333333333333333333333333333333333333eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee22222222222222222222222222222222222222222222222K
-K333333333333333333333333333333333333333333333eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee22222222222222222222222222222222222222222222K
-K333333333333333333333333333333333333333333fffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff22222222222222222222222222222222222222222K
-K333333333333333333333333333333333333333eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee22222222222222222222222222222222222222K
-K333333333333333333333333333333333333eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee22222222222222222222222222222222222K
-K333333333333333333333333333333333fffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff22222222222222222222222222222222K
-K333333333333333333333333333333eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee22222222222222222222222222222K
-K333333333333333333333333333eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee22222222222222222222222222K
+K444444444442444444444444444424444444444444444244444fffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff33333313333333333333333133333333333333331222222222K
+K333333333332444444444444444423333333333333333244eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee22212222222222222222122222222222222221111111111K
+K333333333332444444444444444423333333333333333eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee12222222222222222122222222222222221111111111K
+K333333333332444444444444444423333333333333fffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff22222222222222122222222222222221111111111K
+K222222222222222222222222222222222222222eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee11111111111111111111111111111111111111K
+K444233333333333333332433333333333333eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeXXXeeeeeeeeeee12222222222222222112222222222222221K
+K444232222232333333324332222222223ffEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEfffffffffffffffffffffffEEEEEEEffffffffffffffffffEEEEEEE43..EEEfffffffffff22222222221111K.111431222221111KK
+K43312.....2.2222222.2221........XXX.......................43.........XXXXXXXXeeeeeeeeeeeXXXX.......XXXXXXXXXXeeeXXXXX......4332....XXXXXXXXXXXXXX1111111.........22.11111......
+K3.........................................................22.................XXXXXXXXXXX.....................XXX...........2221................................................
 frame f5
 ................................................................................................................................................................................
 ................................................................................................................................................................................
@@ -1512,15 +1512,15 @@ KKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKtttmttTTTKEEEEEEEEEEEEEEEEEEE
 ..KfffffffffffefffffffffffffefffffffffffffefffffffffffffeffEEexffffffffEEex33nUUuUUuUUuUUuUUuUUuUUu22EEfEEexEEEExEEfEEexEEEEEExEEEeeeeeeeeeexeeeeeeeeeeeeexeeeeeeeeeeeeexeeeeK..
 ..Kfffffffffffefffffffffffffefffffffffffffefffffffffffffefffeeefffffffffeee444444444444444444444444444EffeeeEEEExEEffeeeEEEEEExEEEeeeeeeeeeexeeeeeeeeeeeeexeeeeeeeeeeeeexeeeeK..
 .KKfffffffffffefffffffffffffefffffffffffffefffffffffffffefffeeefffffffffeeeEEEEEEEEEeEEEEEEEEEEEEEeEEEEffeeeEEEExEEffeeeEEEEEExEEEeeeeeeeeeexeeeeeeeeeeeeexeeeeeeeeeeeeexeeeeKK.
-K333333333333333333333333333333333333333333333333333fffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff22222222222222222222222222222222222222222222222222K
-K333333333333333333333333333333333333333333333333eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee22222222222222222222222222222222222222222222222K
-K333333333333333333333333333333333333333333333eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee22222222222222222222222222222222222222222222K
-K333333333333333333333333333333333333333333fffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff22222222222222222222222222222222222222222K
-K333333333333333333333333333333333333333eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee22222222222222222222222222222222222222K
-K333333333333333333333333333333333333eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee22222222222222222222222222222222222K
-K333333333333333333333333333333333fffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff22222222222222222222222222222222K
-K333333333333333333333333333333eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee22222222222222222222222222222K
-K333333333333333333333333333eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee22222222222222222222222222K
+K444444444442444444444444444424444444444444444244444fffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff33333313333333333333333133333333333333331222222222K
+K333333333332444444444444444423333333333333333244eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee22212222222222222222122222222222222221111111111K
+K333333333332444444444444444423333333333333333eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee12222222222222222122222222222222221111111111K
+K333333333332444444444444444423333333333333fffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff22222222222222122222222222222221111111111K
+K222222222222222222222222222222222222222eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee11111111111111111111111111111111111111K
+K444233333333333333332433333333333333eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeXXXeeeeeeeeeee12222222222222222112222222222222221K
+K444232222232333333324332222222223ffEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEfffffffffffffffffffffffEEEEEEEffffffffffffffffffEEEEEEE43..EEEfffffffffff22222222221111K.111431222221111KK
+K43312.....2.2222222.2221........XXX.......................43.........XXXXXXXXeeeeeeeeeeeXXXX.......XXXXXXXXXXeeeXXXXX......4332....XXXXXXXXXXXXXX1111111.........22.11111......
+K3.........................................................22.................XXXXXXXXXXX.....................XXX...........2221................................................
 frame n0
 ................................................................................................................................................................................
 ................................................................................................................................................................................
@@ -1708,15 +1708,15 @@ KKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKtttmttTTTKEEEEEEEEEEEEEEEEEEE
 ..KfffffffffffefffffffffffffefffffffffffffefffffffffffffeffEEexffffffffEEex33nUUuUUuUUuUUuUUuUUuUUu22EEfEEexEEEExEEfEEexEEEEEExEEEeeeeeeeeeexeeeeeeeeeeeeexeeeeeeeeeeeeexeeeeK..
 ..Kfffffffffffefffffffffffffefffffffffffffefffffffffffffefffeeefffffffffeee444444444444444444444444444EffeeeEEEExEEffeeeEEEEEExEEEeeeeeeeeeexeeeeeeeeeeeeexeeeeeeeeeeeeexeeeeK..
 .KKfffffffffffefffffffffffffefffffffffffffefffffffffffffefffeeefffffffffeeeEEEEEEEEEeEEEEEEEEEEEEEeEEEEffeeeEEEExEEffeeeEEEEEExEEEeeeeeeeeeexeeeeeeeeeeeeexeeeeeeeeeeeeexeeeeKK.
-K333333333333333333333333333333333333333333333333333fffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff22222222222222222222222222222222222222222222222222K
-K333333333333333333333333333333333333333333333333eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee22222222222222222222222222222222222222222222222K
-K333333333333333333333333333333333333333333333eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee22222222222222222222222222222222222222222222K
-K333333333333333333333333333333333333333333fffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff22222222222222222222222222222222222222222K
-K333333333333333333333333333333333333333eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee22222222222222222222222222222222222222K
-K333333333333333333333333333333333333eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee22222222222222222222222222222222222K
-K333333333333333333333333333333333fffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff22222222222222222222222222222222K
-K333333333333333333333333333333eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee22222222222222222222222222222K
-K333333333333333333333333333eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee22222222222222222222222222K
+K444444444442444444444444444424444444444444444244444fffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff33333313333333333333333133333333333333331222222222K
+K333333333332444444444444444423333333333333333244eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee22212222222222222222122222222222222221111111111K
+K333333333332444444444444444423333333333333333eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee12222222222222222122222222222222221111111111K
+K333333333332444444444444444423333333333333fffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff22222222222222122222222222222221111111111K
+K222222222222222222222222222222222222222eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee11111111111111111111111111111111111111K
+K444233333333333333332433333333333333eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeXXXeeeeeeeeeee12222222222222222112222222222222221K
+K444232222232333333324332222222223ffEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEfffffffffffffffffffffffEEEEEEEffffffffffffffffffEEEEEEE43..EEEfffffffffff22222222221111K.111431222221111KK
+K43312.....2.2222222.2221........XXX.......................43.........XXXXXXXXeeeeeeeeeeeXXXX.......XXXXXXXXXXeeeXXXXX......4332....XXXXXXXXXXXXXX1111111.........22.11111......
+K3.........................................................22.................XXXXXXXXXXX.....................XXX...........2221................................................
 frame n1
 ................................................................................................................................................................................
 ................................................................................................................................................................................
@@ -1904,15 +1904,15 @@ KKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKtttmttTTTKEEEEEEEEEEEEEEEEEEE
 ..KfffffffffffefffffffffffffefffffffffffffefffffffffffffeffEEexffffffffEEex33nUUuUUuUUuUUuUUuUUuUUu22EEfEEexEEEExEEfEEexEEEEEExEEEeeeeeeeeeexeeeeeeeeeeeeexeeeeeeeeeeeeexeeeeK..
 ..Kfffffffffffefffffffffffffefffffffffffffefffffffffffffefffeeefffffffffeee444444444444444444444444444EffeeeEEEExEEffeeeEEEEEExEEEeeeeeeeeeexeeeeeeeeeeeeexeeeeeeeeeeeeexeeeeK..
 .KKfffffffffffefffffffffffffefffffffffffffefffffffffffffefffeeefffffffffeeeEEEEEEEEEeEEEEEEEEEEEEEeEEEEffeeeEEEExEEffeeeEEEEEExEEEeeeeeeeeeexeeeeeeeeeeeeexeeeeeeeeeeeeexeeeeKK.
-K333333333333333333333333333333333333333333333333333fffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff22222222222222222222222222222222222222222222222222K
-K333333333333333333333333333333333333333333333333eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee22222222222222222222222222222222222222222222222K
-K333333333333333333333333333333333333333333333eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee22222222222222222222222222222222222222222222K
-K333333333333333333333333333333333333333333fffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff22222222222222222222222222222222222222222K
-K333333333333333333333333333333333333333eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee22222222222222222222222222222222222222K
-K333333333333333333333333333333333333eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee22222222222222222222222222222222222K
-K333333333333333333333333333333333fffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff22222222222222222222222222222222K
-K333333333333333333333333333333eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee22222222222222222222222222222K
-K333333333333333333333333333eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee22222222222222222222222222K
+K444444444442444444444444444424444444444444444244444fffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff33333313333333333333333133333333333333331222222222K
+K333333333332444444444444444423333333333333333244eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee22212222222222222222122222222222222221111111111K
+K333333333332444444444444444423333333333333333eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee12222222222222222122222222222222221111111111K
+K333333333332444444444444444423333333333333fffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff22222222222222122222222222222221111111111K
+K222222222222222222222222222222222222222eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee11111111111111111111111111111111111111K
+K444233333333333333332433333333333333eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeXXXeeeeeeeeeee12222222222222222112222222222222221K
+K444232222232333333324332222222223ffEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEfffffffffffffffffffffffEEEEEEEffffffffffffffffffEEEEEEE43..EEEfffffffffff22222222221111K.111431222221111KK
+K43312.....2.2222222.2221........XXX.......................43.........XXXXXXXXeeeeeeeeeeeXXXX.......XXXXXXXXXXeeeXXXXX......4332....XXXXXXXXXXXXXX1111111.........22.11111......
+K3.........................................................22.................XXXXXXXXXXX.....................XXX...........2221................................................
 frame n2
 ................................................................................................................................................................................
 ................................................................................................................................................................................
@@ -2100,15 +2100,15 @@ KKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKtttmttTTTKEEEEEEEEEEEEEEEEEEE
 ..KfffffffffffefffffffffffffefffffffffffffefffffffffffffeffEEexffffffffEEex33nUUuUUuUUuUUuUUuUUuUUu22EEfEEexEEEExEEfEEexEEEEEExEEEeeeeeeeeeexeeeeeeeeeeeeexeeeeeeeeeeeeexeeeeK..
 ..Kfffffffffffefffffffffffffefffffffffffffefffffffffffffefffeeefffffffffeee444444444444444444444444444EffeeeEEEExEEffeeeEEEEEExEEEeeeeeeeeeexeeeeeeeeeeeeexeeeeeeeeeeeeexeeeeK..
 .KKfffffffffffefffffffffffffefffffffffffffefffffffffffffefffeeefffffffffeeeEEEEEEEEEeEEEEEEEEEEEEEeEEEEffeeeEEEExEEffeeeEEEEEExEEEeeeeeeeeeexeeeeeeeeeeeeexeeeeeeeeeeeeexeeeeKK.
-K333333333333333333333333333333333333333333333333333fffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff22222222222222222222222222222222222222222222222222K
-K333333333333333333333333333333333333333333333333eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee22222222222222222222222222222222222222222222222K
-K333333333333333333333333333333333333333333333eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee22222222222222222222222222222222222222222222K
-K333333333333333333333333333333333333333333fffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff22222222222222222222222222222222222222222K
-K333333333333333333333333333333333333333eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee22222222222222222222222222222222222222K
-K333333333333333333333333333333333333eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee22222222222222222222222222222222222K
-K333333333333333333333333333333333fffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff22222222222222222222222222222222K
-K333333333333333333333333333333eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee22222222222222222222222222222K
-K333333333333333333333333333eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee22222222222222222222222222K
+K444444444442444444444444444424444444444444444244444fffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff33333313333333333333333133333333333333331222222222K
+K333333333332444444444444444423333333333333333244eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee22212222222222222222122222222222222221111111111K
+K333333333332444444444444444423333333333333333eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee12222222222222222122222222222222221111111111K
+K333333333332444444444444444423333333333333fffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff22222222222222122222222222222221111111111K
+K222222222222222222222222222222222222222eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee11111111111111111111111111111111111111K
+K444233333333333333332433333333333333eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeXXXeeeeeeeeeee12222222222222222112222222222222221K
+K444232222232333333324332222222223ffEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEfffffffffffffffffffffffEEEEEEEffffffffffffffffffEEEEEEE43..EEEfffffffffff22222222221111K.111431222221111KK
+K43312.....2.2222222.2221........XXX.......................43.........XXXXXXXXeeeeeeeeeeeXXXX.......XXXXXXXXXXeeeXXXXX......4332....XXXXXXXXXXXXXX1111111.........22.11111......
+K3.........................................................22.................XXXXXXXXXXX.....................XXX...........2221................................................
 frame n3
 ................................................................................................................................................................................
 ................................................................................................................................................................................
@@ -2296,15 +2296,15 @@ KKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKtttmttTTTKEEEEEEEEEEEEEEEEEEE
 ..KfffffffffffefffffffffffffefffffffffffffefffffffffffffeffEEexffffffffEEex33nUUuUUuUUuUUuUUuUUuUUu22EEfEEexEEEExEEfEEexEEEEEExEEEeeeeeeeeeexeeeeeeeeeeeeexeeeeeeeeeeeeexeeeeK..
 ..Kfffffffffffefffffffffffffefffffffffffffefffffffffffffefffeeefffffffffeee444444444444444444444444444EffeeeEEEExEEffeeeEEEEEExEEEeeeeeeeeeexeeeeeeeeeeeeexeeeeeeeeeeeeexeeeeK..
 .KKfffffffffffefffffffffffffefffffffffffffefffffffffffffefffeeefffffffffeeeEEEEEEEEEeEEEEEEEEEEEEEeEEEEffeeeEEEExEEffeeeEEEEEExEEEeeeeeeeeeexeeeeeeeeeeeeexeeeeeeeeeeeeexeeeeKK.
-K333333333333333333333333333333333333333333333333333fffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff22222222222222222222222222222222222222222222222222K
-K333333333333333333333333333333333333333333333333eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee22222222222222222222222222222222222222222222222K
-K333333333333333333333333333333333333333333333eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee22222222222222222222222222222222222222222222K
-K333333333333333333333333333333333333333333fffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff22222222222222222222222222222222222222222K
-K333333333333333333333333333333333333333eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee22222222222222222222222222222222222222K
-K333333333333333333333333333333333333eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee22222222222222222222222222222222222K
-K333333333333333333333333333333333fffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff22222222222222222222222222222222K
-K333333333333333333333333333333eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee22222222222222222222222222222K
-K333333333333333333333333333eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee22222222222222222222222222K
+K444444444442444444444444444424444444444444444244444fffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff33333313333333333333333133333333333333331222222222K
+K333333333332444444444444444423333333333333333244eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee22212222222222222222122222222222222221111111111K
+K333333333332444444444444444423333333333333333eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee12222222222222222122222222222222221111111111K
+K333333333332444444444444444423333333333333fffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff22222222222222122222222222222221111111111K
+K222222222222222222222222222222222222222eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee11111111111111111111111111111111111111K
+K444233333333333333332433333333333333eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeXXXeeeeeeeeeee12222222222222222112222222222222221K
+K444232222232333333324332222222223ffEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEfffffffffffffffffffffffEEEEEEEffffffffffffffffffEEEEEEE43..EEEfffffffffff22222222221111K.111431222221111KK
+K43312.....2.2222222.2221........XXX.......................43.........XXXXXXXXeeeeeeeeeeeXXXX.......XXXXXXXXXXeeeXXXXX......4332....XXXXXXXXXXXXXX1111111.........22.11111......
+K3.........................................................22.................XXXXXXXXXXX.....................XXX...........2221................................................
 frame n4
 ................................................................................................................................................................................
 ................................................................................................................................................................................
@@ -2492,15 +2492,15 @@ KKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKtttmttTTTKEEEEEEEEEEEEEEEEEEE
 ..KfffffffffffefffffffffffffefffffffffffffefffffffffffffeffEEexffffffffEEex33nUUuUUuUUuUUuUUuUUuUUu22EEfEEexEEEExEEfEEexEEEEEExEEEeeeeeeeeeexeeeeeeeeeeeeexeeeeeeeeeeeeexeeeeK..
 ..Kfffffffffffefffffffffffffefffffffffffffefffffffffffffefffeeefffffffffeee444444444444444444444444444EffeeeEEEExEEffeeeEEEEEExEEEeeeeeeeeeexeeeeeeeeeeeeexeeeeeeeeeeeeexeeeeK..
 .KKfffffffffffefffffffffffffefffffffffffffefffffffffffffefffeeefffffffffeeeEEEEEEEEEeEEEEEEEEEEEEEeEEEEffeeeEEEExEEffeeeEEEEEExEEEeeeeeeeeeexeeeeeeeeeeeeexeeeeeeeeeeeeexeeeeKK.
-K333333333333333333333333333333333333333333333333333fffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff22222222222222222222222222222222222222222222222222K
-K333333333333333333333333333333333333333333333333eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee22222222222222222222222222222222222222222222222K
-K333333333333333333333333333333333333333333333eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee22222222222222222222222222222222222222222222K
-K333333333333333333333333333333333333333333fffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff22222222222222222222222222222222222222222K
-K333333333333333333333333333333333333333eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee22222222222222222222222222222222222222K
-K333333333333333333333333333333333333eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee22222222222222222222222222222222222K
-K333333333333333333333333333333333fffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff22222222222222222222222222222222K
-K333333333333333333333333333333eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee22222222222222222222222222222K
-K333333333333333333333333333eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee22222222222222222222222222K
+K444444444442444444444444444424444444444444444244444fffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff33333313333333333333333133333333333333331222222222K
+K333333333332444444444444444423333333333333333244eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee22212222222222222222122222222222222221111111111K
+K333333333332444444444444444423333333333333333eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee12222222222222222122222222222222221111111111K
+K333333333332444444444444444423333333333333fffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff22222222222222122222222222222221111111111K
+K222222222222222222222222222222222222222eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee11111111111111111111111111111111111111K
+K444233333333333333332433333333333333eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeXXXeeeeeeeeeee12222222222222222112222222222222221K
+K444232222232333333324332222222223ffEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEfffffffffffffffffffffffEEEEEEEffffffffffffffffffEEEEEEE43..EEEfffffffffff22222222221111K.111431222221111KK
+K43312.....2.2222222.2221........XXX.......................43.........XXXXXXXXeeeeeeeeeeeXXXX.......XXXXXXXXXXeeeXXXXX......4332....XXXXXXXXXXXXXX1111111.........22.11111......
+K3.........................................................22.................XXXXXXXXXXX.....................XXX...........2221................................................
 frame n5
 ................................................................................................................................................................................
 ................................................................................................................................................................................
@@ -2688,15 +2688,15 @@ KKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKtttmttTTTKEEEEEEEEEEEEEEEEEEE
 ..KfffffffffffefffffffffffffefffffffffffffefffffffffffffeffEEexffffffffEEex33nUUuUUuUUuUUuUUuUUuUUu22EEfEEexEEEExEEfEEexEEEEEExEEEeeeeeeeeeexeeeeeeeeeeeeexeeeeeeeeeeeeexeeeeK..
 ..Kfffffffffffefffffffffffffefffffffffffffefffffffffffffefffeeefffffffffeee444444444444444444444444444EffeeeEEEExEEffeeeEEEEEExEEEeeeeeeeeeexeeeeeeeeeeeeexeeeeeeeeeeeeexeeeeK..
 .KKfffffffffffefffffffffffffefffffffffffffefffffffffffffefffeeefffffffffeeeEEEEEEEEEeEEEEEEEEEEEEEeEEEEffeeeEEEExEEffeeeEEEEEExEEEeeeeeeeeeexeeeeeeeeeeeeexeeeeeeeeeeeeexeeeeKK.
-K333333333333333333333333333333333333333333333333333fffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff22222222222222222222222222222222222222222222222222K
-K333333333333333333333333333333333333333333333333eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee22222222222222222222222222222222222222222222222K
-K333333333333333333333333333333333333333333333eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee22222222222222222222222222222222222222222222K
-K333333333333333333333333333333333333333333fffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff22222222222222222222222222222222222222222K
-K333333333333333333333333333333333333333eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee22222222222222222222222222222222222222K
-K333333333333333333333333333333333333eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee22222222222222222222222222222222222K
-K333333333333333333333333333333333fffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff22222222222222222222222222222222K
-K333333333333333333333333333333eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee22222222222222222222222222222K
-K333333333333333333333333333eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee22222222222222222222222222K
+K444444444442444444444444444424444444444444444244444fffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff33333313333333333333333133333333333333331222222222K
+K333333333332444444444444444423333333333333333244eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee22212222222222222222122222222222222221111111111K
+K333333333332444444444444444423333333333333333eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee12222222222222222122222222222222221111111111K
+K333333333332444444444444444423333333333333fffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff22222222222222122222222222222221111111111K
+K222222222222222222222222222222222222222eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee11111111111111111111111111111111111111K
+K444233333333333333332433333333333333eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeXXXeeeeeeeeeee12222222222222222112222222222222221K
+K444232222232333333324332222222223ffEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEfffffffffffffffffffffffEEEEEEEffffffffffffffffffEEEEEEE43..EEEfffffffffff22222222221111K.111431222221111KK
+K43312.....2.2222222.2221........XXX.......................43.........XXXXXXXXeeeeeeeeeeeXXXX.......XXXXXXXXXXeeeXXXXX......4332....XXXXXXXXXXXXXX1111111.........22.11111......
+K3.........................................................22.................XXXXXXXXXXX.....................XXX...........2221................................................
 
 # Brannock's forge, whole: seven tiles across, three rows back. The hearth glows day and night. From tools/art/buildings.py.
 sprite forge
@@ -2815,10 +2815,10 @@ frame f0
 .KVVVVVVVVVVVVVQVVQVVQVVlVVlVVlVVQVVQVVQVVQVVQVVQVVQQQmQQmQQmQQmVVlVVlVVmQQmQQmQQmQQmQQm54444413333313333211K...
 .KQQQQQQQQQQVVVVVVVVQVVVVVVVQVVVVVVVQVVVVVVVllllllllmQQQQQQQmQQQQQQQmQQQQQQQllllllllmQQQ43333312222212222111K...
 .KKKKKKKKKKKVVVVVVVVQVVVVVVVQVVVVVVVQVVVVVVVllllllllmQQQQQQQmQQQQQQQmQQQQQQQllllllllmQQQ43333312222212222211K...
-..K444444443VVVVVVVVQVVVVVVVQVVVVVVVQVVVVVVVllllllllmQQQQQQQmQQQQQQQmQQQQQQQllllllllmQQQ43333312222212222211K...
-..K111111111VVVQQQQQQQQQQQQQQQQQQQQQQQQQQQQQllllllllmmmmmmmmmmmmmmmmmmmmmmmmllllllllmmmm11111111111111111211K...
-..K555551554VVVVmVQVQVQVmVQVQVQVmVQVQVQVmVQVQVQVmVQVmQmQKQmQmQmQKQmQmQmQKQmQmQmQKQmQmQmQ15444441144433333211K...
-..K444441443VVVQQQVQVQVQQQVQVQVQQQVQVQVQQQVQVQVQQQVQQmQmmmQmQmQmmmQmQmQmmmQmQmQmmmQmQmQm14333331133322222111K...
+..K11111111KVVVVVVVVQVVVVVVVQVVVVVVVQVVVVVVVllllllllmQQQQQQQmQQQQQQQmQQQQQQQllllllllmQQQ43333312222212222211K...
+..KKKKKKKKKKVVVQQQQQQQQQQQQQQQQQQQQQQQQQQQQQllllllllmmmmmmmmmmmmmmmmmmmmmmmmllllllllmmmm11111111111111111211K...
+..K44444K443VVVVmVQVQVQVmVQVQVQVmVQVQVQVmVQVQVQVmVQVmQmQKQmQmQmQKQmQmQmQKQmQmQmQKQmQmQmQ15444441144433333211K...
+..K43434K433VVVQQQVQVQVQQQVQVQVQQQVQVQVQQQVQVQVQQQVQQmQmmmQmQmQmmmQmQmQmmmQmQmQmmmQmQmQm14333331133322222111K...
 ..K444441443VVVmKmKmKmKmKmKmKmKmKmKmKmKmKmKmKmKmKmKmKmKmKmKmKmKmKmKmKmKmKmKmKmKmKmKmKmKm14333331133322222211K...
 ..K444441443VVVKmKmKmKmKmKmKmKmKmKmKmKmKmKmKmKmKmKmKmKmKmKmKmKmKmKmKmKmKmKmKmKmKmKmKmKmK14333331133322222211K...
 ..K444441443VVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVV11111111111111111211K...
@@ -2865,10 +2865,10 @@ frame f0
 K5555555144444444444414441444412222122221222212222122221222212222122221222212222123331313333nnnUUUUUUUuuuu33313K
 K4444444133333333333313331333322221222212222122221222212222122221222212222122221222221212222nnnUUUUUUUuuuu22212K
 K4444444133333333333313331333322212222122221222212222122221222212222122221222212222221212222nnnUUUUUUUuuuu22212K
-K11111111111111111111111111111221222212222122221222212222122221222212222122221222211111111111111111111111111111K
-K55555155555155555555555515514212222122221222212222122221222212222122221222212222131333333133333313313333333313K
-K44444144444144444444444414413122221222212222122221222212222122221222212222122221221222222122222212212222222212K
-K44444144444144444444444414413222212222122221222212222122221222212222122221222212221222222122222212212222222212K
+K11111111111111111111111KKK111221222212222122221222212222122221222212222122221222211111111111111111111111111111K
+K55444K44444K55555444444...4K32122221222212211K1111K1222122221222212211K1111122221313333331333333133133333322K2.
+K33..........33333............K1111K1111K111.........11K1111K22221111.......1111K11K111111K111111K11K111111.....
+.............................................................111K1..............................................
 frame f1
 ................................................................................................................
 ................................................................................................................
@@ -2983,10 +2983,10 @@ frame f1
 .KVVVVVVVVVVVVVQVVQVVQVVlVVlVVlVVQVVQVVQVVQVVQVVQVVQQQmQQmQQmQQmVVlVVlVVmQQmQQmQQmQQmQQm54444413333313333211K...
 .KQQQQQQQQQQVVVVVVVVQVVVVVVVQVVVVVVVQVVVVVVVllllllllmQQQQQQQmQQQQQQQmQQQQQQQllllllllmQQQ43333312222212222111K...
 .KKKKKKKKKKKVVVVVVVVQVVVVVVVQVVVVVVVQVVVVVVVllllllllmQQQQQQQmQQQQQQQmQQQQQQQllllllllmQQQ43333312222212222211K...
-..K444444443VVVVVVVVQVVVVVVVQVVVVVVVQVVVVVVVllllllllmQQQQQQQmQQQQQQQmQQQQQQQllllllllmQQQ43333312222212222211K...
-..K111111111VVVQQQQQQQQQQQQQQQQQQQQQQQQQQQQQllllllllmmmmmmmmmmmmmmmmmmmmmmmmllllllllmmmm11111111111111111211K...
-..K555551554VVVVmVQVQVQVmVQVQVQVmVQVQVQVmVQVQVQVmVQVmQmQKQmQmQmQKQmQmQmQKQmQmQmQKQmQmQmQ15444441144433333211K...
-..K444441443VVVQQQVQVQVQQQVQVQVQQQVQVQVQQQVQVQVQQQVQQmQmmmQmQmQmmmQmQmQmmmQmQmQmmmQmQmQm14333331133322222111K...
+..K11111111KVVVVVVVVQVVVVVVVQVVVVVVVQVVVVVVVllllllllmQQQQQQQmQQQQQQQmQQQQQQQllllllllmQQQ43333312222212222211K...
+..KKKKKKKKKKVVVQQQQQQQQQQQQQQQQQQQQQQQQQQQQQllllllllmmmmmmmmmmmmmmmmmmmmmmmmllllllllmmmm11111111111111111211K...
+..K44444K443VVVVmVQVQVQVmVQVQVQVmVQVQVQVmVQVQVQVmVQVmQmQKQmQmQmQKQmQmQmQKQmQmQmQKQmQmQmQ15444441144433333211K...
+..K43434K433VVVQQQVQVQVQQQVQVQVQQQVQVQVQQQVQVQVQQQVQQmQmmmQmQmQmmmQmQmQmmmQmQmQmmmQmQmQm14333331133322222111K...
 ..K444441443VVVmKmKmKmKmKmKmKmKmKmKmKmKmKmKmKmKmKmKmKmKmKmKmKmKmKmKmKmKmKmKmKmKmKmKmKmKm14333331133322222211K...
 ..K444441443VVVKmKmKmKmKmKmKmKmKmKmKmKmKmKmKmKmKmKmKmKmKmKmKmKmKmKmKmKmKmKmKmKmKmKmKmKmK14333331133322222211K...
 ..K444441443VVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVV11111111111111111211K...
@@ -3033,10 +3033,10 @@ frame f1
 K5555555144444444444414441444412222122221222212222122221222212222122221222212222123331313333nnnUUUUUUUuuuu33313K
 K4444444133333333333313331333322221222212222122221222212222122221222212222122221222221212222nnnUUUUUUUuuuu22212K
 K4444444133333333333313331333322212222122221222212222122221222212222122221222212222221212222nnnUUUUUUUuuuu22212K
-K11111111111111111111111111111221222212222122221222212222122221222212222122221222211111111111111111111111111111K
-K55555155555155555555555515514212222122221222212222122221222212222122221222212222131333333133333313313333333313K
-K44444144444144444444444414413122221222212222122221222212222122221222212222122221221222222122222212212222222212K
-K44444144444144444444444414413222212222122221222212222122221222212222122221222212221222222122222212212222222212K
+K11111111111111111111111KKK111221222212222122221222212222122221222212222122221222211111111111111111111111111111K
+K55444K44444K55555444444...4K32122221222212211K1111K1222122221222212211K1111122221313333331333333133133333322K2.
+K33..........33333............K1111K1111K111.........11K1111K22221111.......1111K11K111111K111111K11K111111.....
+.............................................................111K1..............................................
 frame f2
 ................................................................................................................
 ................................................................................................................
@@ -3151,10 +3151,10 @@ frame f2
 .KVVVVVVVVVVVVVQVVQVVQVVlVVlVVlVVQVVQVVQVVQVVQVVQVVQQQmQQmQQmQQmVVlVVlVVmQQmQQmQQmQQmQQm54444413333313333211K...
 .KQQQQQQQQQQVVVVVVVVQVVVVVVVQVVVVVVVQVVVVVVVllllllllmQQQQQQQmQQQQQQQmQQQQQQQllllllllmQQQ43333312222212222111K...
 .KKKKKKKKKKKVVVVVVVVQVVVVVVVQVVVVVVVQVVVVVVVllllllllmQQQQQQQmQQQQQQQmQQQQQQQllllllllmQQQ43333312222212222211K...
-..K444444443VVVVVVVVQVVVVVVVQVVVVVVVQVVVVVVVllllllllmQQQQQQQmQQQQQQQmQQQQQQQllllllllmQQQ43333312222212222211K...
-..K111111111VVVQQQQQQQQQQQQQQQQQQQQQQQQQQQQQllllllllmmmmmmmmmmmmmmmmmmmmmmmmllllllllmmmm11111111111111111211K...
-..K555551554VVVVmVQVQVQVmVQVQVQVmVQVQVQVmVQVQVQVmVQVmQmQKQmQmQmQKQmQmQmQKQmQmQmQKQmQmQmQ15444441144433333211K...
-..K444441443VVVQQQVQVQVQQQVQVQVQQQVQVQVQQQVQVQVQQQVQQmQmmmQmQmQmmmQmQmQmmmQmQmQmmmQmQmQm14333331133322222111K...
+..K11111111KVVVVVVVVQVVVVVVVQVVVVVVVQVVVVVVVllllllllmQQQQQQQmQQQQQQQmQQQQQQQllllllllmQQQ43333312222212222211K...
+..KKKKKKKKKKVVVQQQQQQQQQQQQQQQQQQQQQQQQQQQQQllllllllmmmmmmmmmmmmmmmmmmmmmmmmllllllllmmmm11111111111111111211K...
+..K44444K443VVVVmVQVQVQVmVQVQVQVmVQVQVQVmVQVQVQVmVQVmQmQKQmQmQmQKQmQmQmQKQmQmQmQKQmQmQmQ15444441144433333211K...
+..K43434K433VVVQQQVQVQVQQQVQVQVQQQVQVQVQQQVQVQVQQQVQQmQmmmQmQmQmmmQmQmQmmmQmQmQmmmQmQmQm14333331133322222111K...
 ..K444441443VVVmKmKmKmKmKmKmKmKmKmKmKmKmKmKmKmKmKmKmKmKmKmKmKmKmKmKmKmKmKmKmKmKmKmKmKmKm14333331133322222211K...
 ..K444441443VVVKmKmKmKmKmKmKmKmKmKmKmKmKmKmKmKmKmKmKmKmKmKmKmKmKmKmKmKmKmKmKmKmKmKmKmKmK14333331133322222211K...
 ..K444441443VVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVV11111111111111111211K...
@@ -3201,10 +3201,10 @@ frame f2
 K5555555144444444444414441444412222122221222212222122221222212222122221222212222123331313333nnnUUUUUUUuuuu33313K
 K4444444133333333333313331333322221222212222122221222212222122221222212222122221222221212222nnnUUUUUUUuuuu22212K
 K4444444133333333333313331333322212222122221222212222122221222212222122221222212222221212222nnnUUUUUUUuuuu22212K
-K11111111111111111111111111111221222212222122221222212222122221222212222122221222211111111111111111111111111111K
-K55555155555155555555555515514212222122221222212222122221222212222122221222212222131333333133333313313333333313K
-K44444144444144444444444414413122221222212222122221222212222122221222212222122221221222222122222212212222222212K
-K44444144444144444444444414413222212222122221222212222122221222212222122221222212221222222122222212212222222212K
+K11111111111111111111111KKK111221222212222122221222212222122221222212222122221222211111111111111111111111111111K
+K55444K44444K55555444444...4K32122221222212211K1111K1222122221222212211K1111122221313333331333333133133333322K2.
+K33..........33333............K1111K1111K111.........11K1111K22221111.......1111K11K111111K111111K11K111111.....
+.............................................................111K1..............................................
 frame f3
 ................................................................................................................
 ................................................................................................................
@@ -3319,10 +3319,10 @@ frame f3
 .KVVVVVVVVVVVVVQVVQVVQVVlVVlVVlVVQVVQVVQVVQVVQVVQVVQQQmQQmQQmQQmVVlVVlVVmQQmQQmQQmQQmQQm54444413333313333211K...
 .KQQQQQQQQQQVVVVVVVVQVVVVVVVQVVVVVVVQVVVVVVVllllllllmQQQQQQQmQQQQQQQmQQQQQQQllllllllmQQQ43333312222212222111K...
 .KKKKKKKKKKKVVVVVVVVQVVVVVVVQVVVVVVVQVVVVVVVllllllllmQQQQQQQmQQQQQQQmQQQQQQQllllllllmQQQ43333312222212222211K...
-..K444444443VVVVVVVVQVVVVVVVQVVVVVVVQVVVVVVVllllllllmQQQQQQQmQQQQQQQmQQQQQQQllllllllmQQQ43333312222212222211K...
-..K111111111VVVQQQQQQQQQQQQQQQQQQQQQQQQQQQQQllllllllmmmmmmmmmmmmmmmmmmmmmmmmllllllllmmmm11111111111111111211K...
-..K555551554VVVVmVQVQVQVmVQVQVQVmVQVQVQVmVQVQVQVmVQVmQmQKQmQmQmQKQmQmQmQKQmQmQmQKQmQmQmQ15444441144433333211K...
-..K444441443VVVQQQVQVQVQQQVQVQVQQQVQVQVQQQVQVQVQQQVQQmQmmmQmQmQmmmQmQmQmmmQmQmQmmmQmQmQm14333331133322222111K...
+..K11111111KVVVVVVVVQVVVVVVVQVVVVVVVQVVVVVVVllllllllmQQQQQQQmQQQQQQQmQQQQQQQllllllllmQQQ43333312222212222211K...
+..KKKKKKKKKKVVVQQQQQQQQQQQQQQQQQQQQQQQQQQQQQllllllllmmmmmmmmmmmmmmmmmmmmmmmmllllllllmmmm11111111111111111211K...
+..K44444K443VVVVmVQVQVQVmVQVQVQVmVQVQVQVmVQVQVQVmVQVmQmQKQmQmQmQKQmQmQmQKQmQmQmQKQmQmQmQ15444441144433333211K...
+..K43434K433VVVQQQVQVQVQQQVQVQVQQQVQVQVQQQVQVQVQQQVQQmQmmmQmQmQmmmQmQmQmmmQmQmQmmmQmQmQm14333331133322222111K...
 ..K444441443VVVmKmKmKmKmKmKmKmKmKmKmKmKmKmKmKmKmKmKmKmKmKmKmKmKmKmKmKmKmKmKmKmKmKmKmKmKm14333331133322222211K...
 ..K444441443VVVKmKmKmKmKmKmKmKmKmKmKmKmKmKmKmKmKmKmKmKmKmKmKmKmKmKmKmKmKmKmKmKmKmKmKmKmK14333331133322222211K...
 ..K444441443VVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVV11111111111111111211K...
@@ -3369,10 +3369,10 @@ frame f3
 K5555555144444444444414441444412222122221222212222122221222212222122221222212222123331313333nnnUUUUUUUuuuu33313K
 K4444444133333333333313331333322221222212222122221222212222122221222212222122221222221212222nnnUUUUUUUuuuu22212K
 K4444444133333333333313331333322212222122221222212222122221222212222122221222212222221212222nnnUUUUUUUuuuu22212K
-K11111111111111111111111111111221222212222122221222212222122221222212222122221222211111111111111111111111111111K
-K55555155555155555555555515514212222122221222212222122221222212222122221222212222131333333133333313313333333313K
-K44444144444144444444444414413122221222212222122221222212222122221222212222122221221222222122222212212222222212K
-K44444144444144444444444414413222212222122221222212222122221222212222122221222212221222222122222212212222222212K
+K11111111111111111111111KKK111221222212222122221222212222122221222212222122221222211111111111111111111111111111K
+K55444K44444K55555444444...4K32122221222212211K1111K1222122221222212211K1111122221313333331333333133133333322K2.
+K33..........33333............K1111K1111K111.........11K1111K22221111.......1111K11K111111K111111K11K111111.....
+.............................................................111K1..............................................
 frame f4
 ................................................................................................................
 ................................................................................................................
@@ -3487,10 +3487,10 @@ frame f4
 .KVVVVVVVVVVVVVQVVQVVQVVlVVlVVlVVQVVQVVQVVQVVQVVQVVQQQmQQmQQmQQmVVlVVlVVmQQmQQmQQmQQmQQm54444413333313333211K...
 .KQQQQQQQQQQVVVVVVVVQVVVVVVVQVVVVVVVQVVVVVVVllllllllmQQQQQQQmQQQQQQQmQQQQQQQllllllllmQQQ43333312222212222111K...
 .KKKKKKKKKKKVVVVVVVVQVVVVVVVQVVVVVVVQVVVVVVVllllllllmQQQQQQQmQQQQQQQmQQQQQQQllllllllmQQQ43333312222212222211K...
-..K444444443VVVVVVVVQVVVVVVVQVVVVVVVQVVVVVVVllllllllmQQQQQQQmQQQQQQQmQQQQQQQllllllllmQQQ43333312222212222211K...
-..K111111111VVVQQQQQQQQQQQQQQQQQQQQQQQQQQQQQllllllllmmmmmmmmmmmmmmmmmmmmmmmmllllllllmmmm11111111111111111211K...
-..K555551554VVVVmVQVQVQVmVQVQVQVmVQVQVQVmVQVQVQVmVQVmQmQKQmQmQmQKQmQmQmQKQmQmQmQKQmQmQmQ15444441144433333211K...
-..K444441443VVVQQQVQVQVQQQVQVQVQQQVQVQVQQQVQVQVQQQVQQmQmmmQmQmQmmmQmQmQmmmQmQmQmmmQmQmQm14333331133322222111K...
+..K11111111KVVVVVVVVQVVVVVVVQVVVVVVVQVVVVVVVllllllllmQQQQQQQmQQQQQQQmQQQQQQQllllllllmQQQ43333312222212222211K...
+..KKKKKKKKKKVVVQQQQQQQQQQQQQQQQQQQQQQQQQQQQQllllllllmmmmmmmmmmmmmmmmmmmmmmmmllllllllmmmm11111111111111111211K...
+..K44444K443VVVVmVQVQVQVmVQVQVQVmVQVQVQVmVQVQVQVmVQVmQmQKQmQmQmQKQmQmQmQKQmQmQmQKQmQmQmQ15444441144433333211K...
+..K43434K433VVVQQQVQVQVQQQVQVQVQQQVQVQVQQQVQVQVQQQVQQmQmmmQmQmQmmmQmQmQmmmQmQmQmmmQmQmQm14333331133322222111K...
 ..K444441443VVVmKmKmKmKmKmKmKmKmKmKmKmKmKmKmKmKmKmKmKmKmKmKmKmKmKmKmKmKmKmKmKmKmKmKmKmKm14333331133322222211K...
 ..K444441443VVVKmKmKmKmKmKmKmKmKmKmKmKmKmKmKmKmKmKmKmKmKmKmKmKmKmKmKmKmKmKmKmKmKmKmKmKmK14333331133322222211K...
 ..K444441443VVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVV11111111111111111211K...
@@ -3537,10 +3537,10 @@ frame f4
 K5555555144444444444414441444412222122221222212222122221222212222122221222212222123331313333nnnUUUUUUUuuuu33313K
 K4444444133333333333313331333322221222212222122221222212222122221222212222122221222221212222nnnUUUUUUUuuuu22212K
 K4444444133333333333313331333322212222122221222212222122221222212222122221222212222221212222nnnUUUUUUUuuuu22212K
-K11111111111111111111111111111221222212222122221222212222122221222212222122221222211111111111111111111111111111K
-K55555155555155555555555515514212222122221222212222122221222212222122221222212222131333333133333313313333333313K
-K44444144444144444444444414413122221222212222122221222212222122221222212222122221221222222122222212212222222212K
-K44444144444144444444444414413222212222122221222212222122221222212222122221222212221222222122222212212222222212K
+K11111111111111111111111KKK111221222212222122221222212222122221222212222122221222211111111111111111111111111111K
+K55444K44444K55555444444...4K32122221222212211K1111K1222122221222212211K1111122221313333331333333133133333322K2.
+K33..........33333............K1111K1111K111.........11K1111K22221111.......1111K11K111111K111111K11K111111.....
+.............................................................111K1..............................................
 frame f5
 ................................................................................................................
 ................................................................................................................
@@ -3655,10 +3655,10 @@ frame f5
 .KVVVVVVVVVVVVVQVVQVVQVVlVVlVVlVVQVVQVVQVVQVVQVVQVVQQQmQQmQQmQQmVVlVVlVVmQQmQQmQQmQQmQQm54444413333313333211K...
 .KQQQQQQQQQQVVVVVVVVQVVVVVVVQVVVVVVVQVVVVVVVllllllllmQQQQQQQmQQQQQQQmQQQQQQQllllllllmQQQ43333312222212222111K...
 .KKKKKKKKKKKVVVVVVVVQVVVVVVVQVVVVVVVQVVVVVVVllllllllmQQQQQQQmQQQQQQQmQQQQQQQllllllllmQQQ43333312222212222211K...
-..K444444443VVVVVVVVQVVVVVVVQVVVVVVVQVVVVVVVllllllllmQQQQQQQmQQQQQQQmQQQQQQQllllllllmQQQ43333312222212222211K...
-..K111111111VVVQQQQQQQQQQQQQQQQQQQQQQQQQQQQQllllllllmmmmmmmmmmmmmmmmmmmmmmmmllllllllmmmm11111111111111111211K...
-..K555551554VVVVmVQVQVQVmVQVQVQVmVQVQVQVmVQVQVQVmVQVmQmQKQmQmQmQKQmQmQmQKQmQmQmQKQmQmQmQ15444441144433333211K...
-..K444441443VVVQQQVQVQVQQQVQVQVQQQVQVQVQQQVQVQVQQQVQQmQmmmQmQmQmmmQmQmQmmmQmQmQmmmQmQmQm14333331133322222111K...
+..K11111111KVVVVVVVVQVVVVVVVQVVVVVVVQVVVVVVVllllllllmQQQQQQQmQQQQQQQmQQQQQQQllllllllmQQQ43333312222212222211K...
+..KKKKKKKKKKVVVQQQQQQQQQQQQQQQQQQQQQQQQQQQQQllllllllmmmmmmmmmmmmmmmmmmmmmmmmllllllllmmmm11111111111111111211K...
+..K44444K443VVVVmVQVQVQVmVQVQVQVmVQVQVQVmVQVQVQVmVQVmQmQKQmQmQmQKQmQmQmQKQmQmQmQKQmQmQmQ15444441144433333211K...
+..K43434K433VVVQQQVQVQVQQQVQVQVQQQVQVQVQQQVQVQVQQQVQQmQmmmQmQmQmmmQmQmQmmmQmQmQmmmQmQmQm14333331133322222111K...
 ..K444441443VVVmKmKmKmKmKmKmKmKmKmKmKmKmKmKmKmKmKmKmKmKmKmKmKmKmKmKmKmKmKmKmKmKmKmKmKmKm14333331133322222211K...
 ..K444441443VVVKmKmKmKmKmKmKmKmKmKmKmKmKmKmKmKmKmKmKmKmKmKmKmKmKmKmKmKmKmKmKmKmKmKmKmKmK14333331133322222211K...
 ..K444441443VVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVV11111111111111111211K...
@@ -3705,10 +3705,10 @@ frame f5
 K5555555144444444444414441444412222122221222212222122221222212222122221222212222123331313333nnnUUUUUUUuuuu33313K
 K4444444133333333333313331333322221222212222122221222212222122221222212222122221222221212222nnnUUUUUUUuuuu22212K
 K4444444133333333333313331333322212222122221222212222122221222212222122221222212222221212222nnnUUUUUUUuuuu22212K
-K11111111111111111111111111111221222212222122221222212222122221222212222122221222211111111111111111111111111111K
-K55555155555155555555555515514212222122221222212222122221222212222122221222212222131333333133333313313333333313K
-K44444144444144444444444414413122221222212222122221222212222122221222212222122221221222222122222212212222222212K
-K44444144444144444444444414413222212222122221222212222122221222212222122221222212221222222122222212212222222212K
+K11111111111111111111111KKK111221222212222122221222212222122221222212222122221222211111111111111111111111111111K
+K55444K44444K55555444444...4K32122221222212211K1111K1222122221222212211K1111122221313333331333333133133333322K2.
+K33..........33333............K1111K1111K111.........11K1111K22221111.......1111K11K111111K111111K11K111111.....
+.............................................................111K1..............................................
 
 # Pell's Provisions, whole: seven tiles across, three rows back. From tools/art/buildings.py.
 sprite shop
@@ -3828,9 +3828,9 @@ KKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKK
 ..KnUnUUUuUUUuUUUunnnnnnnnUUUuUUUuUUUunnnnnnnUUU33nUUuUUuUUuUU22UUUUUUUUUUUUUUnUUuUUUuUUUuUUUUUUwwwwxxxxeeeUuK..
 .KKnUnUUuUUUuUUUuUUUUUUUUnUUuUUUuUUUuUUUUUUUUUU444444444444444444UUUUUUUUUUUUUnUuUUUuUUUuUUuuuuuwwwwxxxxeeeUuKK.
 K5555nUuUUUuUUUuUU4441444nUuUUUuUUUuUU4444555144444555555144133333333444441333nuUUUuUUUuUUU33333wwwwxxxxeee3313K
-K4444nuUUUuUUUuUUU3331333nuUUUuUUUuUUU3333444133333444444133122222222333331222nUUUuUUUuUUUu22222wwwwxxxxeee2212K
-K4444nUUUuUUUuUUUu3331333nUUUuUUUuUUUu3333444133333444444133122222222333331222nUUuUUUuUUUuU222221wwwxxxxee22212K
-K1111nUUuUUUuUUUuU1111111nUUuUUUuUUUuU1111111111111111111111111111111111111111nUuUUUuUUUuUU111111wwwxxxxee11111K
+K3334nuUUUuUUUuuuu2221333nuUUUuUUUKuUu2222333K3323344444413312222222222222K222nUUUuUUUuUUUu22222wwwwxxxxeee2212K
+....3UuuuKuuuKu......K222UuuuKuuuK..u.........22.22333333K22122221111......111UuuKuuuKuuuKu11111KxxxXXXXXX111K2K
+............................................................KKKKK.............................................KK
 frame n0
 ................................................................................................................
 ................................................................................................................
@@ -3946,9 +3946,9 @@ KKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKK
 ..KnUnUUUuUUUuUUUunnnnnnnnUUUuUUUuUUUunnnnnnnUUU33nUUuUUuUUuUU22UUUUUUUUUUUUUUnUUuUUUuUUUuUUUUUUwwwwxxxxeeeUuK..
 .KKnUnUUuUUUuUUUuUUUUUUUUnUUuUUUuUUUuUUUUUUUUUU444444444444444444UUUUUUUUUUUUUnUuUUUuUUUuUUuuuuuwwwwxxxxeeeUuKK.
 K5555nUuUUUuUUUuUU4441444nUuUUUuUUUuUU4444555144444555555144133333333444441333nuUUUuUUUuUUU33333wwwwxxxxeee3313K
-K4444nuUUUuUUUuUUU3331333nuUUUuUUUuUUU3333444133333444444133122222222333331222nUUUuUUUuUUUu22222wwwwxxxxeee2212K
-K4444nUUUuUUUuUUUu3331333nUUUuUUUuUUUu3333444133333444444133122222222333331222nUUuUUUuUUUuU222221wwwxxxxee22212K
-K1111nUUuUUUuUUUuU1111111nUUuUUUuUUUuU1111111111111111111111111111111111111111nUuUUUuUUUuUU111111wwwxxxxee11111K
+K3334nuUUUuUUUuuuu2221333nuUUUuUUUKuUu2222333K3323344444413312222222222222K222nUUUuUUUuUUUu22222wwwwxxxxeee2212K
+....3UuuuKuuuKu......K222UuuuKuuuK..u.........22.22333333K22122221111......111UuuKuuuKuuuKu11111KxxxXXXXXX111K2K
+............................................................KKKKK.............................................KK
 
 # Elder Hal's house and study tower, whole: seven tiles across, three rows back. From tools/art/buildings.py.
 sprite elder_house
@@ -4095,10 +4095,10 @@ KKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKK22
 K55555551444444444444144414444441444414444555144444555555144133333333444441333333333313133333333133333333333313K
 K44444441333333333333133313333331333313333444133333444444133122222222333331222222222212122222222122222222222212K
 K44444441333333333333133313333331333313333444133333444444133122222222333331222222222212122222222122222222222212K
-K11111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111K
-K55555155555155555555555515514444444444444155555555514444444441444444144433333331331333333133333313313333333313K
-K44444144444144444444444414413333333333333144444444413333333331333333133322222221221222222122222212212222222212K
-K44444144444144444444444414413333333333333144444444413333333331333333133322222221221222222122222212212222222212K
+K11111111111111111111111143111111111111111111111111111111111111111111111111111111114311111111111111111111111111K
+K44444155555K444444445554332144444444444441555555555K333333333K333333K3343222222K243323333133333313313333333313K
+......K33333.........3332221K2222222223332K333333333....................21........22211111K111111K11K11111111K1K
+......................................222.......................................................................
 frame n0
 .............................................................................................K..................
 ............................................................................................KQK.................
@@ -4241,10 +4241,10 @@ KKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKK22
 K55555551444444444444144414444441444414444555144444555555144133333333444441333333333313133333333133333333333313K
 K44444441333333333333133313333331333313333444133333444444133122222222333331222222222212122222222122222222222212K
 K44444441333333333333133313333331333313333444133333444444133122222222333331222222222212122222222122222222222212K
-K11111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111K
-K55555155555155555555555515514444444444444155555555514444444441444444144433333331331333333133333313313333333313K
-K44444144444144444444444414413333333333333144444444413333333331333333133322222221221222222122222212212222222212K
-K44444144444144444444444414413333333333333144444444413333333331333333133322222221221222222122222212212222222212K
+K11111111111111111111111143111111111111111111111111111111111111111111111111111111114311111111111111111111111111K
+K44444155555K444444445554332144444444444441555555555K333333333K333333K3343222222K243323333133333313313333333313K
+......K33333.........3332221K2222222223332K333333333....................21........22211111K111111K11K11111111K1K
+......................................222.......................................................................
 
 # Dunstan's farmhouse, whole: nine tiles across, three rows back. From tools/art/buildings.py.
 sprite farmhouse
@@ -4361,10 +4361,10 @@ KKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKK
 K5555555144444455444414441444444144441444455514444455555514414444444444444143343333331313333333314444444333331444413333333333331333331333333313K
 K4444444133333344333313331333333133331333344413333344444413313333333333333132232222221212222222213333333222221333312222222222221222221222222212K
 K4444444133333344333313331333333133331333344413333344444413313333333333333132232222221212222222213333333222221333312222222222221222221222222212K
-K1111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111K
-K5555515555515555555555551551444444444444415555555551444444444144444414444444444143144444413333331331333333331333333331333333333333313331333333K
-K4444414444414444444444441441333333333333314444444441333333333133333313333333333132133333312222221221222222221222222221222222222222212221222222K
-K4444414444414444444444441441333333333333314444444441333333333133333313333333333132133333312222221221222222221222222221222222222222212221222222K
+K11111KKK11111111111143111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111KK43K11111111111111KKK11111K
+K55544...444155555554332515514444443433333K555555555144444444414444441444444444414314444441333333122K22222222K222222.433222233333333K22...22233K
+K333........K334444422214143K222222.2......333444443K222222222K22233313333322222K21K222222K111111K...................2221...11122111.........11K
+...............3333333333K3...................33333...............222K22222....................................................11...............
 frame n0
 ................................................................................................................................................
 ................................................................................................................................................
@@ -4477,10 +4477,10 @@ KKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKK
 K5555555144444455444414441444444144441444455514444455555514414444444444444143343333331313333333314444444333331444413333333333331333331333333313K
 K4444444133333344333313331333333133331333344413333344444413313333333333333132232222221212222222213333333222221333312222222222221222221222222212K
 K4444444133333344333313331333333133331333344413333344444413313333333333333132232222221212222222213333333222221333312222222222221222221222222212K
-K1111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111K
-K5555515555515555555555551551444444444444415555555551444444444144444414444444444143144444413333331331333333331333333331333333333333313331333333K
-K4444414444414444444444441441333333333333314444444441333333333133333313333333333132133333312222221221222222221222222221222222222222212221222222K
-K4444414444414444444444441441333333333333314444444441333333333133333313333333333132133333312222221221222222221222222221222222222222212221222222K
+K11111KKK11111111111143111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111KK43K11111111111111KKK11111K
+K55544...444155555554332515514444443433333K555555555144444444414444441444444444414314444441333333122K22222222K222222.433222233333333K22...22233K
+K333........K334444422214143K222222.2......333444443K222222222K22233313333322222K21K222222K111111K...................2221...11122111.........11K
+...............3333333333K3...................33333...............222K22222....................................................11...............
 
 # A cottage under thatch, whole: five tiles across, two rows back. From tools/art/buildings.py.
 sprite cottage_thatch
@@ -4579,10 +4579,10 @@ K555555514444444444441444144444414444144444441444444444441431333333333333313333K
 K444444413333333333331333133333313333133333331333333333331321222222222222212222K
 K444444413333333333331333133333313333133333331333333333331321222222222222212222K
 K111111111111111111111111111111111111111111111111111111111111111111111111111111K
-K555551555551555555555555155144444433333331444444444133333333313333331333333333K
-K444441444441444444444444144133333322222221333333333122222222212222221222222222K
-K444441444441444444444444144133333322222221333333333122222222212222221222222222K
-K111111111111111111111111111111111111111111111111111111111111111111111111111111K
+K555551555551555555555544155144444433333331444443344133333333313333331322223333K
+K44433K3333414344444333..K3313333332222222K22222..22K1224322221222221K1....1121K
+K333.......3K2233333........K2233221111111............14332111K11111.........1..
+...............................KK......................2221.....................
 frame n0
 ................................................................................
 ................................................................................
@@ -4677,10 +4677,10 @@ K555555514444444444441444144444414444144444441444444444441431333333333333313333K
 K444444413333333333331333133333313333133333331333333333331321222222222222212222K
 K444444413333333333331333133333313333133333331333333333331321222222222222212222K
 K111111111111111111111111111111111111111111111111111111111111111111111111111111K
-K555551555551555555555555155144444433333331444444444133333333313333331333333333K
-K444441444441444444444444144133333322222221333333333122222222212222221222222222K
-K444441444441444444444444144133333322222221333333333122222222212222221222222222K
-K111111111111111111111111111111111111111111111111111111111111111111111111111111K
+K555551555551555555555544155144444433333331444443344133333333313333331322223333K
+K44433K3333414344444333..K3313333332222222K22222..22K1224322221222221K1....1121K
+K333.......3K2233333........K2233221111111............14332111K11111.........1..
+...............................KK......................2221.....................
 
 # A stone cottage under slates, whole: five tiles across, two rows back. From tools/art/buildings.py.
 sprite cottage_slate
@@ -4779,10 +4779,10 @@ KKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKK
 K555555514444444444441444144444414444144444441444444444441431333333333333313333K
 K444444413333333333331333133333313333133333331333333333331321222222222222212222K
 K444444413333333333331333133333313333133333331333333333331321222222222222212222K
-K111111111111111111111111111111111111111111111111111111111111111111111111111111K
-K555551555551555555555555155144444433333331444444444133333333313333331333333333K
-K444441444441444444444444144133333322222221333333333122222222212222221222222222K
-K444441444441444444444444144133333322222221333333333122222222212222221222222222K
+K111KKKKKK1111111111111111111111111111111111K111KK11111111111111111111111111111K
+K444......44155555555555515514444443333222K3.333..33134333333313333321332222222K
+............K334444333333K33K2222221111.............K433221111K11111.K11........
+...............3333..................................22211......................
 frame n0
 ................................................................................
 ................................................................................
@@ -4877,10 +4877,10 @@ KKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKK
 K555555514444444444441444144444414444144444441444444444441431333333333333313333K
 K444444413333333333331333133333313333133333331333333333331321222222222222212222K
 K444444413333333333331333133333313333133333331333333333331321222222222222212222K
-K111111111111111111111111111111111111111111111111111111111111111111111111111111K
-K555551555551555555555555155144444433333331444444444133333333313333331333333333K
-K444441444441444444444444144133333322222221333333333122222222212222221222222222K
-K444441444441444444444444144133333322222221333333333122222222212222221222222222K
+K111KKKKKK1111111111111111111111111111111111K111KK11111111111111111111111111111K
+K444......44155555555555515514444443333222K3.333..33134333333313333321332222222K
+............K334444333333K33K2222221111.............K433221111K11111.K11........
+...............3333..................................22211......................
 
 # A cottage under red tiles with a woodshed, whole: five tiles across, two rows back. From tools/art/buildings.py.
 sprite cottage_tile
@@ -4979,10 +4979,10 @@ KKKKKKKKKKKKKKKKKKKKrrmmmuKKKmKx22UuuKuuKuuKuu11xxxxxKmmmmKuKKKmKxxxxxxXXXuuKK..
 K555555514444444444441444144444414444144444441444444444441431333333333333313333K
 K444444413333333333331333133333313333133333331333333333331321222222222222212222K
 K444444413333333333331333133333313333133333331333333333331321222222222222212222K
-K111111111111111111111111111111111111111111111111111111111111111111111111111111K
-K555551555551555555555555155144444433333331444444444133333333313333331333333333K
-K444441444441444444444444144133333322222221333333333122222222212222221222222222K
-K444441444441444444444444144133333322222221333333333122222222212222221222222222K
+K11111111111111K43111111111111111111111111111111111111KKK1111111111111111111111K
+K55555155555K44433244555515514444332222222K333334433K2...22222K2222331333333333K
+K33333K33333...2221..3333K33K2222...............22.................11K111111111K
+................................................................................
 frame n0
 ................................................................................
 ................................................................................
@@ -5077,10 +5077,10 @@ KKKKKKKKKKKKKKKKKKKKrrYYYuYYYOKx22UuuKuuKuuKuu11xxxxxKYYYYYuYYOOKxxxxxxXXXuuKK..
 K555555514444444444441444144444414444144444441444444444441431333333333333313333K
 K444444413333333333331333133333313333133333331333333333331321222222222222212222K
 K444444413333333333331333133333313333133333331333333333331321222222222222212222K
-K111111111111111111111111111111111111111111111111111111111111111111111111111111K
-K555551555551555555555555155144444433333331444444444133333333313333331333333333K
-K444441444441444444444444144133333322222221333333333122222222212222221222222222K
-K444441444441444444444444144133333322222221333333333122222222212222221222222222K
+K11111111111111K43111111111111111111111111111111111111KKK1111111111111111111111K
+K55555155555K44433244555515514444332222222K333334433K2...22222K2222331333333333K
+K33333K33333...2221..3333K33K2222...............22.................11K111111111K
+................................................................................
 
 # A long low home under thatch, whole: five tiles across, two rows back. From tools/art/buildings.py.
 sprite home_long
@@ -5166,10 +5166,10 @@ KKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKuuK
 .KKnUuUUUUUUUUUUUUUUUUUUnUuUUUU444444444444444444UUUUUUUuuuuuuuuuuuuuuuuuuUUuKK.
 K555555514444444444441444144444414444144444441444444444441431333333333333313333K
 K444444413333333333331333133333313333133333331333333333331321222222222222212222K
-K444444413333333333331333133333313333133333331333333333331321222222222222212222K
-K111111111111111111111111111111111111111111111111111111111111111111111111111111K
-K555551555551555555555555155144444433333331444444444133333333313333331333333333K
-K444441444441444444444444144133333322222221333333333122222222212222221222222222K
+K444444413333333333331333133333313333133333331333333333331321222222211111212222K
+K111111KK111111K43KKKKKKKKKKKKKKKK1111111111111K111KKKKKKKKKKKKKKKKK.....KKKK11K
+K44444K..444K44.22................32223333K3333.333............43............22K
+K.....................................1111.....................22...............
 frame n0
 ................................................................................
 ................................................................................
@@ -5251,10 +5251,10 @@ KKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKuuK
 .KKnUuUUUUUUUUUUUUUUUUUUnUuUUUU444444444444444444UUUUUUUuuuuuuuuuuuuuuuuuuUUuKK.
 K555555514444444444441444144444414444144444441444444444441431333333333333313333K
 K444444413333333333331333133333313333133333331333333333331321222222222222212222K
-K444444413333333333331333133333313333133333331333333333331321222222222222212222K
-K111111111111111111111111111111111111111111111111111111111111111111111111111111K
-K555551555551555555555555155144444433333331444444444133333333313333331333333333K
-K444441444441444444444444144133333322222221333333333122222222212222221222222222K
+K444444413333333333331333133333313333133333331333333333331321222222211111212222K
+K111111KK111111K43KKKKKKKKKKKKKKKK1111111111111K111KKKKKKKKKKKKKKKKK.....KKKK11K
+K44444K..444K44.22................32223333K3333.333............43............22K
+K.....................................1111.....................22...............
 
 # A narrow home of two floors under slate, whole: three tiles across, two rows back. From tools/art/buildings.py.
 sprite home_tall
@@ -5361,9 +5361,9 @@ KKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKK
 K5555555144444444444414441443333133331333344413K
 K4444444133333333333313331332222122221222233312K
 K4444444133333333333313331332222122221222233312K
-K1111111111111111111111111111111111111111111111K
-K5555515555515555555554441441333333333333314433K
-K4444414444414444444443331331222222222222213322K
+K11111111111111111111111111111111K1111111111111K
+K44444K44444K555554444333K33K2222.22222222K3322K
+.............33333..............................
 frame n0
 ..............................K44KKKKKK422K.....
 ..............................K44444444422K.....
@@ -5466,9 +5466,9 @@ KKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKK
 K5555555144444444444414441443333133331333344413K
 K4444444133333333333313331332222122221222233312K
 K4444444133333333333313331332222122221222233312K
-K1111111111111111111111111111111111111111111111K
-K5555515555515555555554441441333333333333314433K
-K4444414444414444444443331331222222222222213322K
+K11111111111111111111111111111111K1111111111111K
+K44444K44444K555554444333K33K2222.22222222K3322K
+.............33333..............................
 
 # A small home under red tiles with a hood over the door: three tiles across, two rows back. From tools/art/buildings.py.
 sprite home_porch
@@ -5560,10 +5560,10 @@ KKKKKKKKKKKKKKKNNNNNqqqKKrrrMMrrrKKKKKKKKKKKKrrK
 .KKnUuUUUUUUUUnUu44444444444444nUuuuuuuuuuUUuKK.
 K5555555144444444444414441443333133331333344413K
 K4444444133333333333313331332222122221222233312K
-K4444444133333333333313331332222122221222233312K
-K1111111111111111111111111111111111111111111111K
-K5555515555515555555554441441333333333333314433K
-K4444414444414444444443331331222222222222213322K
+K33444441333333333333133313322221222212222222K1K
+...KKKKKKKKKKK1111KKKKKKKKKKK1111KKKKKKKKK......
+..............4444...........2222...............
+................................................
 frame n0
 .......KKKKKKKKKKK..............................
 ......K55555555555K.............................
@@ -5651,10 +5651,10 @@ KKKKKKKKKKKKKKKNNNNNqqqKKrrrMMrrrKKKKKKKKKKKKrrK
 .KKnUuUUUUUUUUnUu44444444444444nUuuuuuuuuuUUuKK.
 K5555555144444444444414441443333133331333344413K
 K4444444133333333333313331332222122221222233312K
-K4444444133333333333313331332222122221222233312K
-K1111111111111111111111111111111111111111111111K
-K5555515555515555555554441441333333333333314433K
-K4444414444414444444443331331222222222222213322K
+K33444441333333333333133313322221222212222222K1K
+...KKKKKKKKKKK1111KKKKKKKKKKK1111KKKKKKKKK......
+..............4444...........2222...............
+................................................
 
 # The stone cottage under slates with an arched red door, told apart from cottage_slate. From tools/art/buildings.py.
 sprite cottage_slate_b
@@ -5753,10 +5753,10 @@ KKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKK
 K555555514444444444441444144444414444144444441444444444441431333333333333313333K
 K444444413333333333331333133333313333133333331333333333331321222222222222212222K
 K444444413333333333331333133333313333133333331333333333331321222222222222212222K
-K111111111111111111111111111111111111111111111111111111111111111111111111111111K
-K555551555551555555555555155144444433333331444444444133333333313333331333333333K
-K444441444441444444444444144133333322222221333333333122222222212222221222222222K
-K444441444441444444444444144133333322222221333333333122222222212222221222222222K
+K111111KKK11111111111111K431111111111111111111KKKKKKKK1111111111111111111111111K
+K55444K...44K445554444444332144444433333331433........222222221333333K222222222K
+K33............333......2221K2222221111211K2..................K111111...........
+.......................................1........................................
 frame n0
 ................................................................................
 ................................................................................
@@ -5851,7 +5851,7 @@ KKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKK
 K555555514444444444441444144444414444144444441444444444441431333333333333313333K
 K444444413333333333331333133333313333133333331333333333331321222222222222212222K
 K444444413333333333331333133333313333133333331333333333331321222222222222212222K
-K111111111111111111111111111111111111111111111111111111111111111111111111111111K
-K555551555551555555555555155144444433333331444444444133333333313333331333333333K
-K444441444441444444444444144133333322222221333333333122222222212222221222222222K
-K444441444441444444444444144133333322222221333333333122222222212222221222222222K
+K111111KKK11111111111111K431111111111111111111KKKKKKKK1111111111111111111111111K
+K55444K...44K445554444444332144444433333331433........222222221333333K222222222K
+K33............333......2221K2222221111211K2..................K111111...........
+.......................................1........................................

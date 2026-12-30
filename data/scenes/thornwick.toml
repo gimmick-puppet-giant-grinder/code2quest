@@ -1514,6 +1514,99 @@ say = [["The water's gone. A noise rises from the bottom, as if someone were che
 speaker = ""
 say = [["The water's back. No strange noises."]]
 
+# Haybetta's stall in the square: the sign is out whenever she is not.
+[[scene]]
+id = "square_vegetables"
+talk = [
+  { when = ["!flag:night_passed", "!flag:wolves_done", "any:!quest:mill_wolves=active|!flag:twondo_out"], node = "kept" },
+  { when = ["flag:thornwick_done", "time:dawn"], node = "kept" },
+  { when = ["time:night"], node = "covered" },
+  { node = "away" },
+]
+
+[scene.nodes.kept]
+speaker = ""
+say = [["Cabbages, turnips, onions."]]
+
+[scene.nodes.covered]
+speaker = ""
+say = [["The awning is down. The cabbages are asleep."]]
+
+[scene.nodes.away]
+speaker = ""
+say = [["A sign: \"Back soon\". It was written a long time ago."]]
+
+# The stall nobody uses, and Eelwin's by day once the road is open.
+[[scene]]
+id = "square_empty_stall"
+talk = [
+  { when = ["flag:thornwick_done", "time:day"], node = "eels" },
+  { node = "empty" },
+]
+
+[scene.nodes.eels]
+speaker = ""
+say = [["Eels hung in a row. There's a stone on the lid of the barrel."]]
+
+[scene.nodes.empty]
+speaker = ""
+say = [["An empty stall, without a speck of dust. Somebody wipes it down every morning."]]
+
+# Twondo's stall: open while he is there.
+[[scene]]
+id = "square_cloth"
+talk = [
+  { when = ["!flag:night_passed", "flag:twondo_out", "any:quest:mill_wolves=active|flag:wolves_done"], node = "open" },
+  { when = ["flag:night_passed", "!flag:thornwick_done"], node = "open" },
+  { when = ["flag:thornwick_done", "time:day"], node = "open" },
+  { node = "shut" },
+]
+
+[scene.nodes.open]
+speaker = ""
+say = [["Linen, wool, and a small cloth with ducks on it."]]
+
+[scene.nodes.shut]
+speaker = ""
+say = [["The awning is shut. A bit of small cloth sticks out from under it, with ducks on it."]]
+
+# Burpina's broth and its bowls.
+[[scene]]
+id = "square_broth"
+talk = [
+  { when = ["time:night"], node = "low" },
+  { node = "on" },
+]
+
+[scene.nodes.low]
+speaker = ""
+say = [["The fire is low. One bowl has been left out, clean."]]
+
+[scene.nodes.on]
+speaker = ""
+say = [["Burpina's broth, and a stack of bowls. There are many more of them than there are people."]]
+
+# The barrel of apples near Nilo's place: his bite on days 1 and 2, more once he is back.
+[[scene]]
+id = "square_apples"
+talk = [
+  { when = ["!flag:night_passed"], node = "bite" },
+  { when = ["!flag:keeper_down"], node = "nobody" },
+  { node = "three" },
+]
+
+[scene.nodes.bite]
+speaker = ""
+say = [["Small, sour apples. One has a bite in it, a small one. I think I know whose."]]
+
+[scene.nodes.nobody]
+speaker = ""
+say = [["Small, sour apples. One has a bite in it, a small one. Nobody pays it any mind."]]
+
+[scene.nodes.three]
+speaker = ""
+say = [["Small, sour apples. There are three bites now."]]
+
 # The narrow house at the top of town, the first time in: a trigger inside the door.
 [[scene]]
 id = "empty_house_door"
@@ -1664,6 +1757,7 @@ id = "cottage_nilo_bed"
 talk = [
   { when = ["!flag:night_passed"], node = "before" },
   { when = ["flag:night_passed", "!flag:keeper_down"], node = "gone" },
+  { when = ["flag:thornwick_done", "time:night"], node = "asleep" },
   { when = ["flag:keeper_down"], node = "after" },
 ]
 
@@ -1678,6 +1772,10 @@ say = [["A storeroom. Under the bucket there's wet sand. A trail of it goes towa
 [scene.nodes.after]
 speaker = ""
 say = [["Crumbs. Lots of crumbs."]]
+
+[scene.nodes.asleep]
+speaker = ""
+say = [["Nilo's asleep. In his sleep he says: \"Twelve.\""]]
 
 [[scene]]
 id = "cottage_shelf"

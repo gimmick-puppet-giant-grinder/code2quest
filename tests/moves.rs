@@ -699,9 +699,12 @@ fn a_scene_walked_into_plays_once_while_the_key_is_down() {
     }
 }
 
-/// The way out that leads straight, in the same direction, to another way out: the key goes on
-/// through it to a third map, and never back.
-const ON_TO_A_THIRD: [&str; 1] = ["archive_1 (7, 10) Down: archive_1 > archive_gate > vale"];
+/// The ways out that lead straight, in the same direction, to another way out: the key goes on
+/// through it to a third map, and never back. The boathouse stands over Reedholm's south gate.
+const ON_TO_A_THIRD: [&str; 2] = [
+    "archive_1 (7, 10) Down: archive_1 > archive_gate > vale",
+    "reedholm_boathouse (6, 7) Down: reedholm_boathouse > reedholm > vale",
+];
 
 /// Passages whose cell is ground only after a point of the story, besides their conditions:
 /// the grotto's mouth at the ebb, and Grandpa's door once it is broken.

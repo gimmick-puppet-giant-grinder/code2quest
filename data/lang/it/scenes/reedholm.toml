@@ -140,3 +140,24 @@ say = [["Ti siedi con la schiena contro le pietre antiche e aspetti. Sull'isola 
 
 [scene.nodes.swim]
 say = [["Entri in acqua, poi nuoti. È più fredda di quanto sembri, e la rocca ti guarda per tutto il tragitto."]]
+
+[[scene]]
+id = "odo_kettle"
+
+[scene.nodes.day]
+say = [["Fischia da un pezzo. Odo è qui fuori e fa finta di niente."]]
+
+[scene.nodes.night]
+say = [["È ancora tiepido."]]
+
+[[scene]]
+id = "wenna_hatch"
+
+[scene.nodes.a]
+say = [["Da sotto si sente sciacquare. Sono i cetrioli."]]
+
+[[scene]]
+id = "keep_barge"
+
+[scene.nodes.a]
+say = [["La chiatta della rocca. È ferma, ma qualcuno la tiene pulita."]]

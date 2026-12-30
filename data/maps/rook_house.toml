@@ -73,6 +73,8 @@ scene = "grumbolt_table"
 [[npcs]]
 npc = "grumbolt"
 at = [6, 4]
+# On day 1, and at dusk once the road is open, he is in the square (data/maps/thornwick.toml).
+when = ["flag:night_passed", "any:!flag:thornwick_done|!time:dusk"]
 
 [[chests]]
 id = "rook_sea_chest"

@@ -1,0 +1,93 @@
+# The net house, the long one on stilts: four hooks with four names, and in the middle the net they
+# all mend, a red thread as far as one of them got.
+
+id = "net_house"
+name = "The Net House"
+kind = "interior"
+region = "Thornwick Vale"
+place = "reedholm"
+music = "town"
+exit = { at = [0, 0], to = "reedholm", pos = [30, 4] }
+
+grid = '''
+############
+##o##123#o##
+#r.....,B.B#
+#r...4567.l#
+#s...890a..#
+#xx.......x#
+#####_######
+'''
+
+[legend]
+"#" = "wall_boards"
+"," = "hook_cushion"
+"." = "floor_wood"
+"0" = "big_net_s2"
+"1" = "name_hooks_l"
+"2" = "name_hooks_m"
+"3" = "name_hooks_r"
+"4" = "big_net_n0"
+"5" = "big_net_n1"
+"6" = "big_net_n2"
+"7" = "big_net_n3"
+"8" = "big_net_s0"
+"9" = "big_net_s1"
+"B" = "barrel"
+"_" = "rug"
+"a" = "big_net_s3"
+"l" = "chair_side_l"
+"o" = "window_lake"
+"r" = "net_rack"
+"s" = "chair_side_r"
+"x" = "crate"
+
+[[patches]]
+at = [2, 1]
+tile = "window_lake_night"
+when = ["time:night"]
+
+[[patches]]
+at = [9, 1]
+tile = "window_lake_night"
+when = ["time:night"]
+
+[[signs]]
+at = [5, 1]
+text = ["Four hooks, four names. Under Odo's there's a cushion too."]
+
+[[signs]]
+at = [6, 1]
+text = ["Four hooks, four names. Under Odo's there's a cushion too."]
+
+[[signs]]
+at = [7, 2]
+text = ["Four hooks, four names. Under Odo's there's a cushion too."]
+
+[[signs]]
+at = [5, 3]
+text = ["Halfway along there's a red thread, with a note: 'I got this far. D.'"]
+
+[[signs]]
+at = [6, 3]
+text = ["Halfway along there's a red thread, with a note: 'I got this far. D.'"]
+
+[[signs]]
+at = [8, 3]
+text = ["Halfway along there's a red thread, with a note: 'I got this far. D.'"]
+
+[[signs]]
+at = [5, 4]
+text = ["Halfway along there's a red thread, with a note: 'I got this far. D.'"]
+
+[[signs]]
+at = [6, 4]
+text = ["Halfway along there's a red thread, with a note: 'I got this far. D.'"]
+
+[[signs]]
+at = [7, 4]
+text = ["Halfway along there's a red thread, with a note: 'I got this far. D.'"]
+
+[[signs]]
+at = [8, 4]
+text = ["Halfway along there's a red thread, with a note: 'I got this far. D.'"]

@@ -13,6 +13,16 @@ start = "a"
 quiet = true
 do = ["set:aldren_chairs"]
 
+# Out of Twondo's door once he has introduced himself: from now on he can be at his stall in the
+# square, and never leaves the house while the party is in it (data/maps/thornwick.toml).
+[[scene]]
+id = "twondo_out"
+start = "a"
+
+[scene.nodes.a]
+quiet = true
+do = ["set:twondo_out"]
+
 # The table, with all five.
 [[scene]]
 id = "aldren_table"

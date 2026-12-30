@@ -202,3 +202,34 @@ do = ["wait:dusk"]
 [scene.nodes.swim]
 say = [["You wade in, then swim. The water is colder than it looks, and the keep watches you all the way."]]
 do = ["warp:reedholm:55:18"]
+
+[[scene]]
+id = "odo_kettle"
+talk = [
+  { when = ["!time:night"], node = "day" },
+  { when = ["time:night"], node = "night" },
+]
+
+[scene.nodes.day]
+speaker = ""
+say = [["It's been whistling for a while. Odo is right outside, pretending not to hear."]]
+
+[scene.nodes.night]
+speaker = ""
+say = [["It's still lukewarm."]]
+
+[[scene]]
+id = "wenna_hatch"
+start = "a"
+
+[scene.nodes.a]
+speaker = ""
+say = [["Something is sloshing about down there. It's the pickles."]]
+
+[[scene]]
+id = "keep_barge"
+start = "a"
+
+[scene.nodes.a]
+speaker = ""
+say = [["The keep's barge. It isn't going anywhere, but someone keeps it clean."]]

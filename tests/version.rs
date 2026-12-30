@@ -9,14 +9,14 @@ fn the_title_shows_the_version() {
     let buf = demo::render(&app, 160, 45);
     let bottom: String = (0..160).map(|x| buf[(x, 44)].symbol()).collect();
     assert!(
-        bottom.trim_end().ends_with("v0.1.3.2"),
+        bottom.trim_end().ends_with("v0.1.3.3"),
         "bottom row: {bottom:?}"
     );
 }
 
 #[test]
 fn the_version_has_cargos_three_numbers_and_one_more() {
-    assert_eq!(GAME_VERSION, "0.1.3.2");
+    assert_eq!(GAME_VERSION, "0.1.3.3");
     let (cargo, last) = GAME_VERSION.rsplit_once('.').unwrap();
     assert_eq!(
         cargo,
@@ -34,5 +34,5 @@ fn version_on_the_command_line() {
         .output()
         .expect("the game runs");
     assert!(out.status.success());
-    assert_eq!(String::from_utf8_lossy(&out.stdout), "code2quest 0.1.3.2\n");
+    assert_eq!(String::from_utf8_lossy(&out.stdout), "code2quest 0.1.3.3\n");
 }

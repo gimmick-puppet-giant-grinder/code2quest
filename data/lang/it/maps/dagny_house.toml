@@ -1,0 +1,13 @@
+# Italiano, sopra data/maps/dagny_house.toml. Solo id e testi: il resto viene dal file inglese.
+id = "dagny_house"
+name = "La casa di Dagny"
+region = "Valle di Thornwick"
+
+[[signs]]
+text = ["Undici pipe. Una per ogni giorno della settimana, e quattro 'per quando viene gente'."]
+
+[[signs]]
+text = ["Persico. O la pipa, è difficile dirlo."]
+
+[[signs]]
+text = ["Persico. O la pipa, è difficile dirlo."]

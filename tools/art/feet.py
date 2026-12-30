@@ -32,6 +32,7 @@ ENGINE = ('ow_nomad_tent',)   # src/content/nomads.rs TENT: stood on the Vale wh
 # tile id: the branch that brings its base inside its cells, or why it stays as it is
 EXCUSED = {
     'lake_king_statue': 'kept: the wider statue was chosen (2026-12-23)',
+    'bunting': 'kept: its two poles stand on `block` cells, and people walk between them',
 }
 
 

@@ -1,0 +1,54 @@
+# The house by the field: a lamb in the wood box, boots by the door.
+
+id = "field_house"
+name = "The House by the Field"
+kind = "interior"
+region = "Thornwick Vale"
+place = "reedholm"
+music = "town"
+exit = { at = [0, 0], to = "reedholm", pos = [11, 42] }
+
+grid = '''
+########
+##D&#o##
+#1..c.H#
+#w....b#
+#....sT#
+#aa...2#
+###_####
+'''
+
+[legend]
+"#" = "wall_wood"
+"&" = "hearth_inn"
+"." = "floor_wood"
+"1" = "lamb_box"
+"2" = "muddy_boots"
+"D" = "shelf_crockery"
+"H" = "bed_head"
+"T" = "table"
+"_" = "rug"
+"a" = "sacks"
+"b" = "bed"
+"c" = "dresser_low"
+"o" = "window_lake_pots"
+"s" = "chair_side_r"
+"w" = "woodpile_low"
+
+[[patches]]
+at = [5, 1]
+tile = "window_lake_pots_night"
+when = ["time:night"]
+
+[[signs]]
+at = [1, 2]
+text = ["It's asleep in the wood box. It has already eaten a corner of the blanket."]
+
+[[signs]]
+at = [6, 5]
+text = ["Muddy, toes to the door. They're ready before she is."]
+
+[[npcs]]
+npc = "field_keeper"
+at = [3, 2]
+facing = "down"

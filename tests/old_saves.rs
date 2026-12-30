@@ -358,18 +358,18 @@ fn whoever_begins_again_is_told_once_in_their_language() {
 fn a_later_layout_starts_nobody_again_but_who_never_did() {
     let c = real();
     let restart = c.layout.restart.as_ref().expect("the chapter's").layout;
-    assert_eq!((restart, c.layout.layout), (7, 10));
+    assert_eq!((restart, c.layout.layout), (7, 11));
     let mut g = read(THORNWICK, &c);
     g.layout = 7;
     let (was, slept, time) = (g.clone(), g.last_inn.clone(), g.time);
     assert_eq!(settle(&mut g, &c), [""; 0], "in the chapter already");
     assert_eq!((at(&g), &g.last_inn, g.time), (at(&was), &slept, time));
-    assert_eq!((&g.flags, g.layout), (&was.flags, 10));
+    assert_eq!((&g.flags, g.layout), (&was.flags, 11));
 
     let mut g = read(THORNWICK, &c);
     assert_eq!(g.layout, 6);
     settle(&mut g, &c);
-    assert_eq!((at(&g), inn(&g), g.layout), (BEACH, BEACH, 10));
+    assert_eq!((at(&g), inn(&g), g.layout), (BEACH, BEACH, 11));
 }
 
 #[test]

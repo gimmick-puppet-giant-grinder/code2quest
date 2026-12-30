@@ -408,6 +408,10 @@ Bozza del 2026-12-19. Ogni nome si traduce una volta sola, qui, e poi si usa sem
 | Year of the Flood | Anno della Piena | |
 | the Heron's Rest | il Riposo dell'Airone | la locanda |
 | Old Aldous's House, Tobb's House | La casa del vecchio Aldous, La casa di Tobb | |
+| Odo's, Rinna's, Corla's, Gerd's, Lise's, Dagny's, Halde's House | La casa di Odo, di Rinna, di Corla, di Gerd, di Lise, di Dagny, di Halde | |
+| the Net House, the House by the Field | La casa delle reti, La casa accanto al campo | |
+| Wenna's Shop, Halvard's Forge, Corla's Boathouse | La bottega di Wenna, La fucina di Halvard, La rimessa delle barche | la rimessa non prende il nome di Corla; "Boathouse" da solo è il capanno sull'isola |
+| Eskil, Vidar, Signe | invariati | chi canta al bambino, il padre di Dagny, la contadina |
 | the shore path | il sentiero della riva | |
 | sluice A, B, C / the levers | la chiusa A, B, C / le leve | |
 | the north pool's race / the north race, the race | il canale del laghetto nord / il canale nord | mai solo "il canale": è quello della foce, con la chiusa A |

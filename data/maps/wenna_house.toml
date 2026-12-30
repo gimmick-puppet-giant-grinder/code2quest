@@ -1,0 +1,56 @@
+# Wenna's shop, the counter and the jars on the left, her room on the right; the hatch goes down to
+# the pickles.
+
+id = "wenna_house"
+name = "Wenna's Shop"
+kind = "interior"
+region = "Thornwick Vale"
+place = "reedholm"
+music = "town"
+exit = { at = [0, 0], to = "reedholm", pos = [19, 25] }
+
+grid = '''
+##############
+##o#1D####&###
+#......#Ht..w#
+#(===).#b..Tl#
+#BB..........#
+#x2..BB#P....#
+####_#########
+'''
+
+[legend]
+"#" = "wall_wood"
+"&" = "hearth_inn"
+"(" = "counter_l"
+")" = "counter_r"
+"." = "floor_wood"
+"1" = "salve_shelf"
+"2" = "floor_hatch"
+"=" = "counter"
+"B" = "barrel"
+"D" = "shelf_crockery"
+"H" = "bed_head"
+"P" = "plant"
+"T" = "table"
+"_" = "rug"
+"b" = "bed"
+"l" = "chair_side_l"
+"o" = "window_lake_pots"
+"t" = "nightstand"
+"w" = "woodpile_low"
+"x" = "crate"
+
+[[patches]]
+at = [2, 1]
+tile = "window_lake_pots_night"
+when = ["time:night"]
+
+[[signs]]
+at = [4, 1]
+text = ["Salve for burns. Perch paste. Same jar, very small label."]
+
+[[signs]]
+at = [2, 5]
+scene = "wenna_hatch"
+when = ["flag:reedholm_square_flooded"]

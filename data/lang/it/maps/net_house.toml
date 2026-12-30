@@ -1,0 +1,34 @@
+# Italiano, sopra data/maps/net_house.toml. Solo id e testi: il resto viene dal file inglese.
+id = "net_house"
+name = "La casa delle reti"
+region = "Valle di Thornwick"
+
+[[signs]]
+text = ["Quattro ganci, quattro nomi. Sotto quello di Odo c'è anche un cuscino."]
+
+[[signs]]
+text = ["Quattro ganci, quattro nomi. Sotto quello di Odo c'è anche un cuscino."]
+
+[[signs]]
+text = ["Quattro ganci, quattro nomi. Sotto quello di Odo c'è anche un cuscino."]
+
+[[signs]]
+text = ["A metà c'è un filo rosso, con un biglietto: 'Fin qui ho fatto io. D.'"]
+
+[[signs]]
+text = ["A metà c'è un filo rosso, con un biglietto: 'Fin qui ho fatto io. D.'"]
+
+[[signs]]
+text = ["A metà c'è un filo rosso, con un biglietto: 'Fin qui ho fatto io. D.'"]
+
+[[signs]]
+text = ["A metà c'è un filo rosso, con un biglietto: 'Fin qui ho fatto io. D.'"]
+
+[[signs]]
+text = ["A metà c'è un filo rosso, con un biglietto: 'Fin qui ho fatto io. D.'"]
+
+[[signs]]
+text = ["A metà c'è un filo rosso, con un biglietto: 'Fin qui ho fatto io. D.'"]
+
+[[signs]]
+text = ["A metà c'è un filo rosso, con un biglietto: 'Fin qui ho fatto io. D.'"]

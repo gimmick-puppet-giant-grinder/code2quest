@@ -778,6 +778,57 @@ say = [["L'acqua non c'è più. Dal fondo sale un rumore, come se qualcuno stess
 say = [["L'acqua è tornata. Nessun rumore strano."]]
 
 [[scene]]
+id = "square_vegetables"
+
+[scene.nodes.kept]
+say = [["Cavoli, rape, cipolle."]]
+
+[scene.nodes.covered]
+say = [["La tenda è calata. I cavoli dormono."]]
+
+[scene.nodes.away]
+say = [["Un cartello: \"Torno subito\". È scritto da molto tempo."]]
+
+[[scene]]
+id = "square_empty_stall"
+
+[scene.nodes.eels]
+say = [["Anguille appese in fila. Sul coperchio del barile c'è un sasso."]]
+
+[scene.nodes.empty]
+say = [["Un banco vuoto, senza un filo di polvere. Qualcuno ci passa lo straccio tutte le mattine."]]
+
+[[scene]]
+id = "square_cloth"
+
+[scene.nodes.open]
+say = [["Tela, lana, e una stoffa piccola con le paperelle."]]
+
+[scene.nodes.shut]
+say = [["La tenda è chiusa. Da sotto spunta un pezzo di stoffa piccola, con le paperelle."]]
+
+[[scene]]
+id = "square_broth"
+
+[scene.nodes.low]
+say = [["Il fuoco è basso. Una ciotola è rimasta fuori, pulita."]]
+
+[scene.nodes.on]
+say = [["Il brodo di Burpina, e una pila di ciotole. Sono molte più della gente."]]
+
+[[scene]]
+id = "square_apples"
+
+[scene.nodes.bite]
+say = [["Mele piccole e aspre. Una ha un morso, piccolo. Direi di sapere di chi."]]
+
+[scene.nodes.nobody]
+say = [["Mele piccole e aspre. Una ha un morso, piccolo. Nessuno ci fa caso."]]
+
+[scene.nodes.three]
+say = [["Mele piccole e aspre. Adesso i morsi sono tre."]]
+
+[[scene]]
 id = "empty_house_door"
 
 [scene.nodes.a]
@@ -872,6 +923,9 @@ say = [["Un ripostiglio. Sotto il secchio c'è sabbia bagnata. Una striscia va v
 
 [scene.nodes.after]
 say = [["Briciole. Molte briciole."]]
+
+[scene.nodes.asleep]
+say = [["Nilo dorme. Nel sonno dice: \"Dodici.\""]]
 
 [[scene]]
 id = "cottage_shelf"

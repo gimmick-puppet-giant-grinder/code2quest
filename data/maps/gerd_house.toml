@@ -1,0 +1,54 @@
+# Gerd's house: reeds tied in bundles on the bench, and a list by the window.
+
+id = "gerd_house"
+name = "Gerd's House"
+kind = "interior"
+region = "Thornwick Vale"
+place = "reedholm"
+music = "town"
+exit = { at = [0, 0], to = "reedholm", pos = [3, 10] }
+
+grid = '''
+##########
+##o1#o#&##
+#H......w#
+#b..23.Tl#
+#...45..h#
+#BB....67#
+####_#####
+'''
+
+[legend]
+"#" = "wall_wood"
+"&" = "hearth_inn"
+"." = "floor_wood"
+"1" = "princess_list"
+"2" = "reed_bench_nw"
+"3" = "reed_bench_ne"
+"4" = "reed_bench_sw"
+"5" = "reed_bench_se"
+"6" = "reed_tools_l"
+"7" = "reed_tools_r"
+"B" = "barrel"
+"H" = "bed_head"
+"T" = "table"
+"_" = "rug"
+"b" = "bed"
+"h" = "chair_in_down"
+"l" = "chair_side_l"
+"o" = "window_lake_shutters"
+"w" = "woodpile_low"
+
+[[patches]]
+at = [2, 1]
+tile = "window_lake_shutters_night"
+when = ["time:night"]
+
+[[patches]]
+at = [5, 1]
+tile = "window_lake_shutters_night"
+when = ["time:night"]
+
+[[signs]]
+at = [3, 1]
+text = ["'Things to tell the princess.' The first one is: 'Good morning'."]

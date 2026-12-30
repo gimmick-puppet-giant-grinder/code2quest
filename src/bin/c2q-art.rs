@@ -527,7 +527,7 @@ fn walk(args: &[String]) {
 /// their feet. `--ticks N` moves animations on, `--hero X,Y` stands the hero there.
 fn whole_map(args: &[String], scale: usize) {
     use code2quest::app::demo;
-    use code2quest::app::mapdraw::{Item, Painter, TILE, paint_items};
+    use code2quest::app::mapdraw::{GroundCache, Item, Painter, TILE, paint_items_with};
     use code2quest::field::Field;
     let id = args.get(1).expect("map ID");
     let app = demo::village(boot(args));
@@ -569,11 +569,13 @@ fn whole_map(args: &[String], scale: usize) {
             lit: false,
         });
     }
-    paint_items(
+    let mut feet = painter.footings(win, &mut GroundCache::new());
+    paint_items_with(
         &mut c,
         art,
         painter.palettes(&art.palette),
         &mut items,
+        &mut feet,
         0,
         0,
     );

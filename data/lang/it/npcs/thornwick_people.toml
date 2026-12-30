@@ -315,6 +315,12 @@ choices = [
   { text = "Arrivederci." },
 ]
 
+[npc.nodes.casse_1]
+say = [["Haybetta dice che il suo campo è grande. Le ho detto: prova a remarlo."]]
+
+[npc.nodes.casse_2]
+say = [["La cassa in mezzo la lasciamo libera. Non so per chi. Si è sempre fatto così."]]
+
 [npc.nodes.shell_home]
 say = [["Tsk. Una conchiglia."]]
 
@@ -419,6 +425,36 @@ say = [["Ecco. Per l'aria buona."]]
 
 [npc.nodes.prima_2]
 say = [["Twinda dice che di notte sente piangere. È il vento. Oppure sono io, ma non dirlo in giro."]]
+
+[npc.nodes.banco_1]
+say = [["Stoffe! Ho la tela, ho la lana e ho... questa.", "È troppo piccola per una camicia. Ne ho comprata un sacco, e non so per che cosa."]]
+
+[npc.nodes.banco_2]
+say = [["Twinda dice che quando vendo ho la faccia di uno che chiede scusa."]]
+
+[npc.nodes.banco_sera]
+say = [["Oggi ho venduto zero metri. Come ieri. Sono costante."]]
+
+[npc.nodes.sparito_1]
+say = [["Hai visto un bambino? Otto anni, parla sempre."]]
+
+[npc.nodes.sparito_1_no]
+say = [["No. Qui di solito parlo solo io."]]
+
+[npc.nodes.sparito_1_cloth]
+say = [["Ha in mano la stoffa piccola. La piega, poi la piega di nuovo."]]
+
+[npc.nodes.price]
+say = [["Quella piccola, quanto costa?"]]
+
+[npc.nodes.price_no]
+say = [["Non è in vendita. ...Non so perché l'ho detto."]]
+
+[npc.nodes.watched]
+say = [["Stanotte Twinda ha dormito. Io sono rimasto sveglio a guardarla."]]
+
+[npc.nodes.banco_dopo]
+say = [["Adesso che la strada è aperta verrà gente. Devo imparare a dire i prezzi."]]
 
 [npc.nodes.dopo_1]
 say = [["Se di notte senti piangere, è il vento. Oppure sono io, ma non dirlo in giro."]]
@@ -1038,6 +1074,13 @@ choices = [
   { text = "Arrivederci." },
 ]
 
+[npc.nodes.alba]
+say = [["Porto la legna e me ne vado. Il brodo di Burpina, a quest'ora, morde."]]
+choices = [
+  { text = "Mostra l'anello" },
+  { text = "Arrivederci." },
+]
+
 [npc.nodes.dopo_1]
 say = [["Se ti metti in viaggio, portati un'accetta. Gli uomini vanno e vengono, l'accetta resta."]]
 choices = [
@@ -1051,6 +1094,18 @@ name = "Haybetta"
 species = "Umana"
 occupation = "Contadina"
 knows = ["Miete da sola un campo da dieci persone.", "Il mulino è fermo: a Thornwick non c'è mai stato un mugnaio."]
+
+[npc.nodes.banco_1]
+say = [["Cavoli, rape, cipolle. Giù le mani: è tutto già promesso a Burpina."]]
+
+[npc.nodes.banco_2]
+say = [["Ci metto più a portarli qui che a coltivarli. Però qui c'è qualcuno a cui urlare."]]
+
+[npc.nodes.casse_sera]
+say = [["Poso la falce un momento e torno al campo. Lo dico tutte le sere."]]
+
+[npc.nodes.casse_dopo]
+say = [["Grumbolt dice che il mare è più grande del mio campo. Il mare però non lo deve mietere nessuno."]]
 
 [npc.nodes.prima_1]
 say = [["Non calpestarmi il grano, o l'anno prossimo semino te."]]
@@ -1109,6 +1164,25 @@ say = [["Di nessun posto."]]
 
 [npc.nodes.after_traffic]
 say = [["Bel posto. Poco traffico."]]
+
+[[npc]]
+id = "eelwin"
+name = "Eelwin"
+species = "Umano"
+occupation = "Venditore di anguille di Reedholm"
+knows = ["È il primo ad arrivare da Reedholm da due anni e mezzo.", "Il suo primo carico di anguille non ha aspettato la strada."]
+
+[npc.nodes.first]
+say = [["Anguille di Reedholm! Affumicate, sott'olio e offese.", "Oggi si annusa soltanto. Si vende quando trovo il coraggio di aprire il barile."]]
+
+[npc.nodes.load]
+say = [["Il carico era pronto due anni e mezzo fa. Tranquillo: questo è il secondo."]]
+
+[npc.nodes.still]
+say = [["Dicono che il lago si è calmato. Allora mi tocca tornare a casa. Con calma."]]
+
+[npc.nodes.inn]
+say = [["Dodici stanze e un ospite solo. Burpina mi ha fatto scegliere. Ci ho messo un'ora."]]
 
 [[npc]]
 id = "mill_howlgrima"

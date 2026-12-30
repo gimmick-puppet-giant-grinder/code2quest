@@ -8,7 +8,7 @@
 use super::kit::{self, on};
 use super::title::Title;
 use super::{App, Click, Flow, Mode, view};
-use crate::content::{Attr, Stats};
+use crate::content::{Attr, Content, Stats};
 use crate::game::{Character, Dir, GameState};
 use crate::input::Act;
 use crate::key::{KeyCode, KeyEvent};
@@ -165,12 +165,8 @@ impl Create {
                 hero.sprite = crate::content::HERO_SPRITE.to_string();
             }
             s.g.party[0] = hero;
-            if let Some(item) = content
-                .backgrounds
-                .get(self.background)
-                .and_then(|b| b.item.clone())
-            {
-                s.g.add_item(&item, 1);
+            if let Some(item) = self.keepsake(content) {
+                s.g.add_item(item, 1);
             }
         }
         let hero = &mut s.g.party[0];
@@ -216,6 +212,11 @@ impl Create {
     fn bonus(&self, app: &App) -> Stats {
         let b = app.ctx.content.backgrounds.get(self.background);
         b.map(|b| b.bonus).unwrap_or_default()
+    }
+
+    /// What the chosen origin puts in the bag.
+    fn keepsake<'a>(&self, content: &'a Content) -> Option<&'a str> {
+        content.backgrounds.get(self.background)?.item.as_deref()
     }
 
     fn base(&self, app: &App) -> Stats {
@@ -417,12 +418,12 @@ impl Create {
             .wrapping_add(app.frame)
             .max(7);
         let mut g = GameState::new(seed, hero, content);
-        if let Some(item) = content
-            .backgrounds
-            .get(self.background)
-            .and_then(|b| b.item.clone())
+        // Where the opening asks who the hero is, this one only stands in for them: the keepsake
+        // comes with the origin the player picks there.
+        if !content.opening_creates_hero()
+            && let Some(item) = self.keepsake(content)
         {
-            g.add_item(&item, 1);
+            g.add_item(item, 1);
         }
         g.flags.insert(super::guide::GUIDE_DUE.to_string());
         let scene = (!content.start.scene.is_empty()).then(|| content.start.scene.clone());

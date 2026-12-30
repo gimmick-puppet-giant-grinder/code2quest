@@ -226,13 +226,13 @@ def stairs_down():
 BED_LONG = topdown.rows('bed_long')                            # 1x2: bed_head is its north cell, bed the south one
 
 
-def bed_asleep_head():
+def bed_asleep_head(who='villager_m'):
     """The bed's north cell with someone asleep on the pillow, for a bed with no person standing
-    on it: the head and the sheet of the sleep frame in tools/art/people.py, without the z and
+    on it: the head and the sheet of `who`'s sleep frame in tools/art/people.py, without the z and
     without the blush, a key only people use."""
     import people
     g = [list(r) for r in BED_LONG[:16]]
-    frame = people.sleep(people.compose(people.CAST['villager_m'], 'down', 0), z=False)
+    frame = people.sleep(people.compose(people.CAST[who], 'down', 0), z=False)
     for y in range(16):
         for x in range(16):
             c = frame[6 + y][2 + x]
@@ -406,6 +406,8 @@ def sprites():
         (TOWN, sprite_text('stairs_wood_up', 16, 32, [('base', stairs_up())], 'Stairs up: on the floor row against the back wall, rising into it.')),
         (TOWN, sprite_text('stairs_wood_down', 16, 16, [('base', stairs_down())], 'A stairwell in the floor with a rail round it.')),
         (TOWN, sprite_text('bed_asleep_head', 16, 16, [('base', bed_asleep_head())])),
+        (TOWN, sprite_text('bed_asleep_gran', 16, 16, [('base', bed_asleep_head('gran'))])),
+        (TOWN, sprite_text('bed_asleep_mother', 16, 16, [('base', bed_asleep_head('mother'))])),
         (TOWN, sprite_text('bed_asleep', 16, 16, [('f0', bed_asleep(False)), ('f1', bed_asleep(True))])),
         (TOWN, sprite_text('towel_rack', 16, 16, [('base', TOWEL_RACK)])),
         (TOWN, sprite_text('niche_lantern', 16, 16, [('base', NICHE)])),

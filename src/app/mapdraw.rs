@@ -18,6 +18,7 @@ use crate::render::sprite::Frame;
 use crate::render::{Art, Canvas, DrawOpts, Look, Palette, Rgb, Sprite};
 use crate::ui::INK;
 use std::cell::{Cell, OnceCell};
+use std::collections::BTreeMap;
 
 pub const TILE: i32 = crate::field::TILE;
 /// A quarter of a cell: the ground is painted in squares this wide.
@@ -32,6 +33,39 @@ pub const BUILDING_SHADOW: i32 = 8;
 /// beside it, and how wide a sprite is to count as one: nets, racks and oars are narrower.
 const LIT_FRONT: i32 = 5;
 const BUILDING_WIDTH: usize = 40;
+
+/// The shadow of a building of a village is its outline laid on the ground, from the foot of its
+/// wall up and to the right, half as long as the building is tall. A roof leans back, by this
+/// share of the width, and counts for nothing: a cottage's is short, a tower's long. Half of
+/// that is how far back the building's own depth shades.
+const ROOF_DEPTH: (i32, i32) = (2, 5);
+/// The shortest and the longest such a shadow is, in pixels. Only the lighthouse has the longest:
+/// it narrows to the top, so some 64 of them show past its wall.
+const LONG_SHADOW: (i32, i32) = (12, 88);
+/// The most that the foot of a building's front rises from a column to the next, tufts and stones
+/// about it included. Where it rises more the front ends, and eaves or a sign begin.
+const FOOT_STEP: i32 = 10;
+/// How many columns to either side tell where the front stands at one, past tufts and stones.
+const FOOT_NEAR: i32 = 6;
+/// As wide as an alley between two buildings side by side may be for the shadow of the first to
+/// fill it, from its foot to its top.
+const ALLEY: i32 = 20;
+/// The narrowest strip of it worth drawing, where water or a scarp that rises cuts it at
+/// the wall.
+const SHADOW_STRIP: i32 = 4;
+/// How wide its far edge fades, in dots, at the top of the building; at the foot it is sharp. A
+/// third of a short shadow at most.
+/// With 0 it is sharp all round, and one tone.
+const SOFT_EDGE: i32 = 9;
+/// How high grass climbs the foot of a building, in pixels, and how many of its last columns to
+/// the right, beside its shadow, keep it low.
+const CLIMB: i32 = 5;
+const LOW_GRASS: i32 = 9;
+/// How much darker the wall is on its last pixel over grass or earth.
+const CONTACT: f32 = 0.25;
+
+/// How dark shadows are: the shadow of anything, and that of a building close to its wall.
+pub const SHADE: [f32; 2] = [0.35, 0.46];
 
 /// The furthest the shadow of a piece of furniture falls, right and down.
 const FURNITURE_SHADOW: (i32, i32) = (8, 5);
@@ -316,6 +350,41 @@ pub struct GroundCache {
     quarters: Vec<Quarter>,
     /// The quarters at a border, by `Quarter::Mixed`.
     mixed: Vec<Mixed>,
+    /// The long shadows of the buildings that came into view, by their cell.
+    shadows: BTreeMap<(i32, i32), LongShadow>,
+    /// What grows or is heaped at the foot of the same buildings.
+    footings: BTreeMap<(i32, i32), Vec<FootPixel>>,
+}
+
+/// A world pixel at the foot of a building, over its sprite, and what it shows.
+type FootPixel = (i32, i32, Foot);
+
+#[derive(Clone, Copy)]
+enum Foot {
+    /// That ground's texture.
+    Ground(usize),
+    /// A colour of the palette.
+    Ink(u8),
+    /// The wall itself, a little darker: where it meets the ground.
+    Contact,
+}
+
+/// The grass and the earth at the foot of one building, in the colours of the moment, drawn
+/// over it and under whoever stands before it. None for a colour: what is there, a little
+/// darker.
+pub struct Footing {
+    /// World y of the bottom of the building, for sorting among the items.
+    feet: i32,
+    pixels: Vec<(i32, i32, Option<Rgb>)>,
+}
+
+/// The shadow of one building on the ground of its map: the world pixel of its top left, its
+/// width, and how dark each pixel is, row by row (0 lit, else one more than `SHADE`'s index).
+struct LongShadow {
+    x: i32,
+    y: i32,
+    width: usize,
+    tones: Vec<u8>,
 }
 
 #[derive(Clone, Copy, PartialEq)]
@@ -355,6 +424,8 @@ impl GroundCache {
             self.quarters
                 .resize((size.0 * size.1).max(0) as usize, Quarter::Unknown);
             self.mixed.clear();
+            self.shadows.clear();
+            self.footings.clear();
         }
     }
 
@@ -1562,17 +1633,40 @@ impl<'a> Painter<'a> {
         cam_y: i32,
         win: (i32, i32, i32, i32),
     ) {
+        self.paint_structures_with(c, cam_x, cam_y, win, &mut GroundCache::new());
+    }
+
+    /// The same, with the shadows of buildings kept in `cache` once worked out.
+    pub fn paint_structures_with(
+        &self,
+        c: &mut Canvas,
+        cam_x: i32,
+        cam_y: i32,
+        win: (i32, i32, i32, i32),
+        cache: &mut GroundCache,
+    ) {
+        cache.follow(self.field);
         let (x0, y0, x1, y1) = win;
         // Shadows first, on the ground beside and below buildings (light from the top left):
         // walls in tiles, and whole buildings that ask for it (`wall_shadow`). They all go in
         // one mask, so a pixel in two shadows is darkened once.
         let (width, height) = (c.width, c.height);
-        let mut mask = vec![false; width * height];
-        let mut shade = |x: i32, y: i32| {
+        let mut mask = vec![0u8; width * height];
+        let mut tone = |x: i32, y: i32, tone: u8| {
             if x >= 0 && y >= 0 && (x as usize) < width && (y as usize) < height {
-                mask[y as usize * width + x as usize] = true;
+                let at = &mut mask[y as usize * width + x as usize];
+                *at = tone.max(*at);
             }
         };
+        self.long_shadows(
+            win,
+            cam_x,
+            cam_y,
+            (width, height),
+            &mut cache.shadows,
+            &mut tone,
+        );
+        let mut shade = |x: i32, y: i32| tone(x, y, 1);
         for ty in y0 - 1..=y1 {
             for tx in x0 - 1..=x1 {
                 let px = tx * TILE - cam_x;
@@ -1632,13 +1726,17 @@ impl<'a> Painter<'a> {
         }
         self.building_shadows(win, cam_x, cam_y, (width, height), &mut shade);
         self.scarp_shades(win, cam_x, cam_y, &mut shade);
-        for (i, _) in mask.iter().enumerate().filter(|(_, m)| **m) {
+        for (i, &tone) in mask.iter().enumerate().filter(|(_, m)| **m > 0) {
             let (x, y) = ((i % c.width) as i32, (i / c.width) as i32);
             let cell = ((x + cam_x).div_euclid(TILE), (y + cam_y).div_euclid(TILE));
-            if self.layer(cell.0, cell.1) != Some(Layer::Structure)
+            // On the ground about a fence too, not on a wall or a roof.
+            let fence = matches!(self.structure(cell.0, cell.1), Some((Autotile::Fence, _)));
+            if fence
+                || self.layer(cell.0, cell.1) != Some(Layer::Structure)
                 || self.wall_above(cell.0, cell.1).is_some()
             {
-                let col = c.get(x as usize, y as usize).lerp(INK, 0.35);
+                let dark = SHADE[usize::from(tone) - 1];
+                let col = c.get(x as usize, y as usize).lerp(INK, dark);
                 c.set(x, y, col);
             }
         }
@@ -1967,7 +2065,437 @@ impl<'a> Painter<'a> {
         }
     }
 
-    /// The shadows of the buildings with `wall_shadow` that can reach the window: each one's
+    /// Whether the building of a tile casts a long shadow: a whole building of a village, or a
+    /// stall that asks for it.
+    fn casts_long(&self, d: &TileDef, sp: &Sprite) -> bool {
+        self.field.kind == MapKind::Town
+            && d.wall_shadow
+            && d.layer == Layer::Object
+            && (sp.width >= BUILDING_WIDTH || d.long_shadow)
+    }
+
+    /// The front of the building at a cell that casts a long shadow.
+    fn front(&self, tx: i32, ty: i32) -> Option<Front<'a>> {
+        let (sprite, frame, left, top) = self.building(tx, ty)?;
+        let (w, h) = (sprite.width, sprite.height);
+        let foot: Vec<Option<i32>> = (0..w)
+            .map(|x| (0..h).rev().find(|&y| sprite.pixel(frame, x, y).is_some()))
+            .map(|y| y.map(|y| y as i32))
+            .collect();
+        let base = foot.iter().flatten().max().copied()?;
+        // Each end: the last column of the front that reaches the lowest one.
+        let end = |mut x: i32, step: i32| {
+            let at = |x: i32| foot.get(usize::try_from(x).ok()?).copied().flatten();
+            while at(x)
+                .zip(at(x + step))
+                .is_some_and(|(a, b)| (a - b).abs() <= FOOT_STEP)
+            {
+                x += step;
+            }
+            x
+        };
+        let lowest = |f: &Option<i32>| *f == Some(base);
+        let first = end(foot.iter().position(lowest)? as i32, -1);
+        let last = end(foot.iter().rposition(lowest)? as i32, 1);
+        Some(Front {
+            sprite,
+            frame,
+            left,
+            top,
+            foot,
+            base,
+            first,
+            last,
+        })
+    }
+
+    /// The building at a cell that casts a long shadow, as it stands: its sprite and frame, and
+    /// the world pixel of its top left.
+    fn building(&self, tx: i32, ty: i32) -> Option<(&'a Sprite, &'a Frame, i32, i32)> {
+        let d = self.kind(self.tile(tx, ty)?).def;
+        if !d.wall_shadow {
+            return None;
+        }
+        let sp = self.art.sprite(self.sprite_name(d, tx, ty))?;
+        if !self.casts_long(d, sp) {
+            return None;
+        }
+        let (mid, feet) = self.stand(d, tx, ty);
+        let (left, top) = (mid - sp.width as i32 / 2, feet - sp.height as i32);
+        Some((sp, &sp.frames[0], left, top))
+    }
+
+    /// The long shadows that can reach the window, each worked out when its building first
+    /// comes near it. `tone` takes the canvas pixels in shadow and how dark each is.
+    fn long_shadows(
+        &self,
+        win: (i32, i32, i32, i32),
+        cam_x: i32,
+        cam_y: i32,
+        size: (usize, usize),
+        kept: &mut BTreeMap<(i32, i32), LongShadow>,
+        tone: &mut impl FnMut(i32, i32, u8),
+    ) {
+        if self.field.kind != MapKind::Town || !self.kinds.iter().any(|k| k.def.wall_shadow) {
+            return;
+        }
+        let (x0, y0, x1, y1) = win;
+        let (below, side) = self.reach();
+        let left = LONG_SHADOW.1 / TILE + 1 + side;
+        for ty in (y0 - 1)..=(y1 + below) {
+            for tx in (x0 - left)..=(x1 + side) {
+                if self.building(tx, ty).is_none() {
+                    continue;
+                }
+                let s = kept
+                    .entry((tx, ty))
+                    .or_insert_with(|| self.long_shadow(tx, ty));
+                for (row, y) in s.tones.chunks(s.width.max(1)).zip(s.y - cam_y..) {
+                    if y < 0 || y >= size.1 as i32 {
+                        continue;
+                    }
+                    for (&t, x) in row.iter().zip(s.x - cam_x..) {
+                        if t > 0 {
+                            tone(x, y, t);
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    /// Whether the ground at a world pixel is water, along the shore as it is drawn. A jetty
+    /// over it is not.
+    fn wet(&self, wx: i32, wy: i32) -> bool {
+        let (tx, ty) = (wx.div_euclid(TILE), wy.div_euclid(TILE));
+        if let Some(k) = self.tile(tx, ty).map(|i| self.kind(i))
+            && k.def.layer == Layer::Floor
+            && let Some(sp) = k.sprite
+        {
+            let (x, y) = (wx.rem_euclid(TILE) as usize, wy.rem_euclid(TILE) as usize);
+            if sp.pixel(&sp.frames[0], x, y).is_some() {
+                return false;
+            }
+        }
+        self.ground_shown(wx, wy)
+            .is_some_and(|g| self.kind(g).def.water)
+    }
+
+    /// The ground a world pixel shows, along the borders as they are drawn; none on the stones
+    /// of a bank.
+    fn ground_shown(&self, wx: i32, wy: i32) -> Option<usize> {
+        let cell = self.source(wx.div_euclid(TILE), wy.div_euclid(TILE), wx, wy);
+        let (own, corner) = self.corner_of(cell, wx, wy)?;
+        let Some(c) = corner else {
+            return Some(own);
+        };
+        match self.look(&c, wx, wy) {
+            Seen::Ground(k) | Seen::Rim(k) => Some(c.grounds[usize::from(k)].0),
+            Seen::Stone(_) => None,
+            Seen::Shore(_) => Some(c.grounds[c.n - 1].0),
+        }
+    }
+
+    /// What grows or is heaped at the foot of the buildings that can reach the window, for
+    /// `paint_items_with`, each worked out when its building first comes near it.
+    pub fn footings(&self, win: (i32, i32, i32, i32), cache: &mut GroundCache) -> Vec<Footing> {
+        cache.follow(self.field);
+        let mut out = Vec::new();
+        if self.field.kind != MapKind::Town || !self.kinds.iter().any(|k| k.def.wall_shadow) {
+            return out;
+        }
+        let (x0, y0, x1, y1) = win;
+        let side = self.reach().1;
+        // The foot of a building is on its own cell's row.
+        for ty in (y0 - 1)..=(y1 + 1) {
+            for tx in (x0 - side)..=(x1 + side) {
+                if self.building(tx, ty).is_none() {
+                    continue;
+                }
+                let kept = cache
+                    .footings
+                    .entry((tx, ty))
+                    .or_insert_with(|| self.footing(tx, ty));
+                let colour = |x: i32, y: i32, ink: Foot| match ink {
+                    Foot::Ground(g) => Some(self.texel(g, tx, ty, x, y)),
+                    Foot::Ink(i) => Some(self.palette.colors[usize::from(i)]),
+                    Foot::Contact => None,
+                };
+                out.push(Footing {
+                    feet: ty * TILE + TILE,
+                    pixels: kept
+                        .iter()
+                        .map(|&(x, y, i)| (x, y, colour(x, y, i)))
+                        .collect(),
+                });
+            }
+        }
+        out
+    }
+
+    /// The foot of the building at a cell, by the ground each column of its front stands on:
+    /// tufts climb it from grass, tallest at the corners, and earth and sand lie against it in
+    /// low swells; paving, stone, wood and water leave it as it is drawn. A cell that leads
+    /// inside is its door: no grass there, and a little earth trodden into the grass beside it.
+    fn footing(&self, tx: i32, ty: i32) -> Vec<FootPixel> {
+        let mut out = Vec::new();
+        let Some(f) = self.front(tx, ty) else {
+            return out;
+        };
+        // A round tower's rises to the sides, and the grass there is drawn with it.
+        if f.base - f.stands(f.first).min(f.stands(f.last)) > CLIMB {
+            return out;
+        }
+        let place = i64::from(ty) << 16 | i64::from(tx);
+        let rnd = |k: i32, n: u64| (mix(place, k.into(), n) % 4096) as f32 / 4096.0;
+        // A smooth run of values along the wall.
+        let swell = |x: i32, step: i32, n: u64| {
+            let (i, t) = (x / step, ((x % step) as f32 + 0.5) / step as f32);
+            let t = t * t * (3.0 - 2.0 * t);
+            rnd(i, n) * (1.0 - t) + rnd(i + 1, n) * t
+        };
+        let heap = |x: i32| 1 + (2.4 * swell(x, 9, 6) + 0.6 * rnd(x / 2, 7)).round() as i32;
+        // How high the grass stands at each column.
+        let mut grass: Vec<i32> = (0..f.sprite.width as i32)
+            .map(|x| 1 + i32::from(rnd(x / 3, 1) > 0.4) + i32::from(rnd(x / 7, 11) > 0.6))
+            .collect();
+        let (mut x, mut k) = (f.first - 2, 0);
+        while x <= f.last + 2 {
+            let wide = 7 + (rnd(k, 2) * 6.0) as i32;
+            let mid = x + wide / 2;
+            let tall = if (mid - f.first).abs().min((mid - f.last).abs()) < 9 {
+                CLIMB + 1
+            } else {
+                3 + (rnd(k, 3) * (CLIMB - 3) as f32).round() as i32
+            };
+            for i in (0..wide).filter(|i| (f.first..=f.last).contains(&(x + i))) {
+                // Round, its blades uneven.
+                let e = 1.0 - ((i as f32 + 0.5) / wide as f32 * 2.0 - 1.0).powi(2);
+                let blade = (tall as f32 * (0.4 + 0.6 * e)).round() as i32
+                    - (i % 2) * (1 + i32::from(rnd(x + i, 4) > 0.5));
+                let at = &mut grass[(x + i) as usize];
+                *at = blade.max(*at);
+            }
+            x += wide + (rnd(k, 5).powi(2) * 13.0) as i32;
+            k += 1;
+        }
+        for x in (f.last - LOW_GRASS + 1).max(f.first)..=f.last {
+            let at = &mut grass[x as usize];
+            *at = (1 + i32::from(rnd(x / 3, 13) > 0.5)).min(*at);
+        }
+        let key = |k: char| Foot::Ink(self.art.palette.index(k).unwrap_or(0));
+        let warps = &self.content.map(&self.field.map_id).def.warps;
+        let opens = warps.iter().any(|w| w.at == (tx, ty));
+        let (door0, door1) = (tx * TILE - f.left, tx * TILE + TILE - 1 - f.left);
+        let earthy = |ground: usize| {
+            let d = self.kind(ground).def;
+            let name = d.terrain.as_deref().unwrap_or(&d.id);
+            ["path", "field", "garden_soil", "sand", "sand_damp"].contains(&name)
+        };
+        let grassy = |ground: usize| {
+            let d = self.kind(ground).def;
+            d.terrain.as_deref().unwrap_or(&d.id) == "grass"
+        };
+        // The way that comes up to the door, if there is one.
+        let way = self.ground(tx, ty + 1).filter(|&g| opens && earthy(g));
+        for x in f.first..=f.last {
+            let own = f.stands(x);
+            let Some(mut ground) = self.ground_shown(f.left + x, f.top + own + 1) else {
+                continue;
+            };
+            let door = opens && (door0..=door1).contains(&x);
+            if let Some(way) = way.filter(|_| door && grassy(ground)) {
+                // It is drawn round where it ends, short of the step: trodden on to it here.
+                let side = (x - door0).min(door1 - x);
+                if side < 3 && rnd(x, 30) * 3.0 > side as f32 {
+                    continue;
+                }
+                ground = way;
+                for y in f.top + own + 1..=f.top + own + TILE / 2 {
+                    if self.ground_shown(f.left + x, y).is_none_or(|g| !grassy(g)) {
+                        break;
+                    }
+                    out.push((f.left + x, y, Foot::Ground(way)));
+                }
+            }
+            let (green, earth) = (grassy(ground), earthy(ground));
+            if !(earth || green && !door) {
+                continue;
+            }
+            let high = if green { grass[x as usize] } else { heap(x) };
+            let off = if opens { (door0 - x).max(x - door1) } else { 9 };
+            for up in 0..high {
+                let (wx, wy) = (f.left + x, f.top + own - up);
+                let left = grass[(x - 1).max(0) as usize];
+                let ink = if !green {
+                    Foot::Ground(ground)
+                } else if off < 9 && rnd(x / 2, 14 + up as u64) > off as f32 / 9.0 {
+                    key(if rnd(x, 25 + up as u64) > 0.3 {
+                        'X'
+                    } else {
+                        'z'
+                    })
+                } else if up == high - 1 && high > 2 {
+                    key(if rnd(x, 8) > 0.3 { 'J' } else { 'j' })
+                } else if high > 3 && up < high - 1 && left > high {
+                    key('I')
+                } else {
+                    Foot::Ground(ground)
+                };
+                // Bare ground shows by itself where the sprite's edge is eaten.
+                if f.solid(x, own - up) || !matches!(ink, Foot::Ground(_)) {
+                    out.push((wx, wy, ink));
+                }
+            }
+            if f.solid(x, own - high) {
+                out.push((f.left + x, f.top + own - high, Foot::Contact));
+            }
+        }
+        out
+    }
+
+    /// Whether the ground just before the front of a building stays lit at a world pixel (see
+    /// `LIT_FRONT`), among `near`, the buildings about.
+    fn lit_front(near: &[(&Sprite, &Frame, i32, i32)], wx: i32, wy: i32) -> bool {
+        near.iter().any(|&(sp, frame, left, top)| {
+            let (x, y) = (wx - left, wy - top);
+            if x < 0 || x >= sp.width as i32 || y < 0 || y >= sp.height as i32 + LIT_FRONT {
+                return false;
+            }
+            let ink = |y: i32| {
+                (0..sp.height as i32).contains(&y)
+                    && sp.pixel(frame, x as usize, y as usize).is_some()
+            };
+            (y..sp.height as i32).all(|y| !ink(y)) && (1..=LIT_FRONT).any(|d| ink(y - d))
+        })
+    }
+
+    /// The long shadow of the building at a cell. Its outline is laid down from the foot of the
+    /// wall: what stands `h` over the foot shades the ground as far up, and as far right, as `h`
+    /// takes of the shadow's length. So it never comes down past the foot, and nothing dark lies
+    /// before the front. Row by row it ends at the first water, along the shore as drawn, and
+    /// where a scarp rises. Down a scarp it goes on over the lower ground, one tone with the
+    /// scarp's own shade.
+    fn long_shadow(&self, tx: i32, ty: i32) -> LongShadow {
+        let mut out = LongShadow {
+            x: 0,
+            y: 0,
+            width: 0,
+            tones: Vec::new(),
+        };
+        let Some(front) = self.front(tx, ty) else {
+            return out;
+        };
+        let (left, top, base, wall) = (front.left, front.top, front.base, front.last);
+        let (w, foot) = (front.sprite.width as i32, &front.foot);
+        let wide = foot.iter().flatten().count() as i32;
+        let roof = wide * ROOF_DEPTH.0 / ROOF_DEPTH.1;
+        let tall = base + 1 - roof;
+        let depth = roof / 2;
+        let long = (tall / 2).clamp(LONG_SHADOW.0, LONG_SHADOW.1);
+        let (width, high) = (w + long + 1, long + depth);
+        // In shadow: `x` in the sprite's columns, `up` rows over the foot. The front, laid down,
+        // and the same from every row of the building's depth behind it.
+        let mut dark = vec![false; (width * (high + 1)) as usize];
+        for (x, foot) in (0..w).zip(foot) {
+            let Some(foot) = *foot else { continue };
+            let own = front.stands(x);
+            for u in 0..=long {
+                let y = own - u * base / long;
+                if front.solid(x, y) || (x <= wall && y > foot) {
+                    let first = base - own + u;
+                    for up in first..=(first + depth).min(high) {
+                        dark[(up * width + x + u) as usize] = true;
+                    }
+                }
+            }
+        }
+        // The buildings whose lit front this shadow can reach.
+        let (below, side) = self.reach();
+        let mut near = Vec::new();
+        for y in ty - long / TILE - 1..=ty + below {
+            for x in tx - side..=tx + 2 * side + long / TILE + 1 {
+                near.extend(self.building(x, y).filter(|_| (x, y) != (tx, ty)));
+            }
+        }
+        // How far the next building stands, when it is only an alley away.
+        // A wall between the two is no building.
+        let alley = near
+            .iter()
+            .filter(|b| b.0.width >= BUILDING_WIDTH)
+            .filter(|b| (b.3 + b.0.height as i32 - (top + base)).abs() <= TILE)
+            .map(|b| b.2 - (left + wall))
+            .find(|gap| (1..=ALLEY).contains(gap));
+        let laid = high;
+        let high = if alley.is_some() {
+            base.max(laid)
+        } else {
+            laid
+        };
+        let shaded = |x: i32, up: i32| {
+            (alley.is_some() && x > wall && up <= high)
+                || (x < width && up <= laid && dark[(up * width + x) as usize])
+        };
+        out.x = left;
+        out.y = top + base - high;
+        out.width = width as usize;
+        out.tones = vec![0; (width * (high + 1)) as usize];
+        // Where the ground stops taking the shadow: water, or a scarp that rises, its face or
+        // the edge of the ground on it. Down a scarp the shadow goes on, over the lower ground.
+        let face = |x: i32, y: i32| {
+            self.scarp_face((left + x).div_euclid(TILE), (top + y).div_euclid(TILE))
+        };
+        let stops = |x: i32, y: i32| {
+            face(x, y) || self.strip(left + x, top + y) == -1 || self.wet(left + x, top + y)
+        };
+        for up in 0..=high {
+            let y = base - up;
+            // To the last column in shadow: high up the shape stands clear of the wall.
+            let last = (wall + 1..width).rev().find(|&x| shaded(x, up));
+            let past = last.map_or(wall + 1, |x| x + 1);
+            let cut = (wall + 1..past).find(|&x| stops(x, y)).unwrap_or(past);
+            // Past a face beside the wall itself all the ground is higher.
+            if face(wall + 1, y) {
+                break;
+            }
+            let sliver = shaded(cut, up) && cut - wall <= SHADOW_STRIP;
+            let end = if sliver { wall + 1 } else { cut };
+            let end = end.min(alley.map_or(width, |gap| wall + gap + 1));
+            // None on the half towards the light, beside a plinth or under eaves wider than the wall.
+            for x in w / 2..end {
+                let (wx, wy) = (left + x, top + y);
+                let before = x <= wall && foot[x as usize].is_some_and(|f| y > f);
+                if before || !shaded(x, up) || Self::lit_front(&near, wx, wy) {
+                    continue;
+                }
+                // Seen past the wall's own edge, over a lake.
+                if x <= wall && !front.solid(x, y) && self.wet(wx, wy) {
+                    continue;
+                }
+                let mut tone = 1;
+                if SOFT_EDGE > 0 {
+                    let order = DITHER[((wx + wy) & 3) as usize] + (wx & 3);
+                    // The higher what casts it, the wider the edge fades.
+                    let fade = 1 + up.min(long) * SOFT_EDGE.min(long / 3) / long;
+                    let edge = (1..=fade).find(|&d| {
+                        !(shaded(x + d, up) && shaded(x, up + d) && shaded(x + d, up + d))
+                    });
+                    if edge.is_some_and(|d| order * (fade + 1) >= d * 16) {
+                        continue;
+                    }
+                    // Darker close to the wall, in dots at the end.
+                    let near_wall = (long / 4 - (x - wall)) * 16 / (long / 8 + 1);
+                    if edge.is_none() && order < near_wall {
+                        tone = 2;
+                    }
+                }
+                out.tones[((high - up) * width + x) as usize] = tone;
+            }
+        }
+        out
+    }
+
+    /// The shadows of the other things with `wall_shadow` that can reach the window: each one's
     /// sprite, as it is drawn, moved by `building_shadow`. `shade` takes the canvas pixels in
     /// shadow, the ones the sprite covers included (the sprite is drawn over them later).
     /// Outdoors none of it lies under the sprite's own foot, column by column, not even where a
@@ -2009,6 +2537,7 @@ impl<'a> Painter<'a> {
                 let Some(sp) = self.art.sprite(self.sprite_name(d, tx, ty)) else {
                     continue;
                 };
+                let long = self.casts_long(d, sp);
                 let frame = self.pick(sp, tx, ty);
                 let (mid, feet) = self.stand(d, tx, ty);
                 let left = mid - sp.width as i32 / 2 - cam_x;
@@ -2032,7 +2561,9 @@ impl<'a> Painter<'a> {
                         }
                     }
                 }
-                casters.push((sp, frame, left, top, foot));
+                if !long {
+                    casters.push((sp, frame, left, top, foot));
+                }
             }
         }
         for (sp, frame, left, top, foot) in casters {
@@ -2331,6 +2862,43 @@ pub struct Leaf {
     pub item: Item,
 }
 
+/// The front of a building that casts a long shadow, in the pixels of its sprite.
+struct Front<'a> {
+    sprite: &'a Sprite,
+    frame: &'a Frame,
+    /// The world pixel of its top left.
+    left: i32,
+    top: i32,
+    /// The lowest pixel of each column.
+    foot: Vec<Option<i32>>,
+    /// The lowest of them.
+    base: i32,
+    /// The columns the front begins and ends at: past them eaves or a sign hang.
+    first: i32,
+    last: i32,
+}
+
+impl Front<'_> {
+    fn solid(&self, x: i32, y: i32) -> bool {
+        let (w, h) = (self.sprite.width as i32, self.sprite.height as i32);
+        (0..w).contains(&x)
+            && (0..h).contains(&y)
+            && (self.sprite.pixel(self.frame, x as usize, y as usize)).is_some()
+    }
+
+    /// Where a column stands: the lowest of the front about it, so a foot ragged with tufts and
+    /// stones counts as if it were whole, and a round tower's rises to the sides. What hangs
+    /// past the front stands on nothing, and counts from the front's lowest row.
+    fn stands(&self, x: i32) -> i32 {
+        if x < self.first || x > self.last {
+            return self.base;
+        }
+        let about = (x - FOOT_NEAR).max(self.first)..=(x + FOOT_NEAR).min(self.last);
+        let low = about.filter_map(|x| self.foot[x as usize]).max();
+        low.unwrap_or(self.base)
+    }
+}
+
 /// An object on the map, where its sprite stands.
 struct Standing<'a> {
     tx: i32,
@@ -2472,6 +3040,19 @@ pub fn paint_items(
     cam_x: i32,
     cam_y: i32,
 ) {
+    paint_items_with(c, art, pals, items, &mut [], cam_x, cam_y);
+}
+
+/// The same, with the grass and the earth at the foot of the buildings among them.
+pub fn paint_items_with(
+    c: &mut Canvas,
+    art: &Art,
+    pals: Palettes,
+    items: &mut [Item],
+    footings: &mut [Footing],
+    cam_x: i32,
+    cam_y: i32,
+) {
     for it in items.iter() {
         if let Some((sx, sy, rx)) = it.shadow {
             let ry = 2.5f32;
@@ -2492,7 +3073,22 @@ pub fn paint_items(
         }
     }
     items.sort_by_key(|it| it.feet);
+    footings.sort_by_key(|f| f.feet);
+    let mut footings = footings.iter().peekable();
+    // Each after its building, before who stands in the door and what stands nearer.
+    let mut grow = |c: &mut Canvas, before: i32| {
+        while let Some(f) = footings.next_if(|f| f.feet < before) {
+            for &(x, y, colour) in &f.pixels {
+                let (x, y) = (x - cam_x, y - cam_y);
+                if x >= 0 && y >= 0 && (x as usize) < c.width && (y as usize) < c.height {
+                    let there = c.get(x as usize, y as usize);
+                    c.set(x, y, colour.unwrap_or_else(|| there.lerp(INK, CONTACT)));
+                }
+            }
+        }
+    };
     for it in items.iter() {
+        grow(c, it.feet + i32::from(!it.scenery));
         if let Some(sp) = art.sprite(&it.sprite) {
             let opts = DrawOpts {
                 recolor: (!it.recolor.is_empty()).then_some(&it.recolor[..]),
@@ -2512,4 +3108,5 @@ pub fn paint_items(
             );
         }
     }
+    grow(c, i32::MAX);
 }

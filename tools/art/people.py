@@ -954,7 +954,21 @@ CAST['lakefolk_child_b'] = {  # another child: pigtails, a reed-yellow smock, a 
     'head': 'pigtails', 'small': True, 'keys': dict(LAKE, c='y', C='e', D='E', p='z', P='X'),
     'over': NECK + [(3, 'down', rows_at(14, 16, ['.W.', 'WWW', '444']))],
 }
-REEDHOLM = ['ysmay', 'rennick', 'reedholm_guard', 'tobb', 'corla', 'hollis', 'lakefolk_fisher', 'lakefolk_vendor',
+# The eel seller who comes over from Reedholm once the road is open: the lake's teal kerchief, copper hair
+# combed flat, a thin moustache, his sleeves rolled up, a long dark oilskin apron with a shine down it
+# and a satchel across him. No hat.
+CAST['eelwin'] = {
+    'head': 'combed', 'body': 'bare',
+    'keys': dict(LAKE, h='M', H='N', I='q', c='x', C='w', D='W', p='Q', P='V'),
+    'over': [(1, 'down', merge(rows_at(6, 14, ['2....1', '222221', '.....']), rows_at(6, 15, ['2l222211', '2l222211', '2l222211', '2l222211', '2l222211']),
+                               rows_at(5, 14, ['.........U', '........U.', '.......U..', '.....UU...', '...UU.....']),
+                               rows_at(3, 17, ['nnU', 'YnU', 'UUu']))),
+             (1, 'up', merge({(6, 14): 'U', (7, 15): 'U', (8, 15): 'U', (9, 16): 'U', (10, 16): 'U', (11, 17): 'U', (12, 17): 'U'},
+                             rows_at(8, 17, ['2..2', '.22.', '2..2']), rows_at(14, 17, ['nnU', 'nnU', 'UUu']))),
+             (1, 'left', merge(rows_at(7, 14, ['2', 'l2', 'l2', 'l2', 'l2', 'l22']), rows_at(9, 14, ['U..', '.U.', '..U']), rows_at(10, 16, ['nnU', 'nYU', 'UUu'])))]
+    + NECK + [(3, 'down', rows_at(7, 11, ['MMsSMM'])), (3, 'left', rows_at(3, 11, ['MMM']))],
+}
+REEDHOLM = ['eelwin', 'ysmay', 'rennick', 'reedholm_guard', 'tobb', 'corla', 'hollis', 'lakefolk_fisher', 'lakefolk_vendor',
             'lakefolk_smith', 'lakefolk_boatman', 'lakefolk_elder', 'lakefolk_child', 'lakefolk_child_b']
 
 
@@ -1145,7 +1159,7 @@ FILES = {
 FILES['assets/sprites/characters/npcs.sprite'] += FOLK
 
 # Shadow at the temples hides these sleepers' eyes under the sheet unless the chin is given.
-for _name in ('villager_f_c', 'keep_maid', 'keep_maid_b', 'keep_steward', 'keep_lady_old'):
+for _name in ('villager_f_c', 'keep_maid', 'keep_maid_b', 'keep_steward', 'keep_lady_old', 'lakefolk_boatman'):
     CAST[_name] = dict(CAST[_name], bed={'chin': 12})
 
 SLEEPERS = FILES['assets/sprites/characters/party.sprite'] + FILES['assets/sprites/characters/npcs.sprite']

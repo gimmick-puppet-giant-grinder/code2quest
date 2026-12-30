@@ -1,0 +1,55 @@
+# Corla's house: a cradle built like a boat, and somebody singing to it by day.
+
+id = "corla_house"
+name = "Corla's House"
+kind = "interior"
+region = "Thornwick Vale"
+place = "reedholm"
+music = "town"
+exit = { at = [0, 0], to = "reedholm", pos = [15, 7] }
+
+grid = '''
+#########
+##&D#o###
+#w....12#
+#.sn..34#
+#..el...#
+#P....5B#
+####_####
+'''
+
+[legend]
+"#" = "wall_wood"
+"&" = "hearth_inn"
+"." = "floor_wood"
+"1" = "bed_double_nw"
+"2" = "bed_double_ne"
+"3" = "bed_double_sw"
+"4" = "bed_double_se"
+"5" = "boat_cradle"
+"B" = "barrel"
+"D" = "shelf_crockery"
+"P" = "plant"
+"_" = "rug"
+"e" = "table_long_s"
+"l" = "chair_side_l"
+"n" = "table_long_n"
+"o" = "window_lake_pots"
+"s" = "chair_side_r"
+"w" = "woodpile_low"
+
+[[patches]]
+at = [5, 1]
+tile = "window_lake_pots_night"
+when = ["time:night"]
+
+[[signs]]
+at = [6, 5]
+text = ["It has a keel, and one very small oar. The baby is snoring."]
+
+# In the corner by the cradle: from the cell in front of it he would shut the corner off. What
+# stands below him is low, so that he is seen whole.
+[[npcs]]
+npc = "cradle_singer"
+at = [7, 4]
+facing = "left"

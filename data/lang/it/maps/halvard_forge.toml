@@ -1,0 +1,7 @@
+# Italiano, sopra data/maps/halvard_forge.toml. Solo id e testi: il resto viene dal file inglese.
+id = "halvard_forge"
+name = "La fucina di Halvard"
+region = "Valle di Thornwick"
+
+[[signs]]
+text = ["Elmi della guardia, tutti uguali. In uno c'è scritto: 'Rennick. Stringe.'"]

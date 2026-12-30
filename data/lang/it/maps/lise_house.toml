@@ -1,0 +1,10 @@
+# Italiano, sopra data/maps/lise_house.toml. Solo id e testi: il resto viene dal file inglese.
+id = "lise_house"
+name = "La casa di Lise"
+region = "Valle di Thornwick"
+
+[[signs]]
+text = ["Cose dimenticate in barca: un guanto, un ombrello, un altro guanto. Non sono un paio."]
+
+[[signs]]
+text = ["Cose dimenticate in barca: un guanto, un ombrello, un altro guanto. Non sono un paio."]

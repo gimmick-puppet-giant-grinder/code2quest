@@ -247,7 +247,7 @@ at = [52, 11]
 to = "reedholm_keep"
 pos = [14, 33]
 
-# The houses with a way in: the inn, Old Aldous's and Tobb's.
+# The houses, all with a way in.
 [[warps]]
 at = [29, 16]
 to = "reedholm_inn"
@@ -262,6 +262,66 @@ pos = [5, 7]
 at = [14, 33]
 to = "tobb_house"
 pos = [4, 7]
+
+[[warps]]
+at = [23, 2]
+to = "odo_house"
+pos = [3, 6]
+
+[[warps]]
+at = [14, 12]
+to = "lise_house"
+pos = [4, 6]
+
+[[warps]]
+at = [30, 3]
+to = "net_house"
+pos = [5, 6]
+
+[[warps]]
+at = [38, 4]
+to = "rinna_house"
+pos = [3, 6]
+
+[[warps]]
+at = [15, 6]
+to = "corla_house"
+pos = [4, 6]
+
+[[warps]]
+at = [3, 9]
+to = "gerd_house"
+pos = [4, 6]
+
+[[warps]]
+at = [3, 16]
+to = "dagny_house"
+pos = [4, 7]
+
+[[warps]]
+at = [19, 24]
+to = "wenna_house"
+pos = [4, 6]
+
+[[warps]]
+at = [43, 31]
+to = "halde_house"
+pos = [3, 6]
+
+[[warps]]
+at = [38, 40]
+to = "halvard_forge"
+pos = [5, 6]
+
+[[warps]]
+at = [52, 40]
+to = "reedholm_boathouse"
+pos = [6, 7]
+
+[[warps]]
+at = [11, 41]
+to = "field_house"
+pos = [3, 6]
 
 # Who stands where by day. The princess, her
 # captain and the two guards come down to meet the party (data/scenes/reedholm.toml); after
@@ -283,10 +343,8 @@ npc = "keep_guard_b"
 at = [55, 13]
 when = ["flag:met_ysmay"]
 
-# The townsfolk are indoors at night: Aldous, Nib and Ree in bed in their house
-# (data/maps/aldous_house.toml), the others in houses with no way in yet, so they are simply not
-# about. Tobb keeps to his sluices, and Hollis is in the inn at any hour
-# (data/maps/reedholm_inn.toml).
+# The townsfolk are indoors at night, in bed in their own houses. Tobb keeps to his sluices, and
+# Hollis is in the inn at any hour (data/maps/reedholm_inn.toml).
 [[npcs]]
 npc = "tobb"
 at = [36, 26]
@@ -360,59 +418,11 @@ text = [
   "The lowest, two marks below the top, in gold that has nearly gone: 'The King's Still'.",
 ]
 
-# The town's doors with no way in yet, shut: one sign each, read from the cell in front. The
-# door of Aldous's house is open, and keeps its drawing. The shrine at (57,30) stays open for its altar.
-[[signs]]
-at = [23, 2]
-text = ["The door is shut. Somewhere above, a kettle starts to sing."]
-
-[[signs]]
-at = [30, 3]
-text = ["A long house on stilts. The door is latched, and a net hangs drying across it."]
-
-[[signs]]
-at = [38, 4]
-text = ["Shut. The water slaps at the stilts underneath, the only one talking."]
-
-[[signs]]
-at = [15, 6]
-text = ["The door is shut. Someone inside is singing to a baby, not very well."]
-
-[[signs]]
-at = [3, 9]
-text = ["The door is shut. Reeds are drying in bundles under the eaves."]
-
-[[signs]]
-at = [14, 12]
-text = ["The door is shut. A pot of geraniums sits on the sill."]
-
-[[signs]]
-at = [3, 16]
-text = ["Shut. There's a smell of smoked fish and pipe smoke."]
-
-[[signs]]
-at = [19, 24]
-text = ["The shop door is shut. Wenna sells from the step, where the fish stay cool."]
-
-[[signs]]
-at = [43, 31]
-text = ["A low house over the water. The door is shut, and an eel trap leans beside it."]
-
+# Every house has a way in; Aldous's door keeps the drawing on it. The shrine at (57,30) stays
+# open for its altar.
 [[signs]]
 at = [31, 33]
 text = ["A child's drawing of the statue in the square is pinned to the door."]
-
-[[signs]]
-at = [38, 40]
-text = ["The forge door is shut to keep the heat in. Halvard works at the anvil outside."]
-
-[[signs]]
-at = [52, 40]
-text = ["The boathouse doors are chained. Through the gap: tar, sawdust and a hull upside down on trestles."]
-
-[[signs]]
-at = [11, 41]
-text = ["Shut. Muddy boots wait on the step, toes to the door."]
 
 # The sluices show open or shut as Tobb sets them (his levers are a talk with him, for now;
 # they move into his house with the interiors).

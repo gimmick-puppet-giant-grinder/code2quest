@@ -196,3 +196,53 @@ def close_pinholes(g, bend, key):
 def overlay(base, top):
     """Draw one key grid over another ('.' in top lets the base show)."""
     return [[t if t != '.' else b for b, t in zip(rb, rt)] for rb, rt in zip(base, top)]
+
+
+# ---- where a building meets the ground --------------------------------------------------------
+
+def settle(g, darker, seed=1, deep=3, pebbles=0, clear=None):
+    """Sit a building drawn whole on the ground: the last thing done to its canvas, after the
+    ink, on the rows its foot already has, so neither the sprite's size nor its foot changes.
+
+    The foot's lower edge is eaten unevenly, up to `deep` pixels in long swells, never a straight
+    cut, and what shows in the gaps is the ground the game draws under the building: the same
+    drawing sits on grass, earth, sand or paving. Where the wall meets the ground its last pixel
+    is one step darker (`darker`, a key to its darker key): a line on the wall, never on the
+    ground. No grass and no earth are drawn here; the engine grows them against the foot, by the
+    ground of each place. `pebbles` is how many small stones lie against the foot, none of them
+    in `clear`, a span of x with both ends in, before the door. `seed` is a different number for
+    every building, and for every variant of a piece laid side by side. Columns that do not reach
+    the last row are left alone."""
+    def rnd(k, n):
+        v = (k * 374761393 + n * 668265263 + seed * 2147483647) & 0xffffffff
+        v = ((v ^ (v >> 13)) * 1274126177) & 0xffffffff
+        return (v ^ (v >> 16)) / 0xffffffff
+
+    def swell(x, step, n):                                        # a smooth run of values
+        i, f = x // step, (x % step + 0.5) / step
+        f = f * f * (3 - 2 * f)
+        return rnd(i, n) * (1 - f) + rnd(i + 1, n) * f
+
+    low, w = len(g) - 1, len(g[0])
+    foot = [x for x in range(w) if g[low][x] != '.']
+    out = [r[:] for r in g]
+    if not foot:
+        return out
+    for x in foot:
+        n = min(deep, round(0.2 + (deep + 0.2) * swell(x, 8, 2) * (0.7 + 0.3 * rnd(x // 3, 1))))
+        for y in range(low - n + 1, low + 1):
+            out[y][x] = '.'
+        y = low - n
+        if g[y][x] not in '.K':
+            out[y][x] = darker.get(g[y][x], g[y][x])              # the contact, on the wall
+    x0, x1 = foot[0], foot[-1]
+    for k in range(pebbles):
+        px = x0 + 5 + int((k + 0.2 + 0.6 * rnd(k, 20)) / pebbles * (x1 - x0 - 10))
+        if clear and clear[0] - 5 <= px <= clear[1] + 2:
+            continue
+        rows = ['.43.', '4332', '2221'] if rnd(k, 21) > 0.4 else ['43', '22']
+        for j, row in enumerate(rows):
+            for i, c in enumerate(row):
+                if c != '.' and px + i < w and g[low][px + i] != '.':
+                    out[low - len(rows) + j + (k % 2)][px + i] = c
+    return out

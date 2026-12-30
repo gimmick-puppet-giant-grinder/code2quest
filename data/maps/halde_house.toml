@@ -1,0 +1,51 @@
+# Halde's house, low, on stilts: thirty knots on the wall and a cat in the eel trap.
+
+id = "halde_house"
+name = "Halde's House"
+kind = "interior"
+region = "Thornwick Vale"
+place = "reedholm"
+music = "town"
+exit = { at = [0, 0], to = "reedholm", pos = [43, 32] }
+
+grid = '''
+#######
+##o2###
+#H...S#
+#b345.#
+#.67sD#
+#B...1#
+###_###
+'''
+
+[legend]
+"#" = "wall_boards"
+"." = "floor_wood"
+"1" = "eel_trap_cat"
+"2" = "knotted_line"
+"3" = "rag_rug_nw"
+"4" = "rag_rug_nc"
+"5" = "rag_rug_ne"
+"6" = "rag_rug_sw"
+"7" = "rag_rug_sc"
+"B" = "barrel"
+"D" = "side_shelf_r"
+"H" = "bed_head"
+"S" = "stove"
+"_" = "rug"
+"b" = "bed"
+"o" = "window_lake"
+"s" = "chair_in_r_rag"
+
+[[patches]]
+at = [2, 1]
+tile = "window_lake_night"
+when = ["time:night"]
+
+[[signs]]
+at = [5, 5]
+text = ["An eel trap. It has caught a cat, who doesn't seem to mind."]
+
+[[signs]]
+at = [3, 1]
+text = ["Thirty knots, one for each year."]

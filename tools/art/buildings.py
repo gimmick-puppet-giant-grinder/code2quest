@@ -38,7 +38,7 @@ size (`shell` then sets them on the final one); roofs, chimneys and gables go ov
 Light from the top left, outline in ink. Standard library only."""
 import math
 
-from common import bayer, grid, sprite_text
+from common import bayer, grid, settle, sprite_text
 
 OUT = 'assets/sprites/tiles/buildings.sprite'
 
@@ -616,12 +616,25 @@ def warmwell(night=False, phase=0.0):
                     c = 'f' if d < 2 else 'e'
                 put(lo, colx + d, y, c)
         rect(lo, colx - 1, p0 + 4, colx + 4, p0 + 5, 'f')
+    plinth = grid(WW, WH)                                         # its plinth, of long blocks
+    for y in range(w1 + 1, WH):
+        for x in range(1, WW - 1):
+            row, sy = divmod(y - w1 - 1, 5)
+            stone_, sx = divmod(x + row * 8 + 5, 17)
+            k = 3 if x < cx else 2                                # the east half turns from the light
+            if speck(stone_, row, 9) > 0.7:
+                k = 4 if x < cx else 1 if x > WW * 0.8 else 2
+            if sy == 0 and row == 0:
+                k = min(4, k + 1)
+            if sx == 0 or sy == 4:
+                k = 2 if x < cx else 1
+            plinth[y][x] = '012345'[k]
     for i, y in enumerate(range(w1 + 1, WH)):                     # the steps across the front
         for x in range(1, WW - 1):
             if cx - 36 - i * 3 <= x <= cx + 36 + i * 3:
                 lo[y][x] = 'f' if (y - w1) % 3 == 1 else 'e'
             else:
-                lo[y][x] = '3' if x < cx else '2'
+                lo[y][x] = plinth[y][x]
     g, P, dy = shell(lo, 155)
     gx = P + cx
     ye = w0 + dy + 2
@@ -701,6 +714,7 @@ def forge(phase=0.0):
     g, P, dy = shell(lo, 111)
     ye = 54 + dy + 3
     yr = ye - 40
+    underside(g, P + 3, P + 11, ye + 1, 4)                        # the wall west of the lean-to
     roof3d(g, P + 2, P + 90, yr, ye, 'slate', seed=3)
     # the lean-to over the open front
     ve = 66 + dy
@@ -1104,6 +1118,24 @@ def home_porch(night=False):
     return ink(g, 'K')
 
 
+# How each building sits on the ground (`settle`), its own seed first.
+FEET = {
+    'warmwell': dict(seed=3, pebbles=5, clear=(72, 103)),
+    'tavern': dict(seed=47, pebbles=4, clear=(60, 83)),
+    'forge': dict(seed=53, pebbles=2, clear=(28, 83)),
+    'shop': dict(seed=13, deep=2),
+    'elder_house': dict(seed=17, pebbles=3, clear=(44, 67)),
+    'farmhouse': dict(seed=19, pebbles=3, clear=(60, 83)),
+    'cottage_thatch': dict(seed=23, pebbles=2, clear=(30, 49)),
+    'cottage_slate': dict(seed=5, pebbles=2, clear=(30, 49)),
+    'cottage_slate_b': dict(seed=29, pebbles=2, clear=(30, 49)),
+    'cottage_tile': dict(seed=31, pebbles=2, clear=(30, 49)),
+    'home_long': dict(seed=37, pebbles=2, clear=(30, 49)),
+    'home_tall': dict(seed=41, pebbles=1, clear=(15, 32)),
+    'home_porch': dict(seed=43, pebbles=1, clear=(15, 32)),
+}
+
+
 def sprites():
     def frames(fn):
         """Day frames f.., night frames n..: six of each where smoke or steam rises."""
@@ -1120,6 +1152,8 @@ def sprites():
 
     def one(name, fn, what):
         fs = frames(fn)
+        if name in FEET:
+            fs = [(k, settle(g, DARKER, **FEET[name])) for k, g in fs]
         g = fs[0][1]
         return (OUT, sprite_text(name, len(g[0]), len(g), fs, what + ' From tools/art/buildings.py.'))
     return [

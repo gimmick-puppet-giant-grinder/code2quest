@@ -1329,6 +1329,9 @@ impl Content {
             if t.layer == Layer::Floor && !t.walk {
                 err(format!("tile {}: a floor is walked on (walk = true)", t.id));
             }
+            if t.long_shadow && !t.wall_shadow {
+                err(format!("tile {}: long_shadow needs wall_shadow", t.id));
+            }
             if t.wall_shadow && t.layer != Layer::Object {
                 err(format!(
                     "tile {}: wall_shadow is only for objects (layer = \"object\")",

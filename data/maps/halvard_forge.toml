@@ -1,0 +1,59 @@
+# Halvard's forge: the fire up to the ceiling, only its embers at night; his bed behind the rack.
+
+id = "halvard_forge"
+name = "Halvard's Forge"
+kind = "interior"
+region = "Thornwick Vale"
+place = "reedholm"
+music = "town"
+exit = { at = [0, 0], to = "reedholm", pos = [38, 41] }
+
+grid = '''
+############
+##o##tt123##
+#H.#R.....k#
+#b.#R.q.im.#
+#..........#
+#cx.....B.g#
+#####_######
+'''
+
+[legend]
+"#" = "wall_blocks"
+"." = "floor_stone"
+"1" = "helmet_shelf"
+"2" = "forge_mouth_l"
+"3" = "forge_mouth_r"
+"B" = "barrel"
+"H" = "bed_head"
+"R" = "weapon_rack"
+"_" = "rug"
+"b" = "bed"
+"c" = "crate"
+"g" = "grindstone"
+"i" = "anvil"
+"k" = "coal_heap"
+"m" = "bellows"
+"o" = "window_lake_shutters"
+"q" = "quench_tub"
+"t" = "wall_tongs"
+"x" = "crate"
+
+[[patches]]
+at = [2, 1]
+tile = "window_lake_shutters_night"
+when = ["time:night"]
+
+[[patches]]
+at = [8, 1]
+tile = "forge_mouth_low_l"
+when = ["time:night"]
+
+[[patches]]
+at = [9, 1]
+tile = "forge_mouth_low_r"
+when = ["time:night"]
+
+[[signs]]
+at = [7, 1]
+text = ["Helmets for the guard, all alike. Inside one it says: 'Rennick. Too tight.'"]

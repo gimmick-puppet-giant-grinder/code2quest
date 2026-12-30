@@ -64,6 +64,13 @@ scene = "twinda_cradle"
 npc = "twinda"
 at = [2, 3]
 
+# Twondo, when he is not at his stall in the square (data/maps/thornwick.toml).
 [[npcs]]
 npc = "twondo"
 at = [13, 3]
+when = ["!flag:night_passed", "any:!flag:twondo_out|!quest:mill_wolves=active", "any:!flag:twondo_out|!flag:wolves_done"]
+
+[[npcs]]
+npc = "twondo"
+at = [13, 3]
+when = ["flag:thornwick_done", "!time:day"]
