@@ -350,6 +350,7 @@ scene = "town_well"
 [[signs]]
 at = [83, 30]
 text = ["The door behind the bay is barred. Grunk does his work out here, where the air moves."]
+bump = true
 
 # Things to look at about the village: the empty sheep pen with its broken fence, the jetty, the
 # flowerbeds at Aldren's steps, the big wheat field, the pond and the washing.
@@ -943,3 +944,110 @@ npc = "eelwin"
 at = [45, 25]
 when = ["flag:thornwick_done", "time:day"]
 facing = "down"
+
+# Those who come once the road is dry (data/npcs/thornwick_after.toml): the first four on day 3, the
+# others with the end of the chapter. In the evening they walk to Burpina's.
+[[npcs]]
+npc = "orvelt"
+at = [61, 34]
+when = ["flag:nilo_met_after", "!flag:thornwick_done"]
+facing = "down"
+wander = 2
+
+[[npcs]]
+npc = "orvelt"
+at = [61, 34]
+when = ["flag:thornwick_done", "any:time:dawn|time:day"]
+facing = "down"
+wander = 2
+
+[[npcs]]
+npc = "ildegra"
+at = [78, 13]
+when = ["flag:nilo_met_after", "!flag:thornwick_done"]
+facing = "right"
+
+[[npcs]]
+npc = "ildegra"
+at = [78, 13]
+when = ["flag:thornwick_done", "any:time:dawn|time:day"]
+facing = "right"
+
+[[npcs]]
+npc = "chalkina"
+at = [51, 48]
+when = ["flag:thornwick_done", "any:time:dawn|time:day"]
+facing = "down"
+
+[[npcs]]
+npc = "grindo"
+at = [74, 47]
+when = ["flag:thornwick_done", "any:time:dawn|time:day"]
+facing = "down"
+
+[[npcs]]
+npc = "lavrenna"
+at = [29, 8]
+when = ["flag:thornwick_done", "any:time:dawn|time:day"]
+facing = "left"
+
+[[npcs]]
+npc = "gorrund"
+at = [77, 10]
+when = ["flag:thornwick_done", "any:time:dawn|time:day"]
+facing = "left"
+
+[[npcs]]
+npc = "silvandro"
+at = [49, 22]
+when = ["flag:thornwick_done", "any:time:dawn|time:day"]
+facing = "right"
+
+[[npcs]]
+npc = "grunilde"
+at = [45, 40]
+when = ["flag:thornwick_done", "any:time:dawn|time:day"]
+facing = "down"
+wander = 1
+
+[[npcs]]
+npc = "nibblo"
+at = [13, 47]
+when = ["flag:thornwick_done", "any:time:dawn|time:day"]
+facing = "left"
+
+[[npcs]]
+npc = "wicko"
+at = [37, 37]
+when = ["flag:thornwick_done", "!time:night"]
+facing = "down"
+wander = 2
+
+# The two children keep by their grandmother on day 3, and play by Nilo from then on.
+[[npcs]]
+npc = "granddaughter"
+at = [80, 14]
+when = ["flag:nilo_met_after", "!flag:thornwick_done"]
+facing = "left"
+wander = 1
+
+[[npcs]]
+npc = "lumo"
+at = [77, 14]
+when = ["flag:nilo_met_after", "!flag:thornwick_done"]
+facing = "right"
+wander = 1
+
+[[npcs]]
+npc = "granddaughter"
+at = [49, 31]
+when = ["flag:thornwick_done", "any:time:dawn|time:day"]
+facing = "left"
+wander = 1
+
+[[npcs]]
+npc = "lumo"
+at = [46, 30]
+when = ["flag:thornwick_done", "any:time:dawn|time:day"]
+facing = "up"
+wander = 1

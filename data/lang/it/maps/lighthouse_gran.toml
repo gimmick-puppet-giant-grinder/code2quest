@@ -10,9 +10,8 @@ region = "Isola di Saltmere"
 [[signs]]
 
 [[signs]]
-
-[[signs]]
 text = ["I libri della nonna. Quelli sulle rune sono sullo scaffale più alto."]
+again = ["I libri sulle rune non ci sono più. Tanto li so a memoria."]
 
 [[signs]]
 text = ["Il leggio della nonna. È qui che ho imparato le rune."]

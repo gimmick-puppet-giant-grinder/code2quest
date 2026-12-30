@@ -18,7 +18,7 @@ Standard library only."""
 import cottage
 import topdown
 from common import grid, sprite_text
-from furnish import cells, on_wall
+from furnish import cells, on_wall, to_edge
 from rooms import box, ink, put, rect, rows_at
 from saltmere import wardrobe
 
@@ -125,7 +125,7 @@ def oars():
         rect(g, x + 1, 13, x + 1, 30, 'n'); rect(g, x + 2, 13, x + 2, 30, 'U')
         rect(g, x + 1, 24, x + 1, 27, 'w'); rect(g, x + 2, 24, x + 2, 27, 'S')
     rect(g, 1, 28, 30, 28, 'S'); rect(g, 1, 29, 30, 30, 'n'); rect(g, 1, 31, 30, 35, 'U'); rect(g, 1, 33, 30, 33, 'u')   # the box they stand in
-    g = ink(g)
+    g = to_edge(ink(g))
     for y in range(3, 24):                                          # their shadow on the wall
         for x in range(31, 0, -1):
             if g[y][x] == '.' and g[y - 1][x - 1] not in '.x2':

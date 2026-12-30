@@ -34,6 +34,8 @@ pub const TEXT_KEYS: &[&str] = &[
     "leader",
     "greeting",
     "blocked",
+    "emptied",
+    "again",
     "section",
     "species",
     "label",

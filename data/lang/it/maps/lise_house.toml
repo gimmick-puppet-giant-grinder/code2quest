@@ -5,6 +5,8 @@ region = "Valle di Thornwick"
 
 [[signs]]
 text = ["Cose dimenticate in barca: un guanto, un ombrello, un altro guanto. Non sono un paio."]
+again = ["È rimasto un guanto. Uno solo."]
 
 [[signs]]
 text = ["Cose dimenticate in barca: un guanto, un ombrello, un altro guanto. Non sono un paio."]
+again = ["È rimasto un guanto. Uno solo."]

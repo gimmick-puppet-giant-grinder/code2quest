@@ -63,6 +63,32 @@ CUPBOARD = [                                                     # its top seen 
     ".mm..........mm.",
 ]
 
+
+def cupboard(gap, herbs=False):
+    """The kitchen cupboard with its two doors drawn apart over `gap` columns, 0 to 8: the dark inside
+    between them, an empty shelf, and with `herbs` a few green bundles at the back. The plates and the
+    mugs above never move."""
+    g = [list(r) for r in CUPBOARD]
+    left, right = 8 - gap // 2, 7 + gap // 2                        # the first and the last column of the opening
+    for y in range(14, 20):
+        for x in range(2, 14):
+            if left <= x <= right:
+                g[y][x] = 'U' if y == 17 else 'K' if y < 19 else 'u'
+            else:                                                   # what is left of the door, seen edge on as it turns
+                edge = x in (left - 1, right + 1)
+                g[y][x] = 'm' if edge and gap else 'n' if y == 14 or x in (2, 13) else 'u' if y == 19 else 'U'
+    for x in (left - 2, right + 2):                                 # its knob
+        if 2 <= x <= 13:
+            g[16][x] = 'Y'
+    if herbs:
+        for y, r in ((14, '.H.hH.'), (15, 'GhHhhG'), (16, '.GhGh.'), (18, '.hHGh.')):
+            for k, c in enumerate(r):
+                x = 5 + k
+                if c != '.' and left <= x <= right:
+                    g[y][x] = c
+    return [''.join(r) for r in g]
+
+
 PLANT = [
     "......m..m......",
     ".....mjmmIm.....",
@@ -394,6 +420,9 @@ def sprites():
         (TOWN, sprite_text('shelf_bottles', 16, 16, [('base', SHELF_BOTTLES)])),
         (TOWN, sprite_text('shelf_tools', 16, 16, [('base', SHELF_TOOLS)])),
         (TOWN, sprite_text('cupboard', 16, 24, [('base', CUPBOARD)])),
+        (TOWN, sprite_text('cupboard_full', 16, 24, [('base', cupboard(4, herbs=True))], 'The cupboard ajar, something green inside.')),
+        (TOWN, sprite_text('cupboard_searched', 16, 24, [('base', cupboard(8)), ('lid1', cupboard(4, herbs=True)), ('lid2', cupboard(6, herbs=True))],
+                           'The cupboard wide open and empty; lid1 and lid2 the two moments before it.')),
         (TOWN, sprite_text('plant', 16, 24, [('base', PLANT)])),
         (TOWN, sprite_text('table_set', 16, 16, [('base', TABLE_SET)])),
         (TOWN, sprite_text('desk', 16, 16, [('base', DESK)])),

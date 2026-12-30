@@ -983,6 +983,9 @@ pub struct TileDef {
     /// Objects: a soft shadow at the base (default: when the tile blocks the way).
     #[serde(default)]
     pub shadow: Option<bool>,
+    /// Objects: the part of the sprite that casts no shadow outdoors.
+    #[serde(default)]
+    pub unshaded: Option<Unshaded>,
     /// Objects (whole buildings): the sprite casts a shadow on the ground, its own shape
     /// moved right (see `mapdraw::building_shadow`), in the colour of the shadows of walls.
     #[serde(default)]
@@ -1020,9 +1023,68 @@ pub struct TileDef {
     /// in the same two warm colours, so on a street lamp it has no effect.
     #[serde(default)]
     pub glow_color: Option<String>,
+    /// The way in of a building drawn whole and stood on its door cell: the hero is seen
+    /// going in through it, and coming out.
+    #[serde(default)]
+    pub doorway: Option<Doorway>,
+    /// Steps to another floor: the hero is seen on them before it goes dark.
+    #[serde(default)]
+    pub stair: Option<Stair>,
+    /// Boards seen from the side, a pier from west to east: how many pixels above the bottom
+    /// of the cell the feet stand, to walk along the middle of them.
+    #[serde(default)]
+    pub deck: i32,
+}
+
+/// What of a sprite casts no shadow.
+#[derive(Clone, Copy, Debug, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum Unshaded {
+    /// So many rows from the top: steam.
+    Top(usize),
+    /// Every column that does not come down to the ground: a line of flags between two poles.
+    Hung,
+}
+
+/// How the hero goes up or down the steps of a cell, in pixels.
+#[derive(Clone, Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct Stair {
+    /// How far they go, across and down.
+    pub by: (i32, i32),
+    /// Where the feet are on the first of them, from the top of the cell: in the middle of a
+    /// flight taken from the side. The hero gets there on the way onto the cell.
+    #[serde(default = "bottom")]
+    pub foot: i32,
+    /// The rail in front of them, from the top of the cell: how high at its left side and at
+    /// its right, and so on past it. It hides whoever is behind.
+    #[serde(default)]
+    pub rail: Option<(i32, i32)>,
+    /// Going down: the edge of the floor they sink behind, from the top of the cell.
+    #[serde(default)]
+    pub sill: Option<i32>,
+}
+
+fn bottom() -> i32 {
+    16
+}
+
+/// The open door of a building: a drawing as large as the opening, laid over the shut one.
+#[derive(Clone, Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct Doorway {
+    pub sprite: String,
+    /// Its top left, in pixels from the top left of the building's sprite.
+    pub at: (i32, i32),
 }
 
 impl TileDef {
+    /// Whether it casts a shadow as it stands outdoors. A wood does all over, also where a way
+    /// goes in under its trees: the ground must not tell of it.
+    pub fn casts(&self) -> bool {
+        self.forest.is_some() || self.wall_shadow || self.shadow.unwrap_or(!self.walk)
+    }
+
     /// Whether the tile's id names it as one of these, in a word of its own: `chair_side_l`
     /// is a "chair", `workbench_l` is no "bench".
     fn named(&self, words: &[&str]) -> bool {
@@ -1178,6 +1240,10 @@ pub struct Warp {
     /// Who says `blocked`, as the `speaker` of a node. None: it shows with no name.
     #[serde(default)]
     pub blocked_speaker: Option<String>,
+    /// Its cell is shut like a wall while `when` fails, and walking into it says `blocked` all
+    /// the same (a sealed door).
+    #[serde(default)]
+    pub bump: bool,
 }
 
 #[derive(Clone, Debug, Deserialize)]
@@ -1214,6 +1280,9 @@ pub struct Chest {
     /// after it is found, unless it has a `look`.
     #[serde(default)]
     pub hidden: bool,
+    /// A chest like any other that the small map does not tell of: finding it is the point.
+    #[serde(default)]
+    pub off_map: bool,
     /// A tile drawn in place of the closed chest (an old pot, a hollow tree): it shows even
     /// while a hidden chest is not found yet.
     #[serde(default)]
@@ -1232,12 +1301,16 @@ pub struct Chest {
     #[serde(default)]
     pub when: Vec<String>,
     /// For one that breaks: the scene played once it is broken, in place of the words
-    /// that it held nothing.
+    /// that it held nothing. For one with a `look` and nothing to take: the scene that tells
+    /// what is in it, as it opens and every time after, when the words change with the story.
     #[serde(default)]
     pub scene: Option<String>,
     /// Said as it opens, in place of the words that it opens and that it is empty.
     #[serde(default)]
     pub text: Vec<String>,
+    /// Said once it has been opened, in place of the words that it is empty.
+    #[serde(default)]
+    pub emptied: Vec<String>,
     /// Locked: said in place of opening it.
     #[serde(default)]
     pub blocked: Vec<String>,
@@ -1367,10 +1440,16 @@ pub struct Sign {
     pub scene: Option<String>,
     #[serde(default)]
     pub when: Vec<String>,
+    /// On furniture that shows it was read: what it says from then on, in place of the rest.
+    #[serde(default)]
+    pub again: Vec<String>,
     /// A game left in the middle of the scene goes back to before it, and the scene plays
     /// again: until it ends, saving writes the game as it was.
     #[serde(default)]
     pub save_before: bool,
+    /// On a cell that shuts the way: walking into it reads it too, as Confirm does.
+    #[serde(default)]
+    pub bump: bool,
 }
 
 #[derive(Clone, Debug, Deserialize)]

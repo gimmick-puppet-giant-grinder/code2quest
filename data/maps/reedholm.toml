@@ -424,6 +424,16 @@ text = [
 at = [31, 33]
 text = ["A child's drawing of the statue in the square is pinned to the door."]
 
+[[signs]]
+at = [18, 27]
+text = ["The steps go on under the water."]
+bump = true
+
+[[signs]]
+at = [19, 27]
+text = ["The steps go on under the water."]
+bump = true
+
 # The sluices show open or shut as Tobb sets them (his levers are a talk with him, for now;
 # they move into his house with the interiors).
 [[patches]]

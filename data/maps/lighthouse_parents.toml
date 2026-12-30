@@ -15,7 +15,7 @@ grid = '''
 ##HHv...q)(##
 #WbbV...p><T#
 #.[]........#
-#..........=#
+#...........#
 ##K......aN##
 ###.P.....###
 ######Z######
@@ -30,7 +30,6 @@ grid = '''
 "<" = "stair_down_round_e_s"
 ")" = "stair_down_round_w_n"
 "(" = "stair_down_round_e_n"
-"=" = "sea_chest"
 "_" = "stair_rug_round"
 "p" = "stair_rug_down_s"
 "q" = "stair_rug_down_n"
@@ -101,6 +100,9 @@ scene = "parents_bed"
 at = [3, 4]
 scene = "parents_bed"
 
-[[signs]]
+[[chests]]
+id = "parents_chest"
 at = [11, 6]
+look = "sea_chest"
+look_open = "sea_chest_open"
 scene = "parents_chest"

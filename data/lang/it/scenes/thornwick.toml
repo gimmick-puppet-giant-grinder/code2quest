@@ -816,6 +816,9 @@ say = [["Il fuoco è basso. Una ciotola è rimasta fuori, pulita."]]
 [scene.nodes.on]
 say = [["Il brodo di Burpina, e una pila di ciotole. Sono molte più della gente."]]
 
+[scene.nodes.enough]
+say = [["Il brodo di Burpina. Le ciotole sono già tutte sporche."]]
+
 [[scene]]
 id = "square_apples"
 
@@ -885,6 +888,9 @@ say = [["Nel cassetto c'è un biglietto: \"Ricordarsi di.\" Il resto è bianco."
 [[scene]]
 id = "school_desks"
 
+[scene.nodes.three]
+say = [["Sei banchi piccoli. Tre hanno la polvere, tre no. Su uno è incisa una N storta."]]
+
 [scene.nodes.other]
 say = [["Sei banchi piccoli. Cinque sono coperti di polvere. Sul sesto è incisa una N storta."]]
 
@@ -911,6 +917,9 @@ say = [[
 
 [[scene]]
 id = "school_register"
+
+[scene.nodes.three]
+say = [["Il registro di classe. Tre nomi, scritti da poco. Le altre righe sono bianche."]]
 
 [scene.nodes.other]
 say = [["Il registro di classe. Le righe dei nomi sono bianche, tranne una."]]

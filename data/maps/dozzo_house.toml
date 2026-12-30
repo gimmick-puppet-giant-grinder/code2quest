@@ -44,6 +44,7 @@ grid = '''
 [[signs]]
 at = [5, 2]
 text = ['"Nothing today." "Nothing today." "Today a GOAT!!!" "Nothing today."']
+again = ["Tomorrow's page is already written: \"Nothing today.\""]
 
 [[signs]]
 at = [4, 1]

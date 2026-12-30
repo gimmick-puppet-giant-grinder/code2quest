@@ -1,6 +1,6 @@
 """Furniture for a rich, sober house: straight lines, the oak of sideboard_tall and dresser_tall
 (n U u, lit in S, outline m, the light from the upper left), gold only in the details. All of it
-stands against a back wall: the last 8 rows are empty, so that the feet are by the skirting, and
+stands against a back wall, its feet on the edge of its cell (furnish.to_edge), and
 furnish.on_wall() lays its shadow on the wall.
 
 console_l, console_r   a hall table with a low shelf, two cells wide: a vase with no flowers
@@ -10,7 +10,7 @@ toy_shelf              a child's shelf: a boat, a ball and two blocks, in order,
 
 Standard library only."""
 from common import grid, sprite_text
-from furnish import on_wall
+from furnish import on_wall, to_edge
 from rooms import ink, put, rect, rows_at
 
 OUT = 'assets/sprites/tiles/parlour.sprite'
@@ -32,10 +32,9 @@ def console():
     for x, c in ((2, 'n'), (27, 'U')):                              # thin legs
         rect(g, x, 15, x, 22, c); rect(g, x + 1, 15, x + 1, 22, 'u')
     g = ink(g)
-    for y in range(9, 16):                                          # its shadow on the wall, as on_wall()
-        put(g, 31, y, 'x' if y < 13 else '2')
-    g = grid(32, 3) + g[:29]                                        # as low as the others
-    rows_at(g, 5, 3, ['.mmmm.', 'm5WW4m', '.m54m.', 'mWW54m', 'mW554m', 'mBcBBm', 'm5544m', '.m43m.', '.mmmm.'])   # the vase
+    g = to_edge(g)
+    put(g, 31, 15, '2')                                             # its shadow at the foot of the wall, as on_wall()
+    rows_at(g, 5, 8, ['.mmmm.', 'm5WW4m', '.m54m.', 'mWW54m', 'mW554m', 'mBcBBm', 'm5544m', '.m43m.', '.mmmm.'])   # the vase
     return g
 
 
@@ -57,10 +56,11 @@ def mirror():
 def mirror_dusty():
     """The same mirror under dust, wiped clean only at the height of a face."""
     g = mirror()
-    for y in range(3, 19):
+    top = next(y for y, r in enumerate(g) if r[7] in 'W5Cc')         # the first row of the glass
+    for y in range(top, 32):
         for x in range(4, 11):
-            d = ((x - 7) / 3.2) ** 2 + ((y - 8) / 3.4) ** 2
-            if d > 1:
+            d = ((x - 7) / 3.2) ** 2 + ((y - top - 5) / 3.4) ** 2
+            if d > 1 and g[y][x] in 'W5Cc':
                 g[y][x] = '4' if (x + 2 * y) % 5 else '3'
     return g
 

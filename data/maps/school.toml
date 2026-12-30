@@ -95,3 +95,14 @@ when = ["flag:night_passed", "!flag:keeper_down"]
 at = [7, 1]
 tile = "blackboard"
 when = ["flag:night_passed", "!flag:keeper_down"]
+
+# Once the chapter is over two more pupils have come, and sit by Nilo.
+[[patches]]
+at = [7, 6]
+tile = "desk_clean"
+when = ["flag:thornwick_done"]
+
+[[patches]]
+at = [11, 4]
+tile = "desk_clean"
+when = ["flag:thornwick_done"]

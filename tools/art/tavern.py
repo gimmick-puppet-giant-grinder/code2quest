@@ -10,6 +10,7 @@
 Standard library only."""
 import topdown
 from common import grid, sprite_text
+from furnish import to_edge
 from homes import table_great
 from rooms import box, ink, put, rect, rows_at
 
@@ -54,7 +55,7 @@ def nightstand_wall():
     rect(g, 2, 11, 10, 17, 'U'); rect(g, 2, 14, 10, 14, 'u'); rect(g, 2, 17, 10, 17, 'u')
     put(g, 6, 12, 'Y'); put(g, 6, 15, 'Y')
     rows_at(g, 6, 4, ['.W.', '.x.', 'YYy'])
-    return ink(g)
+    return to_edge(ink(g))
 
 
 def table_candles():

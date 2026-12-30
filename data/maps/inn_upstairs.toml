@@ -75,6 +75,14 @@ at = [10, 2]
 to = "inn"
 pos = [9, 3]
 
+# At night, between the beds of her two grandchildren (data/npcs/thornwick_after.toml), right against
+# the wall: a step further down she would shut in whoever stood behind her.
+[[npcs]]
+npc = "ildegra"
+at = [16, 7]
+when = ["flag:thornwick_done", "time:night"]
+facing = "down"
+
 [[signs]]
 at = [3, 1]
 text = ["Beyond the trees you can just make out the sea."]

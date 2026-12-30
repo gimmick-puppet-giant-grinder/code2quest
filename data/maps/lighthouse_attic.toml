@@ -16,7 +16,7 @@ grid = '''
 #.......p><o#
 #x..........#
 #..........x#
-##B.....D=B##
+##B.....D.B##
 ###.D.....###
 ######Z######
 '''
@@ -28,7 +28,6 @@ grid = '''
 "<" = "stair_down_round_e_s"
 ")" = "stair_down_round_w_n"
 "(" = "stair_down_round_e_n"
-"=" = "sea_chest"
 "p" = "stair_rug_down_s"
 "q" = "stair_rug_down_n"
 "b" = "bed"
@@ -74,13 +73,17 @@ when = ["flag:massacre", "!flag:grandpa_clothes"]
 [[signs]]
 at = [2, 3]
 scene = "grandpa_desk"
+again = ["There's hardly anything left. I remember the map, though: far to the east, there's a coast."]
 
 [[signs]]
 at = [4, 3]
 text = ["Grandpa's bed. The sheets have gone yellow."]
 
-[[signs]]
+[[chests]]
+id = "grandpa_chest"
 at = [9, 7]
+look = "sea_chest"
+look_open = "sea_chest_open"
 text = ["Ropes, hooks, a lantern with no oil."]
 
 # Not on the stairs: a trigger never fires on a warp cell, so they sit on the cells beside the

@@ -9,6 +9,8 @@ region = "Isola di Saltmere"
 
 [[signs]]
 text = ["Il mio scrittoio. IGNIS, AQUA e VITA, ricopiate fino a farmi venire male alla mano."]
+again = ["Il mio scrittoio, finalmente in ordine. La mano mi fa ancora male."]
 
 [[signs]]
 text = ["Storie sulle terre oltre il mare. Non so se sono vere."]
+again = ["Sono rimaste poche storie. Le altre le ho già lette."]

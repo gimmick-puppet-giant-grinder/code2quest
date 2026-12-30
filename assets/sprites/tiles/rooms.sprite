@@ -3425,3 +3425,77 @@ mnuNNuu43yuunUUm
 mnnnnnnnnnnnnUUm
 mUUUUUUUUUUUUUUm
 .mmmmmmmmmmmmmm.
+
+# The same shelf, a bottle, a crock and a sack left.
+sprite shelf_pantry_full_touched
+size 16 32
+frame base
+................
+................
+mmmmmmmmmmmmmmmm
+nnnnnnnnnnnnnnnn
+UUUUUUUUUUUUUUUU
+mnuuuuuuuuuuuuUm
+mnuuuuuuuuuuuuUm
+mnuuuuuuuuunuuUm
+mnuuuuuuuuuBuuUm
+mnuuuuuuuuuWBuUm
+mnuuuuuuuuuBBuUm
+mnuuuuuuuuuBBuUm
+mnnnnnnnnnnnnnnm
+mUUUUUUUUUUUUUUm
+mnuuuuuuuuuuuuUm
+mnuxxuuuuuuuuuUm
+mnNNNNuuuuuuuuUm
+mnNqNNuuuuuuuuUm
+mnMMMMuuuuuuuuUm
+mnuuuuuuuuuuuuUm
+mnnnnnnnnnnnnnnm
+mUUUUUUUUUUUUUUm
+mnuuuuuuuuuuuuUm
+mnuuuuuuZZuuuuUm
+mnuuuuuZZXXuuuUm
+mnuuuuuXXXzuuuUm
+mnuuuuuzzzzuuuUm
+mnuuuuuuuuuuuuUm
+mnnnnnnnnnnnnnnm
+mUUUUUUUUUUUUUUm
+mUUUUUUUUUUUUUUm
+mUUUUUUUUUUUUUUm
+
+# The same shelf, the heron and a block left.
+sprite shelf_toys_touched
+size 16 32
+frame base
+................
+................
+mmmmmmmmmmmmmmmm
+nnnnnnnnnnnnnnnn
+UUUUUUUUUUUUUUUU
+mnuuuuuuuuuuuuUm
+mnuuuuuuuuuuuuUm
+mnuuuuuuuuuuuuUm
+mnuuuuuuuuuuuuUm
+mnuuuuuuuuuuuuUm
+mnuuuuuuuuuuuuUm
+mnuuuuuuuuuuuuUm
+mnnnnnnnnnnnnnnm
+mUUUUUUUUUUUUUUm
+mnuuuuuuuu44uuUm
+mnuuuuuuuY45uuUm
+mnuuuuuuuuu45uUm
+mnuuuuuuuu445uUm
+mnuuuuuuuuu3uuUm
+mnuuuuuuuuu3uuUm
+mnnnnnnnnnnnnnnm
+mUUUUUUUUUUUUUUm
+mnuuuuuuuuuuuuUm
+mnuuuuuuuuuuuuUm
+mnuuuuuuCCCBuuUm
+mnuuuuuuCccBuuUm
+mnuuuuuuCccBuuUm
+mnuuuuuuBBBBuuUm
+mnnnnnnnnnnnnnnm
+mUUUUUUUUUUUUUUm
+mUUUUUUUUUUUUUUm
+mUUUUUUUUUUUUUUm

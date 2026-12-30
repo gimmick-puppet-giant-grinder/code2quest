@@ -36,3 +36,7 @@ region = "Isola di Saltmere"
 [[signs]]
 
 [[signs]]
+
+[[chests]]
+id = "saltmere_behind"
+text = ["Conchiglie a righe, una per ogni estate. Sul coperchio il nonno ha scritto: 'Le altre domani.'"]

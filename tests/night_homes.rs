@@ -239,10 +239,10 @@ fn a_sleeper_keeps_still_and_does_not_talk() {
 fn stairs_lead_between_two_interiors() {
     let c = content(&[]);
     let mut app = play(c, "inn", 9, 3, 10);
-    // A step, then the fade to black before the other floor.
+    // A step, the climb up the stairs or down them, then the fade to black before the other floor.
     let walk = |app: &mut App, act| {
         app.press(act);
-        for _ in 0..8 + FADE_OUT_FRAMES {
+        for _ in 0..8 + 2 * FADE_OUT_FRAMES {
             app.tick();
         }
     };

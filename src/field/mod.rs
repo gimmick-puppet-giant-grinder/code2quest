@@ -329,6 +329,15 @@ pub enum Step {
     WarpRefused(Refusal),
 }
 
+/// What a cell that shuts the way tells whoever walks into it.
+#[derive(Clone, Debug)]
+pub enum Bump {
+    /// The same as Confirm on it.
+    Sign(crate::content::Sign),
+    /// Why the way there is shut.
+    Shut(String),
+}
+
 /// Why a warp stays shut: the map it leads to, the words shown, and who says them, if anyone.
 pub struct Refusal {
     pub to: String,
@@ -579,6 +588,13 @@ impl Field {
             }
             for l in &m.def.levers {
                 set(l.at, l.tile(g.flags.contains(&l.flag)));
+            }
+            // Furniture read once stays as the party left it, whatever it says by now.
+            for at in touched(g, &self.map_id) {
+                let read = (self.tile(at.0, at.1)).and_then(|t| content.touched(t));
+                if let Some(tile) = read {
+                    self.tiles[(at.1 * self.width + at.0) as usize] = content.lay(&m.def, at, tile);
+                }
             }
             self.loose_animals(content);
             self.pitch_tents(g, content);
@@ -1170,6 +1186,23 @@ impl Field {
         a.flight = Some(Flight::new((from.0 * TILE, from.1 * TILE), to, true, false));
     }
 
+    /// The way in that is drawn on a cell, if a building stands on it by its door.
+    pub fn doorway<'c>(
+        &self,
+        at: (i32, i32),
+        content: &'c Content,
+    ) -> Option<&'c crate::content::Doorway> {
+        let t = self.tile(at.0, at.1)?;
+        content.tile(t).doorway.as_ref()
+    }
+
+    /// Whether whoever leaves the map by a cell is seen going: in at a door, from in front of
+    /// it, or up and down the steps.
+    pub fn seen_leaving(&self, at: (i32, i32), facing: Dir, content: &Content) -> bool {
+        let tile = self.tile(at.0, at.1).map(|t| content.tile(t));
+        tile.is_some_and(|t| t.stair.is_some() || (t.doorway.is_some() && facing == Dir::Up))
+    }
+
     /// Whether the map is under the open sky: outdoors and not dark. Indoors, underground and
     /// on dark maps it is always day for the colours, since those have their own light.
     pub fn open_sky(&self) -> bool {
@@ -1383,6 +1416,56 @@ impl Field {
             return Step::Warp(w.to.clone(), w.pos.0, w.pos.1);
         }
         Step::Moved
+    }
+
+    /// The cells that show having been read once the sign at `at` is: that one and the ones
+    /// beside it with the same sign, which are the same piece of furniture. None for what looks
+    /// the same read or not.
+    pub fn touches(&self, at: (i32, i32), content: &Content) -> Vec<(i32, i32)> {
+        let shows = |(x, y): (i32, i32)| {
+            let tile = self.tile(x, y);
+            tile.is_some_and(|t| content.touched(t).is_some())
+        };
+        let signs = &content.map(&self.map_id).def.signs;
+        let same = |a: &crate::content::Sign, b: &crate::content::Sign| {
+            a.text == b.text && a.scene == b.scene
+        };
+        let mut cells = vec![at];
+        let mut next = 0;
+        while let Some(&(x, y)) = cells.get(next) {
+            next += 1;
+            let Some(sign) = signs.iter().find(|s| s.at == (x, y)) else {
+                continue;
+            };
+            for beside in [(x - 1, y), (x + 1, y), (x, y - 1), (x, y + 1)] {
+                let twin = signs.iter().any(|s| s.at == beside && same(s, sign));
+                if twin && !cells.contains(&beside) {
+                    cells.push(beside);
+                }
+            }
+        }
+        cells.retain(|&c| shows(c));
+        cells
+    }
+
+    /// What walking into the shut cell (`x`, `y`) tells: its sign, or why the way there is
+    /// shut, for those that ask to (`bump`). Nothing on a cell one could stand on, whoever or
+    /// whatever is in the way now.
+    pub fn bump(&self, g: &GameState, x: i32, y: i32, content: &Content) -> Option<Bump> {
+        if self.tile(x, y).is_none() || content.walk_at(|x, y| self.tile(x, y), x, y) {
+            return None;
+        }
+        let def = &content.map(&self.map_id).def;
+        let tells = |s: &&crate::content::Sign| {
+            let scene = s.scene.is_some() && g.check_all(&s.when, content);
+            s.at == (x, y) && s.bump && (scene || !s.text.is_empty())
+        };
+        if let Some(sign) = def.signs.iter().find(tells) {
+            return Some(Bump::Sign(sign.clone()));
+        }
+        let shut = |w: &&Warp| w.at == (x, y) && w.bump && !g.check_all(&w.when, content);
+        let warp = def.warps.iter().find(shut)?;
+        Some(Bump::Shut(warp.blocked.clone()?))
     }
 
     fn warp_at(&self, x: i32, y: i32, content: &Content) -> Option<Warp> {
@@ -2230,6 +2313,27 @@ pub fn settle(g: &mut GameState, content: &Content) -> Vec<String> {
 /// The flag of the cracked wall on a generated floor.
 pub fn secret_flag(map_id: &str) -> String {
     format!("secret:{map_id}")
+}
+
+fn touched_prefix(map_id: &str) -> String {
+    format!("touched:{map_id}:")
+}
+
+/// The flag of a piece of furniture read once, by its cell.
+pub fn touched_flag(map_id: &str, (x, y): (i32, i32)) -> String {
+    format!("{}{x}:{y}", touched_prefix(map_id))
+}
+
+/// The cells of a map whose furniture was read.
+fn touched(g: &GameState, map_id: &str) -> Vec<(i32, i32)> {
+    let prefix = touched_prefix(map_id);
+    let flags = g.flags.range(prefix.clone()..);
+    let cells = flags.map_while(|f| f.strip_prefix(&prefix));
+    let cell = |c: &str| {
+        let (x, y) = c.split_once(':')?;
+        Some((x.parse().ok()?, y.parse().ok()?))
+    };
+    cells.filter_map(cell).collect()
 }
 
 /// The flag of a secret found on a drawn map.

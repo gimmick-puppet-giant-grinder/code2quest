@@ -4,7 +4,7 @@
 use super::coffin::scene_waits;
 use super::kit::cap;
 use super::{App, Card, CardKind, Flow, Mode, Walk, menu, talk::Talk};
-use crate::field::{Step, found_flag, secret_flag};
+use crate::field::{Bump, Step, found_flag, secret_flag, touched_flag};
 use crate::game::party::not_now;
 use crate::game::{Dir, Note};
 use crate::input::{Act, Keymap, display};
@@ -211,7 +211,7 @@ fn key_rows(rows: Vec<(String, &str)>) -> Vec<String> {
 
 /// Take the way the keys ask for: the direction pressed last, then the ones still down from
 /// the newest to the oldest. The first that is open is taken at once; with none open the hero
-/// turns to the first of them.
+/// turns to the first of them, and hears what it has to tell (`Field::bump`).
 fn choose(app: &mut App) {
     let content = &app.ctx.content;
     let s = app.session.as_mut().unwrap();
@@ -244,7 +244,14 @@ fn choose(app: &mut App) {
             }
             Step::Blocked => {}
             Step::Moved => start_walk(s, d, None),
-            Step::Warp(m, x, y) => start_walk(s, d, Some((m, x, y))),
+            Step::Warp(m, x, y) => {
+                start_walk(s, d, Some((m, x, y)));
+                let here = (s.g.x, s.g.y);
+                let seen = s.field.seen_leaving(here, d, content);
+                if let Some(w) = s.walk.as_mut().filter(|_| seen && app.ctx.settings.effects) {
+                    w.door = super::DOOR_FRAMES;
+                }
+            }
             Step::Exit(m, x, y) => app.walk_to(&m, x, y),
             Step::WarpRefused(why) => {
                 spend(app);
@@ -261,6 +268,19 @@ fn choose(app: &mut App) {
     }
     if let Some(d) = turn {
         s.g.facing = d;
+        let (dx, dy) = d.delta();
+        // A key down since the map before did not mean to try it.
+        let told = (!s.carried.contains(&d))
+            .then(|| s.field.bump(&s.g, s.g.x + dx, s.g.y + dy, content))
+            .flatten();
+        if told.is_some() {
+            spend(app);
+        }
+        match told {
+            Some(Bump::Sign(sign)) => read_sign(app, &sign),
+            Some(Bump::Shut(why)) => app.show_lines(vec![why]),
+            None => {}
+        }
     }
 }
 
@@ -279,6 +299,7 @@ fn start_walk(s: &mut super::Session, dir: Dir, then: Option<(String, i32, i32)>
     s.walk = Some(Walk {
         from: (s.g.x, s.g.y),
         frame: 0,
+        door: 0,
         then,
     });
     s.g.x += dx;
@@ -296,6 +317,10 @@ pub fn tick(app: &mut App) -> Flow {
         return Flow::Close;
     };
     s.run_clock(content);
+    if !s.reading.is_empty() {
+        s.g.flags.extend(s.reading.drain(..));
+        s.field.refresh(&s.g, content);
+    }
     // The banner counts its time once the scene is out of black.
     if let Some(b) = s.banner.as_mut()
         && !dark
@@ -331,7 +356,7 @@ pub fn tick(app: &mut App) -> Flow {
     let frames = s.step_frames();
     if let Some(w) = s.walk.as_mut() {
         w.frame += 1;
-        if w.frame < frames {
+        if w.frame < frames + w.door {
             return Flow::Stay;
         }
         let (then, from) = (w.then.take(), w.from);
@@ -492,11 +517,27 @@ pub fn arrived(app: &mut App, loaded: bool) {
     });
 }
 
+/// The furniture at a cell is being read: it shows it (`Field::touches`) once the words are
+/// closed.
+fn touch(app: &mut App, at: (i32, i32)) {
+    let content = &app.ctx.content;
+    let s = app.session.as_mut().unwrap();
+    let cells = s.field.touches(at, content);
+    let flags = cells.iter().map(|c| touched_flag(&s.field.map_id, *c));
+    s.reading = flags.filter(|f| !s.g.flags.contains(f)).collect();
+}
+
 /// Read a sign: something to examine plays its scene while its condition holds, and is
 /// otherwise read like any sign (or, with nothing written, gives no answer at all).
 fn read_sign(app: &mut App, sign: &crate::content::Sign) {
+    touch(app, sign.at);
     let content = &app.ctx.content;
     let s = app.session.as_ref().unwrap();
+    let flag = touched_flag(&s.field.map_id, sign.at);
+    if !sign.again.is_empty() && s.g.flags.contains(&flag) {
+        app.show_lines(sign.again.clone());
+        return;
+    }
     let scene = sign
         .scene
         .clone()
@@ -558,10 +599,8 @@ pub fn trigger_flag(map: &str, id: &str) -> String {
 
 /// The frames of an open chest's drawing that show its lid on the way up, in order.
 pub const LIDS: [&str; 2] = ["lid1", "lid2"];
-/// How long each of them stays.
-pub const LID_FRAMES: u32 = 5;
-/// How long the lid takes to be up.
-const LID_UP: u32 = LID_FRAMES * LIDS.len() as u32;
+/// How many frames of the game the lid takes to be up: 0.17 s.
+pub const LID_UP: u32 = 5;
 
 /// A chest whose lid is going up. It opens, and gives what it holds, once the lid is up.
 #[derive(Clone, Debug)]
@@ -576,12 +615,12 @@ pub struct Lid {
 impl Lid {
     /// The frame it is drawn in now.
     pub fn frame(&self) -> &'static str {
+        // Each of them for as long, near enough, on the way up as on the way down.
+        let at = |age: u32| (age as usize * LIDS.len() / LID_UP as usize).min(LIDS.len() - 1);
         match self.age.checked_sub(LID_UP) {
             Some(0) if self.shuts => "base",
-            Some(down) if self.shuts => {
-                LIDS[LIDS.len() - 1 - (((down - 1) / LID_FRAMES) as usize).min(LIDS.len() - 1)]
-            }
-            _ => LIDS[((self.age / LID_FRAMES) as usize).min(LIDS.len() - 1)],
+            Some(down) if self.shuts => LIDS[LIDS.len() - 1 - at(down - 1)],
+            _ => LIDS[at(self.age)],
         }
     }
 }
@@ -604,13 +643,18 @@ fn use_chest(app: &mut App, chest: &crate::field::FieldChest) {
     let s = app.session.as_mut().unwrap();
     if s.g.chests.contains(&chest.id) {
         // What it only told about is still in there.
-        app.show_lines(
-            if chest.held().is_none() && chest.gold == 0 && !chest.text.is_empty() {
-                chest.text.clone()
-            } else {
-                vec![tr("The chest is empty.").into()]
-            },
-        );
+        if let Some(scene) = chest.scene.clone() {
+            app.open_talk(|app| Some(Talk::scene(app, &scene)));
+            return;
+        }
+        let emptied = app.ctx.content.emptied(&s.field.map_id, &chest.id);
+        app.show_lines(if !emptied.is_empty() {
+            emptied.to_vec()
+        } else if chest.held().is_none() && chest.gold == 0 && !chest.text.is_empty() {
+            chest.text.clone()
+        } else {
+            vec![tr("The chest is empty.").into()]
+        });
         return;
     }
     let tried = tried_flag(&chest.id);
@@ -647,7 +691,9 @@ fn open_chest(app: &mut App, chest: &crate::field::FieldChest) {
     let content = &app.ctx.content;
     let s = app.session.as_mut().unwrap();
     let mut lines = Vec::new();
-    if chest.text.is_empty() {
+    if chest.scene.is_some() {
+        // Its scene tells what is in it.
+    } else if chest.text.is_empty() {
         // What glinted was seen already: only what it was is shown.
         if !chest.hidden {
             lines.push(Note::Line(tr("You open the chest.").into()));
@@ -658,11 +704,16 @@ fn open_chest(app: &mut App, chest: &crate::field::FieldChest) {
     } else {
         lines.extend(chest.text.iter().cloned().map(Note::Line));
     }
-    let reqs =
+    let mut reqs =
         s.g.open_chest(&chest.id, chest.held(), chest.gold, content)
             .unwrap_or_default();
+    reqs.extend(chest.scene.clone().map(crate::game::Request::Scene));
     s.g.update_quests(content);
     lines.extend(s.take_notes());
+    // Something slipped behind the books: the shelf shows a hand has been there.
+    if chest.hidden && chest.look.is_none() {
+        touch(app, chest.at);
+    }
     app.run_requests(reqs);
     app.show_notes(lines);
 }
@@ -685,11 +736,15 @@ fn read_or_open(app: &mut App, at: (i32, i32)) -> bool {
         return true;
     }
 
-    // Chests. Once found, a hidden one is just what it was hidden in.
+    // Chests. Once found, a hidden one is just what it was hidden in, unless it has words
+    // for that.
     if let Some(chest) = s
         .field
         .chest_at(at.0, at.1)
-        .filter(|c| !(c.hidden && s.g.chests.contains(&c.id)))
+        .filter(|c| {
+            let silent = c.hidden && content.emptied(&s.field.map_id, &c.id).is_empty();
+            !(silent && s.g.chests.contains(&c.id))
+        })
         .cloned()
     {
         use_chest(app, &chest);
@@ -836,11 +891,7 @@ fn interact(app: &mut App) {
     }
 
     // Last, what there is to say about this kind of tile, if anything.
-    if let Some(lines) = s
-        .field
-        .tile(fx, fy)
-        .and_then(|t| content.examine.get(&content.tile(t).id))
-    {
+    if let Some(lines) = s.field.tile(fx, fy).and_then(|t| content.examined(t)) {
         app.show_lines(lines.clone());
         return;
     }

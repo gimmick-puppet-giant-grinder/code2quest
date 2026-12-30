@@ -7,9 +7,11 @@ region = "Isola di Saltmere"
 text = ["L'armadio del nonno, ormai vuoto."]
 
 [[signs]]
+again = ["Non resta quasi niente. Ma la mappa me la ricordo: a est, in fondo, c'è una costa."]
 
 [[signs]]
 text = ["Il letto del nonno. Le lenzuola sono ingiallite."]
 
-[[signs]]
+[[chests]]
+id = "grandpa_chest"
 text = ["Corde, ami, una lanterna senz'olio."]

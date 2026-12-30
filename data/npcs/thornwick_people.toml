@@ -781,6 +781,7 @@ faction = "thornwick"
 personality = { courage = 0.7, compassion = 0.9, honesty = 0.8, sociability = 1.0, caution = 0.3, curiosity = 0.6 }
 knows = ["Her tavern, The Offended Clam, has twelve rooms and hardly any guests.", "Her broth is on the house."]
 talk = [
+  { when = ["flag:thornwick_done"], node = "eleven" },
   { when = ["flag:keeper_down"], node = "dopo_1" },
   { when = ["flag:night_passed", "!flag:keeper_down", "!flag:burpina_sparito_1"], node = "sparito_1" },
   { when = ["flag:night_passed", "!flag:keeper_down", "quest:where_is_nilo=active"], node = "sparito_2" },
@@ -859,6 +860,11 @@ go = "sparito_2_mice"
 
 [npc.nodes.sparito_2_mice]
 say = [["Nilo? Never heard of him. And I know everyone here, even the mice."]]
+do = ["heal"]
+
+# The road is dry and her rooms are taken (data/npcs/thornwick_after.toml).
+[npc.nodes.eleven]
+say = [["Twelve rooms? They called me mad. And now there's only one left! Come in, come in, it's yours."]]
 do = ["heal"]
 
 [npc.nodes.dopo_1]
@@ -1879,7 +1885,7 @@ age = 38
 occupation = "Eel seller from Reedholm"
 faction = "reedholm"
 personality = { courage = 0.5, compassion = 0.5, honesty = 0.7, sociability = 0.9, caution = 0.3, curiosity = 0.6 }
-knows = ["He is the first to come from Reedholm in two and a half years.", "His first load of eels did not wait for the road."]
+knows = ["He came from Reedholm as soon as his eels could travel the road again.", "His first load of eels did not wait for the road."]
 talk = [
   { when = ["flag:thornwick_done", "!time:day"], node = "inn" },
   { when = ["flag:thornwick_done", "time:day", "!flag:eelwin_met"], node = "first" },
@@ -1898,7 +1904,7 @@ say = [["The load was ready two and a half years ago. Don't worry: this is the s
 say = [["They say the lake has gone still. So I ought to go home. No hurry."]]
 
 [npc.nodes.inn]
-say = [["Twelve rooms and one guest. Burpina let me choose. It took me an hour."]]
+say = [["I asked for the quietest room. She put me next to the children."]]
 
 # --- The wolves of the old mill (data/scenes/thornwick.toml, mill_wolves) ---
 

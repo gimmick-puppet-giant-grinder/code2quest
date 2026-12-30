@@ -361,7 +361,19 @@ fn shutting_them_cuts_nothing_off() {
 fn a_door_with_a_warp_stays_open_whatever_its_condition() {
     // The forge in Thornwick, given a way in that opens only with a flag.
     let warp = "\n[[warps]]\nat = [83, 30]\nto = \"inn\"\npos = [7, 8]\nwhen = [\"flag:test_forge_open\"]\n";
-    let c = load(&[("data/maps/thornwick.toml", warp)]);
+    // Its door then never shuts the way, so its sign is only read with Confirm.
+    let files: Vec<(String, String)> = assets(&[("data/maps/thornwick.toml", warp)])
+        .under("", "")
+        .map(|(p, t)| {
+            let t = if p == "data/maps/thornwick.toml" {
+                t.replace("\nbump = true\n", "\n")
+            } else {
+                t.to_string()
+            };
+            (p.to_string(), t)
+        })
+        .collect();
+    let c = content(&Assets::from_files(files));
     assert!(shut_cells(&c).iter().all(|s| s.1 != (83, 30)));
     for open in [false, true] {
         let mut g = game(&c, 12);

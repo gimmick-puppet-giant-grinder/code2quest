@@ -1042,11 +1042,11 @@ nnUunnUunnUunUUu
 qnUunnUunnUunnUu
 nnUuqnUunnUunnUu
 qnUunnUuqnUunnUu
-nnUunnUuUUUUUUUU
-UUUuUUUUUUUuUUUU
-uuUuuuuuuuUuuuuu
-aaUuaaaaaaUuaaaa
-.DUuDa.a.DUuDa.a
+nnUunnUunnUuqnUu
+nnUunnUunnUunnUu
+qnUunnUuUUUUUUUU
+UUnuUUUUUUnuUUUU
+uunuuuuuuunuuuuu
 
 # its landward end: the boards rest on a stone abutment
 sprite dock_h_shore
@@ -1063,11 +1063,11 @@ nnUunnUunm222222
 qnUunnUunm542333
 nnUuqnUunm442333
 qnUunnUuqm442333
-nnUunnUuUm222222
-UUUUUUUUUm544415
-uuuuuuuuum333313
-.........m222212
-.........m444154
+nnUunnUunm222222
+nnUunnUunm332445
+qnUunnUuUm332454
+UUUUUUUUUm154441
+uuuuuuuuum133331
 
 # Hand rail on posts, north of dock_h: frames post n e s w, like fence.
 sprite dock_rail
@@ -3064,6 +3064,11 @@ frame base
 ................
 ................
 ................
+................
+................
+................
+................
+................
 ..mmmmmmmmmmmm..
 .mnnnnnnnnnnnnm.
 .mu444uuu444uumx
@@ -3077,9 +3082,9 @@ frame base
 .muqquqqunnnnumx
 .muQQuQQuyUUyumx
 .muQQuQQuuyyuumx
-.mnnnnnnnnnnnnmx
-.mUUUUUUUUUUUUmx
-.muuuuuuuuuuuumx
+.mnnnnnnnnnnnnm2
+.mUUUUUUUUUUUUm2
+.muuuuuuuuuuuum2
 mnnnnnnnnnnnnnnm
 mnnnnnnnnnnnnnnm
 mnnnnnnnnnnnnnnm
@@ -3096,11 +3101,6 @@ mUUUUUuuUUUUUuum
 mUUUUUuuUUUUUuum
 mUUUUUUUUUUUUuum
 .mmmmmmmmmmmmmm.
-................
-................
-................
-................
-................
 
 sprite dresser_tall
 size 16 32
@@ -3109,18 +3109,23 @@ frame base
 ................
 ................
 ................
+................
+................
+................
+................
+................
 .........m......
 ........mLm.....
 .mmmmmmmmWmmmm..
 mnnnnnnnWWWnnnm.
-mnnnnnnnx3xnnnmx
-mnnnnnnnnnnnnnmx
-mnnnnnnnnnnnnnmx
-mSSSSSSSSSSSnnmx
-mUnnnnnnnnnUuumx
-mUUUUUUUUUUUuum2
-mUUUUUYYUUUUuum2
-mUuuuuuuuuuUuum2
+mnnnnnnnx3xnnnm2
+mnnnnnnnnnnnnnm2
+mnnnnnnnnnnnnnm2
+mSSSSSSSSSSSnnm.
+mUnnnnnnnnnUuum.
+mUUUUUUUUUUUuum.
+mUUUUUYYUUUUuum.
+mUuuuuuuuuuUuum.
 mUnnnnnnnnnUuum.
 mUUUUUUUUUUUuum.
 mUUUUUYYUUUUuum.
@@ -3132,11 +3137,6 @@ mUuuuuuuuuuUuum.
 mUUUUUUUUUUUuum.
 mUUUUUUUUUUUuum.
 .mmmmmmmmmmmmm..
-................
-................
-................
-................
-................
 
 sprite dresser_low
 size 16 32
@@ -3147,16 +3147,21 @@ frame base
 ................
 ................
 ................
+................
+................
+................
+................
+................
 .mmmmmmmmmmmmm..
 mnnnnnnnnnnnnnm.
-mnnnnnnnnnnnnnmx
-mnnnnnnnnnnnnnmx
-mnnnnnnnnnnnnnmx
-mSSSSSSSSSSSnnmx
-mUnnnnnnnnnUuumx
-mUUUUUUUUUUUuum2
-mUUUUUYYUUUUuum2
-mUuuuuuuuuuUuum2
+mnnnnnnnnnnnnnm2
+mnnnnnnnnnnnnnm2
+mnnnnnnnnnnnnnm2
+mSSSSSSSSSSSnnm.
+mUnnnnnnnnnUuum.
+mUUUUUUUUUUUuum.
+mUUUUUYYUUUUuum.
+mUuuuuuuuuuUuum.
 mUnnnnnnnnnUuum.
 mUUUUUUUUUUUuum.
 mUUUUUYYUUUUuum.
@@ -3168,11 +3173,6 @@ mUuuuuuuuuuUuum.
 mUUUUUUUUUUUuum.
 mUUUUUUUUUUUuum.
 .mmmmmmmmmmmmm..
-................
-................
-................
-................
-................
 
 sprite table_long_broken_n
 size 16 16
@@ -3329,11 +3329,11 @@ n4Uun2Uun4Uun2Uu
 q3Uun1Uun3Uun1Uu
 n2Uuq1Uun2Uun1Uu
 qn121nUuqn121nUu
-nnUunnUuUUUUUUUU
-UUUuUUUUUUUuUUUU
-uuUuuuuuuuUuuuuu
-aaUuaaaaaaUuaaaa
-.DUuDa.a.DUuDa.a
+nnUunnUunnUuqnUu
+nnUunnUunnUunnUu
+qnUunnUuUUUUUUUU
+UUnuUUUUUUnuUUUU
+uunuuuuuuunuuuuu
 
 # a woodpile under a board roof, its left half
 sprite woodpile_l
@@ -4091,21 +4091,29 @@ sprite lh_dresser_tall
 size 16 32
 frame base
 ................
+................
+................
+................
+................
+................
+................
+................
+................
 .........m......
 ........mLm.....
 .mmmmmmmmWmmmm..
 mnnnnnnnWWWnnnm.
-mnnnnnnnx3xnnnmx
-mnnnnnnnnnnnnnmx
-mnnnnnnnnnnnnnmx
-mSSSSSSSSSSSnnmx
-mUnnnnnnnnnUuumx
-mUUUUUUUUUUUuumx
-mUUUUUYYUUUUuumx
-mUuuuuuuuuuUuumx
-mUnnnnnnnnnUuum2
-mUUUUUUUUUUUuum2
-mUUUUUYYUUUUuum2
+mnnnnnnnx3xnnnm2
+mnnnnnnnnnnnnnm2
+mnnnnnnnnnnnnnm2
+mSSSSSSSSSSSnnm.
+mUnnnnnnnnnUuum.
+mUUUUUUUUUUUuum.
+mUUUUUYYUUUUuum.
+mUuuuuuuuuuUuum.
+mUnnnnnnnnnUuum.
+mUUUUUUUUUUUuum.
+mUUUUUYYUUUUuum.
 mUuuuuuuuuuUuum.
 mUnnnnnnnnnUuum.
 mUUUUUUUUUUUuum.
@@ -4114,18 +4122,15 @@ mUuuuuuuuuuUuum.
 mUUUUUUUUUUUuum.
 mUUUUUUUUUUUuum.
 .mmmmmmmmmmmmm..
-................
-................
-................
-................
-................
-................
-................
-................
 
 sprite bookshelf_wall
 size 16 32
 frame base
+................
+................
+................
+................
+................
 ................
 ................
 ................
@@ -4153,15 +4158,15 @@ mnnnnnnnnnnnnnUm
 mUUUUUUUUUUUUUum
 muummmmmmmmmmuum
 .mm..........mm.
-................
-................
-................
-................
-................
 
 sprite bookshelf_full_wall
 size 16 32
 frame base
+................
+................
+................
+................
+................
 ................
 ................
 ................
@@ -4189,11 +4194,6 @@ KnnnnnnnnnnnnnUK
 KUUUUUUUUUUUUUuK
 KuuKKKKKKKKKKuuK
 .KK..........KK.
-................
-................
-................
-................
-................
 
 sprite bed_asleep_gran
 size 16 16
@@ -4234,3 +4234,243 @@ mmMssSSSSSSssMmm
 mnWWWWWWWWWWWWum
 mnWWWWWWWWWWW5um
 mn555555555555um
+
+# The cupboard ajar, something green inside.
+sprite cupboard_full
+size 16 24
+frame base
+.mmmmmmmmmmmmmm.
+mSSSSSSSSSSSSSSm
+mnnnnnnnnnnnnnUm
+mnnnnnnnnnnnnnUm
+mUUUUUUUUUUUUUum
+mUuuuuuuuuuuuuUm
+mUu5W5u5W5u5W5Um
+mUu5W5u5W5u5W5Um
+mnnnnnnnnnnnnnUm
+mUuuuuuuuuuuuuUm
+mUuWWuuWWuuNNuUm
+mUuWWuuWWuNqqNUm
+mUu55uu55uMNNMUm
+mnnnnnnnnnnnnnUm
+mUnnnmHKhHmnnnUm
+mUnUUmhHhhmUUnUm
+mUnUYmGhGhmYUnUm
+mUnUUmUUUUmUUnUm
+mUnUUmhHGhmUUnUm
+mUnuumuuuumuunUm
+mUUUUUUUUUUUUUum
+muuuuuuuuuuuuuum
+mUum........mUum
+.mm..........mm.
+
+# The cupboard wide open and empty; lid1 and lid2 the two moments before it.
+sprite cupboard_searched
+size 16 24
+frame base
+.mmmmmmmmmmmmmm.
+mSSSSSSSSSSSSSSm
+mnnnnnnnnnnnnnUm
+mnnnnnnnnnnnnnUm
+mUUUUUUUUUUUUUum
+mUuuuuuuuuuuuuUm
+mUu5W5u5W5u5W5Um
+mUu5W5u5W5u5W5Um
+mnnnnnnnnnnnnnUm
+mUuuuuuuuuuuuuUm
+mUuWWuuWWuuNNuUm
+mUuWWuuWWuNqqNUm
+mUu55uu55uMNNMUm
+mnnnnnnnnnnnnnUm
+mUnmKKKKKKKKmnUm
+mUnmKKKKKKKKmnUm
+mUYmKKKKKKKKmYUm
+mUnmUUUUUUUUmnUm
+mUnmKKKKKKKKmnUm
+mUnmuuuuuuuumnUm
+mUUUUUUUUUUUUUum
+muuuuuuuuuuuuuum
+mUum........mUum
+.mm..........mm.
+frame lid1
+.mmmmmmmmmmmmmm.
+mSSSSSSSSSSSSSSm
+mnnnnnnnnnnnnnUm
+mnnnnnnnnnnnnnUm
+mUUUUUUUUUUUUUum
+mUuuuuuuuuuuuuUm
+mUu5W5u5W5u5W5Um
+mUu5W5u5W5u5W5Um
+mnnnnnnnnnnnnnUm
+mUuuuuuuuuuuuuUm
+mUuWWuuWWuuNNuUm
+mUuWWuuWWuNqqNUm
+mUu55uu55uMNNMUm
+mnnnnnnnnnnnnnUm
+mUnnnmHKhHmnnnUm
+mUnUUmhHhhmUUnUm
+mUnUYmGhGhmYUnUm
+mUnUUmUUUUmUUnUm
+mUnUUmhHGhmUUnUm
+mUnuumuuuumuunUm
+mUUUUUUUUUUUUUum
+muuuuuuuuuuuuuum
+mUum........mUum
+.mm..........mm.
+frame lid2
+.mmmmmmmmmmmmmm.
+mSSSSSSSSSSSSSSm
+mnnnnnnnnnnnnnUm
+mnnnnnnnnnnnnnUm
+mUUUUUUUUUUUUUum
+mUuuuuuuuuuuuuUm
+mUu5W5u5W5u5W5Um
+mUu5W5u5W5u5W5Um
+mnnnnnnnnnnnnnUm
+mUuuuuuuuuuuuuUm
+mUuWWuuWWuuNNuUm
+mUuWWuuWWuNqqNUm
+mUu55uu55uMNNMUm
+mnnnnnnnnnnnnnUm
+mUnnmKHKhHKmnnUm
+mUnUmGhHhhGmUnUm
+mUnYmKGhGhKmYnUm
+mUnUmUUUUUUmUnUm
+mUnUmKhHGhKmUnUm
+mUnumuuuuuumunUm
+mUUUUUUUUUUUUUum
+muuuuuuuuuuuuuum
+mUum........mUum
+.mm..........mm.
+
+# The same shelf, a few books left.
+sprite bookshelf_touched
+size 16 24
+frame base
+.mmmmmmmmmmmmmm.
+mnnnnnnnnnnnnnnm
+mnSSSSSSSSSSSSUm
+mUuuuuuuuuuuuuUm
+mUuRruuuuuuuuuUm
+mUuRruuuuuuuuuUm
+mUuRruuuuuuuuuUm
+mUuRruuuuuuuuuUm
+mnnnnnnnnnnnnnUm
+mUuuuuuuuuuuuuUm
+mUuuuuuuuuuGguUm
+mUuuuuuuuuuGguUm
+mUuuuuuuuuuGguUm
+mUuuuuuuuuuGguUm
+mnnnnnnnnnnnnnUm
+mUuuuuuuuuuuuuUm
+mUuuuuuuuuuuuuUm
+mUuuuuuYUuuuuuUm
+mUuuuuuYUWWWWuUm
+mUuuuuuYUrRRRuUm
+mnnnnnnnnnnnnnUm
+mUUUUUUUUUUUUUum
+muummmmmmmmmmuum
+.mm..........mm.
+
+# The same shelf, its top bare, a few books left lower down.
+sprite bookshelf_full_touched
+size 16 24
+frame base
+.KKKKKKKKKKKKKK.
+KnnnnnnnnnnnnnnK
+KnSSSSSSSSSSSSUK
+KUuuuuuuuuuuuuUK
+KUuuuuuuuuuuuuUK
+KUuuuuuuuuuuuuUK
+KUuuuuuuuuuuuuUK
+KUuuuuuuuuuuuuUK
+KnnnnnnnnnnnnnUK
+KUuuuuuuuuuuuuUK
+KUuyyPuuuuucBuUK
+KUuYyPuuuuucBuUK
+KUuYyvuuuuucBuUK
+KUuyyPuuuuuBBuUK
+KnnnnnnnnnnnnnUK
+KUuuuuuuuuuuuuUK
+KUuuuuuuuuWW4uUK
+KUuuuuuuuuW5KuUK
+KUuuuuuuuuW5KuUK
+KUuuuuuuuuW5KuUK
+KnnnnnnnnnnnnnUK
+KUUUUUUUUUUUUUuK
+KuuKKKKKKKKKKuuK
+.KK..........KK.
+
+# The same against the back wall, a book left in the middle.
+sprite bookshelf_wall_touched
+size 16 32
+frame base
+................
+................
+................
+................
+................
+................
+................
+................
+.mmmmmmmmmmmmmm.
+mnnnnnnnnnnnnnnm
+mnSSSSSSSSSSSSUm
+mUuuuuuuuuuuuuUm
+mUuRruuuuuuuuuUm
+mUuRruuuuuuuuuUm
+mUuRruuuuuuuuuUm
+mUuRruuuuuuuuuUm
+mnnnnnnnnnnnnnUm
+mUuuuuuuuuuuuuUm
+mUuuuubBbuuuuuUm
+mUuuuubBbuuuuuUm
+mUuuuubBbuuuuuUm
+mUuuuubBbuuuuuUm
+mnnnnnnnnnnnnnUm
+mUuuuuuuuuuuuuUm
+mUuuuuuuuuuuuuUm
+mUuuuuuuuuuuuuUm
+mUuuuuuuuuWWWuUm
+mUuuuuuuuuRRRuUm
+mnnnnnnnnnnnnnUm
+mUUUUUUUUUUUUUum
+muummmmmmmmmmuum
+.mm..........mm.
+
+# The same chest of drawers, two of them pulled out, dark inside.
+sprite dresser_low_touched
+size 16 32
+frame base
+................
+................
+................
+................
+................
+................
+................
+................
+................
+................
+................
+.mmmmmmmmmmmmm..
+mnnnnnnnnnnnnnm.
+mnnnnnnnnnnnnnm2
+mnnnnnnnnnnnnnm2
+mnnnnnnnnnnnnnm2
+mSSSSSSSSSSSnnm.
+mKKKKKKKKKKKuum.
+mKKKKKKKKKKKuum.
+mKKKKKKKKKKKuum.
+mSSSSSSSSSSSmum.
+mnnnnnnnnnnnmum.
+mnnnnnYYnnnnmum.
+mmmmmmmmmmmmmum.
+mKKKKKKKKKKKuum.
+mKKKKKKKKKKKuum.
+mKKKKKKKKKKKuum.
+mSSSSSSSSSSSmum.
+mnnnnnnnnnnnmum.
+mnnnnnYYnnnnmum.
+mmmmmmmmmmmmmum.
+.mmmmmmmmmmmmm..

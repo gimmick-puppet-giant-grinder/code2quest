@@ -82,7 +82,8 @@ fn every_hidden_thing_can_be_taken_from_beside_it() {
                 return false;
             }
             app.press(Act::Confirm);
-            ticks(&mut app, 2);
+            // The doors of a cupboard take a moment to open.
+            ticks(&mut app, 8);
             app.session.as_ref().unwrap().g.chests.contains(&id)
         });
         if !taken {

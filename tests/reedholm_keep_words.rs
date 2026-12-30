@@ -76,6 +76,9 @@ fn everything_written_in_the_keep_is_read_from_a_free_cell() {
     let mut left: Vec<Cell> = signs.iter().map(|s| s.at).collect();
     for (cells, english, _) in WORDS {
         for &at in cells {
+            // Nothing read yet: furniture that has been says something else, on both halves.
+            let g = &mut app.session.as_mut().unwrap().g;
+            g.flags.retain(|f| !f.starts_with("touched:"));
             face_and_use(&mut app, at);
             let s = app.session.as_ref().unwrap();
             let here = (s.g.x, s.g.y);

@@ -1575,6 +1575,7 @@ say = [["The awning is shut. A bit of small cloth sticks out from under it, with
 id = "square_broth"
 talk = [
   { when = ["time:night"], node = "low" },
+  { when = ["flag:thornwick_done"], node = "enough" },
   { node = "on" },
 ]
 
@@ -1585,6 +1586,10 @@ say = [["The fire is low. One bowl has been left out, clean."]]
 [scene.nodes.on]
 speaker = ""
 say = [["Burpina's broth, and a stack of bowls. There are many more of them than there are people."]]
+
+[scene.nodes.enough]
+speaker = ""
+say = [["Burpina's broth. The bowls are all dirty already."]]
 
 # The barrel of apples near Nilo's place: his bite on days 1 and 2, more once he is back.
 [[scene]]
@@ -1758,9 +1763,14 @@ say = [["In the drawer there is a note: \"Remember to.\" The rest is blank."]]
 [[scene]]
 id = "school_desks"
 talk = [
+  { when = ["flag:thornwick_done"], node = "three" },
   { when = ["any:!flag:night_passed|flag:keeper_down"], node = "other" },
   { when = ["flag:night_passed", "!flag:keeper_down"], node = "gone" },
 ]
+
+[scene.nodes.three]
+speaker = ""
+say = [["Six small desks. Three are dusty, three aren't. A crooked N is carved into one."]]
 
 [scene.nodes.other]
 speaker = ""
@@ -1800,9 +1810,14 @@ say = [[
 [[scene]]
 id = "school_register"
 talk = [
+  { when = ["flag:thornwick_done"], node = "three" },
   { when = ["any:!flag:night_passed|flag:keeper_down"], node = "other" },
   { when = ["flag:night_passed", "!flag:keeper_down"], node = "gone" },
 ]
+
+[scene.nodes.three]
+speaker = ""
+say = [["The class register. Three names, written not long ago. The other lines are blank."]]
 
 [scene.nodes.other]
 speaker = ""

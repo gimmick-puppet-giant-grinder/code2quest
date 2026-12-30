@@ -186,3 +186,9 @@ id = "rootmother_last_page"
 
 [scene.nodes.a]
 say = [["\"La sua ultima pagina. Mi chiese di custodirla per chi sarebbe venuto dopo.\""]]
+
+[[scene]]
+id = "boulder_behind"
+
+[scene.nodes.a]
+say = [["Un masso coperto di muschio. Il sentiero continua dall'altra parte."]]

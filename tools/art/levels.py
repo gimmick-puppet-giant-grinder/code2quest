@@ -26,7 +26,8 @@ check     refuse (LevelsError) heights that break a rule no piece can draw well:
 Returns {(x, y): id} for every cell that takes a scarp piece, a shade or surf; every other cell
 keeps its ground. The edges run on the sides of the cells and turn at right angles:
 
-  a face      a cell whose neighbour above is higher. In order: stairs where the map has them;
+  a face      a cell whose neighbour above is higher. In order: stairs where the map has them, with
+              _low under them where the face is two rows high;
               s_in_w if the cell to the west is as high as the level above (the face meets that
               level's side), s_w if the cell above to the west is lower (the face's west end),
               s_in_e and s_e the same to the east; else s. A face one cell wide that meets a side
@@ -101,6 +102,14 @@ def place(heights, skin, ground=None, stairs=None, check=True, water=None):
     def base(x, y):
         return ground[y][x] if ground else 'grass'
 
+    def beside(x, y):
+        """The ground an end shows on its side: what is there or, where a face or an object is, what
+        is at its foot."""
+        while ground and y < H - 1 and (base(x, y) == 'object' or base(x, y) == 'grass' and y > 0 and (
+                h(x, y - 1) > h(x, y) or y > 1 and h(x, y - 2) - h(x, y) >= 2)):
+            y += 1
+        return base(x, y)
+
     out, faces = {}, []
     for y in range(H):
         for x in range(W):
@@ -109,6 +118,8 @@ def place(heights, skin, ground=None, stairs=None, check=True, water=None):
                 lv, sk = h(x, y - 1), f'scarp_{skin(x, y - 1)}_'
                 if (x, y) in stairs:
                     out[(x, y)] = sk + stairs[(x, y)]
+                    if lv - c >= 2 and skin(x, y - 1) != 'stone' and y + 1 < H and h(x, y + 1) == c:
+                        out[(x, y + 1)] = out[(x, y)] + '_low'           # down the second row too
                     continue
                 w_in, e_in = h(x - 1, y) >= lv, h(x + 1, y) >= lv
                 w_end, e_end = h(x - 1, y - 1) < lv, h(x + 1, y - 1) < lv
@@ -116,7 +127,7 @@ def place(heights, skin, ground=None, stairs=None, check=True, water=None):
                     's_in_w' if w_in else 's_w' if w_end else 's_in_e' if e_in else 's_e' if e_end else 's'
                 if p in ('s_w', 's_e'):                               # an end shows the ground beside it,
                     nx = x - 1 if p == 's_w' else x + 1               # on the side it ends on
-                    near = base(nx, y) if 0 <= nx < W else base(x, y + 1) if y + 1 < H else 'grass'
+                    near = beside(nx, y) if 0 <= nx < W else base(x, y + 1) if y + 1 < H else 'grass'
                     p += END_GROUND.get(near, '')
                 out[(x, y)] = sk + p
                 faces.append((x, y))
@@ -139,7 +150,7 @@ def place(heights, skin, ground=None, stairs=None, check=True, water=None):
         q = 's_low' + {'s_in_w_e': 's_e', 's_in_e_w': 's_w'}.get(p, p)[1:]
         if q in ('s_low_w', 's_low_e'):
             nx = x - 1 if q == 's_low_w' else x + 1
-            q += END_GROUND.get(base(nx, y + 1) if 0 <= nx < W else 'grass', '')
+            q += END_GROUND.get(beside(nx, y + 1) if 0 <= nx < W else 'grass', '')
         out[(x, y + 1)] = f'scarp_{sk_}_{q}'
         faces[i] = (x, y + 1)
     for (x, y) in faces:                                              # the shade a face casts
@@ -692,7 +703,7 @@ def check_map(map_path, levels_path, tiles=None):
     ground = [[ground_of(t, tiles) for t in r] for r in ids]
     water = [[wet_tile(t, tiles.get(t, {})) for t in r] for r in ids]
     stairs = {(x, y): t.split('_', 2)[2] for y, r in enumerate(ids) for x, t in enumerate(r)
-              if t.startswith('scarp_') and '_stairs' in t}
+              if t.startswith('scarp_') and '_stairs' in t and not t.endswith('_low')}
     want = place(heights, skin, ground=ground, stairs=stairs, check=False)
     diff = [(x, y, t, want.get((x, y))) for y, r in enumerate(ids) for x, t in enumerate(r)
             if want.get((x, y)) != (t if t.startswith('scarp_') and not t.startswith('scarp_shade_e') else None)
@@ -757,6 +768,9 @@ if __name__ == '__main__':
     assert map_long('0') == LONG and map_long('# a map\n# long 15\n0') == 15 and parse_levels('# long 15\n01')[0] == [[0, 1]]
     line = ['0' * 12, '0' + '1' * 10 + '0'] + ['0' + '1' * 10 + '0'] * 4 + ['0' * 12] * 2
     assert any('straight' in w for *_, w in problems(line)) and not any('straight' in w for *_, w in problems(line, long=15))
+    high = [r.replace('1', '2') for r in isle]                             # a drop of two: the steps go down both rows
+    steps = place(high, skin=earth, stairs={(5, 8): 'stairs'})
+    assert steps[(5, 8)] == 'scarp_earth_stairs' and steps[(5, 9)] == 'scarp_earth_stairs_low' and steps[(4, 9)] == 'scarp_earth_s_low'
     import tempfile                                                        # the same isle in a map on sand
     cells = [[sand.get((x, y), 'sand') for x in range(len(isle[0]))] for y in range(len(isle))]
     key = {t: chr(ord('A') + i) for i, t in enumerate(sorted({t for r in cells for t in r}))}

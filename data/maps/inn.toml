@@ -96,6 +96,81 @@ at = [11, 4]
 when = ["flag:thornwick_done", "!time:day"]
 facing = "up"
 
+# In the evening, those who came once the road was dry (data/npcs/thornwick_after.toml).
+[[npcs]]
+npc = "orvelt"
+at = [2, 4]
+when = ["flag:thornwick_done", "any:time:dusk|time:night"]
+facing = "up"
+
+[[npcs]]
+npc = "ildegra"
+at = [16, 4]
+when = ["flag:thornwick_done", "time:dusk"]
+facing = "up"
+
+[[npcs]]
+npc = "chalkina"
+at = [6, 4]
+when = ["flag:thornwick_done", "any:time:dusk|time:night"]
+facing = "down"
+
+[[npcs]]
+npc = "grindo"
+at = [5, 6]
+when = ["flag:thornwick_done", "any:time:dusk|time:night"]
+facing = "left"
+
+[[npcs]]
+npc = "lavrenna"
+at = [17, 8]
+when = ["flag:thornwick_done", "any:time:dusk|time:night"]
+facing = "right"
+
+[[npcs]]
+npc = "gorrund"
+at = [12, 8]
+when = ["flag:thornwick_done", "any:time:dusk|time:night"]
+facing = "up"
+
+[[npcs]]
+npc = "silvandro"
+at = [9, 6]
+when = ["flag:thornwick_done", "any:time:dusk|time:night"]
+facing = "right"
+
+[[npcs]]
+npc = "grunilde"
+at = [17, 5]
+when = ["flag:thornwick_done", "any:time:dusk|time:night"]
+facing = "down"
+
+[[npcs]]
+npc = "nibblo"
+at = [3, 4]
+when = ["flag:thornwick_done", "any:time:dusk|time:night"]
+facing = "up"
+
+[[npcs]]
+npc = "wicko"
+at = [13, 5]
+when = ["flag:thornwick_done", "time:night"]
+facing = "right"
+
+# With their grandmother until night, when they are asleep upstairs (their schedule) and she is by
+# their beds (data/maps/inn_upstairs.toml).
+[[npcs]]
+npc = "granddaughter"
+at = [15, 4]
+when = ["flag:thornwick_done", "time:dusk"]
+facing = "right"
+
+[[npcs]]
+npc = "lumo"
+at = [16, 3]
+when = ["flag:thornwick_done", "time:dusk"]
+facing = "up"
+
 [[signs]]
 at = [1, 3]
 text = ["Many lines are empty, as if the ink had faded away."]

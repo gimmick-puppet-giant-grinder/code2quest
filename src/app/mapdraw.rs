@@ -12,13 +12,16 @@
 //!    soft shadow at its base. A roof stands at the foot of its walls, so whoever walks
 //!    behind a house is hidden by it.
 
-use crate::content::{Anim, Autotile, Bank, Content, Forest, Inset, Layer, MapKind, TileDef};
+use crate::content::{
+    Anim, Autotile, Bank, Content, Forest, Inset, Layer, MapKind, TileDef, Unshaded,
+};
 use crate::field::Field;
 use crate::render::sprite::Frame;
 use crate::render::{Art, Canvas, DrawOpts, Look, Palette, Rgb, Sprite};
 use crate::ui::INK;
 use std::cell::{Cell, OnceCell};
 use std::collections::BTreeMap;
+use std::collections::btree_map::Entry;
 
 pub const TILE: i32 = crate::field::TILE;
 /// A quarter of a cell: the ground is painted in squares this wide.
@@ -66,6 +69,66 @@ const CONTACT: f32 = 0.25;
 
 /// How dark shadows are: the shadow of anything, and that of a building close to its wall.
 pub const SHADE: [f32; 2] = [0.35, 0.46];
+/// In the mask of shadows, one that lies on the ground alone and never on water: as dark as the
+/// first of `SHADE`.
+const CAST: u8 = 3;
+
+/// The light outdoors at a moment: it always comes from the left, as everything is drawn, and
+/// by its height shadows are long or short.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct Sun {
+    /// How far the shadow of a thing falls for each pixel of its height, up and to the right.
+    pub reach: f32,
+    /// How dark shadows are, of the darkest (1).
+    pub dark: f32,
+}
+
+impl Sun {
+    /// The light of a map with no hour of its own.
+    pub const PLAIN: Sun = Sun {
+        reach: 0.5,
+        dark: 1.0,
+    };
+    const NOON: Sun = Sun {
+        reach: 0.3,
+        dark: 1.0,
+    };
+    /// As it rises and sets.
+    const LOW: Sun = Sun {
+        reach: 0.95,
+        dark: 0.75,
+    };
+    /// The moon, all night long.
+    const MOON: Sun = Sun {
+        reach: 0.5,
+        dark: 0.45,
+    };
+    /// Shadows move once in so many minutes of the game's clock: a pixel or two each time.
+    pub const EVERY: u64 = 5;
+
+    /// The light at `minute` of the day (0 is midnight): shadows shorten from sunrise to noon
+    /// and lengthen to sunset, and in the hours about them pass into the faint ones of the moon.
+    pub fn at(minute: u64) -> Sun {
+        let minute = minute % (24 * 60) / Self::EVERY * Self::EVERY;
+        let (from, to, start, end) = match minute {
+            270..330 => (Self::MOON, Self::LOW, 270, 330),
+            330..720 => (Self::LOW, Self::NOON, 330, 720),
+            720..1140 => (Self::NOON, Self::LOW, 720, 1140),
+            1140..1200 => (Self::LOW, Self::MOON, 1140, 1200),
+            _ => return Self::MOON,
+        };
+        let t = super::ease((minute - start) as f32 / (end - start) as f32);
+        Sun {
+            reach: from.reach + (to.reach - from.reach) * t,
+            dark: from.dark + (to.dark - from.dark) * t,
+        }
+    }
+
+    /// A length that is right for the plain light, in this one.
+    fn stretch(self, long: i32) -> i32 {
+        (long as f32 * self.reach / Self::PLAIN.reach).round() as i32
+    }
+}
 
 /// The furthest the shadow of a piece of furniture falls, right and down.
 const FURNITURE_SHADOW: (i32, i32) = (8, 5);
@@ -354,7 +417,14 @@ pub struct GroundCache {
     shadows: BTreeMap<(i32, i32), LongShadow>,
     /// What grows or is heaped at the foot of the same buildings.
     footings: BTreeMap<(i32, i32), Vec<FootPixel>>,
+    /// The shadows of all that is no building, by sprite and frame, in the light of `reach`.
+    shapes: BTreeMap<String, BTreeMap<String, Shape>>,
+    reach: f32,
 }
+
+/// What a sprite's frame lays on the ground: rows up from its foot, each with the columns
+/// from and to which it is in shadow, counted from the sprite's left.
+type Shape = Vec<(i32, i32, i32)>;
 
 /// A world pixel at the foot of a building, over its sprite, and what it shows.
 type FootPixel = (i32, i32, Foot);
@@ -378,9 +448,119 @@ pub struct Footing {
     pixels: Vec<(i32, i32, Option<Rgb>)>,
 }
 
+/// The hero at the door of the building on `cell`, `depth` of the way in (1: out of sight).
+/// In front of the opening they only come nearer to it, and `who` is moved there; from the
+/// threshold on they are inside, cut off by the sides and the top of the opening, darker the
+/// farther in, and `who` is gone. The door stands open all the while.
+pub fn in_doorway(
+    art: &Art,
+    pals: Palettes,
+    (building, door): (&TileDef, &crate::content::Doorway),
+    cell: (i32, i32),
+    depth: f32,
+    who: &mut Option<Item>,
+) -> Option<Footing> {
+    let (house, open) = (art.sprite(&building.sprite)?, art.sprite(&door.sprite)?);
+    let feet = (cell.1 + 1) * TILE;
+    let left = cell.0 * TILE + TILE / 2 - house.width as i32 / 2 + door.at.0;
+    let top = feet - house.height as i32 + door.at.1;
+    let sill = top + open.height as i32;
+    let mut pixels: Vec<(i32, i32, Option<Rgb>)> = Vec::new();
+    let opening = open.frame_or_first("base");
+    for (i, px) in opening.pixels.iter().enumerate() {
+        if let Some(px) = px {
+            let (x, y) = ((i % open.width) as i32, (i / open.width) as i32);
+            let colour = pals.scene.colors[usize::from(*px)];
+            pixels.push((left + x, top + y, Some(colour)));
+        }
+    }
+    if let Some(it) = who.as_mut()
+        && let Some(sp) = art.sprite(&it.sprite)
+    {
+        let bottom = it.y + sp.height as i32;
+        let up = ((bottom - top) as f32 * depth).round() as i32;
+        it.y -= up;
+        if let Some(shadow) = it.shadow.as_mut() {
+            shadow.1 -= up;
+        }
+        let inside = sill - (bottom - up);
+        if inside > 0 {
+            let dark = (inside as f32 / open.height as f32).min(1.0) * 0.7;
+            let frame = sp.frame_or_first(&it.frame);
+            for p in &mut pixels {
+                let (x, y) = (p.0 - it.x, p.1 - it.y);
+                if x < 0 || y < 0 || x >= sp.width as i32 || y >= sp.height as i32 {
+                    continue;
+                }
+                if let Some(px) = frame.pixels[y as usize * sp.width + x as usize] {
+                    let to = it.recolor.iter().find(|(from, _)| *from == px);
+                    let px = to.map_or(px, |(_, to)| *to);
+                    p.2 = Some(pals.people.colors[usize::from(px)].lerp(INK, dark));
+                }
+            }
+            *who = None;
+        }
+    }
+    Some(Footing { feet, pixels })
+}
+
+/// The hero on the steps of `cell`, `near` of the way onto it and `depth` of the way along
+/// them: `who` is moved there, or gone if a rail or the edge of the floor hides part of them,
+/// and drawn only as far as that.
+pub fn on_stair(
+    art: &Art,
+    pals: Palettes,
+    stair: &crate::content::Stair,
+    cell: (i32, i32),
+    (near, depth): (f32, f32),
+    who: &mut Option<Item>,
+) -> Option<Footing> {
+    let it = who.as_mut()?;
+    let along = |by: i32| (by as f32 * depth).round() as i32;
+    let across = along(stair.by.0);
+    let up = along(stair.by.1) + ((stair.foot - TILE) as f32 * near).round() as i32;
+    it.x += across;
+    it.y += up;
+    // On the way to the cell nothing but the rail is in front.
+    let sill = stair.sill.filter(|_| depth > 0.0);
+    if sill.is_none() && stair.rail.is_none() {
+        if let Some(shadow) = it.shadow.as_mut() {
+            shadow.0 += across;
+            shadow.1 += up;
+        }
+        return None;
+    }
+    let (left, top) = (cell.0 * TILE, cell.1 * TILE);
+    // The edge comes up to its place as the first step is taken.
+    let sill = sill.map_or(i32::MAX, |s| top + TILE + along(s - TILE));
+    // The rail starts past the post at the foot of the flight.
+    const POST: i32 = 2;
+    let edge = |x: i32| match stair.rail {
+        Some((from, to)) if x >= left + POST => {
+            sill.min(top + from + (to - from) * (x - left) / TILE)
+        }
+        _ => sill,
+    };
+    let sp = art.sprite(&it.sprite)?;
+    let pixels = (sp.frame_or_first(&it.frame).pixels.iter().enumerate())
+        .filter_map(|(i, px)| {
+            let (x, y) = (it.x + (i % sp.width) as i32, it.y + (i / sp.width) as i32);
+            let px = (*px).filter(|_| y < edge(x))?;
+            let to = it.recolor.iter().find(|(from, _)| *from == px);
+            let px = to.map_or(px, |(_, to)| *to);
+            Some((x, y, Some(pals.people.colors[usize::from(px)])))
+        })
+        .collect();
+    let feet = it.feet;
+    *who = None;
+    Some(Footing { feet, pixels })
+}
+
 /// The shadow of one building on the ground of its map: the world pixel of its top left, its
 /// width, and how dark each pixel is, row by row (0 lit, else one more than `SHADE`'s index).
 struct LongShadow {
+    /// The light it was worked out in.
+    reach: f32,
     x: i32,
     y: i32,
     width: usize,
@@ -469,6 +649,7 @@ pub struct Painter<'a> {
     frame: u64,
     /// Dusk, night and dawn: animations play their night frames.
     night: bool,
+    sun: Sun,
     /// Some tile has an `inset`: without one, a cell's ground is the same for every pixel.
     insets: bool,
 }
@@ -543,6 +724,7 @@ impl<'a> Painter<'a> {
             grounds: (0, 0, 0, Vec::new()),
             frame,
             night: false,
+            sun: Sun::PLAIN,
             insets,
         }
     }
@@ -550,6 +732,12 @@ impl<'a> Painter<'a> {
     /// Draw the night frames of animations: from dusk to dawn, when lamps and windows are lit.
     pub fn at_night(mut self, night: bool) -> Self {
         self.night = night;
+        self
+    }
+
+    /// The light its shadows follow, outdoors.
+    pub fn in_light(mut self, sun: Sun) -> Self {
+        self.sun = sun;
         self
     }
 
@@ -1645,6 +1833,21 @@ impl<'a> Painter<'a> {
         win: (i32, i32, i32, i32),
         cache: &mut GroundCache,
     ) {
+        self.paint_structures_under(c, cam_x, cam_y, win, cache, &mut []);
+    }
+
+    /// The same, with the shadows of `items` too: under the open sky, all that stands on the
+    /// map casts its own shape, in place of the soft oval at its feet. To be drawn after, with
+    /// `paint_items_with`.
+    pub fn paint_structures_under(
+        &self,
+        c: &mut Canvas,
+        cam_x: i32,
+        cam_y: i32,
+        win: (i32, i32, i32, i32),
+        cache: &mut GroundCache,
+        items: &mut [Item],
+    ) {
         cache.follow(self.field);
         let (x0, y0, x1, y1) = win;
         // Shadows first, on the ground beside and below buildings (light from the top left):
@@ -1724,20 +1927,42 @@ impl<'a> Painter<'a> {
                 }
             }
         }
-        self.building_shadows(win, cam_x, cam_y, (width, height), &mut shade);
+        let lit = self.building_shadows(win, cam_x, cam_y, (width, height), &mut shade);
         self.scarp_shades(win, cam_x, cam_y, &mut shade);
-        for (i, &tone) in mask.iter().enumerate().filter(|(_, m)| **m > 0) {
-            let (x, y) = ((i % c.width) as i32, (i / c.width) as i32);
-            let cell = ((x + cam_x).div_euclid(TILE), (y + cam_y).div_euclid(TILE));
-            // On the ground about a fence too, not on a wall or a roof.
-            let fence = matches!(self.structure(cell.0, cell.1), Some((Autotile::Fence, _)));
-            if fence
-                || self.layer(cell.0, cell.1) != Some(Layer::Structure)
-                || self.wall_above(cell.0, cell.1).is_some()
-            {
-                let dark = SHADE[usize::from(tone) - 1];
-                let col = c.get(x as usize, y as usize).lerp(INK, dark);
-                c.set(x, y, col);
+        let sky = self.field.open_sky();
+        if sky {
+            self.cast(items, win, (cam_x, cam_y), cache, &lit, &mut mask, width);
+        }
+        for ty in cam_y.div_euclid(TILE)..=(cam_y + height as i32 - 1).div_euclid(TILE) {
+            for tx in cam_x.div_euclid(TILE)..=(cam_x + width as i32 - 1).div_euclid(TILE) {
+                // On the ground about a fence too, not on a wall or a roof.
+                let fence = matches!(self.structure(tx, ty), Some((Autotile::Fence, _)));
+                let ground = fence
+                    || self.layer(tx, ty) != Some(Layer::Structure)
+                    || self.wall_above(tx, ty).is_some();
+                if !ground {
+                    continue;
+                }
+                // Outdoors no shadow falls on water: it ends along the shore as it is drawn.
+                let shore = sky
+                    && (-1..=1).any(|y| {
+                        (-1..=1).any(|x| {
+                            (self.ground(tx + x, ty + y)).is_some_and(|g| self.takes_no_shadow(g))
+                        })
+                    });
+                let (left, top) = (tx * TILE - cam_x, ty * TILE - cam_y);
+                for y in top.max(0)..(top + TILE).min(height as i32) {
+                    for x in left.max(0)..(left + TILE).min(width as i32) {
+                        let at = y as usize * width + x as usize;
+                        let dark = match mask[at] {
+                            0 => continue,
+                            _ if shore && self.wet(cam_x + x, cam_y + y) => continue,
+                            CAST => SHADE[0],
+                            tone => SHADE[usize::from(tone) - 1],
+                        };
+                        c.pixels[at] = c.pixels[at].lerp(INK, dark * self.sun.dark);
+                    }
+                }
             }
         }
         for ty in y0..=y1 {
@@ -2042,8 +2267,16 @@ impl<'a> Painter<'a> {
                     left += 1;
                 }
                 let end = (faces + left - 1) * TILE + SCARP_SHADE_END;
+                let steps = SCARP_SHADE.len() as i32;
+                let wide = self.sun.stretch(steps).max(1);
+                // With the sun low it is wider than a cell: the next one takes it or not too.
+                let stops = self.water(tx + 2, ty)
+                    || self.scarp(tx + 2, ty).is_some()
+                    || (self.tile(tx + 2, ty)).is_some_and(|i| self.kind(i).def.forest.is_some());
+                let wide = if stops { wide.min(TILE + INSET) } else { wide };
                 for y in 0..TILE {
-                    for (d, &full) in (0..).zip(&SCARP_SHADE) {
+                    for d in 0..wide {
+                        let full = SCARP_SHADE[(d * steps / wide) as usize];
                         if corner && y < SCARP_SHADE_START + d
                             || shaded && y < FACE_SHADE && d >= INSET
                         {
@@ -2063,6 +2296,161 @@ impl<'a> Painter<'a> {
                 }
             }
         }
+    }
+
+    /// The shadows of what stands on the map and is no building: each thing's shape as it is
+    /// drawn now, laid on the ground from its lowest pixel up and to the right, as long as the
+    /// light makes it. They go in `mask` as `CAST`, where nothing shades already and the ground
+    /// is not `lit`: a pixel in two shadows is darkened once. The items that cast one lose
+    /// their oval.
+    #[allow(clippy::too_many_arguments)]
+    fn cast(
+        &self,
+        items: &mut [Item],
+        win: (i32, i32, i32, i32),
+        (cam_x, cam_y): (i32, i32),
+        cache: &mut GroundCache,
+        lit: &[bool],
+        mask: &mut [u8],
+        width: usize,
+    ) {
+        let reach = self.sun.reach;
+        if cache.reach != reach {
+            cache.reach = reach;
+            cache.shapes.clear();
+        }
+        let shapes = &mut cache.shapes;
+        let height = (mask.len() / width.max(1)) as i32;
+        // `foot`: the row of the ground the lowest pixel stands on.
+        let mut lay = |sp: &Sprite, f: &Frame, left: i32, foot: i32| {
+            if !shapes
+                .get(&sp.name)
+                .is_some_and(|s| s.contains_key(&f.name))
+            {
+                let of = shapes.entry(sp.name.clone()).or_default();
+                let def = self.kinds.iter().find(|k| {
+                    let of = k.sprite.is_some_and(|s| s.name == sp.name);
+                    of && k.def.unshaded.is_some()
+                });
+                let not = def.and_then(|k| k.def.unshaded);
+                of.insert(f.name.clone(), Self::shape(sp, f, reach, not));
+            }
+            for &(up, from, to) in &shapes[&sp.name][&f.name] {
+                let y = foot - up - cam_y;
+                let from = (left + from - cam_x).max(0) as usize;
+                let to = (left + to - cam_x).clamp(0, width as i32) as usize;
+                if y < 0 || y >= height || from >= to {
+                    continue;
+                }
+                let row = y as usize * width;
+                for (x, m) in mask[row + from..row + to].iter_mut().enumerate() {
+                    if *m == 0 && !lit.get(row + from + x).is_some_and(|l| *l) {
+                        *m = CAST;
+                    }
+                }
+            }
+        };
+        let (x0, y0, x1, y1) = win;
+        let fence = |x: i32, y: i32| match self.structure(x, y) {
+            Some((Autotile::Fence, i)) => self.kind(i).sprite,
+            _ => None,
+        };
+        for ty in y0..=y1 + 2 {
+            for tx in x0 - 2..=x1 {
+                let Some(sp) = fence(tx, ty) else { continue };
+                let foot = |name: &str| {
+                    let f = sp.frame(name)?;
+                    let (_, y, _, h) = sp.bounds(f)?;
+                    Some((f, (y + h) as i32 - 1))
+                };
+                let Some((_, post)) = foot("post") else {
+                    continue;
+                };
+                for (arm, there) in [
+                    ("post", true),
+                    ("w", fence(tx - 1, ty).is_some()),
+                    ("e", fence(tx + 1, ty).is_some()),
+                ] {
+                    if let Some((f, low)) = foot(arm).filter(|_| there) {
+                        // A rail hangs over the line its posts stand on.
+                        let up = ((post - low).max(0) as f32 * reach).round() as i32;
+                        lay(sp, f, tx * TILE + up, ty * TILE + post - up);
+                    }
+                }
+            }
+        }
+        let walls: Vec<(&str, bool)> = (self.kinds.iter())
+            .filter(|k| k.def.wall_shadow)
+            .filter_map(|k| Some((k.sprite?, k.def)))
+            .map(|(sp, def)| (sp.name.as_str(), self.casts_long(def, sp)))
+            .collect();
+        // What stands just out of view, to the left and below, may still shade what is in it.
+        let far = (self.reach().0 as f32 * reach).ceil() as i32;
+        let (left, bottom) = (x0 * TILE, (y1 + 1) * TILE);
+        for o in self.standing((x0 - far, y0, x1, y1 + far)) {
+            let unseen = o.x + o.sprite.width as i32 <= left || o.y >= bottom;
+            if items.is_empty() || !o.def.casts() || !unseen || self.casts_long(o.def, o.sprite) {
+                continue;
+            }
+            let f = self.pick(o.sprite, o.tx, o.ty);
+            if let Some((_, y, _, h)) = o.sprite.bounds(f) {
+                lay(o.sprite, f, o.x, o.y + (y + h) as i32 - 1);
+            }
+        }
+        for it in items {
+            let wall = walls.iter().find(|w| w.0 == it.sprite).map(|w| w.1);
+            if wall == Some(true) || (wall.is_none() && it.shadow.is_none()) {
+                continue;
+            }
+            let Some(sp) = self.art.sprite(&it.sprite) else {
+                continue;
+            };
+            let f = sp.frame_or_first(&it.frame);
+            let Some((_, y, _, h)) = sp.bounds(f) else {
+                continue;
+            };
+            // One in the air is over the ground its oval lies on.
+            let aloft = it.shadow.filter(|_| it.y + (sp.height as i32) < it.feet);
+            let foot = aloft.map_or(it.y + (y + h) as i32 - 1, |(_, on, _)| on);
+            lay(sp, f, it.x, foot);
+            it.shadow = None;
+        }
+    }
+
+    /// The shape a frame lays on the ground.
+    fn shape(sp: &Sprite, f: &Frame, reach: f32, not: Option<Unshaded>) -> Shape {
+        let Some((x, y, w, h)) = sp.bounds(f) else {
+            return Vec::new();
+        };
+        let from = match not {
+            Some(Unshaded::Top(rows)) => rows,
+            _ => 0,
+        };
+        let hung = |x: usize| {
+            let low = (0..2).any(|over| sp.pixel(f, x, y + h - 1 - over).is_some());
+            matches!(not, Some(Unshaded::Hung)) && !low
+        };
+        let mut rows: BTreeMap<i32, Vec<bool>> = BTreeMap::new();
+        for over in 0..h {
+            let up = (over as f32 * reach).round() as i32;
+            let row = rows.entry(up).or_insert_with(|| vec![false; sp.width + 1]);
+            let y = y + h - 1 - over;
+            for (x, dark) in row.iter_mut().enumerate().skip(x).take(w) {
+                *dark |= y >= from && !hung(x) && sp.pixel(f, x, y).is_some();
+            }
+        }
+        let mut out = Vec::new();
+        for (up, row) in rows {
+            let mut at = 0;
+            for run in row.chunk_by(|a, b| a == b) {
+                let to = at + run.len() as i32;
+                if run[0] {
+                    out.push((up, at + up, to + up));
+                }
+                at = to;
+            }
+        }
+        out
     }
 
     /// Whether the building of a tile casts a long shadow: a whole building of a village, or a
@@ -2141,15 +2529,25 @@ impl<'a> Painter<'a> {
         }
         let (x0, y0, x1, y1) = win;
         let (below, side) = self.reach();
-        let left = LONG_SHADOW.1 / TILE + 1 + side;
+        let left = self.sun.stretch(LONG_SHADOW.1) / TILE + 1 + side;
+        // As the light moves they follow one at a time, a frame each.
+        let mut moved = false;
         for ty in (y0 - 1)..=(y1 + below) {
             for tx in (x0 - left)..=(x1 + side) {
                 if self.building(tx, ty).is_none() {
                     continue;
                 }
-                let s = kept
-                    .entry((tx, ty))
-                    .or_insert_with(|| self.long_shadow(tx, ty));
+                let s = match kept.entry((tx, ty)) {
+                    Entry::Vacant(e) => e.insert(self.long_shadow(tx, ty)),
+                    Entry::Occupied(e) => {
+                        let s = e.into_mut();
+                        if s.reach != self.sun.reach && !moved {
+                            *s = self.long_shadow(tx, ty);
+                            moved = true;
+                        }
+                        s
+                    }
+                };
                 for (row, y) in s.tones.chunks(s.width.max(1)).zip(s.y - cam_y..) {
                     if y < 0 || y >= size.1 as i32 {
                         continue;
@@ -2162,6 +2560,12 @@ impl<'a> Painter<'a> {
                 }
             }
         }
+    }
+
+    /// Whether a ground is water to a shadow: a pond inside its bank of stones is too.
+    fn takes_no_shadow(&self, ground: usize) -> bool {
+        let def = self.kind(ground).def;
+        def.water || def.bank.is_some()
     }
 
     /// Whether the ground at a world pixel is water, along the shore as it is drawn. A jetty
@@ -2178,7 +2582,7 @@ impl<'a> Painter<'a> {
             }
         }
         self.ground_shown(wx, wy)
-            .is_some_and(|g| self.kind(g).def.water)
+            .is_some_and(|g| self.takes_no_shadow(g))
     }
 
     /// The ground a world pixel shows, along the borders as they are drawn; none on the stones
@@ -2378,6 +2782,7 @@ impl<'a> Painter<'a> {
     /// scarp's own shade.
     fn long_shadow(&self, tx: i32, ty: i32) -> LongShadow {
         let mut out = LongShadow {
+            reach: self.sun.reach,
             x: 0,
             y: 0,
             width: 0,
@@ -2392,7 +2797,7 @@ impl<'a> Painter<'a> {
         let roof = wide * ROOF_DEPTH.0 / ROOF_DEPTH.1;
         let tall = base + 1 - roof;
         let depth = roof / 2;
-        let long = (tall / 2).clamp(LONG_SHADOW.0, LONG_SHADOW.1);
+        let long = (self.sun).stretch((tall / 2).clamp(LONG_SHADOW.0, LONG_SHADOW.1));
         let (width, high) = (w + long + 1, long + depth);
         // In shadow: `x` in the sprite's columns, `up` rows over the foot. The front, laid down,
         // and the same from every row of the building's depth behind it.
@@ -2413,7 +2818,7 @@ impl<'a> Painter<'a> {
         // The buildings whose lit front this shadow can reach.
         let (below, side) = self.reach();
         let mut near = Vec::new();
-        for y in ty - long / TILE - 1..=ty + below {
+        for y in ty - high.max(base) / TILE - 1..=ty + below {
             for x in tx - side..=tx + 2 * side + long / TILE + 1 {
                 near.extend(self.building(x, y).filter(|_| (x, y) != (tx, ty)));
             }
@@ -2511,9 +2916,9 @@ impl<'a> Painter<'a> {
         cam_y: i32,
         size: (usize, usize),
         shade: &mut impl FnMut(i32, i32),
-    ) {
+    ) -> Vec<bool> {
         if !self.kinds.iter().any(|k| k.def.wall_shadow) {
-            return;
+            return Vec::new();
         }
         let (x0, y0, x1, y1) = win;
         let (below, side) = self.reach();
@@ -2561,7 +2966,7 @@ impl<'a> Painter<'a> {
                         }
                     }
                 }
-                if !long {
+                if !long && !self.field.open_sky() {
                     casters.push((sp, frame, left, top, foot));
                 }
             }
@@ -2588,6 +2993,7 @@ impl<'a> Painter<'a> {
                 }
             }
         }
+        lit
     }
 
     /// Objects that show in a window, with where they stand, ready to be sorted with people.
@@ -2693,14 +3099,16 @@ impl<'a> Painter<'a> {
                 sprite: o.name.to_string(),
                 frame: self.pick(o.sprite, o.tx, o.ty).name.clone(),
                 recolor: Vec::new(),
-                shadow: o.def.shadow.unwrap_or(!o.def.walk).then(|| {
-                    let w = o
-                        .sprite
-                        .bounds(self.pick(o.sprite, o.tx, o.ty))
-                        .map(|b| b.2 as i32)
-                        .unwrap_or(12);
-                    (o.mid, o.feet - 2, (w * 2 / 5).clamp(4, 12))
-                }),
+                shadow: (o.def.forest.is_some() || o.def.shadow.unwrap_or(!o.def.walk)).then(
+                    || {
+                        let w = o
+                            .sprite
+                            .bounds(self.pick(o.sprite, o.tx, o.ty))
+                            .map(|b| b.2 as i32)
+                            .unwrap_or(12);
+                        (o.mid, o.feet - 2, (w * 2 / 5).clamp(4, 12))
+                    },
+                ),
                 scenery: true,
                 lit: o.def.glow.is_some(),
             })

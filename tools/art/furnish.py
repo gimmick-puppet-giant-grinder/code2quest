@@ -269,11 +269,17 @@ def sideboard_tall():
     return on_wall(g)
 
 
-def on_wall(g, drop=3):
-    """A piece standing against the back wall, lowered by `drop` rows, and the shadow it throws on
-    the wall, one column on its right, down to the floor. Draw it with its last 8 rows empty: its
-    feet stand by the skirting and it fills more than half of the cell that it blocks."""
-    g = grid(len(g[0]), drop) + ink(g)[:len(g) - drop]
+def to_edge(g):
+    """A finished piece lowered until its feet are on its last row, the edge of the cell that it blocks:
+    whoever walks up to it stops when they touch it, not before."""
+    empty = next(i for i, r in enumerate(reversed(g)) if any(c != '.' for c in r))
+    return grid(len(g[0]), empty) + g[:len(g) - empty]
+
+
+def on_wall(g):
+    """A piece standing against the back wall, its feet on the edge of its cell (`to_edge`), and the
+    shadow it throws on the wall, one column on its right, down to the floor."""
+    g = to_edge(ink(g))
     floor = len(g) - 16
     for y in range(2, floor):
         if g[y][15] == '.' and g[y - 1][14] != '.':
@@ -281,9 +287,9 @@ def on_wall(g, drop=3):
     return g
 
 
-def dresser_tall(candle=True, drop=3):
+def dresser_tall(candle=True):
     """A chest of three drawers against the back wall, 16x32, a candle in a dish on its top, or
-    nothing. The lighthouse has it closer to the wall, with no `drop`."""
+    nothing."""
     g = grid(16, 32)
     box(g, 1, 13, 4, 5, 14)
     for i in range(3):
@@ -294,7 +300,7 @@ def dresser_tall(candle=True, drop=3):
         put(g, 6, y + 2, 'Y'); put(g, 7, y + 2, 'Y')
     if candle:
         rows_at(g, 8, 2, ['.L.', '.W.', 'WWW', 'x3x'])
-    return on_wall(g, drop)
+    return on_wall(g)
 
 
 def table_long_broken():
@@ -383,10 +389,9 @@ def compass_wall(turn=0):
 
 
 def bookshelf_wall(name='bookshelf'):
-    """A bookshelf of town.sprite standing against the back wall, 16x32, its feet where those of
-    the dressers are."""
+    """A bookshelf of town.sprite standing against the back wall, 16x32."""
     rows = [list(r) for r in dict(read('assets/sprites/tiles/town.sprite', name)[2])['base']]
-    return grid(16, 27 - len(rows)) + rows + grid(16, 5)
+    return grid(16, 32 - len(rows)) + rows
 
 
 def pieces():
@@ -421,5 +426,5 @@ def pieces():
     out.append(('dresser_low', 16, 32, dresser_tall(candle=False)))
     out.append(('bookshelf_wall', 16, 32, bookshelf_wall()))
     out.append(('bookshelf_full_wall', 16, 32, bookshelf_wall('bookshelf_full')))
-    out.append(('lh_dresser_tall', 16, 32, dresser_tall(drop=0)))
+    out.append(('lh_dresser_tall', 16, 32, dresser_tall()))
     return out

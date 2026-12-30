@@ -528,7 +528,7 @@ def steps_s(half_, seed=0):
 
 def bridge(cell, seed=0):
     """A stone bridge two cells wide carrying an east-west way over a canal two cells wide:
-    cell 'nw', 'ne' (the deck) or 'sw', 'se' (the deck's south edge, the arch under it)."""
+    cell 'nw', 'ne' (the deck) or 'sw', 'se' (the deck to its south kerb: it fills the cell, so no one walks over the water)."""
     side = cell[1]
     g = bank('w' if side == 'w' else 'e', seed)
     south = cell[0] == 's'
@@ -538,20 +538,12 @@ def bridge(cell, seed=0):
             if not south:
                 k = '5' if y == 0 and speck(x, y, 81) > 0.3 else '4' if y == 0 else \
                     '3' if (x % 7 == (3 if (y // 5) % 2 else 6)) or y % 5 == 0 else '4' if speck(x, y, 82) > 0.15 else '5'
-            elif y < 8:
-                k = '3' if (x % 7 == (3 if y < 4 else 6)) or y == 4 else '4' if speck(x, y, 82) > 0.15 else '5'
-            elif y == 8:
+            elif y < 12:
+                k = '3' if (x % 7 == (3 if (y // 4) % 2 == 0 else 6)) or y in (4, 8) else '4' if speck(x, y, 82) > 0.15 else '5'
+            elif y == 12:
                 k = '3'
-            elif y == 9:
-                k = 'm'
-            else:
-                crown = 10 + max(0, (8 - xx) // 2) if xx >= 4 else 99
-                if xx >= 4 and y > crown:
-                    k = 'm' if y == crown + 1 else 'a'
-                elif xx >= 4 and y == crown:
-                    k = '2'
-                else:
-                    k = '4' if (xx + y) % 5 == 0 else '3' if y < 15 else '2'
+            else:                                                 # the kerb, under whoever walks along it
+                k = '4' if y == 13 and (xx + 2) % 5 else '3' if y < 15 else '1' if xx >= 4 else '2'
             g[y][x] = k
     return g
 
@@ -596,12 +588,12 @@ def dock_over(kind, sides, seed=0):
     g = bank(sides, seed)
     o = grid(16, 16)
     if kind == 'v':
-        bridges.deck_v(o, 4 if not sides else 0, 12 if sides == 's' else 15, 4, 11, seed=2 + seed)
+        bridges.deck_v(o, 4 if not sides else 0, 12 if sides == 's' else 15, 2, 13, seed=2 + seed)
         if not sides:
-            for x in range(4, 12):
-                o[3][x] = 'm' if 4 < x < 11 else '.'               # the jetty's end, its dark edge
+            for x in range(2, 14):
+                o[3][x] = 'm' if 2 < x < 13 else '.'               # the jetty's end, its dark edge
     else:
-        bridges.deck_h(o, 0, 15, 2, 11, seed=1 + seed)
+        bridges.deck_h(o, 0, 15, 2, bridges.SOUTH, seed=1 + seed)
     return paste(g, o)
 
 
@@ -609,22 +601,14 @@ def dock_wide(part, end, seed=0):
     """A jetty two cells wide running east-west, one deck over both cells: part 'n', 's' its
     north and south cell; end 'w' its first cell, leaving a west bank, 'e' its free east end
     (the deck stops short, a dark edge), '' between. Boards 2 cells long north-south, one beam
-    and its shadow on the south side only, the piles under the south cell."""
+    on the south side only, the piles under the south cell."""
     import bridges
     big = grid(16, 32)
     x1 = 12 if end == 'e' else 15
-    bridges.deck_h(big, 0, x1, 0, 27, seed=1 + seed, shadow=False, piles=())
-    for x in range(0, x1 + 1):
-        for y in (30, 31):
-            if (x + y) % 2 == 0 or y == 30:
-                big[y][x] = 'a'
-    for px in ((2,) if end != 'e' else (2, 10)):
-        for y in range(28, 32):
-            big[y][px], big[y][px + 1] = 'U', 'u'
-        big[31][px - 1] = big[31][px + 2] = 'D'
+    bridges.deck_h(big, 0, x1, 0, 16 + bridges.SOUTH, seed=1 + seed, shadow=False, piles=(2,) if end != 'e' else (2, 10))
     if end == 'e':
-        for y in range(1, 30):
-            big[y][x1 + 1] = 'm' if y < 28 else 'a'
+        for y in range(1, 32):
+            big[y][x1 + 1] = 'm'
     half = big[:16] if part == 'n' else big[16:]
     return paste(bank('w' if end == 'w' else '', seed), half)
 
