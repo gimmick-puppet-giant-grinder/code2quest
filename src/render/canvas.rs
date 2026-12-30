@@ -56,6 +56,8 @@ pub struct DrawOpts<'a> {
     pub blend: Option<(Rgb, f32)>,
     /// Draw only every other pixel in a checker pattern (fading, ghosts).
     pub dither: bool,
+    /// With `dither`, leave out one pixel in four, not every other.
+    pub dense: bool,
     /// Canvas pixels per sprite pixel, across and down; 0 counts as 1.
     pub zoom: u32,
 }
@@ -112,7 +114,12 @@ impl Canvas {
                 if px < 0 || px >= self.width as i32 {
                     continue;
                 }
-                if opts.dither && (px + py) % 2 == 0 {
+                let left_out = if opts.dense {
+                    px % 2 == 0 && py % 2 == 0
+                } else {
+                    (px + py) % 2 == 0
+                };
+                if opts.dither && left_out {
                     continue;
                 }
                 let sx = ox / z;
@@ -394,6 +401,25 @@ mod tests {
         assert!(s.pixels.iter().all(|p| *p == Rgb(1, 2, 3)));
         // Never larger than it was.
         assert_eq!(c.shrink(10).height, 4);
+    }
+
+    #[test]
+    fn a_dither_leaves_out_half_the_pixels_and_a_dense_one_a_quarter() {
+        let pal = Palette::parse("[[color]]\nkey='K'\nname='ink'\nhex='#000000'").unwrap();
+        let rows = "KKKKKKKK\n".repeat(8);
+        let text = format!("sprite s\nsize 8 8\nframe a\n{rows}");
+        let s = &sprite::parse("t", &text, &pal).unwrap()[0];
+        let drawn = |dense: bool| {
+            let mut c = Canvas::new(8, 8, Rgb(9, 9, 9));
+            let opts = DrawOpts {
+                dither: true,
+                dense,
+                ..Default::default()
+            };
+            c.draw(&pal, s, "a", 0, 0, opts);
+            c.pixels.iter().filter(|p| **p == Rgb(0, 0, 0)).count()
+        };
+        assert_eq!((drawn(false), drawn(true)), (32, 48));
     }
 
     #[test]

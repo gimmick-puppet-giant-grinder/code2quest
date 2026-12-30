@@ -397,13 +397,25 @@ impl Field {
             .flat_map(|n| &n.schedule)
             .filter(|s| s.map == self.map_id && s.time == "day")
             .map(|s| s.at);
+        // What lies in the wood itself until a change of the map opens a clearing there is
+        // hidden till then: low bushes about it would tell.
+        let m = content.map(&self.map_id);
+        let wood = |tile: usize| content.tile(tile).forest.is_some();
+        let hidden = |&at: &(i32, i32)| {
+            let mut single = d.patches.iter().filter(|p| p.at == at);
+            let mut sets = m.sets.iter().flatten().filter(|(c, _)| *c == at);
+            self.tile(at.0, at.1).is_some_and(wood)
+                && (single.any(|p| !wood(content.tile_index[&p.tile]))
+                    || sets.any(|&(_, tile)| !wood(tile)))
+        };
+        let signs = d.signs.iter().map(|s| s.at);
+        let chests = d.chests.iter().flat_map(|c| c.cells());
         let seen: BTreeSet<(i32, i32)> = d
             .npcs
             .iter()
             .map(|p| p.at)
             .chain(day)
-            .chain(d.signs.iter().map(|s| s.at))
-            .chain(d.chests.iter().flat_map(|c| c.cells()))
+            .chain(signs.chain(chests).filter(|at| !hidden(at)))
             .collect();
         // Whether a tree must not hide this cell: something to see on it, a way, or an object
         // in the way that is not one a tree may hide.

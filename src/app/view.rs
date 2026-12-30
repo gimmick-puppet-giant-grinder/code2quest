@@ -654,7 +654,9 @@ fn map_canvas_at(app: &App, s: &Session, area: Rect, zoom: u32, lift: i32) -> Ca
         }
         items.push(item);
     }
-    // In front the hero, or the first on their feet while the hero is in the coffin.
+    // In front the hero, or the first on their feet while the hero is in the coffin: the one the
+    // player moves, who shows through more than the rest.
+    let mut lead = None;
     let marching = super::follow::marching(g);
     let first = marching.first().copied().unwrap_or(g.hero());
     let motion = match walking {
@@ -669,14 +671,13 @@ fn map_canvas_at(app: &App, s: &Session, area: Rect, zoom: u32, lift: i32) -> Ca
     if behind((g.x, g.y)) || walking.is_some_and(|w| behind(w.from)) {
         item.feet -= 1;
     } else {
-        seen.push(item.clone());
+        lead = Some(item.clone());
     }
     items.push(item);
-    let ghosts: Vec<Item> = seen
-        .iter()
-        .filter(|p| super::mapdraw::hidden(art, p, &items[..standing]) > super::mapdraw::GHOST_FROM)
-        .cloned()
-        .collect();
+    let through =
+        |p: &Item| super::mapdraw::hidden(art, p, &items[..standing]) > super::mapdraw::GHOST_FROM;
+    seen.retain(through);
+    let lead = lead.filter(through);
     // A firefly charm: its creature hovers behind the last of the line, from dusk to dawn
     // under the open sky, and gives a little light.
     let mut trailer_light = None;
@@ -726,7 +727,8 @@ fn map_canvas_at(app: &App, s: &Session, area: Rect, zoom: u32, lift: i32) -> Ca
     let pals = painter.palettes(&look.people);
     let mut feet = painter.footings(win, &mut s.ground.borrow_mut());
     super::mapdraw::paint_items_with(&mut c, art, pals, &mut items, &mut feet, cam_x, cam_y);
-    super::mapdraw::paint_ghosts(&mut c, art, pals, &ghosts, cam_x, cam_y);
+    super::mapdraw::paint_ghosts(&mut c, art, pals, &seen, false, cam_x, cam_y);
+    super::mapdraw::paint_ghosts(&mut c, art, pals, lead.as_slice(), true, cam_x, cam_y);
     if night {
         super::night::fireflies(&mut c, f, content, view);
     }

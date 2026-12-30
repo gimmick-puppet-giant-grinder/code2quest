@@ -306,3 +306,47 @@ fn a_mark_brings_the_panel_back() {
     app.stack.push(Mode::Talk(Box::new(talk)));
     assert_eq!(mark(&app, GRID), None);
 }
+
+/// A chest at the end of a hidden way does not show on it while the trees stand over it, and
+/// does once its clearing is open.
+#[test]
+fn a_chest_still_in_the_wood_does_not_show_on_it() {
+    let mut app = village();
+    set(&mut app, true, true);
+    app.warp("thornwick", 29, 50);
+    app.session.as_mut().unwrap().banner = None;
+    let content = app.ctx.content.clone();
+    let at = (28, 56);
+    let den = |app: &App| {
+        let f = &app.session.as_ref().unwrap().field;
+        assert!(f.chest_at(at.0, at.1).is_some(), "the chest of the den");
+        content.tile(f.tile(at.0, at.1).unwrap()).forest.is_some()
+    };
+    // Whether the map differs without the chest.
+    let shows = |app: &mut App| {
+        let with = corner(app, GRID).0.unwrap();
+        let chests = app.session.as_ref().unwrap().field.chests.clone();
+        let s = app.session.as_mut().unwrap();
+        s.field.chests.retain(|c| c.at != at);
+        let without = corner(app, GRID).0.unwrap();
+        app.session.as_mut().unwrap().field.chests = chests;
+        with.canvas.pixels != without.canvas.pixels
+    };
+    assert!(den(&app), "under the trees at first");
+    assert!(!shows(&mut app), "it tells of the den");
+    // Every flag the changes on its cell hang on: the clearing opens.
+    let m = &content.maps["thornwick"];
+    let sets = m.def.patch_sets.iter().zip(&m.sets);
+    let here = sets.filter(|(_, cells)| cells.iter().any(|(c, _)| *c == at));
+    let flags: Vec<String> = here
+        .flat_map(|(set, _)| &set.when)
+        .filter_map(|w| w.strip_prefix("flag:"))
+        .map(String::from)
+        .collect();
+    assert!(!flags.is_empty(), "nothing opens the den");
+    let s = app.session.as_mut().unwrap();
+    s.g.flags.extend(flags);
+    s.field.refresh(&s.g, &content);
+    assert!(!den(&app), "the clearing is open");
+    assert!(shows(&mut app), "the chest found does not show");
+}

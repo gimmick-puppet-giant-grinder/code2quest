@@ -829,6 +829,36 @@ say = [["Mele piccole e aspre. Una ha un morso, piccolo. Nessuno ci fa caso."]]
 say = [["Mele piccole e aspre. Adesso i morsi sono tre."]]
 
 [[scene]]
+id = "den_gone"
+
+[scene.nodes.seen]
+say = [["La cassa non c'è più. Non c'è neanche il segno sull'erba."]]
+
+[scene.nodes.new]
+say = [["Una radura tra gli alberi. L'erba è alta: qui non ci viene nessuno."]]
+
+[[scene]]
+id = "two_stumps"
+
+[scene.nodes.sea]
+say = [["Due ceppi, uno alto e uno basso, girati verso ovest. Tra i tronchi si vede il mare."]]
+
+[scene.nodes.sandwiches]
+say = [["Ci vengo quando voglio stare in pace. Non so perché mi porto sempre due panini."]]
+
+[scene.nodes.cried]
+say = [["Qui ci portavo Nilo quando piangeva. ...Adesso chi ce lo porta?"]]
+
+[[scene]]
+id = "tally_tree"
+
+[scene.nodes.first]
+say = [["Tacche nella corteccia, a gruppi di cinque. Si fermano a novantacinque."]]
+
+[scene.nodes.again]
+say = [["Dietro l'albero l'erba è schiacciata in tre punti."]]
+
+[[scene]]
 id = "empty_house_door"
 
 [scene.nodes.a]

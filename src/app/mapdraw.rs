@@ -3006,12 +3006,14 @@ pub fn hidden(art: &Art, who: &Item, front: &[Item]) -> f32 {
 
 /// The party seen through the trees: someone more than half hidden by what stands in front
 /// of them shows again over it as a faint checker of their own colours, so the player never
-/// loses them in a wood. Draw after `paint_items`, with the ones `hidden` picked out.
+/// loses them in a wood. Draw after `paint_items`, with the ones `hidden` picked out; `dense`
+/// for the one the player moves, who shows three pixels in four.
 pub fn paint_ghosts(
     c: &mut Canvas,
     art: &Art,
     pals: Palettes,
     ghosts: &[Item],
+    dense: bool,
     cam_x: i32,
     cam_y: i32,
 ) {
@@ -3020,6 +3022,7 @@ pub fn paint_ghosts(
             let opts = DrawOpts {
                 recolor: (!it.recolor.is_empty()).then_some(&it.recolor[..]),
                 dither: true,
+                dense,
                 ..Default::default()
             };
             c.draw(pals.people, sp, &it.frame, it.x - cam_x, it.y - cam_y, opts);
