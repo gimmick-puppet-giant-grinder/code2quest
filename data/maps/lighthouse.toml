@@ -62,7 +62,7 @@ kkkkkjZ######
 [[warps]]
 at = [7, 2]
 to = "lighthouse_upstairs"
-pos = [8, 4]
+pos = [8, 3]
 
 [[npcs]]
 npc = "mother"

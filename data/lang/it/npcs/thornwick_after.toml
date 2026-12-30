@@ -21,7 +21,7 @@ choices = [
 say = [["Ah, sì? E cosa c'è scritto? ...Appunto."]]
 
 [npc.nodes.no]
-say = [["Allora la tengo io. Prima o poi qualcuno la viene a cercare."]]
+say = [["Allora la tengo io. Prima o poi qualcuno la verrà a cercare."]]
 
 [npc.nodes.evening]
 say = [["Finito il giro. Mi avanzano delle lettere per gente che qui nessuno ha mai sentito. Eppure l'indirizzo è giusto."]]
@@ -56,26 +56,26 @@ say = [["Sì. ...È una storia lunga."]]
 say = [["Se li vedi correre, tutto bene. Se li vedi fermi, vieni a chiamarmi."]]
 
 [npc.nodes.evening]
-say = [["Adesso li metto a letto. E poi ci crollo anch'io."]]
+say = [["Adesso li metto a letto. E poi ci crollerò anch'io."]]
 
 [npc.nodes.night]
-say = [["Dormono. Parla piano, che se si svegliano ci pensi tu."]]
+say = [["Dormono. Parla piano, che se si svegliano poi ci pensi tu."]]
 
 [[npc]]
 id = "granddaughter"
-name = "Nerissa"
+name = "Elvie"
 species = "Umana"
 occupation = "Capitano, un giorno"
 knows = ["È la nipote di Ildegra e vuole fare il capitano."]
 
 [npc.nodes.first]
-say = [["Nilo dice che nelle conchiglie ci sono le voci. Io ho sentito solo il mare. Però non gliel'ho detto, che poi ci resta male."]]
+say = [["Nilo dice che nelle conchiglie ci sono le voci. Io ho sentito solo il mare. Però non gliel'ho detto, sennò ci resta male."]]
 
 [npc.nodes.then]
-say = [["Da grande faccio il capitano. Mio fratello pulisce la nave."]]
+say = [["Da grande farò il capitano. Mio fratello pulirà la nave."]]
 
 [npc.nodes.evening]
-say = [["Non ho sonno. Diglielo tu alla nonna, che a me non ci crede."]]
+say = [["Non ho sonno. Diglielo tu alla nonna, che a me non crede."]]
 
 [[npc]]
 id = "lumo"
@@ -101,7 +101,7 @@ occupation = "Maestra"
 knows = ["La scuola di Thornwick ha sei banchi e tre alunni."]
 
 [npc.nodes.first]
-say = [["Sono la maestra nuova. Ho tre alunni. Due litigano, e il terzo mi racconta di un pesce con il cappello."]]
+say = [["Sono la nuova maestra. Ho tre alunni. Due litigano, e il terzo mi racconta di un pesce con il cappello."]]
 
 [npc.nodes.hello]
 say = [["Buongiorno! E buongiorno, Mira."]]
@@ -116,7 +116,7 @@ say = [["...Buongiorno."]]
 say = [["Ho chiesto quanto fa due più due. Uno ha detto cinque, una ha detto sei. Il terzo ha detto \"pesce\"."]]
 
 [npc.nodes.evening]
-say = [["Dovevano disegnare la famiglia. Uno mi ha consegnato un'anatra. Gli ho chiesto chi era. \"La zia.\""]]
+say = [["Dovevano disegnare la famiglia. Uno mi ha consegnato un'anatra. Gli ho chiesto chi fosse. \"La zia.\""]]
 
 [[npc]]
 id = "grindo"
@@ -126,13 +126,13 @@ occupation = "Mugnaio"
 knows = ["Nel vecchio mulino di Thornwick abitano i lupi, e lo lasciano lavorare."]
 
 [npc.nodes.first]
-say = [["Faccio il mugnaio. C'è un mulino vuoto, mi dicono. Vuoto un corno: è pieno di lupi."]]
+say = [["Faccio il mugnaio. C'è un mulino vuoto, da quanto mi hanno detto. Vuoto un corno: è pieno di lupi."]]
 
 [npc.nodes.then]
 say = [["I lupi non danno fastidio. Stanno lì sdraiati e mi guardano lavorare. Come mio suocero."]]
 
 [npc.nodes.evening]
-say = [["Haybetta cerca qualcuno che la aiuti a mietere. Mi sono messo a tossire."]]
+say = [["Haybetta voleva una mano per mietere. Le ho detto che sono allergico al grano. Poi si è ricordata che faccio il mugnaio."]]
 
 [[npc]]
 id = "lavrenna"
@@ -149,7 +149,7 @@ choices = [
 ]
 
 [npc.nodes.yes]
-say = [["Bravo. Finché non asciugano ti presto un sacco. Secondo me ti sta anche meglio."]]
+say = [["Bravo. Finché non asciugano ti presto un sacco. Secondo me ti starebbe anche meglio."]]
 
 [npc.nodes.no]
 say = [["Fai come vuoi. Puzzi come una fogna."]]
@@ -158,7 +158,7 @@ say = [["Fai come vuoi. Puzzi come una fogna."]]
 say = [["Ho lavato i pantaloni di Nilo. Nelle tasche c'era mezza spiaggia. E un granchio. Vivo."]]
 
 [npc.nodes.evening]
-say = [["Burpina mi ha dato da lavare tutte le lenzuola della locanda. Pungono anche da bagnate."]]
+say = [["Burpina mi ha dato da lavare tutte le lenzuola della locanda. Dalle macchie ti so dire chi cena a letto."]]
 
 [[npc]]
 id = "gorrund"
@@ -177,8 +177,8 @@ say = [["È fresco, non ti appoggiare. ...Ecco. Ti sei appoggiato."]]
 say = [["Ho la schiena a pezzi. Se domani non mi vedi, il muretto finiscilo tu."]]
 
 [[npc]]
-id = "silvandro"
-name = "Silvandro"
+id = "teoval"
+name = "Teoval"
 species = "Umano"
 occupation = "Giardiniere"
 knows = ["Cura i fiori del Balivo e di fiori non sa niente."]
@@ -193,8 +193,8 @@ say = [["Quelli gialli si chiamano \"gialli\"."]]
 say = [["Oggi ho tolto tutte le erbacce. Il Balivo dice che erano tulipani."]]
 
 [[npc]]
-id = "grunilde"
-name = "Grunilde"
+id = "ramalda"
+name = "Ramalda"
 species = "Umana"
 occupation = "Spazzina"
 knows = ["Spazza la piazza di Thornwick, e il vento la risporca."]
@@ -206,7 +206,7 @@ say = [["Io spazzo, poi tira vento e ricomincio. Ho il posto assicurato a vita."
 say = [["Alza un piede. ...Adesso l'altro. ...Uno alla volta, che cadi!"]]
 
 [npc.nodes.evening]
-say = [["Ho appena finito la piazza. Adesso si alza il vento, vedrai."]]
+say = [["Ho appena finito la piazza. Adesso si alzerà il vento, vedrai."]]
 
 [[npc]]
 id = "nibblo"
@@ -229,10 +229,10 @@ say = [["Ecco, così mi piaci."]]
 say = [["Grazie, eh. Proprio quello che mi serviva."]]
 
 [npc.nodes.then]
-say = [["Un pontile così grande per uno stagno così piccolo. Ma chi l'ha fatto? E che cosa ci voleva attaccare, una nave?"]]
+say = [["Un pontile così grande per uno stagno così piccolo. Ma chi l'ha fatto? E che cosa voleva attraccarci, una nave?"]]
 
 [npc.nodes.evening]
-say = [["Oggi ho preso uno stivale. Domani torno, magari prendo l'altro."]]
+say = [["Oggi ho pescato uno stivale. Domani torno, magari pesco l'altro."]]
 
 [[npc]]
 id = "wicko"
@@ -251,4 +251,4 @@ say = [["Ieri sera ho quasi dato fuoco a Dozzo. Stava fermo, l'ho preso per un l
 say = [["Adesso no, sto lavorando! Se mi distraggo restiamo tutti al buio."]]
 
 [npc.nodes.evening]
-say = [["Tutti accesi. Neanche il tempo di sedermi e li devo spegnere."]]
+say = [["Tutti accesi. Neanche il tempo di sedermi e li devo di nuovo spegnere."]]

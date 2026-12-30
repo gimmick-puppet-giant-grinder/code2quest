@@ -66,14 +66,9 @@ grid = '''
 "z" = "sacks"
 
 [[warps]]
-at = [10, 3]
-to = "inn"
-pos = [9, 3]
-
-[[warps]]
 at = [10, 2]
 to = "inn"
-pos = [9, 3]
+pos = [9, 2]
 
 # At night, between the beds of her two grandchildren (data/npcs/thornwick_after.toml), right against
 # the wall: a step further down she would shut in whoever stood behind her.

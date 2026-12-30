@@ -375,7 +375,7 @@ fn check_reads_the_conditions_of_warps() {
     );
     let got = errors(&[(path, broken)]);
     assert!(
-        got.contains("map inn: warp at (10, 3)") && got.contains("unknown item zz_nothing"),
+        got.contains("map inn: warp at (10, 2)") && got.contains("unknown item zz_nothing"),
         "{got}"
     );
 }

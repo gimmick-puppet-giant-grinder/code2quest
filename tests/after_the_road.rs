@@ -14,14 +14,7 @@ use player::*;
 const FIRST: [&str; 2] = ["orvelt", "ildegra"];
 const CHILDREN: [&str; 2] = ["granddaughter", "lumo"];
 const OTHERS: [&str; 8] = [
-    "chalkina",
-    "grindo",
-    "lavrenna",
-    "gorrund",
-    "silvandro",
-    "grunilde",
-    "nibblo",
-    "wicko",
+    "chalkina", "grindo", "lavrenna", "gorrund", "teoval", "ramalda", "nibblo", "wicko",
 ];
 
 const DAY_2: &[&str] = &["set:wolves_done", "set:night_passed"];

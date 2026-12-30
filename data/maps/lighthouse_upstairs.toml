@@ -53,11 +53,6 @@ grid = '''
 "]" = "lh_rug_book_r"
 
 [[warps]]
-at = [9, 4]
-to = "lighthouse"
-pos = [6, 2]
-
-[[warps]]
 at = [9, 3]
 to = "lighthouse"
 pos = [6, 2]
@@ -65,7 +60,7 @@ pos = [6, 2]
 [[warps]]
 at = [7, 2]
 to = "lighthouse_parents"
-pos = [8, 4]
+pos = [8, 3]
 
 # Your bed, both cells: what it says by day, the night by its scene, the morning after.
 [[signs]]

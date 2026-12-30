@@ -51,11 +51,6 @@ grid = '''
 "P" = "plant"
 
 [[warps]]
-at = [9, 4]
-to = "lighthouse_upstairs"
-pos = [6, 2]
-
-[[warps]]
 at = [9, 3]
 to = "lighthouse_upstairs"
 pos = [6, 2]
@@ -63,7 +58,7 @@ pos = [6, 2]
 [[warps]]
 at = [7, 2]
 to = "lighthouse_gran"
-pos = [8, 4]
+pos = [8, 3]
 
 # The morning after the green light, grey and still at every window until the hero sails.
 [[patches]]

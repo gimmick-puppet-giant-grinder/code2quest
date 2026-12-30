@@ -5575,6 +5575,67 @@ from = [66, 37, 66, 37]
 to = [66, 38]
 layout = 11
 
+# The rail of a stair shuts the lower cell of its first step: onto the rug beside it.
+[[move]]
+map = "inn"
+from = [10, 3, 10, 3]
+to = [9, 3]
+layout = 11
+
+[[move]]
+map = "inn_upstairs"
+from = [10, 3, 10, 3]
+to = [9, 3]
+layout = 11
+
+[[move]]
+map = "shop"
+from = [10, 3, 10, 3]
+to = [9, 3]
+layout = 11
+
+[[move]]
+map = "shop_cellar"
+from = [6, 2, 6, 2]
+to = [5, 2]
+layout = 11
+
+[[move]]
+map = "aldren_house"
+from = [11, 3, 11, 3]
+to = [10, 3]
+layout = 11
+
+[[move]]
+map = "aldren_upstairs"
+from = [11, 3, 11, 3]
+to = [10, 3]
+layout = 11
+
+[[move]]
+map = "lighthouse_upstairs"
+from = [9, 4, 9, 4]
+to = [8, 4]
+layout = 11
+
+[[move]]
+map = "lighthouse_parents"
+from = [9, 4, 9, 4]
+to = [8, 4]
+layout = 11
+
+[[move]]
+map = "lighthouse_gran"
+from = [9, 4, 9, 4]
+to = [8, 4]
+layout = 11
+
+[[move]]
+map = "lighthouse_attic"
+from = [9, 4, 9, 4]
+to = [8, 4]
+layout = 11
+
 # Layout 7: the first chapter has the sea over the roads east and north, so whoever had already
 # left the island begins it from its beginning, once, on the beach where the boat lands. Their
 # last inn goes there with them, or a defeat or a homing thread would leave them beyond the

@@ -51,14 +51,9 @@ grid = '''
 "}" = "counter_r"
 
 [[warps]]
-at = [10, 3]
-to = "shop_cellar"
-pos = [5, 2]
-
-[[warps]]
 at = [10, 2]
 to = "shop_cellar"
-pos = [5, 2]
+pos = [5, 1]
 
 [[npcs]]
 npc = "skrimpa"

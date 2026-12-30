@@ -1,7 +1,8 @@
 //! In front of every stair indoors lies the rug, and never a piece of furniture. A wooden stair
 //! that leads somewhere is taken from the side of its first step (`enter_from` on the tile), and
 //! the rug there is exactly as wide as that step: where the step is taller than a cell the rug
-//! covers two, and each of them leads onto the stair. The stairs to Grandpa's room in the
+//! covers two, and each of them leads onto the stair, or the lower one to the rail in front of
+//! it. The stairs to Grandpa's room in the
 //! lighthouse are shut by his door until the story breaks it in, and have their rug all along.
 //! The cells under the rug are open ground,
 //! whatever the story has changed in the room, and nobody and nothing stands there; the party
@@ -125,12 +126,28 @@ fn wrong((c, art): &(Content, Art), rug: &str) -> Vec<String> {
             }
         }
         stairs.extend(m.def.warps.iter().map(|w| (w.at, Some(w))));
+        // The rail in front of a flight is the lower row of its first step, shut: the rug goes
+        // along it too, and it is one with the row the steps are taken from.
+        let railed = |at: Cell| {
+            let up = (at.0, at.1 - 1);
+            let shut = tile(0, at.0, at.1).is_some_and(|t| !c.tile(t).walk);
+            let from = tile(0, up.0, up.1).and_then(|t| c.tile(t).enter_from);
+            (shut && is_stair(name(0, at)) && is_stair(name(0, up)))
+                .then_some(from)
+                .flatten()
+        };
+        let rails: Vec<(Cell, Option<&Warp>)> = (stairs.iter())
+            .map(|(&(x, y), &w)| ((x, y + 1), w))
+            .filter(|(at, _)| railed(*at).is_some())
+            .collect();
+        stairs.extend(rails);
         for (&stair, &w) in &stairs {
             let names: Vec<&str> = (0..rooms.len()).map(|r| name(r, stair)).collect();
             let (at, past) = if names.iter().any(|t| is_stair(t)) {
                 // As drawn, or once the story opens it.
                 let side = (0..rooms.len())
-                    .find_map(|r| tile(r, stair.0, stair.1).and_then(|t| c.tile(t).enter_from));
+                    .find_map(|r| tile(r, stair.0, stair.1).and_then(|t| c.tile(t).enter_from))
+                    .or_else(|| railed(stair));
                 let Some(side) = side else {
                     out.insert(format!(
                         "{id} {stair:?}: {} is entered from every side: it has no enter_from",
@@ -232,7 +249,13 @@ fn wrong((c, art): &(Content, Art), rug: &str) -> Vec<String> {
                 below.map(|_| (at.0, at.1 + 1)),
             ];
             let waits = m.def.triggers.iter().any(|t| t.at.contains(&at));
-            let low = below.map_or(past, |_| (past.0, past.1 + 1));
+            // Past the rug in the row one takes the stair from: the lower one, or with a rail in
+            // front of it the upper.
+            let low = match below {
+                _ if railed(stair).is_some() => (past.0, past.1 - 1),
+                Some(b) if railed(b).is_none() => (past.0, past.1 + 1),
+                _ => past,
+            };
             let lands = |p: Cell| p == at || twins.contains(&Some(p)) || (waits && p == low);
             if !back.iter().any(|b| b.to == *id && lands(b.pos)) {
                 say(at, format!("coming back from {} lands elsewhere", w.to));

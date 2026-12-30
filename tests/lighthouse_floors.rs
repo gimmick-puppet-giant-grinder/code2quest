@@ -81,12 +81,13 @@ fn every_bedroom_has_one_stair_down_and_one_way_up() {
     one_stair_down(&c, "lighthouse_attic", FLOORS[3]);
 }
 
-/// The stairs down of `here` are taken from both cells of their first step, to the same place.
+/// The stairs down of `here` are taken from the row of their steps alone: the rail is in front
+/// of the other.
 fn one_stair_down(c: &Content, here: &str, below: &str) {
     let ways = ways(c, here, below);
     let at: Vec<(i32, i32)> = ways.iter().map(|w| w.0).collect();
-    assert_eq!(at, [(9, 4), (9, 3)], "{here}: one stair down");
-    assert_eq!(ways[0].1, ways[1].1, "{here}: to one place");
+    assert_eq!(at, [(9, 3)], "{here}: one stair down");
+    assert!(!walk(c, here, &[], (9, 4)), "{here}: the rail");
 }
 
 #[test]
@@ -96,7 +97,7 @@ fn the_ways_are_in_the_same_places_on_every_floor() {
         let i = FLOORS.iter().position(|f| f == here).unwrap();
         assert_eq!(
             ways(&c, here, FLOORS[i - 1])[0].0,
-            (9, 4),
+            (9, 3),
             "{here}: the hatch down"
         );
         assert_eq!(
@@ -277,7 +278,7 @@ fn every_way_to_the_stairs_in_grandpas_room_passes_its_scenes() {
         .filter(|w| w.to == "lighthouse_gran")
         .map(|w| w.at)
         .collect();
-    assert_eq!(stairs, [(9, 4), (9, 3)], "both cells of the first step");
+    assert_eq!(stairs, [(9, 3)], "the row of the steps");
     let flags = ["bedtime", "massacre", "saw_family", "door_seen"];
     let beside: Vec<(i32, i32)> = stairs
         .iter()
