@@ -214,6 +214,8 @@ impl Ctx {
 pub struct Walk {
     pub from: (i32, i32),
     pub frame: u32,
+    /// Frames more, once on the cell, to go in through its door or along its steps.
+    pub door: u32,
     /// A warp or exit to take when the step ends.
     pub then: Option<(String, i32, i32)>,
 }
@@ -231,6 +233,9 @@ pub fn step_frames(kind: crate::content::MapKind) -> u32 {
         _ => PLACE_STEP_FRAMES,
     }
 }
+
+/// Frames the hero takes to go in through a door or along some steps, once there: 0.27 s.
+pub const DOOR_FRAMES: u32 = 8;
 
 /// Frames the screen takes to go dark before another map: 0.5 s. Nothing moves meanwhile.
 pub const FADE_OUT_FRAMES: u32 = 15;
@@ -250,6 +255,8 @@ struct Fade {
     since: u64,
     frames: u32,
     cut: Option<Cut>,
+    /// The door the hero is coming out of meanwhile.
+    out_of: Option<(i32, i32)>,
 }
 
 /// The change a fade to black hides, made once the screen is dark.
@@ -307,6 +314,8 @@ pub struct Session {
     pub line: Vec<follow::Follower>,
     /// Who has just stood up from the coffin, while it opens; not saved.
     pub rising: Option<coffin::Rising>,
+    /// The flags of the furniture being read: it shows it once the words are closed.
+    pub reading: Vec<String>,
     /// The chest whose lid is going up; not saved.
     pub lid: Option<explore::Lid>,
     /// While a scene with people walking (`walk:`, `appear:`) or with `save_before` plays:
@@ -383,6 +392,7 @@ impl Session {
             line: Vec::new(),
             rising: None,
             lid: None,
+            reading: Vec::new(),
             scene_save: None,
             battle_after: None,
             ground: Default::default(),
@@ -1588,6 +1598,7 @@ impl App {
             since: self.frame,
             frames,
             cut: Some(cut),
+            out_of: None,
         });
     }
 
@@ -1598,6 +1609,7 @@ impl App {
             since: self.frame,
             frames,
             cut: None,
+            out_of: None,
         });
     }
 
@@ -1623,6 +1635,10 @@ impl App {
         match cut {
             Cut::Warp(m, x, y) => {
                 self.warp(&m, x, y);
+                let door = self.door_behind();
+                if let Some(f) = self.fade.as_mut() {
+                    f.out_of = door;
+                }
                 explore::arrived(self, false);
                 let opened = std::mem::take(&mut self.queue);
                 self.stack.extend(opened);
@@ -1640,6 +1656,42 @@ impl App {
                 self.fade_in(BATTLE_FADE_IN_FRAMES);
             }
         }
+    }
+
+    /// The door right above the hero, if it leads back to the map they have just left.
+    fn door_behind(&self) -> Option<(i32, i32)> {
+        let s = self.session.as_ref()?;
+        let door = (s.g.x, s.g.y - 1);
+        let content = &self.ctx.content;
+        let back = |w: &crate::content::Warp| w.at == door && w.to == s.left;
+        (s.g.facing == Dir::Down
+            && s.field.doorway(door, content).is_some()
+            && content.map(&s.g.map).def.warps.iter().any(back))
+        .then_some(door)
+    }
+
+    /// The door or the steps the hero is leaving by, or the door they are coming out of, and
+    /// how far along they are: 0 in front of it, 1 out of sight or at the end of the steps.
+    pub fn in_door(&self) -> Option<((i32, i32), f32)> {
+        let s = self.session.as_ref()?;
+        let here = (s.g.x, s.g.y);
+        if let Some(w) = &s.walk {
+            let frames = s.step_frames();
+            return (w.door > 0 && w.frame >= frames)
+                .then(|| (here, (w.frame - frames + 1) as f32 / w.door as f32));
+        }
+        let f = self.fade.as_ref()?;
+        if matches!(f.cut, Some(Cut::Warp(..))) {
+            let seen = (s.field).seen_leaving(here, s.g.facing, &self.ctx.content);
+            return seen.then_some((here, 1.0));
+        }
+        // Out again as the dark clears, and in front of the door just before it is gone.
+        let door = f.out_of.filter(|_| s.g.facing == Dir::Down)?;
+        if (here.0, here.1 - 1) != door {
+            return None;
+        }
+        let still = f.frames.saturating_sub((self.frame - f.since) as u32 + 2);
+        (still > 0).then(|| (door, (still as f32 / DOOR_FRAMES as f32).min(1.0)))
     }
 
     /// How dark the scene is during a transition, from 0 to 1, eased in and out.

@@ -1028,6 +1028,69 @@ uuuuuuuuuuuuuUzU
 XXXXXXXXXXXXXUUU
 zzzzzzzzzzzzzuUU
 
+# The second row of `scarp_earth_stairs`, on a face two rows high. (tools/art/scarps.py)
+sprite scarp_earth_stairs_low
+size 16 16
+frame base
+zzmKuuuuuuKuuUUU
+UzmuuuuuuuuuuUUU
+UzmXXXXXXXXXXUUU
+UUmzzzzzzzzzzUzU
+UUmKuuuuuuKuuzzz
+UUmuuuuuuuuuuUzU
+UUmXZXXXXXXXXUUU
+UzmzzzzzzzzzzUUU
+zzmKuuuuuuKuuUUz
+zzmuuuuuuuuuuzUz
+zzmXXXXXXXXXXzzz
+zzmzzzzzzzzzzzUz
+zzmKuuuuuuKuuzUU
+zUmuuuuuuuuuuUUU
+UUmXXXXXXXXXXuUU
+UUmzzzzzzzzzzuUU
+
+# The second row of `scarp_earth_stairs_l`, on a face two rows high. (tools/art/scarps.py)
+sprite scarp_earth_stairs_l_low
+size 16 16
+frame base
+zzmKuuuuuuKuuuuu
+Uzmuuuuuuuuuuuuu
+UzmXXXXXXXXXXXXX
+UUmzzzzzzzzzzzzz
+UUmKuuuuuuKuuuuu
+UUmuuuuuuuuuuuuu
+UUmXZXXXXXXXXXXX
+Uzmzzzzzzzzzzzzz
+zzmKuuuuuuKuuuuu
+zzmuuuuuuuuuuuuu
+zzmXXXXXXXXXXXXX
+zzmzzzzzzzzzzzzz
+zzmKuuuuuuKuuuuu
+zUmuuuuuuuuuuuuu
+UUmXXXXXXXXXXXZX
+UUmzzzzzzzzzzzzz
+
+# The second row of `scarp_earth_stairs_r`, on a face two rows high. (tools/art/scarps.py)
+sprite scarp_earth_stairs_r_low
+size 16 16
+frame base
+uuuKuuuuuuKuuUUU
+uuuuuuuuuuuuuUUU
+XZXXXXXXXXXXXUUU
+zzzzzzzzzzzzzUzU
+uuuKuuuuuuKuuzzz
+uuuuuuuuuuuuuUzU
+ZXXXZXXXXXXXXUUU
+zzzzzzzzzzzzzUUU
+uuuKuuuuuuKuuUUz
+uuuuuuuuuuuuuzUz
+ZXZXXXXXXXXXXzzz
+zzzzzzzzzzzzzzUz
+uuuKuuuuuuKuuzUU
+uuuuuuuuuuuuuUUU
+XXXXXXXXXXXXXuUU
+zzzzzzzzzzzzzuUU
+
 # The level's north edge, on its edge cells. (tools/art/scarps.py)
 sprite scarp_rock_n
 size 16 16
@@ -1938,6 +2001,90 @@ size 16 16
 frame base
 JjjjjjjjJjjjjjjj
 IIIIIIIIIIIIIIII
+3433333333333333
+2222222222222222
+1111111111111111
+1111111111111111
+4333433333333333
+2222222222222222
+1111111111111111
+1111111111111111
+4343333333333333
+2222222222222222
+1111111111111111
+1111111111111111
+3333333333333343
+2222222222222222
+
+# The second row of `scarp_rock_stairs`, on a face two rows high. (tools/art/scarps.py)
+sprite scarp_rock_stairs_low
+size 16 16
+frame base
+22m1111111111322
+22m1111111111122
+12m3333333333421
+44m2222222222344
+33m1111111111333
+23m1111111111332
+22m3433333333222
+22m2222222222222
+12m1111111111421
+33m1111111111344
+33m3333333333333
+33m2222222222333
+23m1111111111232
+21m1111111111121
+m1m3333333333111
+11m2222222222K11
+
+# The second row of `scarp_rock_stairs_l`, on a face two rows high. (tools/art/scarps.py)
+sprite scarp_rock_stairs_l_low
+size 16 16
+frame base
+22m1111111111111
+22m1111111111111
+12m3333333333333
+44m2222222222222
+33m1111111111111
+23m1111111111111
+22m3433333333333
+22m2222222222222
+12m1111111111111
+33m1111111111111
+33m3333333333333
+33m2222222222222
+23m1111111111111
+21m1111111111111
+m1m3333333333343
+11m2222222222222
+
+# The second row of `scarp_rock_stairs_r`, on a face two rows high. (tools/art/scarps.py)
+sprite scarp_rock_stairs_r_low
+size 16 16
+frame base
+1111111111111322
+1111111111111122
+3433333333333421
+2222222222222344
+1111111111111333
+1111111111111332
+4333433333333222
+2222222222222222
+1111111111111421
+1111111111111344
+4343333333333333
+2222222222222333
+1111111111111232
+1111111111111121
+3333333333333111
+2222222222222K11
+
+# The second row of `scarp_rock_stairs_m`, on a face two rows high. (tools/art/scarps.py)
+sprite scarp_rock_stairs_m_low
+size 16 16
+frame base
+1111111111111111
+1111111111111111
 3433333333333333
 2222222222222222
 1111111111111111

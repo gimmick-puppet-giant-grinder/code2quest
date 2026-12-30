@@ -105,6 +105,7 @@ decals = [["lily", 0.22], ["reeds", 0.06]]
 
 [[tile]]
 id = "bridge_h"
+deck = 5
 sprite = "bridge_h"
 walk = true
 encounter = 0.2
@@ -585,6 +586,7 @@ glow = 30
 
 [[tile]]
 id = "stairs_down"
+stair = { by = [0, 21], sill = 14 }
 sprite = "stairs_down"
 walk = true
 encounter = 0
@@ -594,6 +596,7 @@ layer = "ground"
 
 [[tile]]
 id = "stairs_up"
+stair = { by = [0, -10] }
 sprite = "stairs_up"
 walk = true
 encounter = 0
@@ -969,7 +972,7 @@ encounter = 0.0
 glyph = "*"
 color = "red"
 layer = "object"
-shadow = false
+shadow = true
 
 [[tile]]
 id = "lamp"
@@ -1628,7 +1631,7 @@ encounter = 1.3
 glyph = "\""
 color = "foliage-3"
 layer = "object"
-shadow = false
+shadow = true
 
 [[tile]]
 id = "thicket"
@@ -1772,6 +1775,7 @@ autotile = "fence"
 
 [[tile]]
 id = "dock_h"
+deck = 6
 sprite = "dock_h"
 walk = true
 encounter = 0
@@ -1782,6 +1786,7 @@ ground = "water"
 
 [[tile]]
 id = "dock_h_shore"
+deck = 6
 sprite = "dock_h_shore"
 walk = true
 encounter = 0
@@ -1793,6 +1798,7 @@ ground = "sand"
 # The same planks over the pond, so the pond's bank does not run round the jetty.
 [[tile]]
 id = "dock_h_pond"
+deck = 6
 sprite = "dock_h"
 walk = true
 encounter = 0
@@ -1804,6 +1810,7 @@ ground = "pond"
 # The same planks with two mooring rings.
 [[tile]]
 id = "dock_h_pond_rings"
+deck = 6
 sprite = "dock_h_rings"
 walk = true
 encounter = 0
@@ -1877,6 +1884,25 @@ layer = "object"
 [[tile]]
 id = "cupboard"
 sprite = "cupboard"
+walk = false
+encounter = 0.0
+glyph = "["
+color = "tan"
+layer = "object"
+
+# Gran's cupboard, with her herbs showing between the doors, and searched: its doors open.
+[[tile]]
+id = "cupboard_full"
+sprite = "cupboard_full"
+walk = false
+encounter = 0.0
+glyph = "["
+color = "tan"
+layer = "object"
+
+[[tile]]
+id = "cupboard_searched"
+sprite = "cupboard_searched"
 walk = false
 encounter = 0.0
 glyph = "["
@@ -2901,6 +2927,7 @@ ground = "lh_floor_flag"
 
 [[tile]]
 id = "lighthouse_door"
+doorway = { sprite = "doorway_lighthouse_door", at = [56, 221] }
 sprite = "lighthouse_door"
 walk = true
 encounter = 0
@@ -2932,6 +2959,7 @@ wall_shadow = true
 [[tile]]
 id = "tavern"
 sprite = "tavern"
+doorway = { sprite = "doorway_tavern", at = [64, 127] }
 walk = true
 encounter = 0
 glyph = "+"
@@ -2944,6 +2972,7 @@ glow = 28
 
 [[tile]]
 id = "warmwell"
+doorway = { sprite = "doorway_warmwell", at = [77, 156] }
 sprite = "warmwell"
 walk = true
 encounter = 0
@@ -2970,6 +2999,7 @@ glow = 24
 
 [[tile]]
 id = "shop"
+doorway = { sprite = "doorway_shop", at = [50, 87] }
 sprite = "shop"
 walk = true
 encounter = 0
@@ -2983,6 +3013,7 @@ glow = 20
 
 [[tile]]
 id = "elder_house"
+doorway = { sprite = "doorway_elder_house", at = [50, 113] }
 sprite = "elder_house"
 walk = true
 encounter = 0
@@ -2996,6 +3027,7 @@ glow = 20
 
 [[tile]]
 id = "farmhouse"
+doorway = { sprite = "doorway_farmhouse", at = [66, 82] }
 sprite = "farmhouse"
 walk = true
 encounter = 0
@@ -3009,6 +3041,7 @@ glow = 20
 
 [[tile]]
 id = "cottage_thatch"
+doorway = { sprite = "doorway_cottage_thatch", at = [34, 64] }
 sprite = "cottage_thatch"
 walk = true
 encounter = 0
@@ -3022,6 +3055,7 @@ glow = 16
 
 [[tile]]
 id = "cottage_slate"
+doorway = { sprite = "doorway_cottage_slate", at = [34, 64] }
 sprite = "cottage_slate"
 walk = true
 encounter = 0
@@ -3035,6 +3069,7 @@ glow = 16
 
 [[tile]]
 id = "cottage_slate_b"
+doorway = { sprite = "doorway_cottage_slate_b", at = [34, 65] }
 sprite = "cottage_slate_b"
 walk = true
 encounter = 0
@@ -3048,6 +3083,7 @@ glow = 16
 
 [[tile]]
 id = "cottage_tile"
+doorway = { sprite = "doorway_cottage_tile", at = [34, 64] }
 sprite = "cottage_tile"
 walk = true
 encounter = 0
@@ -3061,6 +3097,7 @@ glow = 16
 
 [[tile]]
 id = "home_long"
+doorway = { sprite = "doorway_home_long", at = [34, 54] }
 sprite = "home_long"
 walk = true
 encounter = 0
@@ -3074,6 +3111,7 @@ glow = 14
 
 [[tile]]
 id = "home_tall"
+doorway = { sprite = "doorway_home_tall", at = [18, 73] }
 sprite = "home_tall"
 walk = true
 encounter = 0
@@ -3087,6 +3125,7 @@ glow = 14
 
 [[tile]]
 id = "home_porch"
+doorway = { sprite = "doorway_home_porch", at = [19, 60] }
 sprite = "home_porch"
 walk = true
 encounter = 0
@@ -3328,7 +3367,7 @@ encounter = 0
 glyph = "\""
 color = "foliage-3"
 layer = "object"
-shadow = false
+shadow = true
 
 [[tile]]
 id = "sea_pinks"
@@ -3338,7 +3377,7 @@ encounter = 0
 glyph = "*"
 color = "plum"
 layer = "object"
-shadow = false
+shadow = true
 
 # The sea at the foot of a cliff face that stands in the water: on the row under the face,
 # foam and fallen boulders over the water. Blocks.
@@ -3377,7 +3416,7 @@ encounter = 0.6
 glyph = "-"
 color = "stone-4"
 layer = "object"
-shadow = true
+shadow = false
 
 [[tile]]
 id = "nest_eggs"
@@ -3397,7 +3436,7 @@ encounter = 0.0
 glyph = "v"
 color = "cream"
 layer = "object"
-shadow = false
+shadow = true
 
 [[tile]]
 id = "kite"
@@ -3490,7 +3529,7 @@ encounter = 0
 glyph = "o"
 color = "stone-3"
 layer = "object"
-shadow = false
+shadow = true
 
 # Between dry sand and `lakebed`: it blends over both with no rim, as dune_grass does.
 [[tile]]
@@ -3953,6 +3992,34 @@ glyph = "="
 color = "soil-1"
 layer = "ground"
 
+# The same steps on the second row of a face two rows high.
+[[tile]]
+id = "scarp_earth_stairs_low"
+sprite = "scarp_earth_stairs_low"
+walk = true
+encounter = 0
+glyph = "="
+color = "soil-1"
+layer = "ground"
+
+[[tile]]
+id = "scarp_earth_stairs_l_low"
+sprite = "scarp_earth_stairs_l_low"
+walk = true
+encounter = 0
+glyph = "="
+color = "soil-1"
+layer = "ground"
+
+[[tile]]
+id = "scarp_earth_stairs_r_low"
+sprite = "scarp_earth_stairs_r_low"
+walk = true
+encounter = 0
+glyph = "="
+color = "soil-1"
+layer = "ground"
+
 [[tile]]
 id = "scarp_rock_n"
 sprite = "scarp_rock_n"
@@ -4311,6 +4378,43 @@ glyph = "="
 color = "stone-2"
 layer = "ground"
 
+# The same steps on the second row of a face two rows high.
+[[tile]]
+id = "scarp_rock_stairs_low"
+sprite = "scarp_rock_stairs_low"
+walk = true
+encounter = 0
+glyph = "="
+color = "stone-2"
+layer = "ground"
+
+[[tile]]
+id = "scarp_rock_stairs_l_low"
+sprite = "scarp_rock_stairs_l_low"
+walk = true
+encounter = 0
+glyph = "="
+color = "stone-2"
+layer = "ground"
+
+[[tile]]
+id = "scarp_rock_stairs_m_low"
+sprite = "scarp_rock_stairs_m_low"
+walk = true
+encounter = 0
+glyph = "="
+color = "stone-2"
+layer = "ground"
+
+[[tile]]
+id = "scarp_rock_stairs_r_low"
+sprite = "scarp_rock_stairs_r_low"
+walk = true
+encounter = 0
+glyph = "="
+color = "stone-2"
+layer = "ground"
+
 [[tile]]
 id = "scarp_stone_s"
 sprite = "scarp_stone_s"
@@ -4525,6 +4629,7 @@ ground = "river"
 
 [[tile]]
 id = "bridge_long_h"
+deck = 5
 sprite = "bridge_long_h"
 walk = true
 encounter = 0.2
@@ -4535,6 +4640,7 @@ ground = "river"
 
 [[tile]]
 id = "bridge_long_pier_h"
+deck = 5
 sprite = "bridge_long_pier_h"
 walk = true
 encounter = 0.2
@@ -4545,6 +4651,7 @@ ground = "river"
 
 [[tile]]
 id = "bridge_long_w"
+deck = 5
 sprite = "bridge_long_w"
 walk = true
 encounter = 0.2
@@ -4555,6 +4662,7 @@ ground = "river"
 
 [[tile]]
 id = "bridge_long_e"
+deck = 5
 sprite = "bridge_long_e"
 walk = true
 encounter = 0.2
@@ -5617,6 +5725,7 @@ wall_shadow = true
 
 [[tile]]
 id = "boardwalk_ne"
+deck = 6
 sprite = "boardwalk_ne"
 walk = true
 encounter = 0
@@ -5627,6 +5736,7 @@ ground = "water"
 
 [[tile]]
 id = "boardwalk_nw"
+deck = 6
 sprite = "boardwalk_nw"
 walk = true
 encounter = 0
@@ -5637,6 +5747,7 @@ ground = "water"
 
 [[tile]]
 id = "boardwalk_se"
+deck = 6
 sprite = "boardwalk_se"
 walk = true
 encounter = 0
@@ -5647,6 +5758,7 @@ ground = "water"
 
 [[tile]]
 id = "boardwalk_sw"
+deck = 6
 sprite = "boardwalk_sw"
 walk = true
 encounter = 0
@@ -5657,6 +5769,7 @@ ground = "water"
 
 [[tile]]
 id = "boardwalk_t_n"
+deck = 6
 sprite = "boardwalk_t_n"
 walk = true
 encounter = 0
@@ -5667,6 +5780,7 @@ ground = "water"
 
 [[tile]]
 id = "boardwalk_t_s"
+deck = 6
 sprite = "boardwalk_t_s"
 walk = true
 encounter = 0
@@ -5677,6 +5791,7 @@ ground = "water"
 
 [[tile]]
 id = "boardwalk_t_e"
+deck = 6
 sprite = "boardwalk_t_e"
 walk = true
 encounter = 0
@@ -5687,6 +5802,7 @@ ground = "water"
 
 [[tile]]
 id = "boardwalk_t_w"
+deck = 6
 sprite = "boardwalk_t_w"
 walk = true
 encounter = 0
@@ -5697,6 +5813,7 @@ ground = "water"
 
 [[tile]]
 id = "boardwalk_h_post"
+deck = 6
 sprite = "boardwalk_h_post"
 walk = true
 encounter = 0
@@ -5727,6 +5844,7 @@ ground = "water"
 
 [[tile]]
 id = "jetty_end_e"
+deck = 6
 sprite = "jetty_end_e"
 walk = true
 encounter = 0
@@ -5747,6 +5865,7 @@ ground = "water"
 
 [[tile]]
 id = "stilt_landing_w"
+deck = 6
 sprite = "stilt_landing_w"
 walk = true
 encounter = 0
@@ -5757,6 +5876,7 @@ ground = "water"
 
 [[tile]]
 id = "stilt_landing_e"
+deck = 6
 sprite = "stilt_landing_e"
 walk = true
 encounter = 0
@@ -5767,6 +5887,7 @@ ground = "water"
 
 [[tile]]
 id = "boardwalk_jog_s"
+deck = 6
 sprite = "boardwalk_jog_s"
 walk = true
 encounter = 0
@@ -5887,6 +6008,7 @@ shadow = false
 
 [[tile]]
 id = "stilt_house_tall"
+doorway = { sprite = "doorway_stilt_house_tall", at = [19, 68] }
 sprite = "stilt_house_tall"
 walk = true
 encounter = 0
@@ -5899,6 +6021,7 @@ glow = 14
 
 [[tile]]
 id = "stilt_house_low"
+doorway = { sprite = "doorway_stilt_house_low", at = [19, 52] }
 sprite = "stilt_house_low"
 walk = true
 encounter = 0
@@ -5911,6 +6034,7 @@ glow = 14
 
 [[tile]]
 id = "stilt_house_long"
+doorway = { sprite = "doorway_stilt_house_long", at = [35, 60] }
 sprite = "stilt_house_long"
 walk = true
 encounter = 0
@@ -5947,6 +6071,7 @@ wall_shadow = true
 
 [[tile]]
 id = "keep_gate"
+doorway = { sprite = "doorway_keep_gate", at = [17, 67] }
 sprite = "keep_gate"
 walk = true
 encounter = 0
@@ -6313,13 +6438,14 @@ wall_shadow = true
 # two end cells, under its poles. Not `tall`: a tall thing walked onto is a door, shut without a warp.
 [[tile]]
 id = "bunting"
+unshaded = "hung"
 sprite = "bunting"
 walk = true
 encounter = 0
 glyph = "~"
 color = "red"
 layer = "object"
-shadow = false
+shadow = true
 
 [[tile]]
 id = "notice_board_out"
@@ -6334,6 +6460,7 @@ wall_shadow = true
 
 [[tile]]
 id = "cauldron"
+unshaded = { top = 7 }
 sprite = "cauldron"
 walk = false
 encounter = 0
@@ -6505,7 +6632,7 @@ glyph = "#"
 color = "stone-3"
 tall = true
 layer = "object"
-shadow = false
+shadow = true
 
 [[tile]]
 id = "throne"
@@ -6651,7 +6778,7 @@ glyph = "&"
 color = "stone-4"
 tall = true
 layer = "object"
-shadow = false
+shadow = true
 
 [anim.rune_stone_a]
 night = ["n0", "n1"]
@@ -6930,6 +7057,7 @@ layer = "ground"
 
 [[tile]]
 id = "hatch_open"
+stair = { by = [0, 22], sill = 15 }
 sprite = "hatch_open"
 walk = true
 encounter = 0
@@ -6939,6 +7067,7 @@ layer = "ground"
 
 [[tile]]
 id = "rope_shaft"
+stair = { by = [0, -14] }
 sprite = "rope_shaft"
 walk = true
 encounter = 0
@@ -6948,6 +7077,7 @@ layer = "ground"
 
 [[tile]]
 id = "rope_shaft_down"
+stair = { by = [0, -14] }
 sprite = "rope_shaft_down"
 walk = true
 encounter = 0
@@ -8205,6 +8335,7 @@ wind = true
 # flight itself.
 [[tile]]
 id = "stair_up_w_n"
+stair = { by = [14, -5], foot = 9, rail = [16, 13] }
 sprite = "stair_up_w_n"
 walk = true
 enter_from = "left"
@@ -8236,6 +8367,7 @@ shadow = false
 
 [[tile]]
 id = "stair_up_w_s"
+stair = { by = [14, -5], foot = -7, rail = [0, -3] }
 sprite = "stair_up_w_s"
 walk = true
 enter_from = "left"
@@ -8268,6 +8400,7 @@ shadow = false
 # The stairs down, the same three cells by two: an opening in the floor, its foot the west column.
 [[tile]]
 id = "stair_down_w_n"
+stair = { by = [14, 27], foot = 14, rail = [19, 19] }
 sprite = "stair_down_w_n"
 walk = true
 enter_from = "left"
@@ -8299,6 +8432,7 @@ shadow = false
 
 [[tile]]
 id = "stair_down_w_s"
+stair = { by = [14, 27], foot = -2, rail = [3, 3] }
 sprite = "stair_down_w_s"
 walk = true
 enter_from = "left"
@@ -8572,6 +8706,7 @@ ground = "carpet_c"
 # walked on and holds the warp.
 [[tile]]
 id = "stair_down_round_w_n"
+stair = { by = [14, 27], foot = 14, rail = [19, 19] }
 sprite = "stair_down_round_w_n"
 walk = true
 enter_from = "left"
@@ -8593,6 +8728,7 @@ shadow = false
 
 [[tile]]
 id = "stair_down_round_w_s"
+stair = { by = [14, 27], foot = -2, rail = [3, 3] }
 sprite = "stair_down_round_w_s"
 walk = true
 enter_from = "left"
@@ -8659,6 +8795,7 @@ layer = "floor"
 
 [[tile]]
 id = "stair_round_w"
+stair = { by = [14, -6], foot = 3 }
 sprite = "stair_round_w"
 walk = true
 enter_from = "left"
@@ -8701,6 +8838,7 @@ shadow = false
 
 [[tile]]
 id = "stair_gramps_broken_w"
+stair = { by = [14, -5], foot = 5 }
 sprite = "stair_gramps_broken_w"
 walk = true
 enter_from = "left"
@@ -12359,7 +12497,7 @@ glyph = "Y"
 color = "foliage-2"
 tall = true
 layer = "object"
-shadow = false
+shadow = true
 ground = "garden_soil"
 
 [[tile]]
@@ -12386,6 +12524,15 @@ layer = "object"
 [[tile]]
 id = "desk_carved"
 sprite = "desk_carved"
+walk = false
+encounter = 0.0
+glyph = "n"
+color = "tan"
+layer = "object"
+
+[[tile]]
+id = "desk_clean"
+sprite = "desk_clean"
 walk = false
 encounter = 0.0
 glyph = "n"
@@ -14427,3 +14574,191 @@ color = "oak"
 layer = "object"
 wall_shadow = true
 ground = "entry_floor_6"
+
+# Furniture as the party leaves it once it has been read (`Content::touched`).
+[[tile]]
+id = "lh_bookshelf_touched"
+sprite = "bookshelf_full_touched"
+walk = false
+encounter = 0.0
+glyph = "["
+color = "violet"
+layer = "object"
+
+[[tile]]
+id = "bookshelf_touched"
+sprite = "bookshelf_touched"
+walk = false
+encounter = 0.0
+glyph = "["
+color = "violet"
+layer = "object"
+
+[[tile]]
+id = "bookshelf_wall_touched"
+sprite = "bookshelf_wall_touched"
+walk = false
+encounter = 0.0
+glyph = "["
+color = "violet"
+tall = true
+layer = "object"
+shadow = false
+wall_shadow = true
+
+[[tile]]
+id = "dresser_low_touched"
+sprite = "dresser_low_touched"
+walk = false
+encounter = 0.0
+glyph = "["
+color = "tan"
+tall = true
+layer = "object"
+shadow = false
+wall_shadow = true
+
+[[tile]]
+id = "shelf_toys_touched"
+sprite = "shelf_toys_touched"
+walk = false
+encounter = 0.0
+glyph = "["
+color = "tan"
+tall = true
+layer = "structure"
+autotile = "overlay"
+
+[[tile]]
+id = "salve_shelf_touched"
+sprite = "salve_shelf_touched"
+walk = false
+encounter = 0.0
+glyph = "="
+color = "oak"
+layer = "structure"
+tall = true
+autotile = "overlay"
+
+[[tile]]
+id = "helmet_shelf_touched"
+sprite = "helmet_shelf_touched"
+walk = false
+encounter = 0.0
+glyph = "="
+color = "oak"
+layer = "structure"
+tall = true
+autotile = "overlay"
+
+[[tile]]
+id = "shelf_pantry_full_floor_touched"
+sprite = "shelf_pantry_full_touched"
+walk = false
+encounter = 0.0
+glyph = "["
+color = "tan"
+tall = true
+layer = "object"
+
+[[tile]]
+id = "wardrobe_wall_touched"
+sprite = "wardrobe_wall_touched"
+walk = false
+encounter = 0.0
+glyph = "="
+color = "tan"
+tall = true
+layer = "object"
+shadow = false
+wall_shadow = true
+
+[[tile]]
+id = "lh_desk_touched"
+sprite = "lh_desk_touched"
+walk = false
+encounter = 0
+glyph = "d"
+color = "oak"
+layer = "object"
+
+[[tile]]
+id = "lh_desk_dusty_touched"
+sprite = "lh_desk_dusty_touched"
+walk = false
+encounter = 0
+glyph = "d"
+color = "oak"
+layer = "object"
+
+[[tile]]
+id = "desk_touched"
+sprite = "desk_touched"
+walk = false
+encounter = 0.0
+glyph = "n"
+color = "tan"
+layer = "object"
+
+[[tile]]
+id = "desk_study_l_touched"
+sprite = "desk_study_touched_l"
+walk = false
+encounter = 0.0
+glyph = "n"
+color = "oak"
+layer = "object"
+wall_shadow = true
+
+[[tile]]
+id = "desk_study_r_touched"
+sprite = "desk_study_touched_r"
+walk = false
+encounter = 0.0
+glyph = "n"
+color = "oak"
+layer = "object"
+wall_shadow = true
+glow = 16
+
+[[tile]]
+id = "desk_teacher_l_touched"
+sprite = "desk_teacher_touched_l"
+walk = false
+encounter = 0.0
+glyph = "n"
+color = "tan"
+layer = "object"
+ground = "keep_dais_c"
+tall = true
+
+[[tile]]
+id = "desk_teacher_r_touched"
+sprite = "desk_teacher_touched_r"
+walk = false
+encounter = 0.0
+glyph = "n"
+color = "tan"
+layer = "object"
+ground = "keep_dais_c"
+tall = true
+
+[[tile]]
+id = "lost_shelf_l_touched"
+sprite = "lost_shelf_touched_l"
+walk = false
+encounter = 0.0
+glyph = "n"
+color = "oak"
+layer = "object"
+wall_shadow = true
+
+[[tile]]
+id = "lost_shelf_r_touched"
+sprite = "lost_shelf_touched_r"
+walk = false
+encounter = 0.0
+glyph = "n"
+color = "oak"
+layer = "object"
+wall_shadow = true

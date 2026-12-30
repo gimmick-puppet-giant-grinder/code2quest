@@ -11,7 +11,7 @@
 Standard library only."""
 import topdown
 from common import grid, sprite_text
-from furnish import cells, on_wall
+from furnish import cells, on_wall, to_edge
 from homes import bed_double
 from interior import CARPET
 from rooms import ink, plate, put, rect, rows_at
@@ -94,7 +94,7 @@ def nightstand_rich():
     panel(g, 3, 11, 11, 17)
     handles(g, (7, 13))
     rows_at(g, 6, 4, ['.W.', '.x.', 'YYy'])
-    return ink(g)
+    return to_edge(ink(g))
 
 
 # ---------- the stalls ----------

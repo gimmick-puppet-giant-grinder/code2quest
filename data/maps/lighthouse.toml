@@ -18,7 +18,7 @@ grid = '''
 kkkkkj#######
 kkkkkj#######
 kkkA&w_SEY###
-kkC,,;....R##
+kk,,,;....R##
 kc,,,;...[].#
 kqnl,;...N.M#
 kqsl,;.....T#
@@ -43,7 +43,6 @@ kkkkkjZ######
 "Z" = "lh_living_low"
 "P" = "plant"
 "&" = "lh_hearth"
-"C" = "cupboard"
 "w" = "woodpile"
 "c" = "shelf_crockery_floor"
 "n" = "table_long_n"
@@ -231,6 +230,9 @@ id = "lighthouse_cupboard"
 at = [2, 3]
 item = "herb"
 hidden = true
+look = "cupboard_full"
+look_open = "cupboard_searched"
+emptied = ["Only the shelves are left. I've taken the herb already."]
 
 # Coming down the stairs the morning after: the scene starts in the black between the two
 # floors, before the kitchen is seen, and leaves the hero on 6,2. It repeats until it has

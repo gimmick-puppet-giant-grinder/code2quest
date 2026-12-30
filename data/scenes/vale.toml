@@ -167,3 +167,10 @@ start = "a"
 [scene.nodes.a]
 say = [["\"His last page. He asked me to keep it for the next one.\""]]
 do = ["give:tidewright_page_6"]
+
+[[scene]]
+id = "boulder_behind"
+start = "a"
+
+[scene.nodes.a]
+say = [["A boulder covered in moss. The path goes on beyond it."]]

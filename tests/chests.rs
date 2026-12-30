@@ -279,8 +279,7 @@ fn the_lid_goes_up_before_the_chest_opens() {
     let shut = cells.map(|at| colour(&app, at));
     app.press(Act::Confirm);
     let mut seen = vec![shut];
-    let whole = explore::LID_FRAMES * explore::LIDS.len() as u32;
-    for n in 0..whole {
+    for n in 0..explore::LID_UP {
         assert!(app.session.as_ref().unwrap().lid.is_some(), "frame {n}");
         let now = cells.map(|at| colour(&app, at));
         if seen.last() != Some(&now) {
@@ -505,4 +504,150 @@ fn every_chest_in_the_game_answers() {
         }
     }
     assert!(silent.is_empty(), "say nothing:\n{}", silent.join("\n"));
+}
+
+/// The chests at the lighthouse that only tell what is in them open like any other: the lid goes
+/// up, then the words, those of that point of the story. They stay open, after a load too, and
+/// tell it again.
+#[test]
+fn the_chests_that_only_tell_open_and_stay_open() {
+    for (map, at, said, after) in [
+        (
+            "lighthouse_gran",
+            (2, 5),
+            "under the shawls",
+            "Gran's shawls.",
+        ),
+        (
+            "lighthouse_parents",
+            (11, 6),
+            "No sign of the left one",
+            "Dad's right boot.",
+        ),
+        (
+            "lighthouse_attic",
+            (9, 7),
+            "a lantern with no oil",
+            "a lantern with no oil",
+        ),
+    ] {
+        let mut app = demo::village(Ctx::boot(None).expect("content loads"));
+        app.ctx.settings.effects = true;
+        let content = app.ctx.content.clone();
+        let g = &mut app.session.as_mut().unwrap().g;
+        for f in ["massacre", "grandpa_clothes", "take_boat"] {
+            g.flags.remove(f);
+        }
+        app.warp(map, 6, 5);
+        let from = {
+            let s = app.session.as_ref().unwrap();
+            [Dir::Up, Dir::Down, Dir::Left, Dir::Right]
+                .into_iter()
+                .map(|d| ((at.0 - d.delta().0, at.1 - d.delta().1), d))
+                .find(|((x, y), _)| s.field.walkable(*x, *y, &content, &s.g))
+                .unwrap_or_else(|| panic!("{map}: no way to it"))
+        };
+        stand(&mut app, map, from.0, from.1);
+        let id = {
+            let s = app.session.as_ref().unwrap();
+            let chest = s.field.chest_at(at.0, at.1).expect("a chest");
+            assert!(chest.held().is_none() && chest.gold == 0, "{map}");
+            let look = |opened| view::chest_sprite(&content, chest, opened);
+            assert_eq!(look(false), Some("sea_chest"));
+            assert_eq!(look(true), Some("sea_chest_open"));
+            chest.id.clone()
+        };
+        assert!(!open(&app, &id), "{map}: shut");
+        app.press(Act::Confirm);
+        assert!(
+            app.session.as_ref().unwrap().lid.is_some(),
+            "{map}: the lid"
+        );
+        let words = read(&mut app);
+        assert!(words.contains(said), "{map}: {words}");
+        assert!(!words.contains("empty"), "{map}: {words}");
+        assert!(open(&app, &id), "{map}: open");
+        reload(&mut app);
+        assert!(open(&app, &id), "{map}: still open");
+        let g = &mut app.session.as_mut().unwrap().g;
+        g.flags.insert("massacre".into());
+        app.press(Act::Confirm);
+        assert!(app.session.as_ref().unwrap().lid.is_none(), "{map}: once");
+        let words = read(&mut app);
+        assert!(words.contains(after), "{map}: {words}");
+    }
+}
+
+/// A chest on a map opens or is locked: none is a piece of furniture with only words.
+#[test]
+fn no_chest_is_only_furniture() {
+    let c = Ctx::boot(None).expect("content loads").content;
+    let is_chest = |t: &str| {
+        matches!(t, "blanket_chest" | "sea_chest" | "chest_closed") || t.starts_with("long_chest_")
+    };
+    for (id, m) in &c.maps {
+        let patched = m.def.patches.iter().map(|p| &p.tile);
+        for t in m.def.legend.values().chain(patched) {
+            assert!(!is_chest(t), "{id}: {t} is drawn as a tile, not a chest");
+        }
+    }
+}
+
+#[test]
+fn a_chest_told_by_a_scene_holds_nothing_else() {
+    let told = "text = [\"A sling with a broken band.\"]";
+    let scene = "scene = \"gran_chest\"";
+    assert!(load(&YARD.replace(told, scene)).is_ok());
+    for more in ["item = \"herb\"", "gold = 5", "blocked = [\"Shut.\"]", told] {
+        let errors = load(&YARD.replace(told, &format!("{scene}\n{more}"))).err();
+        let errors = errors.unwrap_or_default();
+        assert!(
+            errors
+                .iter()
+                .any(|e| e.contains("its scene tells all there is")),
+            "{more}: {errors:?}"
+        );
+    }
+    let errors = load(&YARD.replace(told, "scene = \"nowhere\"")).err();
+    let errors = errors.unwrap_or_default();
+    assert!(errors.iter().any(|e| e.contains("unknown scene nowhere")));
+}
+
+/// Gran's cupboard shows her herbs until they are found, then stands open and empty, in a game
+/// already begun with them found too.
+#[test]
+fn a_searched_cupboard_looks_searched() {
+    let mut app = demo::village(Ctx::boot(None).expect("content loads"));
+    app.ctx.settings.effects = true;
+    stand(&mut app, "lighthouse", (3, 3), Dir::Left);
+    let shown = |app: &App| {
+        let s = app.session.as_ref().unwrap();
+        let chest = s.field.chest_at(2, 3).expect("the cupboard");
+        assert_eq!(chest.id, "lighthouse_cupboard");
+        assert!(!s.field.walkable(2, 3, &app.ctx.content, &s.g));
+        let sprite = view::chest_sprite(&app.ctx.content, chest, open(app, &chest.id));
+        sprite.expect("it is always there").to_string()
+    };
+    assert_eq!(shown(&app), "cupboard_full");
+    let had = herbs(&app);
+    app.press(Act::Confirm);
+    assert!(
+        app.session.as_ref().unwrap().lid.is_some(),
+        "its doors open"
+    );
+    let said = read(&mut app);
+    assert!(!said.contains("chest"), "{said}");
+    assert_eq!(herbs(&app), had + 1);
+    assert_eq!(shown(&app), "cupboard_searched");
+    let said = confirm(&mut app);
+    assert!(said.contains("taken the herb already"), "{said}");
+    assert_eq!(herbs(&app), had + 1, "once");
+    reload(&mut app);
+    assert_eq!(shown(&app), "cupboard_searched");
+
+    let mut app = demo::village(Ctx::boot(None).expect("content loads"));
+    let g = &mut app.session.as_mut().unwrap().g;
+    g.chests.insert("lighthouse_cupboard".into());
+    stand(&mut app, "lighthouse", (3, 3), Dir::Left);
+    assert_eq!(shown(&app), "cupboard_searched", "found in an older game");
 }

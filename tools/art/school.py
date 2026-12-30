@@ -2,6 +2,7 @@
 
 desk_dusty             a pupil's small desk nobody uses, its top grey with dust
 desk_carved            the sixth one, clean, a crooked N cut in its top
+desk_clean             one of the dusty ones, used again: no dust, nothing on it
 desk_teacher_l, _r     the teacher's desk, two cells wide, the class register open on its west half
 blackboard_fish        the blackboard of homes.py with the sum answered: a fish in chalk
 wall_days              a poster coloured by hand: seven sisters in a row, each with a sun
@@ -83,6 +84,7 @@ def sprites():
     t = teacher()
     return [one('desk_dusty', pupil(dust), "A pupil's small desk, grey with dust."),
             one('desk_carved', pupil(carved), "A pupil's small desk, clean, a crooked N cut in it."),
+            one('desk_clean', pupil(lambda g: None), "A pupil's small desk, its dust gone."),
             one('desk_teacher_l', [r[:16] for r in t], "The teacher's desk, its west half: the class register open."),
             one('desk_teacher_r', [r[16:] for r in t], "The teacher's desk, its east half: an inkwell and a stick of chalk."),
             one('blackboard_fish', blackboard_fish(), 'The blackboard, two and two answered with a fish.'),

@@ -1,0 +1,254 @@
+# Italiano, sopra data/npcs/thornwick_after.toml. Solo id e testi: il resto viene dal file inglese.
+
+[[npc]]
+id = "orvelt"
+name = "Orvelt"
+species = "Umano"
+occupation = "Postino"
+knows = ["La posta per Thornwick si fermava a Reedholm da quando la strada è finita sott'acqua, due anni e mezzo fa."]
+
+[npc.nodes.first]
+say = [["Sono il postino. Con la strada allagata, la posta per Thornwick si fermava a Reedholm. Adesso si passa, e indovina chi la deve portare? Due anni e mezzo di lettere!"]]
+
+[npc.nodes.then]
+say = [["Questa è senza nome. È tua?"]]
+choices = [
+  { text = "Sì." },
+  { text = "No." },
+]
+
+[npc.nodes.yes]
+say = [["Ah, sì? E cosa c'è scritto? ...Appunto."]]
+
+[npc.nodes.no]
+say = [["Allora la tengo io. Prima o poi qualcuno la viene a cercare."]]
+
+[npc.nodes.evening]
+say = [["Finito il giro. Mi avanzano delle lettere per gente che qui nessuno ha mai sentito. Eppure l'indirizzo è giusto."]]
+
+[[npc]]
+id = "ildegra"
+name = "Ildegra"
+species = "Umana"
+occupation = "Nonna di due nipoti"
+knows = ["È venuta a Thornwick a piedi con i due nipoti, in cerca di un posto tranquillo."]
+
+[npc.nodes.first]
+say = [["Due giorni di strada con due bambini. Due giorni."]]
+choices = [
+  { text = "Lo rifaresti?" },
+  { text = "Perché siete venuti qui?" },
+]
+
+[npc.nodes.again]
+say = [["No."]]
+
+[npc.nodes.why]
+say = [["Cercavo un posto tranquillo. E poi mi sono portata dietro quei due."]]
+
+[npc.nodes.ask_mira]
+say = [["E tu, cara, sei di qui?"]]
+
+[npc.nodes.long_story]
+say = [["Sì. ...È una storia lunga."]]
+
+[npc.nodes.then]
+say = [["Se li vedi correre, tutto bene. Se li vedi fermi, vieni a chiamarmi."]]
+
+[npc.nodes.evening]
+say = [["Adesso li metto a letto. E poi ci crollo anch'io."]]
+
+[npc.nodes.night]
+say = [["Dormono. Parla piano, che se si svegliano ci pensi tu."]]
+
+[[npc]]
+id = "granddaughter"
+name = "Nerissa"
+species = "Umana"
+occupation = "Capitano, un giorno"
+knows = ["È la nipote di Ildegra e vuole fare il capitano."]
+
+[npc.nodes.first]
+say = [["Nilo dice che nelle conchiglie ci sono le voci. Io ho sentito solo il mare. Però non gliel'ho detto, che poi ci resta male."]]
+
+[npc.nodes.then]
+say = [["Da grande faccio il capitano. Mio fratello pulisce la nave."]]
+
+[npc.nodes.evening]
+say = [["Non ho sonno. Diglielo tu alla nonna, che a me non ci crede."]]
+
+[[npc]]
+id = "lumo"
+name = "Lumo"
+species = "Umano"
+occupation = "Fratellino"
+knows = ["È il nipote di Ildegra."]
+
+[npc.nodes.first]
+say = [["Qui c'è un vecchio che dice le parolacce! Io voglio restare per sempre."]]
+
+[npc.nodes.then]
+say = [["Ho chiesto un panino alla mamma di Nilo. Me ne ha dati tre. Dice che ne fa sempre troppi."]]
+
+[npc.nodes.evening]
+say = [["La nonna dice che se mangio il brodo divento alto. Lei ne mangia due piatti ed è bassissima."]]
+
+[[npc]]
+id = "chalkina"
+name = "Chalkina"
+species = "Umana"
+occupation = "Maestra"
+knows = ["La scuola di Thornwick ha sei banchi e tre alunni."]
+
+[npc.nodes.first]
+say = [["Sono la maestra nuova. Ho tre alunni. Due litigano, e il terzo mi racconta di un pesce con il cappello."]]
+
+[npc.nodes.hello]
+say = [["Buongiorno! E buongiorno, Mira."]]
+
+[npc.nodes.stops]
+say = [["Mira si ferma."]]
+
+[npc.nodes.hello_back]
+say = [["...Buongiorno."]]
+
+[npc.nodes.then]
+say = [["Ho chiesto quanto fa due più due. Uno ha detto cinque, una ha detto sei. Il terzo ha detto \"pesce\"."]]
+
+[npc.nodes.evening]
+say = [["Dovevano disegnare la famiglia. Uno mi ha consegnato un'anatra. Gli ho chiesto chi era. \"La zia.\""]]
+
+[[npc]]
+id = "grindo"
+name = "Grindo"
+species = "Umano"
+occupation = "Mugnaio"
+knows = ["Nel vecchio mulino di Thornwick abitano i lupi, e lo lasciano lavorare."]
+
+[npc.nodes.first]
+say = [["Faccio il mugnaio. C'è un mulino vuoto, mi dicono. Vuoto un corno: è pieno di lupi."]]
+
+[npc.nodes.then]
+say = [["I lupi non danno fastidio. Stanno lì sdraiati e mi guardano lavorare. Come mio suocero."]]
+
+[npc.nodes.evening]
+say = [["Haybetta cerca qualcuno che la aiuti a mietere. Mi sono messo a tossire."]]
+
+[[npc]]
+id = "lavrenna"
+name = "Lavrenna"
+species = "Umana"
+occupation = "Lavandaia"
+knows = ["Burpina le ha dato da lavare tutte le lenzuola della locanda."]
+
+[npc.nodes.first]
+say = [["Quei vestiti stanno in piedi da soli. Te li lavo?"]]
+choices = [
+  { text = "Sì." },
+  { text = "No, grazie." },
+]
+
+[npc.nodes.yes]
+say = [["Bravo. Finché non asciugano ti presto un sacco. Secondo me ti sta anche meglio."]]
+
+[npc.nodes.no]
+say = [["Fai come vuoi. Puzzi come una fogna."]]
+
+[npc.nodes.then]
+say = [["Ho lavato i pantaloni di Nilo. Nelle tasche c'era mezza spiaggia. E un granchio. Vivo."]]
+
+[npc.nodes.evening]
+say = [["Burpina mi ha dato da lavare tutte le lenzuola della locanda. Pungono anche da bagnate."]]
+
+[[npc]]
+id = "gorrund"
+name = "Gorrund"
+species = "Umano"
+occupation = "Muratore"
+knows = ["Il Balivo gli ha chiesto di aggiustare il muretto a secco, con calma."]
+
+[npc.nodes.first]
+say = [["Aggiusto il muretto. Il Balivo mi ha detto: \"Fai con calma\". In quarant'anni non me l'aveva mai detto nessuno."]]
+
+[npc.nodes.then]
+say = [["È fresco, non ti appoggiare. ...Ecco. Ti sei appoggiato."]]
+
+[npc.nodes.evening]
+say = [["Ho la schiena a pezzi. Se domani non mi vedi, il muretto finiscilo tu."]]
+
+[[npc]]
+id = "silvandro"
+name = "Silvandro"
+species = "Umano"
+occupation = "Giardiniere"
+knows = ["Cura i fiori del Balivo e di fiori non sa niente."]
+
+[npc.nodes.first]
+say = [["Curo i fiori. Non ne so niente, ma finora sono vivi. Quasi tutti."]]
+
+[npc.nodes.then]
+say = [["Quelli gialli si chiamano \"gialli\"."]]
+
+[npc.nodes.evening]
+say = [["Oggi ho tolto tutte le erbacce. Il Balivo dice che erano tulipani."]]
+
+[[npc]]
+id = "grunilde"
+name = "Grunilde"
+species = "Umana"
+occupation = "Spazzina"
+knows = ["Spazza la piazza di Thornwick, e il vento la risporca."]
+
+[npc.nodes.first]
+say = [["Io spazzo, poi tira vento e ricomincio. Ho il posto assicurato a vita."]]
+
+[npc.nodes.then]
+say = [["Alza un piede. ...Adesso l'altro. ...Uno alla volta, che cadi!"]]
+
+[npc.nodes.evening]
+say = [["Ho appena finito la piazza. Adesso si alza il vento, vedrai."]]
+
+[[npc]]
+id = "nibblo"
+name = "Nibblo"
+species = "Umano"
+occupation = "Pescatore di stagno"
+knows = ["Finora lo stagno di Thornwick gli ha dato uno stivale."]
+
+[npc.nodes.first]
+say = [["Ssst! Sto pescando. Secondo te oggi abbocca qualcosa?"]]
+choices = [
+  { text = "Sì." },
+  { text = "No." },
+]
+
+[npc.nodes.yes]
+say = [["Ecco, così mi piaci."]]
+
+[npc.nodes.no]
+say = [["Grazie, eh. Proprio quello che mi serviva."]]
+
+[npc.nodes.then]
+say = [["Un pontile così grande per uno stagno così piccolo. Ma chi l'ha fatto? E che cosa ci voleva attaccare, una nave?"]]
+
+[npc.nodes.evening]
+say = [["Oggi ho preso uno stivale. Domani torno, magari prendo l'altro."]]
+
+[[npc]]
+id = "wicko"
+name = "Wicko"
+species = "Umano"
+occupation = "Lampionaio"
+knows = ["Accende i lampioni di Thornwick al tramonto e li spegne la mattina."]
+
+[npc.nodes.first]
+say = [["Mi pagano per accendere i lampioni quando fa buio. Di giorno non ho niente da fare. Bello, eh?"]]
+
+[npc.nodes.then]
+say = [["Ieri sera ho quasi dato fuoco a Dozzo. Stava fermo, l'ho preso per un lampione."]]
+
+[npc.nodes.work]
+say = [["Adesso no, sto lavorando! Se mi distraggo restiamo tutti al buio."]]
+
+[npc.nodes.evening]
+say = [["Tutti accesi. Neanche il tempo di sedermi e li devo spegnere."]]

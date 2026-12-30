@@ -4,8 +4,10 @@
 //! everyone it can talk to.
 //!
 //! Only the ground decides where the party can walk: `Content::walk_at`, the game's own rule,
-//! roofs and escarpments with it. No npc, chest or hour comes into it. The map is the one a new
-//! game finds. A patch that hangs on a flag (`flag:X` in its `when`) opens its cells in a second
+//! roofs and escarpments with it, and the chests that stand on it: one that is there takes its
+//! cell up, shut or open, as in the game. What lies on the ground to be picked up does not, nor
+//! does what the party can break. No npc or hour comes into it. The map is the one a new game
+//! finds. A patch that hangs on a flag (`flag:X` in its `when`) opens its cells in a second
 //! walk with that flag set: a thing reached only then is fine, as long as something in the data
 //! sets the flag (a scene, a dialogue, a reward, a battle, a lever, a trigger, a secret found).
 //! A thing with conditions of its own is tried with the flags it asks for set as well.
@@ -91,8 +93,10 @@ const EXCUSED: &Excused = &[
 enum Use {
     /// It stands on it: a warp, a plate.
     Step,
-    /// It faces it from a cell beside it: a chest, a sign, a lever.
+    /// It faces it from a cell beside it: a sign, a lever.
     Face,
+    /// It faces any of the cells it stands on, this many from its own to the right: a chest.
+    FaceAny(usize),
     /// It faces it, or faces a counter with it on the other side.
     Talk,
 }
@@ -268,7 +272,8 @@ fn targets(c: &Content, id: &str, field: &Field) -> BTreeMap<Target, (Use, Vec<S
         put(format!("warp to {}", w.to), w.at, Use::Step, &w.when);
     }
     for ch in &d.chests {
-        put(format!("chest {}", ch.id), ch.at, Use::Face, &[]);
+        let how = Use::FaceAny(ch.cells().count());
+        put(format!("chest {}", ch.id), ch.at, how, &[]);
     }
     for s in &d.signs {
         put("sign".into(), s.at, Use::Face, &[]);
@@ -316,8 +321,16 @@ fn targets(c: &Content, id: &str, field: &Field) -> BTreeMap<Target, (Use, Vec<S
 
 /// The cells reachable on foot from `from`. The party may arrive on a cell it could not walk
 /// onto (that is reported on its own): it stands there and steps off to open ground.
+///
+/// `field` has only the chests that are there in its state of the game.
 fn reach(c: &Content, field: &Field, from: (i32, i32)) -> BTreeSet<(i32, i32)> {
-    let open = |x: i32, y: i32| c.walk_at(|x, y| field.tile(x, y), x, y);
+    let taken = |x: i32, y: i32| {
+        field.chest_at(x, y).is_some_and(|ch| {
+            let glint = matches!(ch.look.as_deref(), Some("glint" | "glint_faint"));
+            ch.shown(false) && !glint && ch.breaks.is_none()
+        })
+    };
+    let open = |x: i32, y: i32| c.walk_at(|x, y| field.tile(x, y), x, y) && !taken(x, y);
     let mut seen = BTreeSet::from([from]);
     let mut queue = VecDeque::from([from]);
     while let Some((x, y)) = queue.pop_front() {
@@ -341,11 +354,15 @@ fn within_reach(
 ) -> bool {
     let (x, y) = at;
     let sides = [(1, 0), (-1, 0), (0, 1), (0, -1)];
+    let faced = |x: i32| {
+        sides
+            .iter()
+            .any(|(dx, dy)| seen.contains(&(x + dx, y + dy)))
+    };
     match how {
         Use::Step => seen.contains(&at),
-        Use::Face => sides
-            .iter()
-            .any(|(dx, dy)| seen.contains(&(x + dx, y + dy))),
+        Use::Face => faced(x),
+        Use::FaceAny(cells) => (x..).take(cells).any(faced),
         Use::Talk => sides.iter().any(|&(dx, dy)| {
             let counter = field
                 .tile(x + dx, y + dy)
@@ -766,6 +783,124 @@ at = [6, 2]
             "npc grunk".to_string(),
         ]),
     );
+}
+
+/// The door of a room with something in it: a chest shuts the way, and what lies on the ground,
+/// what breaks and what is not there yet do not.
+#[test]
+fn a_chest_in_the_way_shuts_it() {
+    let map = |id: &str, more: &str| {
+        format!(
+            r##"
+id = "{id}"
+name = "Test"
+kind = "interior"
+region = "Test"
+grid = '''
+#########
+#...#...#
+........#
+#...#...#
+#########
+'''
+
+[legend]
+"#" = "wall_wood"
+"." = "floor_wood"
+
+[[warps]]
+at = [0, 2]
+to = "{id}"
+pos = [1, 2]
+
+[[chests]]
+id = "{id}_chest"
+at = [4, 2]
+gold = 1
+{more}
+
+[[signs]]
+at = [7, 3]
+text = ["East room."]
+"##
+        )
+    };
+    let maps = [
+        ("reach_plain", "", true),
+        ("reach_glint", "look = \"glint\"", false),
+        ("reach_crate", "breaks = \"crate\"", false),
+        ("reach_later", "when = [\"flag:night_passed\"]", false),
+    ];
+    let files: Vec<(String, String)> = maps
+        .iter()
+        .map(|(id, more, _)| (format!("data/maps/{id}.toml"), map(id, more)))
+        .collect();
+    let files: Vec<(&str, &str)> = (files.iter())
+        .map(|(p, t)| (p.as_str(), t.as_str()))
+        .collect();
+    let c = load_with(&files);
+    let found = out_of_reach(&c, &[]);
+    for (id, _, shuts) in maps {
+        let on: Vec<&str> = (found.iter())
+            .filter(|f| f.map == id)
+            .map(|f| f.thing.as_str())
+            .collect();
+        let want: &[&str] = if shuts { &["sign"] } else { &[] };
+        assert_eq!(on, want, "{id}");
+    }
+}
+
+/// A chest two cells wide opens from either half: walls stand all around the left one, and the
+/// right one is reached by its far side, or not at all.
+#[test]
+fn a_wide_chest_is_reached_by_either_half() {
+    let map = |id: &str, side: char| {
+        format!(
+            r##"
+id = "{id}"
+name = "Test"
+kind = "interior"
+region = "Test"
+grid = '''
+#########
+##..{side}...#
+#######.#
+........#
+#########
+'''
+
+[legend]
+"#" = "wall_wood"
+"." = "floor_wood"
+
+[[warps]]
+at = [0, 3]
+to = "{id}"
+pos = [1, 3]
+
+[[chests]]
+id = "{id}_chest"
+at = [2, 1]
+look = "long_chest_l"
+look_open = "long_chest_l_open"
+wide = true
+gold = 1
+"##
+        )
+    };
+    let c = load_with(&[
+        ("data/maps/reach_right.toml", &map("reach_right", '.')),
+        ("data/maps/reach_walled.toml", &map("reach_walled", '#')),
+    ]);
+    let found = out_of_reach(&c, &[]);
+    let on = |id: &str| -> Vec<&str> {
+        (found.iter())
+            .filter(|f| f.map == id)
+            .map(|f| f.thing.as_str())
+            .collect()
+    };
+    assert!(on("reach_right").is_empty(), "{:?}", on("reach_right"));
+    assert_eq!(on("reach_walled"), ["chest reach_walled_chest"]);
 }
 
 /// A map whose two warps land on the floor beside them, and a scene that puts the party on a

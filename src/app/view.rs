@@ -2,7 +2,7 @@
 //! light, and the sidebar.
 
 use super::mapdraw::Item;
-use super::{App, Session, coffin};
+use super::{App, PLACE_STEP_FRAMES, Session, coffin};
 use crate::content::MapKind;
 use crate::field::NPC_STEP_FRAMES;
 use crate::game::{Character, DayPhase, Dir};
@@ -462,6 +462,9 @@ fn map_canvas_at(app: &App, s: &Session, area: Rect, zoom: u32, lift: i32) -> Ca
     };
     let mut painter = super::mapdraw::Painter::new_at(art, content, f, clock, &look)
         .at_night(g.time.darkness() > 0.0);
+    if f.open_sky() {
+        painter = painter.in_light(super::mapdraw::Sun::at(g.time.of_day()));
+    }
     painter.prepare(x0, y0, x1, y1);
     painter.paint_ground_with(&mut c, cam_x, cam_y, &mut s.ground.borrow_mut());
     painter.paint_decals(&mut c, cam_x, cam_y, win);
@@ -470,7 +473,6 @@ fn map_canvas_at(app: &App, s: &Session, area: Rect, zoom: u32, lift: i32) -> Ca
         super::night::moonlight(&mut c, cam_x, cam_y);
         super::night::sparkles(&mut c, f, content, view);
     }
-    painter.paint_structures_with(&mut c, cam_x, cam_y, win, &mut s.ground.borrow_mut());
 
     // Objects, roofs, chests and people, sorted by their feet so nearer ones overlap.
     let mut items = painter.objects(win);
@@ -538,6 +540,18 @@ fn map_canvas_at(app: &App, s: &Session, area: Rect, zoom: u32, lift: i32) -> Ca
             });
         }
     }
+    let left = walking.map_or(0, |w| frames.saturating_sub(w.frame));
+    // Along the middle of the boards of a pier, up onto them and down again as one walks: how
+    // much higher than the ground, `left` of the way from the last cell still to go.
+    let deck = |(x, y): (i32, i32)| f.tile(x, y).map_or(0, |t| content.tile(t).deck);
+    let raise = |it: &mut Item, from: (i32, i32), at: (i32, i32), left: u32, frames: u32| {
+        let (from, to, all) = (deck(from), deck(at), frames.max(1) as i32);
+        let up = to + (from - to) * left.min(frames) as i32 / all;
+        it.y -= up;
+        if let Some(shadow) = it.shadow.as_mut() {
+            shadow.1 -= up;
+        }
+    };
     for n in f.npcs.iter().filter(|n| !n.behind) {
         let Some(def) = content.npcs.get(&n.npc) else {
             continue;
@@ -584,6 +598,9 @@ fn map_canvas_at(app: &App, s: &Session, area: Rect, zoom: u32, lift: i32) -> Ca
             (n.x * TILE + ox, n.y * TILE + oy),
             frame,
         );
+        let (dx, dy) = n.facing.delta();
+        let (from, at) = ((n.x - dx, n.y - dy), (n.x, n.y));
+        raise(&mut person, from, at, n.step_anim, NPC_STEP_FRAMES);
         // A hop with a "!" above the head, the shadow staying on the ground.
         let emote = s
             .emote
@@ -625,7 +642,9 @@ fn map_canvas_at(app: &App, s: &Session, area: Rect, zoom: u32, lift: i32) -> Ca
     };
     // Those who show through the trees in front of them.
     let mut seen = Vec::new();
-    let left = walking.map_or(0, |w| frames.saturating_sub(w.frame));
+    let door = app.in_door();
+    // Coming out of a door, they are still behind the hero.
+    let inside = door.is_some_and(|(cell, _)| cell != (g.x, g.y));
     for (i, (f, c)) in super::follow::line(s)
         .iter()
         .zip(&members)
@@ -638,7 +657,7 @@ fn map_canvas_at(app: &App, s: &Session, area: Rect, zoom: u32, lift: i32) -> Ca
             f.at.0 * TILE + (f.from.0 - f.at.0) * k,
             f.at.1 * TILE + (f.from.1 - f.at.1) * k,
         );
-        let motion = if moving {
+        let motion = if moving && left > 0 {
             stepping((g.steps + i as u64 + 1) % 2 == 1, left, frames)
         } else {
             Motion::Still {
@@ -646,7 +665,11 @@ fn map_canvas_at(app: &App, s: &Session, area: Rect, zoom: u32, lift: i32) -> Ca
                 beat: clock / 24 + i as u64 + 1,
             }
         };
+        if inside {
+            continue;
+        }
         let mut item = member_item(app, s, c, pos, f.facing, motion);
+        raise(&mut item, f.from, f.at, left, frames);
         if behind(f.at) || behind(f.from) {
             item.feet -= 1;
         } else {
@@ -660,6 +683,11 @@ fn map_canvas_at(app: &App, s: &Session, area: Rect, zoom: u32, lift: i32) -> Ca
     let marching = super::follow::marching(g);
     let first = marching.first().copied().unwrap_or(g.hero());
     let motion = match walking {
+        Some(w) if left == 0 => stepping(
+            (g.steps + u64::from((w.frame - frames) / PLACE_STEP_FRAMES)).is_multiple_of(2),
+            frames - (w.frame - frames) % PLACE_STEP_FRAMES,
+            frames,
+        ),
         Some(_) => stepping(g.steps % 2 == 1, left, frames),
         None => Motion::Still {
             bob: false,
@@ -668,12 +696,48 @@ fn map_canvas_at(app: &App, s: &Session, area: Rect, zoom: u32, lift: i32) -> Ca
     };
     // Roofs and treetops in front of the hero hide it, as they would anything else.
     let mut item = member_item(app, s, first, (px, py), g.facing, motion);
+    let from = walking.map_or((g.x, g.y), |w| w.from);
+    raise(&mut item, from, (g.x, g.y), left, frames);
     if behind((g.x, g.y)) || walking.is_some_and(|w| behind(w.from)) {
         item.feet -= 1;
     } else {
         lead = Some(item.clone());
     }
-    items.push(item);
+    let mut item = Some(item);
+    let pals = painter.palettes(&look.people);
+    let mut feet = painter.footings(win, &mut s.ground.borrow_mut());
+    if let Some((cell, depth)) = door
+        && let Some(t) = f.tile(cell.0, cell.1).map(|t| content.tile(t))
+    {
+        lead = None;
+        feet.extend(match (&t.doorway, &t.stair) {
+            (Some(d), _) => super::mapdraw::in_doorway(art, pals, (t, d), cell, depth, &mut item),
+            (_, Some(st)) => super::mapdraw::on_stair(art, pals, st, cell, (1.0, depth), &mut item),
+            _ => None,
+        });
+    } else if left > 0
+        && walking.is_some_and(|w| w.door > 0)
+        && let Some(st) = f
+            .tile(g.x, g.y)
+            .and_then(|t| content.tile(t).stair.as_ref())
+    {
+        // Already making for the middle of the steps.
+        lead = None;
+        let near = 1.0 - left as f32 / frames.max(1) as f32;
+        let to = (near, 0.0);
+        feet.extend(super::mapdraw::on_stair(
+            art,
+            pals,
+            st,
+            (g.x, g.y),
+            to,
+            &mut item,
+        ));
+    }
+    items.extend(item);
+    // With everything that stands on the map known, its shadows go on the ground.
+    let (x, y) = (cam_x, cam_y);
+    painter.paint_structures_under(&mut c, x, y, win, &mut s.ground.borrow_mut(), &mut items);
     let through =
         |p: &Item| super::mapdraw::hidden(art, p, &items[..standing]) > super::mapdraw::GHOST_FROM;
     seen.retain(through);
@@ -724,8 +788,6 @@ fn map_canvas_at(app: &App, s: &Session, area: Rect, zoom: u32, lift: i32) -> Ca
     }
     // Leaves on the wind, over everything that stands.
     items.extend(painter.leaves(win).into_iter().map(|l| l.item));
-    let pals = painter.palettes(&look.people);
-    let mut feet = painter.footings(win, &mut s.ground.borrow_mut());
     super::mapdraw::paint_items_with(&mut c, art, pals, &mut items, &mut feet, cam_x, cam_y);
     super::mapdraw::paint_ghosts(&mut c, art, pals, &seen, false, cam_x, cam_y);
     super::mapdraw::paint_ghosts(&mut c, art, pals, lead.as_slice(), true, cam_x, cam_y);

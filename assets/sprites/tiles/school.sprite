@@ -155,3 +155,24 @@ mwwwwwwwwwwwwwwm
 ................
 ................
 ................
+
+# A pupil's small desk, its dust gone.
+sprite desk_clean
+size 16 16
+frame base
+................
+................
+.mmmmmmmmmmmmmm.
+mSSSSSSSSSSSSnUm
+mnnnnnnnnnnnnnUm
+mnnnnnnnnnnnnnUm
+mnnnnnnnnnnnnnUm
+mnnnnnnnnnnnnnUm
+mnnnnnnnnnnnnnUm
+mnnnnnnnnnnnnnum
+mUUUUUUUUUUUUUum
+muuuuuuuuuuuuuum
+mUummmmmmmmmmUum
+mUum........mUum
+mUum........mUum
+.mm..........mm.

@@ -132,3 +132,9 @@ say = [
     "Grazie. Davvero. Non lo ripeterò, quindi ricordatelo.",
   ],
 ]
+
+[[scene]]
+id = "warren_rubble"
+
+[scene.nodes.a]
+say = [["È crollato tutto, di qui non si passa. Tra i sassi si sente un filo d'aria."]]

@@ -8,18 +8,18 @@ mqnqnnqnqnnqnqm.
 mnnnUnnnnUnnnnmm
 UUUUUUUUUUUUUuUu
 uuuuuuuuuuuuunUu
-nuuuqnnqnqnuqnUu
-nuZunnnnnnuunnUu
-UuuuUUUUUuUunnUu
+nnqnqnnqnqnuqnUu
+nuuunnnnnnuunnUu
+UuZuUUUUUuUunnUu
 uuuuuuuuunUunnUu
 nnnqnqnuqnUunnUu
 nnnnnnuunnUuqnUu
 UUUUUuUuqnUunnUu
-UuuuunUunnUunnUu
-uUnuqnUunnUunnUU
-.uUuUUUUUUUUUuuu
-a.UuuuuuuuuuUua.
-.DddDa.a.a.DddDa
+uuuuunUunnUunnUu
+UnnuqnUunnUunnUu
+uUuunnUuqnUunnUu
+aunuUUUUUUUUnuUU
+.anuuuuuuuuunuuu
 
 # A landing where the walkway turns: a dock to the north, a dock_h to the west. From tools/art/reedholm.py.
 sprite boardwalk_nw
@@ -29,18 +29,18 @@ frame base
 munnUnnnnUnnnnma
 nnuUUUUUUUUUUUUm
 qnUuuuuuuuuuuuum
-nUUuunnqnqnuuuqm
-nnUununnnnnuZunm
-qnUunnuUUUUuuuUm
+nUUuunnqnqnnqnqm
+nnUununnnnnuuunm
+qnUunnuUUUUuZuUm
 nnUuqnUuuuuuuuum
 qnUunnUuunqnnqnm
 nUUuqnUununnnnnm
 nnUunnUuqnuUUUUm
-qnUunnUunnUuuuUa
-UUUuqnUunnUuuUu.
-uuUuUUUUUUUUuu.a
-a.UuuuuuuuuUu.a.
-.DddDa.a.aDddD..
+qnUunnUunnUuuuum
+nnUuqnUunnUuunU.
+qnUunnUuqnUunUua
+UUnuUUUUUUUUnua.
+uunuuuuuuuuunu..
 
 # A landing where the walkway turns: a dock to the south, a dock_h to the east. From tools/art/reedholm.py.
 sprite boardwalk_se
@@ -58,10 +58,10 @@ nuuunqnnunUunnUu
 nnnnnnnnnuUuqnUu
 UUUUUUUUUUuunnUu
 uuuuuuuuuuuunnUu
-nnnnqnnnnqnnunUU
-nnnnnnnnnnnnnuuu
-UUUUUUUUUUUUUUm.
-uDddDuuuuuuuuuma
+nnnnqnnnnqnnunUu
+nnnnnnnnnnnnnuUu
+UUUUUUUUUUUUUUUU
+uuuuuuuuuuuuuuuu
 
 # A landing where the walkway turns: a dock to the south, a dock_h to the west. From tools/art/reedholm.py.
 sprite boardwalk_sw
@@ -79,10 +79,10 @@ qnUunnUuqnquuunm
 nUUuqnunnnnnnnnm
 nnUunuUUUUUUUUUm
 qnUuuuuuuuuuuuum
-UUUuqnnnnqnnnnqm
-uuunnnnnnnnnnnnm
-amUUUUUUUUUUUUU.
-.muuuuuuuuuDddDa
+nnUuqnnnnqnnnnqm
+qnunnnnnnnnnnnnm
+UUUUUUUUUUUUUUU.
+uuuuuuuuuuuuuuua
 
 # A landing where a short jetty leaves the walkway to the north. From tools/art/reedholm.py.
 sprite boardwalk_t_n
@@ -100,10 +100,10 @@ qnUunnUuqnUunnUu
 nUUuqnUunnUuqnUu
 nnUunnUuqnUunnUu
 qnUunnUunnUunnUu
-UUUuqnUunnUunnUU
-uuUuUUUUUUUUUuuu
-a.UuuuuuuuuuUua.
-.DddDa.a.a.DddDa
+nnUuqnUunnUunnUu
+qnUunnUuqnUunnUu
+UUnuUUUUUUUUnuUU
+uunuuuuuuuuunuuu
 
 # A landing where a short jetty leaves the walkway to the south. From tools/art/reedholm.py.
 sprite boardwalk_t_s
@@ -121,10 +121,10 @@ qnUunnUuqnUunnUu
 nUUuqnUunnUuqnUu
 nnUunnUuqnUunnUu
 qnUunnUunnUunnUu
-UUUuqnUunnUunnUU
-uuUunnUuqnUunnuu
-amUuqnUunnUuqnm.
-.mUunUUuqnUunnma
+nnUuqnUunnUunnUu
+qnUunnUuqnUunnUu
+UUUuqnUunnUuqnUU
+uuUunUUuqnUunnuu
 
 # A landing where a short jetty leaves the walkway to the east. From tools/art/reedholm.py.
 sprite boardwalk_t_e
@@ -142,10 +142,10 @@ nnnqnqnnqnqnnqnq
 nnnnnnnnnnnnnnnn
 UUUUUUUUUUUUUUUU
 uuuuuuuuuuuuuuuu
-nnnnqnnnnqnnnnUU
-nnnnnnnnnnnnnnuu
-UUUUUUUUUUUUUUm.
-uuuuuuuuuuuuuuma
+nnnnqnnnnqnnnnqn
+nnnnnnnnnnnnnnnn
+UUUUUUUUUUUUUUUU
+uuuuuuuuuuuuuuuu
 
 # A landing where a short jetty leaves the walkway to the west. From tools/art/reedholm.py.
 sprite boardwalk_t_w
@@ -163,10 +163,10 @@ nnnqnqnnqnqnnqnm
 nnnnnnnnnnnnnnnm
 UUUUUUUUUUUUUUUm
 uuuuuuuuuuuuuuum
-UUnnqnnnnqnnnnqm
-uunnnnnnnnnnnnnm
-amUUUUUUUUUUUUU.
-.muuuuuuuuuuuuua
+nnnnqnnnnqnnnnqm
+nnnnnnnnnnnnnnnm
+UUUUUUUUUUUUUUU.
+uuuuuuuuuuuuuuua
 
 # A dock_h with its pile heads showing: one every two tiles. From tools/art/reedholm.py.
 sprite boardwalk_h_post
@@ -183,11 +183,11 @@ nnUunnUunnUunUUu
 qnUunnUunnUunnUu
 nnUuqnUunnUunnUu
 qnUunnUuqnUunnUu
-nnUunnUuUUUUUUUU
-UUUuUUUUUUUuUUUU
-uuUuuuuuuuUuuuuu
-aaUuaaaaaaUuaaaa
-.DUuDa.a.DUuDa.a
+nnUunnUunnUuqnUu
+nnUunnUunnUunnUu
+qnUunnUuUUUUUUUU
+UUnuUUUUUUnuUUUU
+uunuuuuuuunuuuuu
 
 # A dock with its pile heads showing: one every two tiles. From tools/art/reedholm.py.
 sprite boardwalk_v_post
@@ -225,9 +225,9 @@ muuuuuuuuuuuuuum
 muuunqnnnnqnuuum
 muZunnnnnnnnuZum
 muuuUUUUUUUUuuum
-muuuuuuuuuuuuuUa
-.UnnnnqnnnnqnUu.
-mnUnnnnUnnnnUnma
+muuuuuuuuuuuuuum
+mqnnnnqnnnnqnnU.
+.UUnnnnUnnnnUUua
 mUUUUUUUUUUUUUm.
 muuuuuuuuuuuuuma
 
@@ -246,11 +246,11 @@ uuuuuuuuuuuuuuum
 quuunqnnnnqnuuum
 nuZunnnnnnnnuZum
 UuuuUUUUUUUUuuum
-uuuuuuuuuuuuuuUa
-UqnnnnqnnnnqnUu.
-uUUuUUUUUUUUUu.a
-auUuuuuuuuuuUua.
-.DddDa.a.a.DddD.
+uuuuuuuuuuuuuuum
+nqnnnnqnnnnqnnU.
+nnUnnnnUnnnnUUua
+UUnuUUUUUUUUnua.
+uunuuuuuuuuunu..
 
 # The landing at the foot of a stilt house's steps: the walkway comes from the east, turning there. From tools/art/reedholm.py.
 sprite stilt_landing_e
@@ -268,10 +268,10 @@ muuunqnnnnqnuuuq
 muZunnnnnnnnuZun
 muuuUUUUUUUUuuuU
 muuuuuuuuuuuuuuu
-.UnnnnqnnnnqnnnU
-.uUuUUUUUUUUUuUu
-..UuuuuuuuuuUuu.
-.DddDa.a.a.DddDa
+mqnnnnqnnnnqnnnn
+.UUnnnnUnnnnUnnn
+.unuUUUUUUUUnuUU
+.anuuuuuuuuunuuu
 
 # The end of a short jetty going south, a mooring post on it. From tools/art/reedholm.py.
 sprite jetty_end_s
@@ -281,18 +281,18 @@ mnnnnqmmmmmmnnm.
 mnnnnnmZZXXmunma
 UUUUUUmnUUumuUUm
 uuuuuumnUUumuuum
+nqnnnnmnUUumunnm
 nuuunnmnUUumuunm
-nuZunnmnUUumuunm
-UuuuUUmZXXzmuuUm
+UuZuUUmZXXzmuuUm
 uuuuuumzzzzmuuum
 nnqnnnmnUUumunnm
 nnnUnnmnUUumuUnm
 UUUUzUmnUUumuUUm
-UuuXZumnUUumuuUa
-uUnzXzqnqnnqnUu.
-.uUuUUUUUUUUuu.a
-a.UuuuuuuuuUu.a.
-.DddDa.a.aDddD..
+uuuXZumnUUumuuum
+UqnzXzqnqnnqnqU.
+uUnnUnnnnUnnnUua
+aunuUUUUUUUUnua.
+.anuuuuuuuuunu..
 
 # The end of a short jetty going east, a mooring post on it. From tools/art/reedholm.py.
 sprite jetty_end_e
@@ -309,11 +309,11 @@ nnUunUUumzzzzmum
 nnUunnUumnUUumum
 nnUunnUumnUUumum
 qnUunnzumnUUumum
-nnUuqXZumnUUumua
-UUUunzXzqnUunUu.
-uuUuUUUUUUUUUu.a
-a.UuuuuuuuuuUua.
-.DddDa.a.a.DddD.
+nnUuqXZumnUUumum
+nnUunzXzqnUunnU.
+nnUunnUunUUuqUua
+UUnuUUUUUUUUnua.
+uunuuuuuuuuunu..
 
 # A dock_h that bows south in the middle. From tools/art/reedholm.py.
 sprite boardwalk_jog_s
@@ -330,11 +330,11 @@ nnUunnUunnUunUUu
 qnUunnUunnUunnUu
 nnUuqnUunnUunnUu
 qnUunnUuqnUunnUu
-nnUunnUunnUuqnUU
-UnUunnUunnUuUUUu
-uUUunnUuUUUuuuua
-auUuUUUUuuUua.a.
-.DddDuuu.DddDa..
+nnUunnUunnUuqnUu
+nnUunnUunnUunnUu
+qnUunnUunnUunnUU
+UnUuqnUunnUuUUUu
+uUnunnUuUUnuuuua
 
 # A dock that bows east in the middle. From tools/art/reedholm.py.
 sprite boardwalk_jog_e
@@ -3211,9 +3211,9 @@ frame base
 ....mm5555555554554444II33mm....
 ...m5j55555555554554454jjj44m...
 ..mjjjIII44jIII44333333IIIIIm...
-...mIIII3333333333322222III2ml.l
-....mmmmmmmmmmmmmmmmmmmmmmmmllll
-...............l.lllllllllllllll
+...mIIII3333333333322222III2m...
+....mmmmmmmmmmmmmmmmmmmmmmmm....
+................................
 
 # The old pier's head under the high lake, its last planks broken off short. From tools/art/reedholm.py.
 sprite dock_old_sunk_end

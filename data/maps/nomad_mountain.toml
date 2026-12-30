@@ -40,3 +40,4 @@ b''.......''.P..
 [[signs]]
 at = [7, 3]
 text = ["The tent flap is tied shut. Whatever is inside is not for sale."]
+bump = true

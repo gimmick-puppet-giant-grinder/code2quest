@@ -88,6 +88,9 @@ pub const HOLD_MAX_MS: u32 = 10_000;
 /// The longest a prelude may last: it is there to settle in, not to wait through.
 pub const PRELUDE_MAX_MS: u32 = 20_000;
 
+/// At the end of the name of a tile: furniture as the party leaves it once it is read.
+const TOUCHED: &str = "_touched";
+
 /// A map with its grid resolved to tile indices.
 #[derive(Clone, Debug)]
 pub struct MapData {
@@ -429,6 +432,26 @@ impl Content {
         }
     }
 
+    /// What a chest of this map says once it has been opened, if it has words of its own.
+    pub fn emptied(&self, map: &str, chest: &str) -> &[String] {
+        let chests = self.maps.get(map).map(|m| &m.def.chests);
+        let chest = chests.and_then(|c| c.iter().find(|c| c.id == chest));
+        chest.map_or(&[], |c| &c.emptied)
+    }
+
+    /// The tile a piece of furniture becomes once it has been read, if it has one: the same
+    /// name with `_touched`.
+    pub fn touched(&self, tile: usize) -> Option<usize> {
+        let name = format!("{}{TOUCHED}", self.tile(tile).id);
+        self.tile_index.get(&name).copied()
+    }
+
+    /// What there is to say about a kind of tile, read once already or not.
+    pub fn examined(&self, tile: usize) -> Option<&Vec<String>> {
+        let id = &self.tile(tile).id;
+        self.examine.get(id.strip_suffix(TOUCHED).unwrap_or(id))
+    }
+
     /// Whether the party can stand at (`x`, `y`) of a grid whose tiles `tile_at` gives. That is
     /// the tile's `walk`, except under a roof: only its top row (no roof above it) can be
     /// walked, as the way behind the house, and the rows below block, so a house is as deep
@@ -728,6 +751,7 @@ impl Content {
         for door in doors {
             let shut = TileDef {
                 walk: false,
+                doorway: None,
                 ..c.tiles[door].clone()
             };
             c.shut.insert(door, c.tiles.len());
@@ -943,6 +967,26 @@ impl Content {
         }
         if let Some(n) = &self.nomads {
             n.validate(self, &mut err);
+        }
+        for t in &self.tiles {
+            let Some(name) = t.id.strip_suffix(TOUCHED) else {
+                continue;
+            };
+            // Reading changes how it looks, never where one can walk or what stands there. An
+            // open door may stick out a little on either side, and a book above.
+            let width = |t: &TileDef| art.sprite(&t.sprite).map_or(0, |s| s.width);
+            let same = |b: &TileDef| {
+                (b.walk, b.layer, b.tall, b.counter) == (t.walk, t.layer, t.tall, t.counter)
+                    && (width(b)..=width(b) + 4).contains(&width(t))
+            };
+            let base = self.tile_index.get(name).map(|&b| &self.tiles[b]);
+            if !base.is_some_and(same) {
+                err(format!(
+                    "tile {}: it needs a tile {name} that walks and stands the same, and is at most \
+                     4 pixels wider",
+                    t.id
+                ));
+            }
         }
         for (id, text) in &self.examine {
             if !self.tiles.iter().any(|t| &t.id == id) {
@@ -1171,6 +1215,24 @@ impl Content {
             }
             if art.palette.by_name(&t.color).is_none() {
                 err(format!("tile {}: color: no colour {}", t.id, t.color));
+            }
+            if let Some(d) = &t.doorway {
+                let size = |s: &str| art.sprite(s).map(|s| (s.width as i32, s.height as i32));
+                match (size(&d.sprite), size(&t.sprite)) {
+                    (None, _) => err(format!("tile {}: no doorway sprite {}", t.id, d.sprite)),
+                    (Some((w, h)), Some((bw, bh)))
+                        if d.at.0 < 0 || d.at.1 < 0 || d.at.0 + w > bw || d.at.1 + h > bh =>
+                    {
+                        err(format!("tile {}: its doorway is out of its sprite", t.id));
+                    }
+                    _ => {}
+                }
+                if t.stair.is_some() {
+                    err(format!("tile {}: a doorway and a stair", t.id));
+                }
+                if !t.walk {
+                    err(format!("tile {}: doorway without walk", t.id));
+                }
             }
             if let Some(c) = &t.glow_color {
                 if art.palette.by_name(c).is_none() {
@@ -1886,20 +1948,68 @@ impl Content {
                             ch.id
                         ));
                     }
-                    if let Some(sc) = &ch.scene
-                        && !self.scenes.contains_key(sc)
-                    {
-                        err(format!("map {id}: chest {}: unknown scene {sc}", ch.id));
-                    }
-                } else if ch.scene.is_some() {
+                } else if ch.scene.is_some() && ch.look.is_none() {
                     err(format!(
                         "map {id}: chest {}: a scene is only for one that breaks",
                         ch.id
+                    ));
+                } else if ch.scene.is_some()
+                    && (ch.item.is_some()
+                        || ch.gold > 0
+                        || ch.hidden
+                        || !ch.text.is_empty()
+                        || !ch.blocked.is_empty())
+                {
+                    err(format!(
+                        "map {id}: chest {}: its scene tells all there is, so it holds nothing, \
+                         has no text and is neither hidden nor locked",
+                        ch.id
+                    ));
+                }
+                if let Some(sc) = &ch.scene
+                    && !self.scenes.contains_key(sc)
+                {
+                    err(format!("map {id}: chest {}: unknown scene {sc}", ch.id));
+                }
+            }
+            // Someone can only walk into what shuts the way, now or at some point of the story.
+            let shuts = |(x, y): (i32, i32)| {
+                let base = m.tile_at(x, y).into_iter();
+                let patched = m.def.patches.iter().filter(|p| p.at == (x, y));
+                let patched = patched.filter_map(|p| self.tile_index.get(&p.tile).copied());
+                let sets = m.sets.iter().flatten().filter(|(at, _)| *at == (x, y));
+                base.chain(patched)
+                    .chain(sets.map(|(_, t)| *t))
+                    .any(|t| !self.tiles[t].walk)
+            };
+            // Furniture with a drawing for once it has been read, now or at some point.
+            let read = |(x, y): (i32, i32)| {
+                let patched = m.def.patches.iter().filter(|p| p.at == (x, y));
+                let patched = patched.filter_map(|p| self.tile_index.get(&p.tile).copied());
+                let mut tiles = m.tile_at(x, y).into_iter().chain(patched);
+                tiles.any(|t| self.touched(t).is_some())
+            };
+            for w in m.def.warps.iter().filter(|w| w.bump) {
+                if w.blocked.is_none() || w.when.is_empty() || !shuts(w.at) {
+                    err(format!(
+                        "map {id}: warp at {:?}: bump goes with when and blocked, on a cell that \
+                         shuts the way",
+                        w.at
                     ));
                 }
             }
             for s in &m.def.signs {
                 let at = s.at;
+                if s.bump && !shuts(at) {
+                    err(format!(
+                        "map {id}: sign at {at:?}: bump is for a cell that shuts the way"
+                    ));
+                }
+                if !s.again.is_empty() && m.tile_at(at.0, at.1).is_some() && !read(at) {
+                    err(format!(
+                        "map {id}: sign at {at:?}: again is for furniture that shows it was read"
+                    ));
+                }
                 if s.save_before && s.scene.is_none() {
                     err(format!(
                         "map {id}: sign at {at:?} has save_before but no scene to play"

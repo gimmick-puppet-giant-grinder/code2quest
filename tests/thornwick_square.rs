@@ -91,19 +91,35 @@ const MOMENTS: [Moment; 10] = [
         name: "after, dawn",
         done: AFTER,
         hour: 5,
-        here: &["choppina", "haybetta", "nilo"],
+        here: &[
+            "choppina",
+            "granddaughter",
+            "haybetta",
+            "lumo",
+            "nilo",
+            "silvandro",
+            "wicko",
+        ],
     },
     Moment {
         name: "after, day",
         done: AFTER,
         hour: 12,
-        here: &["eelwin", "nilo", "twondo"],
+        here: &[
+            "eelwin",
+            "granddaughter",
+            "lumo",
+            "nilo",
+            "silvandro",
+            "twondo",
+            "wicko",
+        ],
     },
     Moment {
         name: "after, dusk",
         done: AFTER,
         hour: 18,
-        here: &["grumbolt", "haybetta", "nilo"],
+        here: &["grumbolt", "haybetta", "nilo", "wicko"],
     },
     Moment {
         name: "after, night",
@@ -259,7 +275,11 @@ fn what_they_say_goes_with_where_they_are() {
             "after, day",
             ["Eels from Reedholm", "the second one"],
         ),
-        ("eelwin", "after, night", ["Twelve rooms", "Twelve rooms"]),
+        (
+            "eelwin",
+            "after, night",
+            ["the quietest room", "the quietest room"],
+        ),
     ];
     for (npc, when, lines) in said {
         let dir = TempDir::new(&format!(

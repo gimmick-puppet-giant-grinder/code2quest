@@ -1,9 +1,11 @@
 # Saltmere, the hero's island. The lighthouse stands on a headland that comes down to the bay
-# in three steps of rock: the top, the middle step with Gran's garden, the low step over the
-# shore. From the foot of the steps paths run through the wood to Grandpa's grave under its
-# tree on the west meadow, to the bench on the west hill, to the beach where the family flew
-# kites, and to Grandpa's boathouse on the east shore. Two ponds lie in clearings in the wood,
-# and the old jetty has fallen in halfway across the bay. Only the family lives here.
+# in three steps of rock, their walls two rows high and their edges broken: the top, the middle
+# step with Gran's garden, the low step over the shore. The beach goes on behind the
+# lighthouse, and the way there is under the trees to the west: to the east a rock shuts it.
+# From the foot of the steps paths run through the wood to Grandpa's grave under its tree on
+# the west meadow, to the bench on the west hill, to the beach where the family flew kites, and
+# to Grandpa's boathouse on the east shore. Two ponds lie in clearings in the wood, and the old
+# jetty has fallen in halfway across the bay. Only the family lives here.
 # The heights are in saltmere.levels, and every scarp piece is the one tools/art/levels.py
 # places for them (python3 tools/art/art.py check compares the two).
 
@@ -21,40 +23,40 @@ grid = '''
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~/~~~~/~~~~~~~~~~~~~~~
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~/~~~~~ssss~~~/~~~~~~~~~~
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ssssssssssssssss~~/~~~~
-~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ssss7nnnnnnnnnnnn9s~~~~~~~
-~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~sssssssssw.J..........essss~~~~
-~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ss7nnnnnnn1J...........3nn9s~~~~
-~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ssw.......JJ....}.........ess~~~
-~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ssw.......7nnnnnnnnnnn9...esss~~
-~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ssw......}w...........e...esss~~
-~~~~~~~~~~~~~~~~~~ssAs~~~~~~~~~~~~~~~~~~~~~~~~ssw...7nnn1..}....}...e...3n9s~~
-~~~~~~~~~~~~~~~~~qsssss~~~~~~~~~~~~~~~~~/~~~~sssw...w..KK...........3n9...es~~
-~~~~~~~~~~~~~~~~ssLssss~~~~~~~~~~~~~~~~~~/~~~sssw..lwMSSU7nnnnnnnn9...e...ess~
-~~~~~~~~~~~~~~~~ss.sssss~~~~~~~~~~~~~~~~~~~~~As.w...w.MM.w.XXXXXXXe...e...ess~
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ssssss7nnnnnn9sssss~~~~~~~
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~sssssssss7n1......essssssss~~~~
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~sssssss7nn1J.......3nnn9ssss~~~~
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~sss7nnn1..JJ....}......3nn9ss~~~
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~Assw.k......7nnnnnn9.....resss~~
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~sssw.....}..w......3nn9...esss~~
+~~~~~~~~~~~~~~~~~~ssAs~~~~~~~~~~~~~~~~~~~~~~~~ss71..7nnnnn1}....}...e...3n9ss~
+~~~~~~~~~~~~~~~~~qsssss~~~~~~~~~~~~~~~~~/~~~~sssw...w..KK...........3n9...eA~~
+~~~~~~~~~~~~~~~~ssLssss~~~~~~~~~~~~~~~~~~/~~~sssw..lwMSSU.7nnnnnnn9...e...ess~
+~~~~~~~~~~~~~~~~ss.sssss~~~~~~~~~~~~~~~~~~~~~As.w...w.MM.71XXXXXXXe...e...ess~
 ~~~~~~~~~~~~~~sgss&&&sssss~~~~~~~~~~~~~~~~~~~ss.w...wWVV:w.XXXXXXXe.}.e...ess~
 ~~~~~~~~~~~~~~sss&&&&&&&sss~~~~~~~~~~~~~~ssss...w...w...:w.XXX+XXXe...e..Jess~
-~~~~~~~~~~~~~ss.Y&&&&&&&&ss~~~~~~~~~~~~~ssss.aaaw...w.u»:w..}.:...e...e...ess~
-~~~~~~~~~~~sss..&&&&&&&&&sss~~~~~~~~~~~~ss::..Paw...w...:>4440[]445...e...ess~
-~~~/~~~~~sssss..&&&&&&&&&sss~~~~~~~~sssA..::....w...w..:::???::.???}..e...ess~
-~~~~~~~~sss..Q$$N&&P&&&&&Ysss~~~~ssssCss...:.7nn1...w..::::::::.cdc...e...es~/
-~~~~~~~~ss...i..E&&&&&&Pa.CsssssAsss..&&...:.w......w..::::::....dh-<45...eC~~
-~~~~~~~sss.Q$I.YFN&&Y&P.....sssss&&&&&&&..::.w..PP..wf.::._h.hh....e???...es~~
-~~~~~~~sAs&i..fGfE(&&Y......C..&&&&&&&&&..::.w.Y....>44TT482.......e...-<46s~~
-~~~~~~~sss&i.....FN&&L...OOO...Y&&&.......::.w......^??::??w......le...e)))s~~
-~~~~~~~sss.ib}....E(&..OOOOOO...&&&.Jm....::.w.lJ::::::::..>44444445...esss~~~
-~~~~~~~sss.i..:.}.E&&;;OOOOOOO..&&&..J..Y..::w..:::::::...J^?????P??-<45Css~~~
-~~~~~~sss&.i}.:...E&&;;;OOOOOO..&&&........::w..::.........J.J..Y...e)))ss~~~~
-~~~~~~sss&.,y#:.!*%&&P;;OOO..JJ............::>44TT444482............esssss~~~~
-~~~~~~ssY..^?,ZR%??.YP....:..l..........::::::::::?????w..ppp.r.....essss~~~~~
-~~~~~~~ss....::::.........:::::::::..::::::::::::::::..w....t..p.Y..es~/~~~~~~
-~~~~~~~gss....::::::J.:::::::..:::::::::sssss:::sssssssw.....v.t.J..es~~~~~~~~
-~~~~~~~sssBY...::::::::::::....:::::::..sssssssssssjsss@482....t.J..ess~~~~~~~
-~~~~~~~~~ss.Y..::....::.........::..J...ssAA~ssss~~osss{))w..P...-<46ss~~~~~~~
-~~~~~~~~~~qss..::....m.....&&P..::....OOOsss~~~~~~~x~~~sssw......e)))ss~~~~~~~
-~~~~~~~~~~~ss..:..&&&.....&&&..k::..OOOOOOssss~~~~~o~~~sssw......essCss~~/~~~~
-~~~~~~~~~~~sss::..&&&..J..&&....::..OOOOOOOsssss~~~z~~ssssw......esssss~~~~~~~
-~~~~~~~~~~ssss..:..&&&&.aP&&....:::..OOOOOO.&&CsssssAsssss@4444446ssss~~~~~~~~
-~~~~~~~~~~ss&&..:..&&&&...&&&&...::..:OO;;..&&&sssssssssss{)))))))ssss~~~~~~~~
+~~~~~~~~~~~~~ss.Y&&&&&&&&ss~~~~~~~~~~~~~ssssaaaaw...w.u»:w..}.:.-<5...e...ess~
+~~~~~~~~~~~sss..&&&&&&&&&sss~~~~~~~~~~~~ss::..Paw...w...:>4440[]5T`.-<5.-<6ss~
+~~~/~~~~~sssss..&&&&&&&&&sss~~~~~~~~sssA..::....w...w..::§¶¶¶±÷°`??}eT`.eT¬ss~
+~~~~~~~~sss..Q$$N&&P&&&&&Ysss~~~~ssssCss...:..7n1...w..::::::::.?dc.e??.e))s~/
+~~~~~~~~ss...i..E&&&&&&Pa.CsssssAsss..&&...:..w.....wf.::::::....dh.e.r.essA~~
+~~~~~~~sss.Q$I.YFN&&Y&P.....sssss&&&&&&&..::.71.PP..>82::._h.hh...-<5...esss~~
+~~~~~~~sAs&i..fGfE(&&Y......C..&&&&&&&&&..::.w.Y....§¢>0]482......eT`...eAss~~
+~~~~~~~sss&i.....FN&&L...OOO...Y&&&.......::.w......^?§±°¶¢w....-<5??.-<6sss~~
+~~~~~~~sss.ib}....E(&..OOOOOO...&&&.Jm....::.w.lJ::::::::??>44445T`...eT¬ss~~~
+~~~~~~~sss.i..:.}.E&&;;OOOOOOO..&&&..J..Y..::w..:::::::...J§¶¶¶¶`Pk...e)Css~~~
+~~~~~~sss&.i}.:...E&&;;;OOOOOO..&&&........::>82::.........^????Y..-<46sss~~~~
+~~~~~~sss&.,y#:.!*%&&P;;OOO..JJ............::§¢>0]4482..v..........eT¶¬sss~~~~
+~~~~~~ssY..^?,ZR%??.YP....:..l..........:::::::§±°¶¶¢w....ppp.r....e)))ss~~~~~
+~~~~~~~ss....::::.........:::::::::..::::::::::::::::>82....t..p.Y.esA~/~~~~~~
+~~~~~~~gss....::::::J.:::::::..:::::::::sssss:::sssss£¢@482..v.t.J.ess~~~~~~~~
+~~~~~~~sssBY...::::::::::::....:::::::..sssssssssssjs{)£¶¢w....t.J.39ss~~~~~~~
+~~~~~~~~~ss.Y..::....::.........::..J...ssAA~ssss~~osss{A)w..P......ess~~~~~~~
+~~~~~~~~~~qss..::....m.....&&P..::....OOOsss~~~~~~~x~~~sssw.....-<446ss~~~~~~~
+~~~~~~~~~~~ss..:..&&&.....&&&..k::..OOOOOOssss~~~~~o~~~sss@82...eT¶¶¬ss~~/~~~~
+~~~~~~~~~~~sss::..&&&..J..&&....::..OOOOOOOsssss~~~z~~sssA£¢@4446)A))ss~~~~~~~
+~~~~~~~~~~ssss..:..&&&&.aP&&....:::..OOOOOO.&&CsssssAsssss{)£¶¶¶¬sssss~~~~~~~~
+~~~~~~~~~~ss&&..:..&&&&...&&&&...::..:OO;;..&&&sssssssssssss{))))sssss~~~~~~~~
 ~~~~~~~~~ss&&&..::..PYY...&&&&...:::::::;;..&&&Pss&&&ssssssssss~~ssss~~~~~~~~~
 ~~~~~~~sgss&&&..::........&&&&....::::::::..YYP.YPY&&&&&ssss~~~~~~~~~~~~~~~~~~
 ~~~~~~ssss&&&&..::...&&&&&&&&&&........:::.........P&&&&&&&ssss~~~~~~~~~~~~~~~
@@ -125,7 +127,7 @@ grid = '''
 "Q" = "scarp_earth_nw"
 "R" = "scarp_earth_s"
 "S" = "garden_canes"
-"T" = "scarp_rock_stairs"
+"T" = "scarp_rock_s_low_in_w"
 "U" = "fence_v"
 "V" = "garden_onions"
 "W" = "well"
@@ -135,6 +137,8 @@ grid = '''
 "[" = "scarp_rock_stairs_m"
 "]" = "scarp_rock_stairs_r"
 "^" = "scarp_shade_w"
+"_" = "hedge_grass"
+"`" = "scarp_rock_s_low_e"
 "a" = "tree_dark"
 "b" = "bench"
 "c" = "flowers_cool_a"
@@ -165,8 +169,15 @@ grid = '''
 "|" = "slipway_water"
 "}" = "sea_pinks"
 "~" = "water"
+"¢" = "scarp_rock_s_low_in_e"
+"£" = "scarp_rock_s_low_w_sand"
+"§" = "scarp_rock_s_low_w"
+"¬" = "scarp_rock_s_low_e_sand"
+"°" = "scarp_rock_stairs_r_low"
+"±" = "scarp_rock_stairs_l_low"
+"¶" = "scarp_rock_s_low"
 "»" = "washing_r"
-"_" = "hedge_grass"
+"÷" = "scarp_rock_stairs_m_low"
 
 [[warps]]
 at = [62, 17]
@@ -297,3 +308,15 @@ item = "herb"
 id = "saltmere_boathouse"
 at = [51, 45]
 item = "herb"
+
+# On the beach behind the lighthouse, its end showing beside the gallery. The corner map leaves
+# it out: nothing tells of it but its lid.
+[[chests]]
+id = "saltmere_behind"
+at = [60, 4]
+off_map = true
+look = "sea_chest"
+look_open = "sea_chest_open"
+item = "honey_lozenge"
+count = 2
+text = ["Striped shells, one for every summer. On the lid, in Grandpa's hand: 'The rest tomorrow.'"]

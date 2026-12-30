@@ -344,6 +344,142 @@ map = "inn"
 from = [11, 4, 11, 4]
 to = [11, 5]
 
+# Where those who come once the road is dry stand, about the town and at Burpina's in the evening.
+[[move]]
+map = "thornwick"
+from = [61, 34, 61, 34]
+to = [61, 33]
+
+[[move]]
+map = "thornwick"
+from = [78, 13, 78, 13]
+to = [78, 14]
+
+[[move]]
+map = "thornwick"
+from = [51, 48, 51, 48]
+to = [51, 49]
+
+[[move]]
+map = "thornwick"
+from = [74, 47, 74, 47]
+to = [74, 46]
+
+[[move]]
+map = "thornwick"
+from = [29, 8, 29, 8]
+to = [29, 9]
+
+[[move]]
+map = "thornwick"
+from = [77, 10, 77, 10]
+to = [78, 10]
+
+[[move]]
+map = "thornwick"
+from = [49, 22, 49, 22]
+to = [48, 22]
+
+[[move]]
+map = "thornwick"
+from = [45, 40, 45, 40]
+to = [44, 40]
+
+[[move]]
+map = "thornwick"
+from = [13, 47, 13, 47]
+to = [14, 47]
+
+[[move]]
+map = "thornwick"
+from = [37, 37, 37, 37]
+to = [36, 37]
+
+[[move]]
+map = "inn"
+from = [2, 4, 2, 4]
+to = [2, 5]
+
+[[move]]
+map = "inn"
+from = [16, 4, 16, 4]
+to = [16, 5]
+
+[[move]]
+map = "inn"
+from = [6, 4, 6, 4]
+to = [6, 5]
+
+[[move]]
+map = "inn"
+from = [5, 6, 5, 6]
+to = [6, 6]
+
+[[move]]
+map = "inn"
+from = [17, 8, 17, 8]
+to = [16, 8]
+
+[[move]]
+map = "inn"
+from = [12, 8, 12, 8]
+to = [12, 6]
+
+[[move]]
+map = "inn"
+from = [9, 6, 9, 6]
+to = [9, 5]
+
+[[move]]
+map = "inn"
+from = [17, 5, 17, 5]
+to = [16, 5]
+
+[[move]]
+map = "inn"
+from = [3, 4, 3, 4]
+to = [4, 4]
+
+[[move]]
+map = "inn"
+from = [13, 5, 13, 5]
+to = [13, 6]
+
+[[move]]
+map = "thornwick"
+from = [80, 14, 80, 14]
+to = [80, 15]
+
+[[move]]
+map = "thornwick"
+from = [77, 14, 77, 14]
+to = [77, 15]
+
+[[move]]
+map = "thornwick"
+from = [49, 31, 49, 31]
+to = [49, 32]
+
+[[move]]
+map = "thornwick"
+from = [46, 30, 46, 30]
+to = [46, 31]
+
+[[move]]
+map = "inn"
+from = [15, 4, 15, 4]
+to = [15, 5]
+
+[[move]]
+map = "inn"
+from = [16, 3, 16, 3]
+to = [15, 3]
+
+[[move]]
+map = "inn_upstairs"
+from = [16, 7, 16, 7]
+to = [16, 8]
+
 # Layout 10: maps redrawn since layout 9 was on the site.
 
 # The wayside shrine stands in the way, and there is a second one by the east bridge.
@@ -4764,6 +4900,680 @@ map = "lighthouse_attic"
 from = [0, 0, 8, 6]
 to = [7, 4]
 layout = 8
+
+# Layout 11: the headland of the lighthouse, its walls two rows high and their edges broken. Whoever
+# was where a wall stands now goes to the nearest cell of the same step.
+[[move]]
+map = "saltmere"
+from = [60, 4, 60, 4]
+to = [60, 5]
+layout = 11
+
+[[move]]
+map = "saltmere"
+from = [75, 13, 75, 13]
+to = [75, 14]
+layout = 11
+
+[[move]]
+map = "saltmere"
+from = [57, 7, 57, 7]
+to = [57, 8]
+layout = 11
+
+[[move]]
+map = "saltmere"
+from = [65, 7, 65, 7]
+to = [65, 8]
+layout = 11
+
+[[move]]
+map = "saltmere"
+from = [66, 8, 66, 8]
+to = [66, 9]
+layout = 11
+
+[[move]]
+map = "saltmere"
+from = [67, 8, 67, 8]
+to = [67, 9]
+layout = 11
+
+[[move]]
+map = "saltmere"
+from = [68, 8, 68, 8]
+to = [68, 9]
+layout = 11
+
+[[move]]
+map = "saltmere"
+from = [69, 8, 69, 8]
+to = [69, 9]
+layout = 11
+
+[[move]]
+map = "saltmere"
+from = [49, 9, 49, 9]
+to = [50, 10]
+layout = 11
+
+[[move]]
+map = "saltmere"
+from = [50, 9, 50, 9]
+to = [50, 10]
+layout = 11
+
+[[move]]
+map = "saltmere"
+from = [51, 9, 51, 9]
+to = [51, 11]
+layout = 11
+
+[[move]]
+map = "saltmere"
+from = [52, 9, 52, 9]
+to = [52, 10]
+layout = 11
+
+[[move]]
+map = "saltmere"
+from = [70, 9, 70, 9]
+to = [70, 10]
+layout = 11
+
+[[move]]
+map = "saltmere"
+from = [71, 9, 71, 9]
+to = [71, 11]
+layout = 11
+
+[[move]]
+map = "saltmere"
+from = [46, 10, 46, 10]
+to = [46, 11]
+layout = 11
+
+[[move]]
+map = "saltmere"
+from = [49, 10, 49, 10]
+to = [50, 10]
+layout = 11
+
+[[move]]
+map = "saltmere"
+from = [51, 10, 51, 10]
+to = [51, 11]
+layout = 11
+
+[[move]]
+map = "saltmere"
+from = [71, 10, 71, 10]
+to = [71, 11]
+layout = 11
+
+[[move]]
+map = "saltmere"
+from = [49, 11, 49, 11]
+to = [49, 12]
+layout = 11
+
+[[move]]
+map = "saltmere"
+from = [58, 11, 58, 11]
+to = [58, 12]
+layout = 11
+
+[[move]]
+map = "saltmere"
+from = [66, 11, 66, 11]
+to = [66, 12]
+layout = 11
+
+[[move]]
+map = "saltmere"
+from = [67, 11, 67, 11]
+to = [67, 12]
+layout = 11
+
+[[move]]
+map = "saltmere"
+from = [56, 12, 56, 12]
+to = [57, 13]
+layout = 11
+
+[[move]]
+map = "saltmere"
+from = [57, 12, 57, 12]
+to = [57, 13]
+layout = 11
+
+[[move]]
+map = "saltmere"
+from = [44, 18, 44, 18]
+to = [44, 19]
+layout = 11
+
+[[move]]
+map = "saltmere"
+from = [64, 18, 64, 18]
+to = [63, 18]
+layout = 11
+
+[[move]]
+map = "saltmere"
+from = [65, 18, 65, 18]
+to = [63, 18]
+layout = 11
+
+[[move]]
+map = "saltmere"
+from = [68, 19, 68, 19]
+to = [67, 19]
+layout = 11
+
+[[move]]
+map = "saltmere"
+from = [69, 19, 69, 19]
+to = [69, 18]
+layout = 11
+
+[[move]]
+map = "saltmere"
+from = [72, 19, 72, 19]
+to = [71, 19]
+layout = 11
+
+[[move]]
+map = "saltmere"
+from = [73, 19, 73, 19]
+to = [73, 18]
+layout = 11
+
+[[move]]
+map = "saltmere"
+from = [57, 20, 57, 20]
+to = [57, 21]
+layout = 11
+
+[[move]]
+map = "saltmere"
+from = [58, 20, 58, 20]
+to = [58, 21]
+layout = 11
+
+[[move]]
+map = "saltmere"
+from = [59, 20, 59, 20]
+to = [59, 21]
+layout = 11
+
+[[move]]
+map = "saltmere"
+from = [60, 20, 60, 20]
+to = [60, 21]
+layout = 11
+
+[[move]]
+map = "saltmere"
+from = [64, 20, 64, 20]
+to = [64, 21]
+layout = 11
+
+[[move]]
+map = "saltmere"
+from = [68, 20, 68, 20]
+to = [67, 20]
+layout = 11
+
+[[move]]
+map = "saltmere"
+from = [69, 20, 69, 20]
+to = [67, 20]
+layout = 11
+
+[[move]]
+map = "saltmere"
+from = [72, 20, 72, 20]
+to = [71, 20]
+layout = 11
+
+[[move]]
+map = "saltmere"
+from = [73, 20, 73, 20]
+to = [71, 20]
+layout = 11
+
+[[move]]
+map = "saltmere"
+from = [68, 21, 68, 21]
+to = [67, 21]
+layout = 11
+
+[[move]]
+map = "saltmere"
+from = [72, 21, 72, 21]
+to = [71, 21]
+layout = 11
+
+[[move]]
+map = "saltmere"
+from = [46, 22, 46, 22]
+to = [46, 23]
+layout = 11
+
+[[move]]
+map = "saltmere"
+from = [53, 22, 53, 22]
+to = [54, 22]
+layout = 11
+
+[[move]]
+map = "saltmere"
+from = [72, 22, 72, 22]
+to = [71, 22]
+layout = 11
+
+[[move]]
+map = "saltmere"
+from = [75, 22, 75, 22]
+to = [75, 23]
+layout = 11
+
+[[move]]
+map = "saltmere"
+from = [54, 23, 54, 23]
+to = [55, 23]
+layout = 11
+
+[[move]]
+map = "saltmere"
+from = [66, 23, 66, 23]
+to = [65, 23]
+layout = 11
+
+[[move]]
+map = "saltmere"
+from = [68, 23, 68, 23]
+to = [69, 23]
+layout = 11
+
+[[move]]
+map = "saltmere"
+from = [72, 23, 72, 23]
+to = [71, 23]
+layout = 11
+
+[[move]]
+map = "saltmere"
+from = [66, 24, 66, 24]
+to = [65, 24]
+layout = 11
+
+[[move]]
+map = "saltmere"
+from = [68, 24, 68, 24]
+to = [68, 25]
+layout = 11
+
+[[move]]
+map = "saltmere"
+from = [54, 25, 54, 25]
+to = [54, 26]
+layout = 11
+
+[[move]]
+map = "saltmere"
+from = [57, 25, 57, 25]
+to = [57, 26]
+layout = 11
+
+[[move]]
+map = "saltmere"
+from = [58, 25, 58, 25]
+to = [58, 26]
+layout = 11
+
+[[move]]
+map = "saltmere"
+from = [64, 25, 64, 25]
+to = [63, 25]
+layout = 11
+
+[[move]]
+map = "saltmere"
+from = [65, 25, 65, 25]
+to = [65, 24]
+layout = 11
+
+[[move]]
+map = "saltmere"
+from = [70, 25, 70, 25]
+to = [69, 25]
+layout = 11
+
+[[move]]
+map = "saltmere"
+from = [72, 25, 72, 25]
+to = [73, 25]
+layout = 11
+
+[[move]]
+map = "saltmere"
+from = [70, 26, 70, 26]
+to = [69, 26]
+layout = 11
+
+[[move]]
+map = "saltmere"
+from = [72, 26, 72, 26]
+to = [72, 27]
+layout = 11
+
+[[move]]
+map = "saltmere"
+from = [59, 27, 59, 27]
+to = [59, 28]
+layout = 11
+
+[[move]]
+map = "saltmere"
+from = [60, 27, 60, 27]
+to = [60, 28]
+layout = 11
+
+[[move]]
+map = "saltmere"
+from = [61, 27, 61, 27]
+to = [61, 28]
+layout = 11
+
+[[move]]
+map = "saltmere"
+from = [62, 27, 62, 27]
+to = [62, 28]
+layout = 11
+
+[[move]]
+map = "saltmere"
+from = [63, 27, 63, 27]
+to = [63, 28]
+layout = 11
+
+[[move]]
+map = "saltmere"
+from = [64, 27, 64, 27]
+to = [63, 28]
+layout = 11
+
+[[move]]
+map = "saltmere"
+from = [66, 27, 66, 27]
+to = [66, 28]
+layout = 11
+
+[[move]]
+map = "saltmere"
+from = [46, 28, 46, 28]
+to = [46, 27]
+layout = 11
+
+[[move]]
+map = "saltmere"
+from = [47, 28, 47, 28]
+to = [48, 28]
+layout = 11
+
+[[move]]
+map = "saltmere"
+from = [56, 29, 56, 29]
+to = [56, 30]
+layout = 11
+
+[[move]]
+map = "saltmere"
+from = [67, 28, 67, 28]
+to = [66, 28]
+layout = 11
+
+[[move]]
+map = "saltmere"
+from = [69, 28, 69, 28]
+to = [69, 30]
+layout = 11
+
+[[move]]
+map = "saltmere"
+from = [70, 28, 70, 28]
+to = [71, 28]
+layout = 11
+
+[[move]]
+map = "saltmere"
+from = [67, 29, 67, 29]
+to = [66, 29]
+layout = 11
+
+[[move]]
+map = "saltmere"
+from = [69, 29, 69, 29]
+to = [69, 30]
+layout = 11
+
+[[move]]
+map = "saltmere"
+from = [70, 29, 70, 29]
+to = [70, 30]
+layout = 11
+
+[[move]]
+map = "saltmere"
+from = [47, 30, 47, 30]
+to = [47, 31]
+layout = 11
+
+[[move]]
+map = "saltmere"
+from = [50, 30, 50, 30]
+to = [50, 31]
+layout = 11
+
+[[move]]
+map = "saltmere"
+from = [51, 30, 51, 30]
+to = [51, 31]
+layout = 11
+
+[[move]]
+map = "saltmere"
+from = [52, 30, 52, 30]
+to = [52, 31]
+layout = 11
+
+[[move]]
+map = "saltmere"
+from = [53, 30, 53, 30]
+to = [52, 31]
+layout = 11
+
+[[move]]
+map = "saltmere"
+from = [67, 30, 67, 30]
+to = [66, 30]
+layout = 11
+
+[[move]]
+map = "saltmere"
+from = [53, 31, 53, 31]
+to = [52, 31]
+layout = 11
+
+[[move]]
+map = "saltmere"
+from = [54, 31, 54, 31]
+to = [54, 33]
+layout = 11
+
+[[move]]
+map = "saltmere"
+from = [67, 31, 67, 31]
+to = [66, 31]
+layout = 11
+
+[[move]]
+map = "saltmere"
+from = [69, 31, 69, 31]
+to = [69, 32]
+layout = 11
+
+[[move]]
+map = "saltmere"
+from = [53, 32, 53, 32]
+to = [53, 33]
+layout = 11
+
+[[move]]
+map = "saltmere"
+from = [54, 32, 54, 32]
+to = [54, 33]
+layout = 11
+
+[[move]]
+map = "saltmere"
+from = [56, 32, 56, 32]
+to = [56, 31]
+layout = 11
+
+[[move]]
+map = "saltmere"
+from = [57, 32, 57, 32]
+to = [57, 31]
+layout = 11
+
+[[move]]
+map = "saltmere"
+from = [58, 32, 58, 32]
+to = [59, 32]
+layout = 11
+
+[[move]]
+map = "saltmere"
+from = [67, 32, 67, 32]
+to = [67, 33]
+layout = 11
+
+[[move]]
+map = "saltmere"
+from = [56, 34, 56, 34]
+to = [56, 35]
+layout = 11
+
+[[move]]
+map = "saltmere"
+from = [64, 35, 64, 35]
+to = [63, 35]
+layout = 11
+
+[[move]]
+map = "saltmere"
+from = [66, 35, 66, 35]
+to = [66, 38]
+layout = 11
+
+[[move]]
+map = "saltmere"
+from = [67, 35, 67, 35]
+to = [67, 37]
+layout = 11
+
+[[move]]
+map = "saltmere"
+from = [68, 35, 68, 35]
+to = [69, 35]
+layout = 11
+
+[[move]]
+map = "saltmere"
+from = [59, 36, 59, 36]
+to = [59, 35]
+layout = 11
+
+[[move]]
+map = "saltmere"
+from = [60, 36, 60, 36]
+to = [61, 36]
+layout = 11
+
+[[move]]
+map = "saltmere"
+from = [64, 36, 64, 36]
+to = [63, 36]
+layout = 11
+
+[[move]]
+map = "saltmere"
+from = [66, 36, 66, 36]
+to = [66, 38]
+layout = 11
+
+[[move]]
+map = "saltmere"
+from = [67, 36, 67, 36]
+to = [67, 37]
+layout = 11
+
+[[move]]
+map = "saltmere"
+from = [68, 36, 68, 36]
+to = [68, 37]
+layout = 11
+
+[[move]]
+map = "saltmere"
+from = [57, 37, 57, 37]
+to = [57, 38]
+layout = 11
+
+[[move]]
+map = "saltmere"
+from = [59, 37, 59, 37]
+to = [59, 35]
+layout = 11
+
+[[move]]
+map = "saltmere"
+from = [60, 37, 60, 37]
+to = [61, 36]
+layout = 11
+
+[[move]]
+map = "saltmere"
+from = [61, 37, 61, 37]
+to = [61, 36]
+layout = 11
+
+[[move]]
+map = "saltmere"
+from = [62, 37, 62, 37]
+to = [62, 36]
+layout = 11
+
+[[move]]
+map = "saltmere"
+from = [63, 37, 63, 37]
+to = [63, 36]
+layout = 11
+
+[[move]]
+map = "saltmere"
+from = [64, 37, 64, 37]
+to = [63, 36]
+layout = 11
+
+[[move]]
+map = "saltmere"
+from = [66, 37, 66, 37]
+to = [66, 38]
+layout = 11
 
 # Layout 7: the first chapter has the sea over the roads east and north, so whoever had already
 # left the island begins it from its beginning, once, on the beach where the boat lands. Their

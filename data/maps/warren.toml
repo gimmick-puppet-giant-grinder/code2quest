@@ -89,6 +89,13 @@ id = "warren_niche"
 at = [12, 14]
 gold = 60
 
+# The crawlway behind the cell, heaped with stones until Ilka kicks them loose.
+[[signs]]
+at = [13, 21]
+when = ["!flag:ilka_freed"]
+scene = "warren_rubble"
+bump = true
+
 [[triggers]]
 id = "ilka_cell"
 at = [[6, 12]]

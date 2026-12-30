@@ -9,13 +9,22 @@ What changed in each version, as a player sees it.
 - **Things that change.** Odo's kettle whistles by day and is only lukewarm at night, Halvard's forge burns down to its embers after dark, and the keep's barge leaves the boathouse once Corla has sent it to the landing.
 - **The square of Thornwick.** Haybetta sells vegetables and Twondo cloth, Grumbolt keeps to the crates, and Choppina brings wood to Burpina's cauldron, each at their own hour and with something new to say. There are hens, a cat, sparrows that fly off when you come close, and awnings and flags that move in the wind. One stall stands empty. Nothing is sold here: the shops are where they were.
 - **Hidden ways.** Four paths lead in under the trees at the edges of Thornwick. Nobody in town speaks of them. Two end at a chest, two at something to look at, and a path shows on the map only once you have been to its end.
-- **Eelwin.** The first to arrive from Reedholm once the road east is open. By day he is in the square with his eels, and in the evening he goes to Burpina's.
+- **Eelwin.** An eel seller from Reedholm, once the road east is open. By day he is in the square with his eels, and in the evening he goes to Burpina's.
+- **New faces in Thornwick.** Once the Keeper is beaten and the road east is dry, people come to town for the first time in years. A postman and a grandmother with two grandchildren are the first, and eight more follow when the chapter ends. By day they are about the town, and from the evening on they are at Burpina's, where the two children sleep upstairs.
 - **Nilo's bed.** When the chapter is over, he goes home at night.
-- **Buildings on their ground.** In the towns and on the island the shadow of a building lies along the ground in its own outline, and grass and earth gather at the foot of its walls instead of a straight cut.
+- **Shadows.** Outdoors, people, animals, trees, stalls, lamps, buildings and cliffs all throw their own. They are long in the morning and in the evening, short at noon and faint at night.
+- **Buildings on their ground.** In the towns and on the island, grass and earth gather at the foot of the walls instead of a straight cut.
+- **Doors and stairs.** At almost every door you see the hero go in before the screen goes dark, and on the stairs you see them climb or go down.
+- **The headland.** The cliffs of the lighthouse are twice as high, with uneven edges and wide stairs from one level to the next. There is also one more thing to find on the island.
+- **Piers and bridges.** Your feet stay on the boards, right up to the edge.
+- **Furniture.** Wardrobes, shelves and cupboards against a wall come down to the floor in front of them, so you stop where you touch them.
+- **What you have looked through.** Wardrobes, drawers and cupboards stay open, and shelves and desks are left nearly bare. Some have something else to say the second time.
+- **Chests.** Lids open twice as fast. The chests at the lighthouse that only told you what was in them now open like the others, and stay open.
+- **What shuts the way.** Walk into something that is shut, like Grandpa's stair, and it tells you why, without pressing anything.
 - **The hay at the farm.** In Thornwick, what there is to read about the hay can be read now.
 - **Asleep at the lighthouse.** Gran and Mum have their own hair in bed.
 - **A new game's bag.** It holds the three herbs everyone starts with and the keepsake of the origin you choose, if it has one. Until now there was one herb too many.
-- **Your saves.** Games from 0.1.3.2 go on where you left them. If a stall or a crate of the square now stands on that spot, the party is moved to a free place close by.
+- **Your saves.** Games from 0.1.3.2 go on where you left them. If something new now stands on that spot, in Thornwick or on the headland, the party is moved to a free place close by.
 
 ## 0.1.3.2 (2026-12-29)
 

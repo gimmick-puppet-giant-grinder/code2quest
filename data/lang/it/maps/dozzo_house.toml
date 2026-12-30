@@ -5,6 +5,7 @@ region = "Valle di Thornwick"
 
 [[signs]]
 text = ['"Oggi niente." "Oggi niente." "Oggi una CAPRA!!!" "Oggi niente."']
+again = ["La pagina di domani è già scritta: \"Oggi niente.\""]
 
 [[signs]]
 text = ["\"Per aver fermato la capra.\" Se l'è fatta da solo."]

@@ -37,9 +37,10 @@ fn start_with(app: App) -> Game {
     }
 }
 
-/// The village with the hero near a corner of the map, on open ground with open ground to
-/// the right and nobody who could walk there. Within five tiles of two edges the view rests
-/// against the map's edge, so a step to the right moves the hero and not the view.
+/// The village with the hero near a corner of the map, on open ground, not under the trees of a
+/// hidden way, with open ground to the right and nobody who could walk there. Within five tiles
+/// of two edges the view rests against the map's edge, so a step to the right moves the hero and
+/// not the view.
 fn at_a_corner() -> App {
     let mut app = demo::village(Ctx::boot(None).expect("content loads"));
     let content = &app.ctx.content;
@@ -50,6 +51,8 @@ fn at_a_corner() -> App {
     let warps = &content.map(&f.map_id).def.warps;
     let open = |x: i32, y: i32| {
         content.walk_at(|x, y| f.tile(x, y), x, y)
+            && f.tile(x, y)
+                .is_some_and(|t| content.tile(t).forest.is_none())
             && !warps.iter().any(|wp| wp.at == (x, y))
             && !f.npcs.iter().any(|n| {
                 (x - n.home.0).abs() <= n.wander.max(1) && (y - n.home.1).abs() <= n.wander.max(1)

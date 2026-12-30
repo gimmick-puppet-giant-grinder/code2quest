@@ -299,6 +299,9 @@ fn everything_written_in_the_houses_can_be_read_with_people_at_home() {
             app.warp(house, rug.0, rug.1);
             let signs = app.ctx.content.map(house).def.signs.clone();
             for sign in signs {
+                // Nothing read yet: furniture that has been says something else, on both halves.
+                let g = &mut app.session.as_mut().unwrap().g;
+                g.flags.retain(|f| !f.starts_with("touched:"));
                 let said = plain(&read(&mut app, sign.at));
                 let want: String = match &sign.scene {
                     Some(id) => scene_words(id, hour).into(),

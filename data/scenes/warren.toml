@@ -126,3 +126,10 @@ say = [[
   "Thanks. Really. I won't say it again, so remember it.",
 ]]
 do = ["trust:ilka:+0.3", "remember:ilka:found_the_brooch"]
+
+[[scene]]
+id = "warren_rubble"
+start = "a"
+
+[scene.nodes.a]
+say = [["It's all caved in, there's no way through. You can feel a bit of air between the stones."]]

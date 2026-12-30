@@ -2282,3 +2282,77 @@ frame base
 ................
 ................
 ................
+
+# The same shelf, three jars left.
+sprite salve_shelf_touched
+size 16 32
+frame base
+................
+................
+.mmmmmmmmmmmmmm.
+mSSSSSSSSSSSSSSm
+mnnnnnnnnnnnnnnm
+mnuuuuuuuuuuuuUm
+mnuuuuuuuuunnuUm
+mnuuuuuuuuAAAAUm
+mnuuuuuuuuAWWAUm
+mnuuuuuuuuAAAAUm
+mnuuuuuuuuAAAAUm
+mnSSSSSSSSSSSSUm
+mnUUUUUUUUUUUUUm
+mnuuuuuuuuuuuuUm
+mnunnuuuuuuuuuUm
+mnqqqNuuuuuuuuUm
+mnqWWNuuuuuuuuUm
+mnqqqNuuuuuuuuUm
+mnqNNNuuuuuuuuUm
+mnSSSSSSSSSSSSUm
+mnUUUUUUUUUUUUUm
+mnuuuuuuuuuuuuUm
+mnuuuuunnuuuuuUm
+mnuuuuqqqNuuuuUm
+mnuuuuqWWNuuuuUm
+mnuuuuqqqNuuuuUm
+mnuuuuqNNNuuuuUm
+mnSSSSSSSSSSSSUm
+mnUUUUUUUUUUUUUm
+mnuuuuuuuuuuuuUm
+.mmmmmmmmmmmmmm.
+................
+
+# The same shelf, two helmets left, alike.
+sprite helmet_shelf_touched
+size 16 32
+frame base
+................
+................
+................
+.mmmmmmmmmmmmmm.
+mnnnnnnnnnnnnnnm
+muuuuuuuuuuuuuum
+muuuuuuuuuu44uum
+muuuuuuuuu4543um
+muuuuuuuu454433m
+muuuuuuuu444333m
+muuuuuuuu3mmmm2m
+muuuuuuuu3mum2um
+mSSSSSSSSSSSSSSm
+mUUUUUUUUUUUUUUm
+muuuuuuuuuuuuuum
+muuuuuuuuuuuuuum
+muuuuuuuuuuuuuum
+muu44uuuuuuuuuum
+mu4543uuuuuuuuum
+m454433uuuuuuuum
+m444333uuuuuuuum
+m3mmmm2uuuuuuuum
+m3mum2uuuuuuuuum
+mSSSSSSSSSSSSSSm
+mUUUUUUUUUUUUUUm
+muuuuuuuuuuuuuum
+.mmmmmmmmmmmmmm.
+................
+................
+................
+................
+................

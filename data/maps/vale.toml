@@ -417,6 +417,14 @@ when = ["!flag:boulder_moved"]
 scene = "mossy_boulder"
 repeat = true
 
+# The same stone, come upon from the wood.
+[[triggers]]
+id = "boulder_behind"
+at = [[153, 129]]
+when = ["!flag:boulder_moved"]
+scene = "boulder_behind"
+repeat = true
+
 [[patches]]
 at = [153, 128]
 tile = "path"
@@ -567,7 +575,7 @@ repeat = true
 
 [[triggers]]
 id = "north_bridge_flooded"
-at = [[67, 50], [67, 57]]
+at = [[67, 50], [67, 57], [66, 56]]
 when = ["!flag:thornwick_done"]
 scene = "north_bridge_flooded"
 repeat = true

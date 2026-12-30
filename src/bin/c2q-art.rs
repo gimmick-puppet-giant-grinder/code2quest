@@ -8,7 +8,7 @@
 //!               [--ticks N]     after N frames (1/30 s each) of animation
 //! c2q-art walk [--size WxH] [--frames N] [--out DIR]           a walk round the village square
 //!               [--map ID --at X,Y --hold up|down|left|right]  or one held direction from a spot
-//! c2q-art map ID [--scale N] [--ticks N] [--hero X,Y] [--out FILE]   a whole map, as the game draws it
+//! c2q-art map ID [--scale N] [--ticks N] [--hour H] [--hero X,Y] [--out FILE]   a whole map, as the game draws it
 //! c2q-art story ID|all [--size WxH] [--t MS] [--out DIR]       a frame of assets/story.toml
 //!               [--frames N --fps F]  N PNGs from --t on, F a second (for a video)
 //! ```
@@ -524,16 +524,26 @@ fn walk(args: &[String]) {
 
 /// `map ID`: the whole map at one pixel per art pixel (times `--scale`), drawn by the game's
 /// own painter: blended ground and its foam, floors, buildings, objects and roofs sorted by
-/// their feet. `--ticks N` moves animations on, `--hero X,Y` stands the hero there.
+/// their feet, at noon or at `--hour H`. `--ticks N` moves animations on, `--hero X,Y` stands
+/// the hero there.
 fn whole_map(args: &[String], scale: usize) {
     use code2quest::app::demo;
-    use code2quest::app::mapdraw::{GroundCache, Item, Painter, TILE, paint_items_with};
+    use code2quest::app::mapdraw::{GroundCache, Item, Painter, Sun, TILE, paint_items_with};
     use code2quest::field::Field;
+    use code2quest::render::Sky;
     let id = args.get(1).expect("map ID");
-    let app = demo::village(boot(args));
+    let mut app = demo::village(boot(args));
+    let told = night(args, &mut app);
     let (art, content) = (&app.ctx.art, &app.ctx.content);
     let g = &app.session.as_ref().expect("a game in progress").g;
     let f = Field::enter(id, g, content);
+    let minute = if told { g.time.of_day() } else { 12 * 60 };
+    let sky = if told && f.open_sky() {
+        Sky::at(minute)
+    } else {
+        Sky::DAY
+    };
+    let look = art.look(f.biome.as_deref(), sky);
     let ticks: u64 = arg(args, "--ticks")
         .and_then(|s| s.parse().ok())
         .unwrap_or(0);
@@ -543,12 +553,14 @@ fn whole_map(args: &[String], scale: usize) {
         art.color("ink"),
     );
     let win = (0, 0, f.width - 1, f.height - 1);
-    let mut painter = Painter::new(art, content, &f, ticks);
+    let mut painter = Painter::new_at(art, content, &f, ticks, &look);
+    if f.open_sky() {
+        painter = painter.in_light(Sun::at(minute));
+    }
     painter.prepare(win.0, win.1, win.2, win.3);
     painter.paint_ground(&mut c, 0, 0);
     painter.paint_decals(&mut c, 0, 0, win);
     painter.paint_floor(&mut c, 0, 0, win);
-    painter.paint_structures(&mut c, 0, 0, win);
     let mut items = painter.objects(win);
     items.extend(painter.roofs(win));
     if let Some((x, y)) = arg(args, "--hero").and_then(|s| {
@@ -569,11 +581,13 @@ fn whole_map(args: &[String], scale: usize) {
             lit: false,
         });
     }
-    let mut feet = painter.footings(win, &mut GroundCache::new());
+    let mut cache = GroundCache::new();
+    painter.paint_structures_under(&mut c, 0, 0, win, &mut cache, &mut items);
+    let mut feet = painter.footings(win, &mut cache);
     paint_items_with(
         &mut c,
         art,
-        painter.palettes(&art.palette),
+        painter.palettes(&look.people),
         &mut items,
         &mut feet,
         0,

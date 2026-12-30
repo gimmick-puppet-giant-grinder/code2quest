@@ -1,6 +1,6 @@
 """What tells one house of Thornwick from another: the tools of a trade and the things people keep.
 Oak in n U u, iron in 5 4 3 2, outline m, the light from the upper left. The pieces that stand
-against a back wall leave their last 8 rows empty, and
+against a back wall have their feet on the edge of their cell, and
 furnish.on_wall() lays their shadow; the flat wall pieces are overlays, like wall_saw.
 
 scythes, scythes_kept    two scythes against a rail, rusty; and a pair whose right one is kept bright.
@@ -45,11 +45,11 @@ def stove():
         rect(g, x, 20, x, 23, '2')
     rect(g, 4, 26, 10, 26, '3'); put(g, 11, 22, 'Y')
     rect(g, 2, 29, 3, 30, '2'); rect(g, 11, 29, 12, 30, '2')                               # its feet
-    g = grid(16, 11) + body[:37]                                                           # up to the ceiling
-    rect(g, 6, 0, 9, 24, '3'); rect(g, 6, 0, 6, 24, '4'); rect(g, 9, 0, 9, 24, '2')       # the pipe
-    for y in (0, 1, 10, 18):                                                               # its collars
+    g = grid(16, 16) + body[:32]                                                           # up to the ceiling
+    rect(g, 6, 0, 9, 29, '3'); rect(g, 6, 0, 6, 29, '4'); rect(g, 9, 0, 9, 29, '2')       # the pipe
+    for y in (0, 1, 12, 23):                                                               # its collars
         rect(g, 5, y, 10, y, '4'); put(g, 10, y, '3')
-    return on_wall(g, 0)
+    return on_wall(g)
 
 
 def mannequin():

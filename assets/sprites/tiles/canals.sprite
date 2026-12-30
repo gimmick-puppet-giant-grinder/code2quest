@@ -6925,13 +6925,13 @@ frame base
 4444443444554344
 4444453444444345
 3333333333333333
-mmmmmmmmmmmmmmmm
-4333343222222222
-3333422mmmmmmmmm
-33342mmaaaaaaaaa
-3343maaaaaaaaaaa
-3433aaaaaaaaaaaa
-4222aaaaaaaaaaaa
+4543444444344445
+5453454455344444
+4443444544344444
+3333333333333333
+4443444434444344
+3333333333333333
+2222111111111111
 frame v1
 4443544444344444
 4443544444344445
@@ -6942,13 +6942,13 @@ frame v1
 4444443444554344
 4444453444444345
 3333333333333333
-mmmmmmmmmmmmmmmm
-4333343222222222
-3333422mmmmmmmmm
-33342mmaaaaaaaaa
-3343maaaaaaaaaaa
-3433aaaaaaaaaaaa
-4222aaaaaaaaaaaa
+4543444444344445
+5453454455344444
+4443444544344444
+3333333333333333
+4443444434444344
+3333333333333333
+2222111111111111
 
 # A stone bridge two cells wide carrying an east-west way over a canal two cells wide.
 sprite bridge_canal_h_se
@@ -6963,13 +6963,13 @@ frame base
 4444443444554344
 4444453444444345
 3333333333333333
-mmmmmmmmmmmmmmmm
-2222222223433334
-mmmmmmmmm2243333
-aaaaaaaaamm24333
-aaaaaaaaaaam3433
-aaaaaaaaaaaa3343
-aaaaaaaaaaaa2224
+4543444444344445
+5453454455344444
+4443444544344444
+3333333333333333
+4434444344443444
+3333333333333333
+1111111111112222
 frame v1
 4443544444344444
 4443544444344445
@@ -6980,13 +6980,13 @@ frame v1
 4444443444554344
 4444453444444345
 3333333333333333
-mmmmmmmmmmmmmmmm
-2222222223433334
-mmmmmmmmm2243333
-aaaaaaaaamm24333
-aaaaaaaaaaam3433
-aaaaaaaaaaaa3343
-aaaaaaaaaaaa2224
+4543444444344445
+5453454455344444
+4443444544344444
+3333333333333333
+4434444344443444
+3333333333333333
+1111111111112222
 
 # The same for a north-south way over an east-west canal: n, m, s the row, w, e the side.
 sprite bridge_canal_v_nw
@@ -7220,19 +7220,19 @@ frame v1
 sprite dock_canal_s
 size 16 16
 frame base
-...mnqnnnnqnm.a.
-...mnnnnnnnnma.a
-...mUUUUUUUUm.a.
-...muuuuuuuuma.a
-....mnqnnnnqm.a.
-...umnnUnnnnua.a
-...umUUUUUUUu.a.
-....muuuuuuuma.a
-...mnnnqnnnma.a.
-...mnnnnUnnm.a.a
-...mUUUUUUUma.a.
-...muuuuuuum.a.a
-.dd.mnqnqnnmada.
+.mnnnqnnnnqnnnm.
+.mnnnnnnnnnnnnma
+.mUUUUUUUUUUUUm.
+.muuuuuuuuuuuuma
+..mnnnqnnnnqnnm.
+.umnnnnUnnnnnnua
+.umUUUUUUUUUUUu.
+..muuuuuuuuuuuma
+.mqnnnnqnnnnqma.
+.mnUnnnnUnnnnm.a
+.mUUUUUUUUUUUma.
+.muuuuuuuuuuum.a
+.dmqnnqnqnnnnma.
 5555555555555555
 4554443444344443
 5444443544354543
@@ -7241,22 +7241,22 @@ frame base
 sprite dock_canal_n
 size 16 16
 frame base
-444mnqnnnnqnm4a3
-444mnnnnnnnnma5a
-533mUUUUUUUUm3a3
-224muuuuuuuuma4a
-2554mnqnnnnqm3a3
-244umnnUnnnnua3a
-233umUUUUUUUu3a3
-2233muuuuuuuma3a
-244mnnnqnnnma4a2
-244mnnnnUnnm3a3a
-243mUUUUUUUma3a3
-243muuuuuuum3a2a
-1322mnqnqnnma2a1
-11m1mnnnnUnmma1a
-aaaamUUUUUUmaaaa
-.a.amuuuuuum.a.a
+4mnnnqnnnnqnnnm3
+4mnnnnnnnnnnnnma
+5mUUUUUUUUUUUUm3
+2muuuuuuuuuuuuma
+25mnnnqnnnnqnnm3
+2umnnnnUnnnnnnua
+2umUUUUUUUUUUUu3
+22muuuuuuuuuuuma
+2mqnnnnqnnnnqma2
+2mnUnnnnUnnnnm3a
+2mUUUUUUUUUUUma3
+2muuuuuuuuuuum2a
+13mqnnqnqnnnnma1
+11mnUnnnnUnnnm1a
+aamUUUUUUUUUUmaa
+.amuuuuuuuuuum.a
 
 # A jetty leaving a west bank, east over the water.
 sprite dock_canal_w
@@ -7273,11 +7273,11 @@ nnUunnUunUUuqnUu
 nnUunnUunnUunUUu
 qnUunnUunnUunnUu
 nnUuqnUunnUunnUu
-UUUUUUUUqnUunnUu
-UUUuUUUUUUUUUUUU
-uuUuuuuuuuuuuuuu
-aaUuaaaaaaaaaaaa
-3DUuDa.a.a.a.a.a
+nnUunnUuqnUunnUu
+nnUunnUunnUuqnUu
+UUUUUUUUnnUunUUu
+UUnuUUUUUUUUUUUU
+uunuuuuuuuuuuuuu
 
 # A jetty leaving an east bank, west over the water.
 sprite dock_canal_e
@@ -7294,11 +7294,11 @@ nnUunnUunUUuqnUu
 nnUunnUunnUunUUu
 qnUunnUunnUunnUu
 nnUuqnUunnUunnUu
-UUUUUUUUqnUunnUu
-UUUuUUUUUUUUUUUU
-uuUuuuuuuuuuuuuu
-aaUuaaaaaaaaaaaa
-.DUuDa.a.a.a.a3a
+nnUunnUuqnUunnUu
+nnUunnUunnUuqnUu
+UUUUUUUUnnUunUUu
+UUnuUUUUUUUUUUUU
+uunuuuuuuuuuuuuu
 
 # The far end of a jetty over open canal water, north of its first cell; it stops short of the far bank.
 sprite dock_canal_v
@@ -7307,19 +7307,19 @@ frame base
 ................
 ................
 ................
-.....mmmmmm.....
-....mnqnnnnqm.a.
-....mnnUnnnnma.a
-....mUUUUUUUm.a.
-....muuuuuuuma.a
-...mnnnqnnnma.a.
-...unnnnUnnmua.a
-...uUUUUUUUmu.a.
-...muuuuuuum.a.a
-....mnqnqnnma.a.
-....mnnnnUnm.a.a
-....mUUUUUUma.a.
-....muuuuuum.a.a
+...mmmmmmmmmm...
+..mnnnqnnnnqnnm.
+..mnnnnUnnnnnnma
+..mUUUUUUUUUUUm.
+..muuuuuuuuuuuma
+.mqnnnnqnnnnqma.
+.unUnnnnUnnnnmua
+.uUUUUUUUUUUUmu.
+.muuuuuuuuuuum.a
+..mqnnqnqnnnnma.
+..mnUnnnnUnnnm.a
+..mUUUUUUUUUUma.
+..muuuuuuuuuum.a
 
 # A jetty two cells wide, east-west: its north cell, leaving a west bank.
 sprite dock_canal_wide_wn
@@ -7357,11 +7357,11 @@ nnUunnUunnUunnUu
 qnUunnUunnUunnUu
 nnUuqnUunnUunnUu
 qnUunnUuqnUunnUu
-UUUUUUUUnnUuqnUu
-UUUuUUUUUUUUUUUU
-uuUuuuuuuuuuuuuu
-aaUuaaaaaaaaaaaa
-3DUuDa.a.a.a.a.a
+nnUunnUunnUuqnUu
+nnUunnUunnUunnUu
+UUUUUUUUnnUunnUu
+UUnuUUUUUUUUUUUU
+uunuuuuuuuuuuuuu
 
 # A jetty two cells wide, east-west: its north cell.
 sprite dock_canal_wide_n
@@ -7399,11 +7399,11 @@ nnUunnUunnUunnUu
 qnUunnUunnUunnUu
 nnUuqnUunnUunnUu
 qnUunnUuqnUunnUu
-UUUUUUUUnnUuqnUu
-UUUuUUUUUUUUUUUU
-uuUuuuuuuuuuuuuu
-aaUuaaaaaaaaaaaa
-.DUuDa.a.a.a.a.a
+nnUunnUunnUuqnUu
+nnUunnUunnUunnUu
+UUUUUUUUnnUunnUu
+UUnuUUUUUUUUUUUU
+uunuuuuuuuuuuuuu
 
 # A jetty two cells wide, east-west: its north cell at its free east end.
 sprite dock_canal_wide_en
@@ -7441,11 +7441,11 @@ nnUunnUunnUunm..
 qnUunnUunnUunm..
 nnUuqnUunnUunm..
 qnUunnUuqnUunm..
-UUUUUUUUnnUuqm..
-UUUuUUUUUUUuUa..
-uuUuuuuuuuUuua..
-aaUuaaaaaaUua...
-.DUuDa.a.DUuD...
+nnUunnUunnUuqm..
+nnUunnUunnUunm..
+UUUUUUUUnnUunm..
+UUnuUUUUUUnuUm..
+uunuuuuuuunuum..
 
 # A rowing boat afloat on a canal: its west half.
 sprite boat_canal_l

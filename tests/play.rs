@@ -943,10 +943,11 @@ fn every_chest_and_cupboard_on_the_island_opens() {
             );
             assert_eq!(g.gold, gold + c.gold, "{}: its gold", c.id);
             if let Some(i) = &c.item {
+                assert!(c.count >= 1, "{}: it holds something", c.id);
                 let had = items.get(i).copied().unwrap_or(0);
                 assert_eq!(
                     g.inventory.get(i).copied(),
-                    Some(had + 1),
+                    Some(had + c.count),
                     "{}: its {i}",
                     c.id
                 );

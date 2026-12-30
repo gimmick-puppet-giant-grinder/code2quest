@@ -3,14 +3,15 @@
     python3 tools/art/art.py write [GROUP...]   write the generated sprites into assets/
     python3 tools/art/art.py check [GROUP...]   fail if assets/ differs from the generators, or
                                                 (with no group) a map's scarps from its .levels,
-                                                or an object's base spilling off its cells (feet.py)
+                                                an object's base spilling off its cells, or a
+                                                pier or bridge open under the feet (feet.py)
     python3 tools/art/art.py preview people OUT.png [--scale N]   every person: front, back, side, step
     python3 tools/art/art.py battle OUTDIR       the vale battle field, its foreground and the party's back views, as PNG
 
 Groups: terrain, lakewalls, village, objects, people, monsters, bosses, items, wilds, yard, interior, rooms, thornwick, banners,
 scenes, bridges, buildings, houses, saltmere, scarps, coast, story (assets/story.toml and the story frames), vale,
 emotes, hiding, hills, homes, keep, grotto, lair, foes, ebb, trades, parlour, school, barn, tavern, coffin, study, chests, lakehomes,
-lakethings, square, market. Standard library only.
+lakethings, square, market, doorways, touched_shelves, touched_desks. Standard library only.
 """
 import os
 import sys
@@ -28,6 +29,7 @@ import coast
 import ebb
 import bosses
 import colours
+import doorways
 import common
 import emotes
 import feet
@@ -65,9 +67,11 @@ import shortcuts
 import square
 import story
 import tavern
+import touched_desks
 import study
 import terrain
 import thornwick
+import touched_shelves
 import trades
 import wilds
 import wolves
@@ -81,7 +85,8 @@ GROUPS = {'terrain': terrain, 'lakewalls': lakewalls, 'objects': objects, 'peopl
           'beasts': beasts, 'foes': foes, 'nomads': nomads, 'wolves': wolves, 'reedholm': reedholm, 'keep': keep, 'bushes': bushes, 'canals': canals,
           'homes': homes, 'grotto': grotto, 'lair': lair, 'ebb': ebb,
           'trades': trades, 'parlour': parlour, 'village': village, 'yard': yard, 'school': school, 'barn': barn, 'tavern': tavern, 'colours': colours, 'study': study, 'chests': chests,
-          'lakehomes': lakehomes, 'lakethings': lakethings, 'square': square, 'market': market}
+          'lakehomes': lakehomes, 'lakethings': lakethings, 'square': square, 'market': market,
+          'doorways': doorways, 'touched_shelves': touched_shelves, 'touched_desks': touched_desks}
 
 
 def generated(groups):

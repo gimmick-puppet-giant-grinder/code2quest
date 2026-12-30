@@ -53,7 +53,6 @@ const FLOORS: [Floor; 5] = [
         &[
             ((2, 4), "bed", "parents_bed"),
             ((3, 4), "bed", "parents_bed"),
-            ((11, 6), "sea_chest", "parents_chest"),
         ],
     ),
     (
@@ -64,7 +63,6 @@ const FLOORS: [Floor; 5] = [
             ((8, 2), "stair_gramps_e", "grandpa_door"),
             ((1, 5), "bed_head", "gran_bed"),
             ((1, 6), "bed", "gran_bed"),
-            ((2, 5), "sea_chest", "gran_chest"),
             ((4, 2), "lh_bookshelf", "Gran's books"),
             ((4, 6), "lectern", "Gran's lectern"),
         ],
@@ -76,7 +74,6 @@ const FLOORS: [Floor; 5] = [
             ((5, 2), "wardrobe", "wardrobe"),
             ((2, 3), "lh_desk_dusty", "grandpa_desk"),
             ((4, 3), "bed", "Grandpa's bed"),
-            ((9, 7), "sea_chest", "Ropes, hooks"),
         ],
     ),
 ];

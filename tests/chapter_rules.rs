@@ -159,7 +159,8 @@ fn names_first(c: &Content, npc: &str, name: &str, never: &[&str]) -> BTreeSet<S
 
 /// On the second day nobody in Thornwick names Nilo before the hero does, and on the third
 /// nobody but those who saw it happen names Mira. The archivist does once, writing her down
-/// among the visitors, and she asks how. (Memories, rumours and the model add nothing in
+/// among the visitors, and she asks how. Chalkina does too, once the chapter is over: she came
+/// after it, was never made to forget, and greets her as anyone would. (Memories, rumours and the model add nothing in
 /// Thornwick: tests/content.rs, everything_thornwicks_people_say_has_a_condition.)
 #[test]
 fn nobody_speaks_of_the_forgotten_first() {
@@ -191,8 +192,8 @@ fn nobody_speaks_of_the_forgotten_first() {
                 mira.insert(who.to_string(), said.len());
             }
         }
-        let archivist = BTreeMap::from([("scribbolo".to_string(), 1)]);
-        assert_eq!(mira, archivist, "{language}: who names Mira");
+        let allowed = BTreeMap::from([("scribbolo".to_string(), 1), ("chalkina".to_string(), 1)]);
+        assert_eq!(mira, allowed, "{language}: who names Mira");
     }
 }
 

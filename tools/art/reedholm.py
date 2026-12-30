@@ -29,7 +29,7 @@ import math
 import random
 
 from common import grid, settle, sprite_text
-from bridges import board, jag
+from bridges import SOUTH, board, jag
 from shapes import Canvas
 import fisher
 from buildings import (DARKER, LIGHTER, chimney, ink, lit, paste, post, put, rect, roof3d,
@@ -37,9 +37,9 @@ from buildings import (DARKER, LIGHTER, chimney, ink, lit, paste, post, put, rec
 
 OUT = 'assets/sprites/tiles/reedholm.sprite'
 
-# the decks the walkway joins: dock runs north-south on x 1..13, dock_h east-west on y 1..11
+# the decks the walkway joins: dock runs north-south on x 1..13, dock_h east-west on y 1..13
 VX = (1, 13)
-HY = (1, 11)
+HY = (1, SOUTH)
 
 
 def water_shadow(g, deck):
@@ -77,11 +77,16 @@ def edge_ink(g, deck):
 
 def piles_under(g, deck, xs):
     """Piles going down into the water under the deck's south edge at columns xs: two wide,
-    lit and shaded, a ripple at the foot, as on dock_h."""
+    lit and shaded, as on dock_h: against the beam alone, or on into the water with a ripple at
+    the foot where the tile has room."""
     h = len(g)
     for x in xs:
         bottom = max((y for y in range(h) if deck[y][x]), default=None)
         if bottom is None:
+            continue
+        if bottom + 2 >= h - 1:
+            for y in range(bottom + 1, h):
+                put(g, x, y, 'n'); put(g, x + 1, y, 'u')
             continue
         foot = min(h - 1, bottom + 6)
         for y in range(bottom + 1, foot):
@@ -141,14 +146,14 @@ def deck_boards(g, deck, across, seed):
 def landing(openings, seed=12):
     """A square landing where the walkway turns or branches, `openings` the sides it joins
     ('ne' joins a dock to the north and a dock_h to the east). It meets each dock exactly at the
-    edge and runs a pixel wider on its closed sides; its closed corners are cut off at 45
+    edge and runs a pixel wider on its closed sides, but to the south, where its beam fills the tile; its closed corners are cut off at 45
     degrees. The boards stay across the way: on a turn they meet on a mitre from the inner
     corner, on a T they run across the walk that goes straight through. Piles come up at its
     closed corners and go down under its south edge."""
     op = set(openings)
     X0, X1 = (0, 15)
     Y0 = 0
-    Y1 = 15 if 's' in op else HY[1] + 1
+    Y1 = 15 if 's' in op else HY[1]
     if 'w' not in op:
         X0 = VX[0] - 1
     if 'e' not in op:
@@ -443,16 +448,16 @@ def stilt_landing(side, seed=14):
     deck = [[False] * 16 for _ in range(16)]
     for y in range(16):
         for x in range(16):
-            inside = STAIR[0] <= x <= STAIR[1] and y <= 12
-            if side == 's' and y > 12 and VX[0] <= x <= VX[1]:
+            inside = STAIR[0] <= x <= STAIR[1] and y <= SOUTH
+            if side == 's' and y > SOUTH and VX[0] <= x <= VX[1]:
                 inside = True
             if side == 'w' and x < 1 and HY[0] <= y <= HY[1]:
                 inside = True
             if side == 'e' and x > 14 and HY[0] <= y <= HY[1]:
                 inside = True
-            if y > 10 and inside and not (side == 's' and y > 12):   # cut the closed corners
+            if y > 10 and inside and not (side == 's' and y > SOUTH):   # cut the closed corners
                 if (x <= 2 and side != 'w') or (x >= 13 and side != 'e'):
-                    if (x <= 2 and x + (12 - y) < 2) or (x >= 13 and (14 - x) + (12 - y) < 2):
+                    if (x <= 2 and x + (SOUTH - y) < 2) or (x >= 13 and (14 - x) + (SOUTH - y) < 2):
                         inside = False
             deck[y][x] = inside
     g = grid(16, 16)
@@ -1673,7 +1678,7 @@ def lake_king_statue():
     standing tall on a moulded pedestal, a spear held upright at his right side (the viewer's left),
     its butt resting on the pedestal. Pale stone with moss in the hollows, light from the top left.
     On the front of the pedestal a small gold notch, the mark of the Stillness: a short level bar,
-    like the water mark cut on a post. A soft shadow falls on the ground to the lower right.
+    like the water mark cut on a post. No shadow on the ground: the engine casts it.
     Bottom-centred on its cell; it rises over the cells above."""
     rnd = random.Random(1171)
 
@@ -1803,15 +1808,6 @@ def lake_king_statue():
                     c.g[y][x] = s.g[y][x]
     moss(c.g)
     notch(c)                                                    # painted on, no ink of its own
-
-    # a soft shadow low on the right, on the ground only, dithered at its edge
-    for y in range(44, SH):
-        for x in range(SW):
-            if c.g[y][x] != '.':
-                continue
-            d = ((x + .5 - (SCX + 9)) / 11) ** 2 + ((y + .5 - 47.0) / 2.2) ** 2
-            if d < .45 or (d < 1 and (x + y) % 2 == 0):
-                c.g[y][x] = 'l'
     return c.g
 
 

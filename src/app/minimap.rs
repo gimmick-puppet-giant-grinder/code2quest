@@ -198,6 +198,8 @@ fn picture(app: &App, s: &Session, (w, h): (i32, i32)) -> Canvas {
             .find(|(id, _)| *id == z.id)
             .and_then(|(_, d)| *d)
     };
+    let chests = content.map(&f.map_id).def.chests.iter();
+    let untold: Vec<&str> = (chests.filter(|c| c.off_map).map(|c| c.id.as_str())).collect();
     for ty in 0..vh {
         for tx in 0..vw {
             let (mx, my) = (ox + tx, oy + ty);
@@ -215,6 +217,7 @@ fn picture(app: &App, s: &Session, (w, h): (i32, i32)) -> Canvas {
             if f.chest_at(mx, my).is_some_and(|ch| {
                 !in_wood
                     && !ch.hidden
+                    && !untold.contains(&ch.id.as_str())
                     && ch.breaks.is_none()
                     && ch.opens()
                     && !g.chests.contains(&ch.id)

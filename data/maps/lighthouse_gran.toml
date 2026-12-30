@@ -16,7 +16,7 @@ grid = '''
 ###ARs_SEY###
 ##D.....q)(##
 ##|#....p><P#
-#H=..123....#
+#H...123....#
 #b..L456....#
 ##NB.789...##
 ###.......###
@@ -30,7 +30,6 @@ grid = '''
 "<" = "stair_down_round_e_s"
 ")" = "stair_down_round_w_n"
 "(" = "stair_down_round_e_n"
-"=" = "sea_chest"
 "S" = "stair_gramps_w"
 "E" = "stair_gramps_e"
 "_" = "stair_rug_round"
@@ -115,6 +114,7 @@ when = ["flag:massacre"]
 [[signs]]
 at = [7, 2]
 scene = "grandpa_door"
+bump = true
 
 [[signs]]
 at = [1, 5]
@@ -124,14 +124,18 @@ scene = "gran_bed"
 at = [1, 6]
 scene = "gran_bed"
 
-[[signs]]
+[[chests]]
+id = "gran_chest"
 at = [2, 5]
+look = "sea_chest"
+look_open = "sea_chest_open"
 scene = "gran_chest"
 
 # The rest of the furniture. Always at the end of the signs: their texts are translated by place.
 [[signs]]
 at = [4, 2]
 text = ["Gran's books. The ones about the runes are on the top shelf."]
+again = ["The books about the runes are gone. I know them by heart anyway."]
 
 [[signs]]
 at = [4, 6]
@@ -140,6 +144,7 @@ text = ["Gran's lectern. This is where I learned the runes."]
 [[signs]]
 at = [8, 2]
 scene = "grandpa_door"
+bump = true
 
 # On the rug before the steps to the broken door (7,2 is entered from 6,2), once the hero has seen
 # the family. Before "door_seen", since the first trigger that holds wins;

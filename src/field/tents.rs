@@ -153,6 +153,7 @@ impl Field {
             when: Vec::new(),
             blocked: None,
             blocked_speaker: None,
+            bump: false,
         })
     }
 

@@ -514,6 +514,9 @@ say = [["Hai visto Nilo?"]]
 [npc.nodes.sparito_2_mice]
 say = [["Nilo? Mai sentito. E qui conosco tutti, anche i topi."]]
 
+[npc.nodes.eleven]
+say = [["Dodici stanze? Mi davano della matta. E adesso ne è rimasta una sola! Vieni, vieni, che è la tua."]]
+
 [npc.nodes.dopo_1]
 say = [["Una stanza anche per la tua amica? Che bel viso. Mi ricorda qualcuno."]]
 
@@ -1170,7 +1173,7 @@ id = "eelwin"
 name = "Eelwin"
 species = "Umano"
 occupation = "Venditore di anguille di Reedholm"
-knows = ["È il primo ad arrivare da Reedholm da due anni e mezzo.", "Il suo primo carico di anguille non ha aspettato la strada."]
+knows = ["È venuto da Reedholm appena la strada è tornata buona per le anguille.", "Il suo primo carico di anguille non ha aspettato la strada."]
 
 [npc.nodes.first]
 say = [["Anguille di Reedholm! Affumicate, sott'olio e offese.", "Oggi si annusa soltanto. Si vende quando trovo il coraggio di aprire il barile."]]
@@ -1182,7 +1185,7 @@ say = [["Il carico era pronto due anni e mezzo fa. Tranquillo: questo è il seco
 say = [["Dicono che il lago si è calmato. Allora mi tocca tornare a casa. Con calma."]]
 
 [npc.nodes.inn]
-say = [["Dodici stanze e un ospite solo. Burpina mi ha fatto scegliere. Ci ho messo un'ora."]]
+say = [["Ho chiesto la stanza più tranquilla. Mi ha messo di fianco ai bambini."]]
 
 [[npc]]
 id = "mill_howlgrima"

@@ -1391,12 +1391,12 @@ qnUunnUunnUunnUu
 nnUuqnUunnUunnUu
 qnUunnUuqnUunnUu
 nUUuqnUunnUuqnUu
-UUUUnUUuqnUunnUu
-UUUUUUUuUUUUUUUU
-uuuuuuUuuuuuuuuu
-aaaaaaUuaaaaaaaa
-a.a.a.Uua.a.a.a.
-.a.a.DUuDa.a.a.a
+nnUunUUuqnUunnUu
+nnUunnUunnUunnUu
+nnUuqnUunnUunnUu
+UUUUnnUuqnUunnUu
+nnnnUnnnnnnnUnnn
+uuuuuunuuuuuuuuu
 
 # River bridge north-south: boards across, a log rail each side.
 sprite bridge_v
@@ -3718,12 +3718,12 @@ qnUunnUunnUunnUu
 nnUuqnUunnUunnUu
 qnUunnUuqnUunnUu
 nUUuqnUunnUuqnUu
-UUUUnUUuqnUunnUu
-UUUUUUUuUUUUUUUU
-uuuuuuUuuuuuuuuu
-aaaaaaUuaaaaaaaa
-a.a.a.Uua.a.a.a.
-.a.a.DUuDa.a.a.a
+nnUunUUuqnUunnUu
+nnUunnUunnUunnUu
+nnUuqnUunnUunnUu
+UUUUnnUuqnUunnUu
+nnnnUnnnnnnnUnnn
+uuuuuunuuuuuuuuu
 
 # Its span over a stone pier: a cutwater in the water, caps through the rails.
 sprite bridge_long_pier_h
@@ -3739,12 +3739,12 @@ qnUunnUunnUunnUu
 nnUuqnUunnUunnUu
 qnUunnUuqnUunnUu
 nUUuqnUunnUuqnUu
-UUUUnUUuqnUunnUu
-UUUUUm3333mUUUUU
-uuuu14444441uuuu
-aaaa13332221aaaa
-a.a.13332221a.a.
-.a.a1D2D2D21.a.a
+nnUunUUuqnUunnUu
+nnUunnUunnUunnUu
+nnUuqnUunnUunnUu
+UUUUnm3333munnUu
+nnnn14444441Unnn
+uuuu13332221uuuu
 
 # Its west end on a stone abutment.
 sprite bridge_long_w
@@ -3761,11 +3761,11 @@ frame base
 4542333mqnUunnUu
 5442333mnnUuqnUu
 4442333mqnUunnUu
-2222222mUUUUUUUU
-3332445muuuuuuuu
-3333333uaaaaaaaa
-2222222ua.a.a.a.
-1111111uDa.a.a.a
+2222222mnnUunnUu
+3332445mnnUunnUu
+3332454mqnUunnUu
+3333333nnnnnUnnn
+1111111uuuuuuuuu
 
 # Its east end on a stone abutment.
 sprite bridge_long_e
@@ -3781,12 +3781,12 @@ qnUunnUum4442444
 nnUuqnUum2222222
 qnUunnUum4542333
 nUUuqnUum5442333
-UUUUnUUum4442333
-UUUUUUUum2222222
-uuuuuuUum3332445
-aaaaaaUua3333333
-a.a.a.Uua2222222
-.a.a.DUuD1111111
+nnUunUUum4442333
+nnUunnUum2222222
+nnUuqnUum3332445
+UUUUnnUum3332454
+nnnnUnnnn3333333
+uuuuuunuu1111111
 
 # The long bridge north-south: the deck of bridge_v.
 sprite bridge_long_v

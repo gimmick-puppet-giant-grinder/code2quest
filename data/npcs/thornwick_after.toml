@@ -1,0 +1,397 @@
+# The people who come to Thornwick once the road east is dry again, for the first time in two and a
+# half years. None of them has ever been here: whoever had would remember those the town forgot.
+# Orvelt, and Ildegra with her two grandchildren, come first, on day 3 once Nilo has been seen again,
+# and the others with the end of the chapter. By day they are about the town
+# (data/maps/thornwick.toml) and in the evening at Burpina's (data/maps/inn.toml), who has twelve
+# rooms: these ten, the children in with their grandmother, Eelwin, and one for the hero.
+
+[[npc]]
+id = "orvelt"
+name = "Orvelt"
+sprite = "postman"
+species = "Human"
+age = 50
+occupation = "Postman"
+faction = "thornwick"
+personality = { courage = 0.5, compassion = 0.6, honesty = 0.8, sociability = 0.7, caution = 0.4, curiosity = 0.7 }
+knows = ["The post for Thornwick stopped at Reedholm when the road went under, two and a half years ago."]
+talk = [
+  { when = ["flag:thornwick_done", "any:time:dusk|time:night"], node = "evening" },
+  { when = ["flag:nilo_met_after", "!flag:orvelt_met"], node = "first" },
+  { when = ["flag:nilo_met_after"], node = "then" },
+]
+
+[npc.nodes.first]
+say = [["Postman! With the road under water, every letter for Thornwick got as far as Reedholm and stopped. Now you can get through. Guess who's carrying two and a half years of post."]]
+do = ["set:orvelt_met"]
+
+[npc.nodes.then]
+say = [["This one's got no name on it. Yours?"]]
+choices = [
+  { text = "Yes.", go = "yes" },
+  { text = "No.", go = "no" },
+]
+
+[npc.nodes.yes]
+say = [["Oh yes? What does it say, then? ...Thought so."]]
+
+[npc.nodes.no]
+say = [["I'll hang on to it, then. Somebody'll come asking."]]
+
+[npc.nodes.evening]
+say = [["Round's done. I've got letters left over for people nobody here has ever heard of. It's the right address, though."]]
+
+[[npc]]
+id = "ildegra"
+name = "Ildegra"
+sprite = "granny"
+species = "Human"
+age = 78
+occupation = "Grandmother of two"
+faction = "thornwick"
+personality = { courage = 0.5, compassion = 0.6, honesty = 0.8, sociability = 0.7, caution = 0.4, curiosity = 0.7 }
+knows = ["She came to Thornwick on foot with her two grandchildren, looking for somewhere quiet."]
+talk = [
+  { when = ["flag:thornwick_done", "time:dusk"], node = "evening" },
+  { when = ["flag:thornwick_done", "time:night"], node = "night" },
+  { when = ["flag:nilo_met_after", "!flag:ildegra_met"], node = "first" },
+  { when = ["flag:nilo_met_after", "party:mira", "!down:mira", "!flag:ildegra_mira"], node = "ask_mira" },
+  { when = ["flag:nilo_met_after"], node = "then" },
+]
+
+[npc.nodes.first]
+say = [["Two days on the road with two children. Two days."]]
+do = ["set:ildegra_met"]
+choices = [
+  { text = "Would you do it again?", go = "again" },
+  { text = "Why did you come here?", go = "why" },
+]
+
+[npc.nodes.again]
+say = [["No."]]
+
+[npc.nodes.why]
+say = [["I wanted somewhere quiet. And then I went and brought those two."]]
+
+[npc.nodes.ask_mira]
+say = [["And you, dear, are you from here?"]]
+do = ["set:ildegra_mira"]
+go = "long_story"
+
+[npc.nodes.long_story]
+speaker = "mira"
+say = [["Yes. ...It's a long story."]]
+
+[npc.nodes.then]
+say = [["If you see them running, all's well. If you see them standing still, come and get me."]]
+
+[npc.nodes.evening]
+say = [["I'm putting them to bed now. Then I'm falling into mine."]]
+
+[npc.nodes.night]
+say = [["They're asleep. Keep your voice down: if they wake up, they're yours."]]
+
+# Her name is written here and in the Italian file, and nowhere else. She names Nilo only once the
+# chapter is over; on day 3 she has hardly met him.
+[[npc]]
+id = "granddaughter"
+name = "Nerissa"
+sprite = "granddaughter"
+species = "Human"
+age = 9
+occupation = "Captain, one day"
+faction = "thornwick"
+personality = { courage = 0.8, compassion = 0.7, honesty = 0.8, sociability = 0.9, caution = 0.2, curiosity = 0.9 }
+knows = ["She is Ildegra's granddaughter and means to be a captain."]
+schedule = [{ time = "night", map = "inn_upstairs", at = [15, 7], activity = "asleep", pose = "sleep" }]
+talk = [
+  { when = ["flag:thornwick_done", "any:time:dusk|time:night"], node = "evening" },
+  { when = ["flag:thornwick_done", "flag:keeper_down", "!flag:granddaughter_met"], node = "first" },
+  { when = ["flag:nilo_met_after"], node = "then" },
+]
+
+[npc.nodes.first]
+say = [["Nilo says you can hear people talking in shells. All I heard was the sea. I haven't told him. He'd be upset."]]
+do = ["set:granddaughter_met"]
+
+[npc.nodes.then]
+say = [["When I grow up I'm going to be a captain. My brother's cleaning the ship."]]
+
+[npc.nodes.evening]
+say = [["I'm not sleepy. You tell Gran. She doesn't believe me."]]
+
+[[npc]]
+id = "lumo"
+name = "Lumo"
+sprite = "grandson"
+species = "Human"
+age = 6
+occupation = "Little brother"
+faction = "thornwick"
+personality = { courage = 0.8, compassion = 0.7, honesty = 0.8, sociability = 0.9, caution = 0.2, curiosity = 0.9 }
+knows = ["He is Ildegra's grandson."]
+schedule = [{ time = "night", map = "inn_upstairs", at = [17, 7], activity = "asleep", pose = "sleep" }]
+talk = [
+  { when = ["flag:thornwick_done", "any:time:dusk|time:night"], node = "evening" },
+  { when = ["flag:nilo_met_after", "!flag:lumo_met"], node = "first" },
+  { when = ["flag:thornwick_done", "flag:keeper_down"], node = "then" },
+  { when = ["flag:nilo_met_after"], node = "first" },
+]
+
+[npc.nodes.first]
+say = [["There's an old man here who swears! I want to stay forever."]]
+do = ["set:lumo_met"]
+
+[npc.nodes.then]
+say = [["I asked Nilo's mum for a sandwich. She gave me three. She says she always makes too many."]]
+
+[npc.nodes.evening]
+say = [["Gran says if I eat my broth I'll grow tall. She has two bowls and she's tiny."]]
+
+[[npc]]
+id = "chalkina"
+name = "Chalkina"
+sprite = "chalkina"
+species = "Human"
+age = 34
+occupation = "Schoolteacher"
+faction = "thornwick"
+personality = { courage = 0.5, compassion = 0.6, honesty = 0.8, sociability = 0.7, caution = 0.4, curiosity = 0.7 }
+knows = ["The school of Thornwick has six desks and three pupils."]
+talk = [
+  { when = ["flag:thornwick_done", "any:time:dusk|time:night"], node = "evening" },
+  { when = ["flag:thornwick_done", "!flag:chalkina_met"], node = "first" },
+  { when = ["flag:thornwick_done", "party:mira", "!down:mira", "!flag:chalkina_mira"], node = "hello" },
+  { when = ["flag:thornwick_done"], node = "then" },
+]
+
+[npc.nodes.first]
+say = [["I'm the new teacher. I've got three pupils. Two of them fight, and the third one keeps telling me about a fish in a hat."]]
+do = ["set:chalkina_met"]
+
+# The first in town to call Mira by her name since it forgot her: she met her only now.
+[npc.nodes.hello]
+say = [["Hello! And hello, Mira."]]
+do = ["set:chalkina_mira"]
+go = "stops"
+
+[npc.nodes.stops]
+speaker = ""
+say = [["Mira stops."]]
+go = "hello_back"
+
+[npc.nodes.hello_back]
+speaker = "mira"
+say = [["...Hello."]]
+
+[npc.nodes.then]
+say = [["I asked them what two plus two makes. One said five, one said six. The third one said \"fish\"."]]
+
+[npc.nodes.evening]
+say = [["They had to draw their family. One of them handed in a duck. I asked him who it was. \"My aunt.\""]]
+
+[[npc]]
+id = "grindo"
+name = "Grindo"
+sprite = "grindo"
+species = "Human"
+age = 46
+occupation = "Miller"
+faction = "thornwick"
+personality = { courage = 0.5, compassion = 0.6, honesty = 0.8, sociability = 0.7, caution = 0.4, curiosity = 0.7 }
+knows = ["Wolves live in the old mill of Thornwick, and they let him work."]
+talk = [
+  { when = ["flag:thornwick_done", "any:time:dusk|time:night"], node = "evening" },
+  { when = ["flag:thornwick_done", "!flag:grindo_met"], node = "first" },
+  { when = ["flag:thornwick_done"], node = "then" },
+]
+
+[npc.nodes.first]
+say = [["I'm a miller. There's an empty mill, they told me. Empty, my foot. It's full of wolves."]]
+do = ["set:grindo_met"]
+
+[npc.nodes.then]
+say = [["The wolves are no trouble. They lie there and watch me work. Like my father-in-law."]]
+
+[npc.nodes.evening]
+say = [["Haybetta's looking for somebody to help with the reaping. I started coughing."]]
+
+[[npc]]
+id = "lavrenna"
+name = "Lavrenna"
+sprite = "washerwoman"
+species = "Human"
+age = 37
+occupation = "Washerwoman"
+faction = "thornwick"
+personality = { courage = 0.5, compassion = 0.6, honesty = 0.8, sociability = 0.7, caution = 0.4, curiosity = 0.7 }
+knows = ["Burpina has given her every sheet in the inn to wash."]
+talk = [
+  { when = ["flag:thornwick_done", "any:time:dusk|time:night"], node = "evening" },
+  { when = ["flag:thornwick_done", "!flag:lavrenna_met"], node = "first" },
+  { when = ["flag:thornwick_done", "flag:keeper_down"], node = "then" },
+]
+
+[npc.nodes.first]
+say = [["Those clothes could stand up on their own. Shall I wash them?"]]
+do = ["set:lavrenna_met"]
+choices = [
+  { text = "Yes.", go = "yes" },
+  { text = "No, thank you.", go = "no" },
+]
+
+[npc.nodes.yes]
+say = [["Good. I'll lend you a sack while they dry. It'll probably suit you better."]]
+
+[npc.nodes.no]
+say = [["Suit yourself. You stink like a sewer."]]
+
+[npc.nodes.then]
+say = [["I washed Nilo's trousers. Half the beach was in the pockets. And a crab. Alive."]]
+
+[npc.nodes.evening]
+say = [["Burpina gave me every sheet in the inn to wash. They itch even when they're wet."]]
+
+[[npc]]
+id = "gorrund"
+name = "Gorrund"
+sprite = "mason"
+species = "Human"
+age = 60
+occupation = "Stonemason"
+faction = "thornwick"
+personality = { courage = 0.5, compassion = 0.6, honesty = 0.8, sociability = 0.7, caution = 0.4, curiosity = 0.7 }
+knows = ["The Bailiff has asked him to mend the drystone wall, and to take his time."]
+talk = [
+  { when = ["flag:thornwick_done", "any:time:dusk|time:night"], node = "evening" },
+  { when = ["flag:thornwick_done", "!flag:gorrund_met"], node = "first" },
+  { when = ["flag:thornwick_done"], node = "then" },
+]
+
+[npc.nodes.first]
+say = [["I'm mending the wall. \"Take your time,\" the Bailiff said. Forty years I've been doing this, and nobody's ever said that to me."]]
+do = ["set:gorrund_met"]
+
+[npc.nodes.then]
+say = [["It's not set yet, don't lean on it. ...There. You leaned on it."]]
+
+[npc.nodes.evening]
+say = [["My back's in bits. If you don't see me tomorrow, you finish the wall."]]
+
+[[npc]]
+id = "silvandro"
+name = "Silvandro"
+sprite = "gardener"
+species = "Human"
+age = 29
+occupation = "Gardener"
+faction = "thornwick"
+personality = { courage = 0.5, compassion = 0.6, honesty = 0.8, sociability = 0.7, caution = 0.4, curiosity = 0.7 }
+knows = ["He looks after the Bailiff's flowers and knows nothing about flowers."]
+talk = [
+  { when = ["flag:thornwick_done", "any:time:dusk|time:night"], node = "evening" },
+  { when = ["flag:thornwick_done", "!flag:silvandro_met"], node = "first" },
+  { when = ["flag:thornwick_done"], node = "then" },
+]
+
+[npc.nodes.first]
+say = [["I look after the flowers. I don't know a thing about them, but they're still alive. Most of them."]]
+do = ["set:silvandro_met"]
+
+[npc.nodes.then]
+say = [["The yellow ones are called \"yellows\"."]]
+
+[npc.nodes.evening]
+say = [["I pulled up all the weeds today. The Bailiff says they were tulips."]]
+
+[[npc]]
+id = "grunilde"
+name = "Grunilde"
+sprite = "sweeper"
+species = "Human"
+age = 55
+occupation = "Sweeper"
+faction = "thornwick"
+personality = { courage = 0.5, compassion = 0.6, honesty = 0.8, sociability = 0.7, caution = 0.4, curiosity = 0.7 }
+knows = ["She sweeps the square of Thornwick, and the wind blows it back."]
+talk = [
+  { when = ["flag:thornwick_done", "any:time:dusk|time:night"], node = "evening" },
+  { when = ["flag:thornwick_done", "!flag:grunilde_met"], node = "first" },
+  { when = ["flag:thornwick_done"], node = "then" },
+]
+
+[npc.nodes.first]
+say = [["I sweep, the wind blows, I start again. That's a job for life."]]
+do = ["set:grunilde_met"]
+
+[npc.nodes.then]
+say = [["Lift your foot. ...Now the other. ...One at a time, you'll fall over!"]]
+
+[npc.nodes.evening]
+say = [["I've just finished the square. Now the wind'll get up, you'll see."]]
+
+[[npc]]
+id = "nibblo"
+name = "Nibblo"
+sprite = "nibblo"
+species = "Human"
+age = 48
+occupation = "Angler"
+faction = "thornwick"
+personality = { courage = 0.5, compassion = 0.6, honesty = 0.8, sociability = 0.7, caution = 0.4, curiosity = 0.7 }
+knows = ["So far the pond of Thornwick has given him one boot."]
+talk = [
+  { when = ["flag:thornwick_done", "any:time:dusk|time:night"], node = "evening" },
+  { when = ["flag:thornwick_done", "!flag:nibblo_met"], node = "first" },
+  { when = ["flag:thornwick_done"], node = "then" },
+]
+
+[npc.nodes.first]
+say = [["Shh! I'm fishing. Think I'll catch anything today?"]]
+do = ["set:nibblo_met"]
+choices = [
+  { text = "Yes.", go = "yes" },
+  { text = "No.", go = "no" },
+]
+
+[npc.nodes.yes]
+say = [["Now that's what I like to hear."]]
+
+[npc.nodes.no]
+say = [["Oh, thanks. Just what I needed."]]
+
+[npc.nodes.then]
+say = [["A jetty this big, on a pond this small. Who built it? What was he going to tie up here, a ship?"]]
+
+[npc.nodes.evening]
+say = [["Caught a boot today. I'm going back tomorrow for the other one."]]
+
+[[npc]]
+id = "wicko"
+name = "Wicko"
+sprite = "wicko"
+species = "Human"
+age = 33
+occupation = "Lamplighter"
+faction = "thornwick"
+personality = { courage = 0.5, compassion = 0.6, honesty = 0.8, sociability = 0.7, caution = 0.4, curiosity = 0.7 }
+knows = ["He lights the lamps of Thornwick at dusk and puts them out in the morning."]
+talk = [
+  { when = ["flag:thornwick_done", "time:night"], node = "evening" },
+  { when = ["flag:thornwick_done", "time:dusk"], node = "work" },
+  { when = ["flag:thornwick_done", "!flag:wicko_met"], node = "first" },
+  { when = ["flag:thornwick_done"], node = "then" },
+]
+
+[npc.nodes.first]
+say = [["They pay me to light the lamps when it gets dark. All day long I've got nothing to do. Not bad, eh?"]]
+do = ["set:wicko_met"]
+
+[npc.nodes.then]
+say = [["I nearly set fire to Dozzo last night. He was standing so still I took him for a lamp."]]
+
+[npc.nodes.work]
+say = [["Not now, I'm working! If I lose my place we'll all be in the dark."]]
+
+[npc.nodes.evening]
+say = [["All lit. No sooner do I sit down than I've got to put them out again."]]

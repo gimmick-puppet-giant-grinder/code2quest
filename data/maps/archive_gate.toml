@@ -43,6 +43,7 @@ to = "archive_1"
 pos = [-1, -1]
 when = ["flag:archive_open"]
 blocked = "The black door does not move."
+bump = true
 
 [[warps]]
 at = [5, 5]

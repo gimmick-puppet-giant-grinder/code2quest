@@ -46,3 +46,4 @@ YYY....,.....YYY
 [[signs]]
 at = [8, 4]
 text = ["The tent flap is tied shut. Whatever is inside is not for sale."]
+bump = true

@@ -34,7 +34,8 @@ On the row under the level (the face; blocks):
   s_in_w, s_in_e   a face whose west (east) neighbour is the level, reaching further south: it
                meets that level's side; on the west, in that side's shade.
   stairs       steps cut into the face, walkable; stairs_l, stairs_r the same two cells wide,
-               stairs_m between them for more (rock).
+               stairs_m between them for more (rock); each with _low,
+               its second row on a face two rows high.
   s_low, s_low_w, s_low_e, s_low_in_w, s_low_in_e   (earth, rock) the row under a face where the
                level drops two or more: the face goes on down to its foot there, two rows high.
 
@@ -637,17 +638,18 @@ def face_join(skin, side, seed=0, low=False):
     return g
 
 
-def stairs(skin, cheeks):
+def stairs(skin, cheeks, low=False):
     """Steps cut into the face, 16x16: four treads lit on their lip, risers in shade, from the
-    level's grass down to the ground, between cheeks of the face on the `cheeks` sides."""
-    src = face(skin, 0)
+    level's grass down to the ground, between cheeks of the face on the `cheeks` sides. `low`: the
+    second row of a flight down a face two rows high, its treads carrying on from the first's."""
+    src = face(skin, 0, low=low)
     g = grid(16, 16)
     tread, riser, edge = {'earth': ('Xz', 'u', 'Z'), 'rock': ('32', '1', '4'), 'stone': ('43', '2', '5')}[skin]
     for y in range(16):
         for x in range(16):
             if ('l' in cheeks and x < 3) or ('r' in cheeks and x > 12):
                 g[y][x] = src[y][x]
-                if x in (2, 13) and y >= 2:
+                if x in (2, 13) and (low or y >= 2):
                     g[y][x] = 'm' if x == 2 else src[y][x]            # the cut: in shade on the left
                 continue
             k = (y + 2) % 4
@@ -656,7 +658,7 @@ def stairs(skin, cheeks):
                 g[y][x] = edge                                        # wear on the lip
             if skin == 'earth' and k == 2 and x % 7 == 3:
                 g[y][x] = 'K'                                         # the pegs that hold the logs
-            if y < 2 and skin != 'stone':
+            if y < 2 and skin != 'stone' and not low:
                 g[y][x] = grass_px(x, y, 75) if y == 0 else 'I'        # the grass up to the top step
     return g
 
@@ -728,6 +730,9 @@ def pieces(skin):
     ]
     if skin == 'rock':
         out.append((s + 'stairs_m', [('base', stairs(skin, ''))], 'Steps three cells wide or more: between the left one and the right one.'))
+    if skin in GRASS_SKINS:
+        for name, cheeks in (('stairs', 'lr'), ('stairs_l', 'l'), ('stairs_r', 'r')) + ((('stairs_m', ''),) if skin == 'rock' else ()):
+            out.append((s + name + '_low', [('base', stairs(skin, cheeks, low=True))], f'The second row of `{s}{name}`, on a face two rows high.'))
     return out
 
 

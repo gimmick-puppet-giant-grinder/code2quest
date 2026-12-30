@@ -336,18 +336,22 @@ text = ["The oven is still warm. They bake one loaf too many, out of habit."]
 [[signs]]
 at = [1, 28]
 text = ["Smoked eel. Eel in oil. Eel. The last jar is labelled \"Guess\"."]
+again = ["One jar left. It says 'Guess'."]
 
 [[signs]]
 at = [2, 28]
 text = ["Smoked eel. Eel in oil. Eel. The last jar is labelled \"Guess\"."]
+again = ["One jar left. It says 'Guess'."]
 
 [[signs]]
 at = [6, 28]
 text = ["Smoked eel. Eel in oil. Eel. The last jar is labelled \"Guess\"."]
+again = ["One jar left. It says 'Guess'."]
 
 [[signs]]
 at = [7, 28]
 text = ["Smoked eel. Eel in oil. Eel. The last jar is labelled \"Guess\"."]
+again = ["One jar left. It says 'Guess'."]
 
 [[signs]]
 at = [26, 27]

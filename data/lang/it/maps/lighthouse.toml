@@ -29,3 +29,7 @@ text = ["Una carta del mare intorno all'isola. Oltre gli scogli non c'è disegna
 [[signs]]
 
 [[signs]]
+
+[[chests]]
+id = "lighthouse_cupboard"
+emptied = ["Restano solo i ripiani. L'erba l'ho già presa."]

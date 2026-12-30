@@ -1,0 +1,252 @@
+# The writing desk with only the diary on it.
+sprite desk_touched
+size 16 16
+frame base
+................
+................
+.mmmmmmmmmmmmmm.
+mSSSSSSSSSSSSSUm
+mnnnnnnnnnnnnnUm
+mWWWmWWWnnnnnnUm
+mW5W4W5WnnnnnnUm
+mWWWmWWWnnnnnnUm
+mnnnnnnnnnnnnnUm
+mnnnnnnnnnnnnnum
+mUUUUUUUUUUUUUum
+muuuuuuuuuuuuuum
+mUummmmmmmmmmUum
+mUum........mUum
+mUum........muum
+.mm..........mm.
+
+# The desk with pigeonholes, nearly bare.
+sprite lh_desk_touched
+size 16 24
+frame base
+.mmmmmmmmmmmmmm.
+mnnnnnnnnnnnnnnm
+mUUUUUUUUUUUUUUm
+mUuuuUuuuuUuuuUm
+mUuwuUuuuuUuuuUm
+mUuwuUuuuuUuuuUm
+mUUUUUUUUUUUUUUm
+mUuuuUuuuuUuuuUm
+mUuuuUuuuuUuuuUm
+mUuuuUuuuuUOuwUm
+mmmmmmmmmmmLmmmm
+mSSSSSSSSSSWSSUm
+mnnnnnnnnnW4WnUm
+mnnnnnnnnnnnnnUm
+mnnnnnnnnnnnnnUm
+mnnnnnnnnnnnnnUm
+mnnnnnnnnnnnnnUm
+mnnnnnnnnnnnnnum
+mUUUUUUUUUUUUUum
+muuuuuuuuuuuuuum
+mUummmmmmmmmmUum
+mUum........mUum
+mUum........muum
+.mm..........mm.
+
+# The grandfather's desk, nearly bare and no longer dusty.
+sprite lh_desk_dusty_touched
+size 16 24
+frame base
+.mmmmmmmmmmmmmm.
+mnnnnnnnnnnnnnnm
+mUUUUUUUUUUUUUUm
+mUuuuUuuuuUuuuUm
+mUuwuUuuuuUuuuUm
+mUuwuUuuuuUuuuUm
+mUUUUUUUUUUUUUUm
+mUuuuUuuuuUuuuUm
+mUuuuUuuuuUuuuUm
+mUuuuUuuuuUOuwUm
+mmmmmmmmmmmLmmmm
+mSSSSSSSSSSWSSUm
+mnnnnnnnnnW4WnUm
+mnnnnnnnnnnnnnUm
+mnnnnnnnnnnnnnUm
+mnnnnnnnnnnnnnUm
+mnnnnnnnnnnnnnUm
+mnnnnnnnnnnnnnum
+mUUUUUUUUUUUUUum
+muuuuuuuuuuuuuum
+mUummmmmmmmmmUum
+mUum........mUum
+mUum........muum
+.mm..........mm.
+
+# The teacher's desk, only the register on it.
+sprite desk_teacher_touched_l
+size 16 24
+frame base
+................
+................
+................
+................
+.mmmmmmmmmmmmmmm
+mSSSWWWWmWWWWSSS
+mnnWWWWWmWWWWWnn
+mnnW444WmW444Wnn
+mnnWWWWWmWWWWWnn
+mnnW444WmW444Wnn
+mnn54444m44445nn
+mnnnnnnnnnnnnnnn
+mnnnnnnnnnnnnnnn
+mSSSSSSSSSSSSSSS
+.muuuuuuuuuuuuuu
+.mUUUUUUUUUUUUUU
+.mUUuuuuuuuUUuuu
+.mUUunnnnnuUUunn
+.mUUunnnnnuUUunn
+.mUUunnnnnuUUunn
+.mUUUUUUUUUUUUUU
+.mUUUUUUUUUUUUUU
+.muuuuuuuuuuuuuu
+..mmmmmmmmmmmmmm
+
+# The teacher's desk, only the register on it.
+sprite desk_teacher_touched_r
+size 16 24
+frame base
+................
+................
+................
+................
+mmmmmmmmmmmmmmm.
+SSSSSSSSSSSSSnUm
+nnnnnnnnnnnnnnUm
+nnnnnnnnnnnnnnUm
+nnnnnnnnnnnnnnUm
+nnnnnnnnnnnnnnUm
+nnnnnnnnnnnnnnUm
+nnnnnnnnnnnnnnUm
+nnnnnnnnnnnnnnUm
+SSSSSSSSSSSSSSSm
+uuuuuuuuuuuuuum.
+UUUUUUUUUUUUUum.
+uuuuUUuuuuuuuum.
+nnnuUUunnnnnuum.
+nnnuUUunnnnnuum.
+nnnuUUunnnnnuum.
+UUUUUUUUUUUUUum.
+UUUUUUUUUUUUUum.
+uuuuuuuuuuuuuum.
+mmmmmmmmmmmmmm..
+
+# The study desk, its drawers out and empty.
+sprite desk_study_touched_l
+size 16 24
+frame base
+................
+................
+................
+................
+................
+.mmmmmmmmmmmmmmm
+mnnnnnnnnnnnnnnn
+mUUUUUUUUUUUUUUU
+mUUUUUUUUUUUUUUU
+mUUUUUUUUUUUUUUU
+mUUUUUUUUUUUUUUU
+mUUUUUUUUUUUUUUU
+mUUUUUUUUUUUUUUU
+mkkkkkkkkkkkkkkk
+.muKKKKKKKKuuuuu
+.muKKKKKKKKuKKKK
+.muKKKKKKKKuKKKK
+.muKKKKKKKKuKKKK
+.mSSSSSSSSSSKKKK
+.mnnnnnnnnnUKKKK
+.mnnnnYLnnnUKKKK
+.mnnnnnnnnnUKKKK
+.mKKKKKKKKKKKKKK
+..mmmmmmmmmmmmmm
+
+# The study desk, its drawers out and empty.
+sprite desk_study_touched_r
+size 16 24
+frame base
+.........mWLm...
+.........mLLm...
+........mYLOYm..
+........mYOOYm..
+.......m.mYYm...
+mmmmmmmWmmyymmm.
+nnnnnnW5nnYynnnm
+UUUUb5UUUYYYyUUm
+UUUbBbUUUyyyyUUm
+UUUbbbUUUUUUUUUm
+UUUUUUUUUUUUUUUm
+UUUUUUUUUUUUUUUm
+UUUUUUUUUUUUUUUm
+kkkkkkkkkkkkkkkm
+uuuuKKKKKKKKKKm.
+KKKuKKKKKKKKKKm.
+KKKuKKKKKKKKKKm.
+KKKuKKKKKKKKKKm.
+KKKSSSSSSSSSSKm.
+KKKnnnnnnnnnUKm.
+KKKnnnnYLnnnUKm.
+KKKnnnnnnnnnUKm.
+KKKKKKKKKKKKKKm.
+mmmmmmmmmmmmmm..
+
+# What nobody took of the things left behind in a boat.
+sprite lost_shelf_touched_l
+size 16 24
+frame base
+................
+................
+................
+................
+................
+................
+................
+................
+.mmmmmmmmmmmmmmm
+mnnnnnnnnnnnnnnn
+mnnnnnnnnnnnnnnn
+mnnnnnnnnnnnnnnn
+mnnnnnnnnnnnnnnn
+mSSSSSSSSSSSSSSS
+mUUUUUUUUUUUUUUU
+mUUUUUUUUUUUUUUU
+mUUKKKKKKKKKKKKU
+mUUuuuuuuuuuuuuU
+mUUuuuYyyuuuuuuU
+mUUuuYLYyYuuuuuU
+mUUuuYYyYyuuuuuU
+mUUuuyYyyyuuuuuU
+mUUUUUUUUUUUUUUU
+.mmmmmmmmmmmmmmm
+
+# What nobody took of the things left behind in a boat.
+sprite lost_shelf_touched_r
+size 16 24
+frame base
+................
+................
+.........m.m....
+.......mmcmcm...
+......mcmBmBmm..
+......mBmBmBmcm.
+......mBmBmBmBm.
+.....mmBmBmBmBm.
+mmmmmcmBBBBBBbm.
+nnnnnBcBBBBBBbnm
+nnnnnnBBBBBBBbnm
+nnnnnnnnBBBbnnnm
+nnnnnnnWWWW5nnnm
+SSSSSSSSSSSSSnnm
+UUUUUUUUUUUUUuum
+UUUUUUUUUUUUUuum
+UKKKKKKKKKKKUuum
+UuuuuuuuuuuuUuum
+UuuuuuuuuuuuUuum
+UuuuuuuuuuuuUuum
+UuuuuuuuuuuuUuum
+UuuuuuuuuuuuUuum
+UUUUUUUUUUUUUuum
+mmmmmmmmmmmmmmm.

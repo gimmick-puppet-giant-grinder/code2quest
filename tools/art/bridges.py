@@ -1,7 +1,8 @@
 """Every bridge and jetty in one style: warm boards laid across the way, their ends staggered,
-a dark edge, piles going down into the water, and a band of shadow on the water on the side
-away from the light (light from the top left). 16x16 tiles, transparent where the water or the
-ground under them shows.
+a dark edge, piles, and a band of shadow on the water beside a north-south deck, on the side
+away from the light (light from the top left). An east-west deck and its beam fill the tile to
+its last row, where the feet of whoever walks it are. 16x16 tiles, transparent where the water
+or the ground under them shows.
 
   bridge_v, bridge_v_n, bridge_v_s   the Vale's river bridge (north-south), with a log rail
                                      each side; _n and _s are its ends on the banks
@@ -52,9 +53,14 @@ def board(k, along, seed):
     return 'U'
 
 
+SOUTH = 13                         # the last row of an east-west deck's boards: its beam fills the two under it
+
+
 def deck_h(g, x0, x1, top, bottom, seed=1, beam=True, shadow=True, piles=(2,)):
     """Boards running north-south side by side along an east-west deck, top ends between
-    top..top+2, a beam face under the deck and the shadow under that."""
+    top..top+2, a beam face under the deck and, where the tile has room left, the shadow under
+    that. Whoever walks it has their feet on the tile's last rows: a `bottom` of SOUTH puts the
+    beam there and leaves no water under them."""
     for x in range(x0, x1 + 1):
         i, k = divmod(x, 4)
         t = top + jag(i, seed, (0, 1, 2, 1))
@@ -73,9 +79,10 @@ def deck_h(g, x0, x1, top, bottom, seed=1, beam=True, shadow=True, piles=(2,)):
                 if (x + y) % 2 == 0 or y == bottom + 3:
                     g[y][x] = 'a'
     for px in piles:
-        for y in range(bottom + 1, 16):
-            g[y][px], g[y][px + 1] = 'U', 'u'
-        g[15][px - 1] = g[15][px + 2] = 'D'
+        for y in range(bottom + 1, len(g)):
+            g[y][px], g[y][px + 1] = 'n' if bottom + 3 >= len(g) else 'U', 'u'   # lit where only the beam is behind it
+        if bottom + 3 < len(g):
+            g[15][px - 1] = g[15][px + 2] = 'D'
 
 
 def deck_v(g, y0, y1, left, right, seed=2, shadow=True, piles=True, ends=True, shade='a'):
@@ -142,10 +149,10 @@ def bridge_end(north):
 
 def bridge_h():
     g = grid(16, 16)
-    deck_h(g, 0, 15, 3, 10, seed=5, piles=(6,))
+    deck_h(g, 0, 15, 3, SOUTH, seed=5, piles=(6,))
     for x in range(16):                                             # log rails along both sides
         g[1][x], g[2][x] = 'm', 'n'
-        g[11][x] = 'U' if g[11][x] != 'u' else 'u'
+        g[14][x] = 'n' if x % 8 != 4 else 'U'
     return g
 
 
@@ -161,7 +168,7 @@ def dock(shore=False):
 
 def dock_h():
     g = grid(16, 16)
-    deck_h(g, 0, 15, 1, 11, seed=7, piles=(2, 10))
+    deck_h(g, 0, 15, 1, SOUTH, seed=7, piles=(2, 10))
     return g
 
 
@@ -197,8 +204,8 @@ def dock_h_shore():
     """The landward end of the jetty: the boards rest on a stone abutment, its top in flags,
     its face toward the viewer in coursed stone."""
     g = grid(16, 16)
-    deck_h(g, 0, 8, 1, 11, seed=7, shadow=False, piles=())
-    for y in range(0, 12):
+    deck_h(g, 0, 8, 1, SOUTH, seed=7, shadow=False, piles=())
+    for y in range(0, 14):
         for x in range(9, 16):
             edge = (x - 9) % 4 == 3 or y % 4 == 3
             g[y][x] = '2' if edge else ('5' if (x + y) % 9 == 0 else '4' if ((x - 9) // 4 + y // 4) % 3 else '3')
@@ -206,7 +213,7 @@ def dock_h_shore():
         g[y][9] = 'm'
     for x in range(9, 16):
         g[0][x] = 'm'
-    stones(g, 10, 15, 12, 15, 7)
+    stones(g, 10, 15, 14, 15, 7)
     return g
 
 
@@ -389,11 +396,9 @@ def bridge_long_h(pier=False):
     g = bridge_h()
     if pier:
         for x in range(4, 12):                                    # the pier under the deck, in the water
-            for y in range(12, 16):
-                g[y][x] = '1' if x in (4, 11) else '4' if y == 12 else '3' if x < 8 else '2'
-        for x in range(5, 11):
-            g[15][x] = 'D' if x % 2 else '2'                       # water breaking on it
-        for y in (0, 1, 2, 11):                                    # its caps through the rails
+            for y in (14, 15):
+                g[y][x] = '1' if x in (4, 11) else '4' if y == 14 else '3' if x < 8 else '2'
+        for y in (0, 1, 2, 13):                                    # its caps through the rails
             for x in range(5, 11):
                 g[y][x] = 'm' if x in (5, 10) else '5' if y < 2 else '4' if y == 2 else '3'
     return g
@@ -404,11 +409,11 @@ def bridge_long_end_h(west):
     rails end on stone posts."""
     g = bridge_h()
     lo, hi = (0, 6) if west else (9, 15)
-    abutment(g, lo, hi, 0, 12)
-    for y in range(0, 13):
+    abutment(g, lo, hi, 0, SOUTH)
+    for y in range(0, 14):
         g[y][hi + 1 if west else lo - 1] = 'm'
     for x in range(lo, hi + 1):
-        g[13][x] = '3'; g[14][x] = '2'; g[15][x] = '1'             # the abutment's face, in shade below
+        g[14][x] = '3'; g[15][x] = '1'                             # the abutment's face, in shade below
     return g
 
 

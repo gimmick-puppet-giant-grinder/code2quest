@@ -61,6 +61,7 @@ text = ["Out for a good while. In the pot is something that used to be soup."]
 [[signs]]
 at = [1, 2]
 text = ["Notebooks on the lake, one for each year. The last one stops at the night of the green light."]
+again = ["The last notebook still stops at the night of the green light."]
 
 [[signs]]
 at = [5, 2]
