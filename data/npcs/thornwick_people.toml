@@ -125,6 +125,8 @@ occupation = "Shell collector"
 faction = "thornwick"
 personality = { courage = 0.8, compassion = 0.8, honesty = 0.9, sociability = 1.0, caution = 0.1, curiosity = 1.0 }
 knows = ["Some shells talk, if you put your ear to them.", "The sea is huge: nobody has ever sailed all the way round it."]
+# In bed at night. The clock stands still at other hours until the road east, so never on day 2.
+schedule = [{ time = "night", map = "thornwick_cottage", at = [8, 2], activity = "asleep", pose = "sleep" }]
 talk = [
   { when = ["flag:keeper_down"], node = "dopo_2" },
   { when = ["flag:wolves_done", "!flag:night_passed", "!flag:nilo_prima_1"], node = "prima_1" },
@@ -419,6 +421,8 @@ personality = { courage = 0.6, compassion = 0.5, honesty = 0.9, sociability = 0.
 knows = ["He built the jetty on the pond.", "The tide has been going out further than it should."]
 talk = [
   { when = ["flag:shell_1_home", "flag:shell_2_home", "flag:shell_3_home", "flag:shell_4_home", "flag:shell_5_home", "flag:shell_6_home", "flag:shell_7_home", "!flag:charm_given"], node = "charm" },
+  { when = ["flag:thornwick_done", "time:dusk", "!flag:grumbolt_casse_1"], node = "casse_1" },
+  { when = ["flag:thornwick_done", "time:dusk"], node = "casse_2" },
   { when = ["flag:keeper_down"], node = "dopo_1" },
   { when = ["flag:night_passed", "!flag:keeper_down", "party:mira", "item:shell_nilo", "flag:heard_cave", "!flag:grotto_known"], node = "grotta" },
   { when = ["flag:night_passed", "!flag:keeper_down", "flag:grotto_known"], node = "grotta_dopo" },
@@ -524,6 +528,15 @@ choices = [
   { text = "Leave the shell", when = ["item:shell_6"], go = "shell_home" },
   { text = "Goodbye.", when = ["item:shell_6"] },
 ]
+
+# At dusk, once the road is open, by the three crates in the square. The shell waits for his
+# house, where the second cup is.
+[npc.nodes.casse_1]
+say = [["Haybetta says her field is big. I told her: try rowing it."]]
+do = ["set:grumbolt_casse_1"]
+
+[npc.nodes.casse_2]
+say = [["We leave the crate in the middle free. I don't know who for. It's always been done that way."]]
 
 # The shell of the brother he no longer remembers.
 [npc.nodes.shell_home]
@@ -675,9 +688,17 @@ occupation = "Twinda's young husband"
 faction = "thornwick"
 personality = { courage = 0.4, compassion = 0.9, honesty = 0.6, sociability = 0.6, caution = 0.6, curiosity = 0.4 }
 knows = ["He and Twinda moved to Thornwick for the good air."]
+# At home until he has introduced himself and Aldren has given the job, then at the cloth stall in
+# the square: his places are in data/maps/thornwick.toml and data/maps/hesper_house.toml.
 talk = [
-  { when = ["flag:keeper_down"], node = "dopo_1" },
-  { when = ["flag:night_passed", "!flag:keeper_down"], node = "prima_2" },
+  { when = ["flag:thornwick_done", "time:day"], node = "banco_dopo" },
+  { when = ["flag:thornwick_done"], node = "dopo_1" },
+  { when = ["flag:keeper_down", "party:mira", "!down:mira", "!flag:twondo_price"], node = "price" },
+  { when = ["flag:keeper_down"], node = "watched" },
+  { when = ["flag:night_passed", "!flag:keeper_down"], node = "sparito_1" },
+  { when = ["!flag:night_passed", "flag:twondo_out", "any:quest:mill_wolves=active|flag:wolves_done", "!flag:twondo_banco_1"], node = "banco_1" },
+  { when = ["!flag:night_passed", "flag:twondo_out", "flag:wolves_done"], node = "banco_sera" },
+  { when = ["!flag:night_passed", "flag:twondo_out", "quest:mill_wolves=active"], node = "banco_2" },
   { when = ["!flag:night_passed", "!flag:twondo_prima_1"], node = "prima_1" },
   { when = ["!flag:night_passed"], node = "prima_2" },
 ]
@@ -702,6 +723,45 @@ say = [["That's it. For the good air."]]
 
 [npc.nodes.prima_2]
 say = [["Twinda says she hears crying at night. It's the wind. Or it's me, but don't tell anyone."]]
+
+[npc.nodes.banco_1]
+say = [["Cloth! I've got linen, I've got wool and I've got... this.", "It's too small for a shirt. I bought piles of it, and I don't know what for."]]
+do = ["set:twondo_banco_1"]
+
+[npc.nodes.banco_2]
+say = [["Twinda says that when I'm selling I look like a man who's apologising."]]
+
+[npc.nodes.banco_sera]
+say = [["I sold no cloth at all today. Same as yesterday. I'm consistent."]]
+
+[npc.nodes.sparito_1]
+speaker = "hero"
+say = [["Have you seen a child? Eight years old, never stops talking."]]
+do = ["quest:start:where_is_nilo"]
+go = "sparito_1_no"
+
+[npc.nodes.sparito_1_no]
+say = [["No. Usually I'm the only one talking here."]]
+go = "sparito_1_cloth"
+
+[npc.nodes.sparito_1_cloth]
+speaker = ""
+say = [["He's holding the small cloth. He folds it, then folds it again."]]
+
+[npc.nodes.price]
+speaker = "mira"
+say = [["How much is the small one?"]]
+do = ["set:twondo_price"]
+go = "price_no"
+
+[npc.nodes.price_no]
+say = [["It's not for sale. ...I don't know why I said that."]]
+
+[npc.nodes.watched]
+say = [["Twinda slept last night. I stayed awake and watched her."]]
+
+[npc.nodes.banco_dopo]
+say = [["Now the road's open, people will come. I'll have to learn to say the prices."]]
 
 [npc.nodes.dopo_1]
 say = [["If you hear crying at night, it's the wind. Or it's me, but don't tell anyone."]]
@@ -1570,6 +1630,7 @@ faction = "thornwick"
 personality = { courage = 0.8, compassion = 0.5, honesty = 0.9, sociability = 0.2, caution = 0.5, curiosity = 0.4 }
 knows = ["She cuts and sells firewood.", "She knows the wolves of the woods, and they never come near the town.", "She cleared a path through the brambles, up at the top of the town."]
 talk = [
+  { when = ["flag:thornwick_done", "time:dawn"], node = "alba" },
   { when = ["flag:keeper_down"], node = "dopo_1" },
   { when = ["flag:night_passed", "!flag:keeper_down"], node = "sparito_1" },
   { when = ["!flag:night_passed", "!flag:choppina_prima_1"], node = "prima_1" },
@@ -1660,6 +1721,14 @@ choices = [
   { text = "Goodbye.", when = ["item:wooden_ring"] },
 ]
 
+# At dawn, once the road is open, by Burpina's cauldron in the square.
+[npc.nodes.alba]
+say = [["I bring the wood and off I go. At this hour, Burpina's broth bites."]]
+choices = [
+  { text = "Show her the ring", when = ["item:wooden_ring"], go = "anello" },
+  { text = "Goodbye.", when = ["item:wooden_ring"] },
+]
+
 [npc.nodes.dopo_1]
 say = [["If you're setting off, take an axe. Men come and go, the axe stays."]]
 choices = [
@@ -1679,13 +1748,34 @@ occupation = "Farmer"
 faction = "thornwick"
 personality = { courage = 0.8, compassion = 0.5, honesty = 1.0, sociability = 0.5, caution = 0.4, curiosity = 0.3 }
 knows = ["She reaps a field meant for ten people all by herself.", "The mill is still: Thornwick never had a miller."]
+# Where she is, and so what she says, goes with her places in data/maps/thornwick.toml: at the
+# vegetable stall, by the three crates, or in her field.
 talk = [
+  { when = ["flag:thornwick_done", "time:dusk"], node = "casse_dopo" },
+  { when = ["flag:thornwick_done", "time:dawn", "!flag:haybetta_banco_1"], node = "banco_1" },
+  { when = ["flag:thornwick_done", "time:dawn"], node = "banco_2" },
+  { when = ["!flag:night_passed", "flag:wolves_done"], node = "casse_sera" },
+  { when = ["!flag:night_passed", "any:!quest:mill_wolves=active|!flag:twondo_out", "!flag:haybetta_banco_1"], node = "banco_1" },
+  { when = ["!flag:night_passed", "any:!quest:mill_wolves=active|!flag:twondo_out"], node = "banco_2" },
   { when = ["flag:keeper_down"], node = "dopo_1" },
   { when = ["flag:night_passed", "!flag:keeper_down"], node = "sparito_1" },
   { when = ["!flag:night_passed", "!flag:haybetta_prima_1"], node = "prima_1" },
   { when = ["!flag:night_passed", "flag:haybetta_prima_1", "!flag:haybetta_prima_2"], node = "prima_2" },
   { when = ["!flag:night_passed", "flag:haybetta_prima_2"], node = "prima_3" },
 ]
+
+[npc.nodes.banco_1]
+say = [["Cabbages, turnips, onions. Hands off: it's all promised to Burpina."]]
+do = ["set:haybetta_banco_1"]
+
+[npc.nodes.banco_2]
+say = [["It takes me longer to carry them here than to grow them. But here there's somebody to shout at."]]
+
+[npc.nodes.casse_sera]
+say = [["I'll put the scythe down for a moment, then back to the field. I say that every evening."]]
+
+[npc.nodes.casse_dopo]
+say = [["Grumbolt says the sea is bigger than my field. But nobody has to reap the sea."]]
 
 [npc.nodes.prima_1]
 say = [["Don't trample my wheat, or next year I'll plant you."]]
@@ -1776,6 +1866,39 @@ go = "after_traffic"
 
 [npc.nodes.after_traffic]
 say = [["Nice place. Not much traffic."]]
+
+# --- Eelwin, from Reedholm, once the road is open -------------------------------------------------
+
+# By day at the stall nobody uses, at any other hour at Burpina's.
+[[npc]]
+id = "eelwin"
+name = "Eelwin"
+sprite = "eelwin"
+species = "Human"
+age = 38
+occupation = "Eel seller from Reedholm"
+faction = "reedholm"
+personality = { courage = 0.5, compassion = 0.5, honesty = 0.7, sociability = 0.9, caution = 0.3, curiosity = 0.6 }
+knows = ["He is the first to come from Reedholm in two and a half years.", "His first load of eels did not wait for the road."]
+talk = [
+  { when = ["flag:thornwick_done", "!time:day"], node = "inn" },
+  { when = ["flag:thornwick_done", "time:day", "!flag:eelwin_met"], node = "first" },
+  { when = ["flag:thornwick_done", "time:day", "flag:lake_kings_still"], node = "still" },
+  { when = ["flag:thornwick_done", "time:day"], node = "load" },
+]
+
+[npc.nodes.first]
+say = [["Eels from Reedholm! Smoked, in oil and insulted.", "Today you can only smell them. I'll sell when I find the courage to open the barrel."]]
+do = ["set:eelwin_met"]
+
+[npc.nodes.load]
+say = [["The load was ready two and a half years ago. Don't worry: this is the second one."]]
+
+[npc.nodes.still]
+say = [["They say the lake has gone still. So I ought to go home. No hurry."]]
+
+[npc.nodes.inn]
+say = [["Twelve rooms and one guest. Burpina let me choose. It took me an hour."]]
 
 # --- The wolves of the old mill (data/scenes/thornwick.toml, mill_wolves) ---
 

@@ -1,0 +1,2284 @@
+# Things to tell the princess.
+sprite princess_list
+size 16 24
+frame base
+................
+................
+................
+................
+................
+................
+.....mmRrmm.....
+....mWWWWWWm....
+....mWmmmm5m....
+....mWWWWW5m....
+....mWlllW5m....
+....mWWWWW5m....
+....mW44445m....
+....mWWWWW5m....
+....mW44WW5m....
+....mWWWWW5m....
+....mWWWWW5m....
+.....mmmmmm.....
+................
+................
+................
+................
+................
+................
+
+# A cradle built like a boat.
+sprite boat_cradle
+size 16 24
+frame base
+................
+................
+................
+................
+................
+................
+..m..........m..
+.mnm........mnm.
+.mnnmmmmmmmmnnm.
+mSnnWWWWWWWWnnSm
+mnnWWssssssWWUSm
+mnnWsssssssSWUSm
+mnUWskssksSSWUSm
+mnUWsskkssWWWUSm
+mnUcCCCCCCCCBUSm
+mnUccCcCcCcBBEEm
+.mSSSSSSSSSSSEEm
+.mnnnnnnnnnnnEEm
+.mUUUUUUUUUUUmm.
+..mnnnnnnnnnUm..
+..mmUUUUUUUUmm..
+.mymmmmuummmmym.
+.myyyyyyyyyyyym.
+..mmmmmmmmmmmm..
+
+# The cushion under the hooks.
+sprite hook_cushion
+size 16 16
+frame base
+................
+.....mm.........
+....mYom........
+....mooomm......
+....mRRooommm...
+...mRRRRRoooomm.
+...mRRRrRRRRooYm
+..mRRRRrRRRRRRm.
+.mrRRRRRrRRRRm..
+mYrrrRRRrRRRm...
+.mmrrrrRrRRRm...
+...mmmrrrrRm....
+......mmrrrm....
+........mrYm....
+.........mm.....
+................
+
+# Logs between two stakes, no wider than a cell.
+sprite woodpile_low
+size 16 19
+frame base
+.m............m.
+mSm..........mnm
+mnmmmmmmmmmmmmUm
+mnUnnnUuUnnnUuUm
+mnUUUUUuUUUUUuUm
+mnuuuuuuuuuuuuUm
+mnuEEEuuuEEEuuUm
+mnEXXXEuEXXXEuUm
+mnEXEEZuEXEEZuUm
+mnEXXXZuEXXXZuUm
+mnuZZZuuuZZZuuUm
+mnuuuuuuuuuuuuUm
+mnuuEEEuuuEEEuUm
+mnuEXXXEuEXXXEUm
+mnuEXEEZuEXEEZUm
+mnuEXXXZuEXXXZUm
+mnuuZZZuuuZZZuUm
+mnuuuuuuuuuuuuUm
+.mmmmmmmmmmmmmm.
+
+# A chair pushed in under a desk on its right.
+sprite chair_in_r
+size 32 16
+frame base
+................................
+................................
+...................mmmm.........
+..................mUnnSm........
+..................muUUnm........
+...................muUnm........
+...................muUnmmmm.....
+...................muUnSSSS.....
+...................muUnnnnn.....
+...................muUnnnnn.....
+...................muUnnnnn.....
+...................muUUUUUU.....
+...................muuuuuuu.....
+...................muUm.........
+....................mUm.........
+.....................m..........
+
+# The same, the desk on its left.
+sprite chair_in_l
+size 32 16
+frame base
+................................
+................................
+.........mmmm...................
+........mSnnUm..................
+........mnUUum..................
+........mnUum...................
+.....mmmmnUum...................
+.....SSSSnUum...................
+.....nnnnnUum...................
+.....nnnnnUum...................
+.....nnnnnUum...................
+.....UUUUUUum...................
+.....uuuuuuum...................
+.........mUum...................
+.........mUm....................
+..........m.....................
+
+# The same, the desk in front of it.
+sprite chair_in_down
+size 16 16
+frame base
+................
+................
+................
+................
+................
+....mmmmmmmm....
+...mSSSSSSSUm...
+...mnUUUUUUUm...
+...mn..nU..Um...
+...mn..nU..Um...
+...mn..nU..Um...
+...mnnnnnnnUm...
+..mUnnnnnnnnUm..
+..mnSSSSSSSSUm..
+..mnSSSSSSSnUm..
+..mUUUUUUUUUUm..
+
+# Kindling, and a basket of perch.
+sprite smoke_tools
+size 16 24
+frame base
+................
+................
+....mm..........
+...mEEm.mm..mm..
+..mmSUmmEEmmEEm.
+.mEESUmmSUmmnUm.
+.mnUSUEESUEEnUm.
+.mnUSUnUSUnUnUm.
+.mnUSUnUSUnUnUm.
+.mnUSUnUSUnUnUm.
+.mnUSUnUSUnUnUm.
+.mnmmmmmSUmmnUm.
+.mm55555mm44mUm.
+.mmm5544444mEEm.
+.mm44444mm44mYm.
+.mymmmmmYYmmYYm.
+.mYYyyYYyyYYyym.
+.mYYyyYYyyYYyym.
+.myyYYyyYYyyYYm.
+.myyYYyyYYyyYYm.
+.mYYyyYYyyYYyym.
+.mYYyyYYyyYYyym.
+.myyYYyyYYyyYYm.
+..mmmmmmmmmmmm..
+
+# The smallest of bedside tables.
+sprite nightstand_small
+size 16 16
+frame base
+................
+......O.........
+......L.........
+......W.........
+..mmmmWmmmm.....
+.mnnnnWnnnnm....
+.mnnnyYynnnm....
+.mnnnnnnnnnm....
+.mnnnnnnnnnm....
+.mSSSSSSSSSm....
+.mUUUUUUUUum....
+.mUUUUYUUUum....
+.mUuuuuuuuum....
+.mUUUUUUUUum....
+.mUUUUUUUUum....
+..mmmmmmmmm.....
+
+# Four hooks, four names.
+sprite name_hooks_l
+size 16 32
+frame base
+................
+................
+................
+................
+................
+................
+................
+.mmmmmmmmmmmmmmm
+mSSSSSSSSSSSSSSS
+mnnnWWWWWnnnnnnn
+mnnnWmWmWnnnnnnn
+mUUUUUUUUUUUUUUU
+.mmmmm4mmmmmmmmm
+...mEeEm.......m
+..mEmEmem.....mY
+.mEmmEmmem...mLY
+.mEmmEmmem..mLYY
+.memmemmzm..mYYm
+..mememzm...mYYm
+...meezm....myym
+....mmm......mmm
+...............m
+...............m
+................
+................
+................
+................
+................
+................
+................
+................
+................
+
+# Four hooks, four names.
+sprite name_hooks_m
+size 16 32
+frame base
+................
+................
+................
+................
+................
+................
+................
+mmmmmmmmmmmmmmmm
+SSSSSSSSSSSSSSSS
+WWWWWnnnnnnnWWmW
+mWmWmnnnnnnnWmWW
+UUUUUUUUUUUUUUUU
+mm4mmmmmmmmmmm4m
+mYYmm.......m444
+YyyYYm......m3m3
+YYYYYym....m3333
+YmYYYyym...mYLLY
+YmYYmyym...mYWLY
+YmYYmyym...mYLLY
+YmYYmyym...m3333
+YmYYmmm.....mmmm
+YYYym...........
+yyyym...........
+mmmm............
+................
+................
+................
+................
+................
+................
+................
+................
+
+# Four hooks, four names.
+sprite name_hooks_r
+size 16 32
+frame base
+................
+................
+................
+................
+................
+................
+................
+mmmmmmmmmmmmmmm.
+SSSSSSSSSSSSSSSm
+WnnnnnnnWmWmWnnm
+WnnnnnnnmWWWWnnm
+UUUUUUUUUUUUUUUm
+mmmmmmmmmm4mmmm.
+m.......mm4m....
+m......moRRmm...
+3m....moRRRRrm..
+2m...mrrrrrrrrm.
+2m....mmmmmmmm..
+2m..............
+2m..............
+m...............
+................
+................
+................
+................
+................
+................
+................
+................
+................
+................
+................
+
+# A net stretched out to be mended.
+sprite big_net_n0
+size 16 24
+frame base
+................
+................
+................
+................
+................
+................
+................
+................
+.mmm............
+mSSSm...........
+mnnUm...........
+mnnUm.......O..E
+mnnUm......ONEEz
+mnnUmEEEEEENzzz.
+mnnUmzzzzzzz..5.
+.mmmz....5.....5
+...Ez...5.5...5.
+...Ez5.5...5.5..
+...Ez.5.....5...
+...Ez5.5...5.5..
+...Ez...4.4...4.
+...Ez....4.....4
+...Ez...4.4...4.
+...Ez4.4...4.4..
+
+# A net stretched out to be mended.
+sprite big_net_n1
+size 16 24
+frame base
+................
+................
+................
+................
+................
+................
+................
+................
+................
+................
+................
+E..O........O..E
+zEENO......ONEEz
+.zzzNEEEEEENzzz5
+5...zzzzzzzz5...
+.....5.....5....
+5...5.5...5.5...
+.5.5...5.5...5.5
+..5.....5.....5.
+.5.5...5.5...5.5
+4...4.4...4.4...
+.....4.....4....
+4...4.4...4.4...
+.4.4...4.4...4.4
+
+# A net stretched out to be mended.
+sprite big_net_n2
+size 16 24
+frame base
+................
+................
+................
+................
+................
+................
+................
+................
+................
+................
+................
+E..O........O..E
+zEENO......ONEEz
+.zzoREEEEEENzzz5
+5.oRzzzzzzzz5.5.
+.5oR...5.....5..
+5.5oR.5.5...5.5.
+...oR5...oR5...5
+....oRmmmRrm....
+...5oRmWWWWWmm.5
+4.4oR.mWWWWWWm4.
+.4.oR.mW333WWm..
+4.oR.mWWWW33Wm4.
+..oR.mW33WWWWm.4
+
+# A net stretched out to be mended.
+sprite big_net_n3
+size 16 24
+frame base
+................
+................
+................
+................
+................
+................
+................
+................
+............mmm.
+...........mSSSm
+...........mnnUm
+E..O.......mnnUm
+zEENO......mnnUm
+.zzzNEEEEEEmnnUm
+..5.zzzzzzzmnnUm
+...5.....5.zmmm.
+..5.5...5.5zE...
+.5...5.5...zE...
+5.....5....zE...
+.5...5.5...zE...
+..4.4...4.4zE...
+...4.....4.zE...
+..4.4...4.4zE...
+.4...4.4...zE...
+
+# A net stretched out to be mended.
+sprite big_net_s0
+size 16 16
+frame base
+...Ez.4.....4...
+...Ez4.4...4.4..
+...Ez...4.4...4.
+...Ez....4.....4
+...Ez...4.4...4.
+...Ez4.4...4.4..
+...Ez.4.....4...
+.mmmz4.4...4.4..
+mSSSm...4.4...4.
+mnnUmEEEEEE3...4
+mnnUmzzzzzz23EE.
+mnnUm.......2zzE
+mnnUm..........z
+mnnUm...........
+.mmm............
+................
+
+# A net stretched out to be mended.
+sprite big_net_s1
+size 16 16
+frame base
+..4.....4.....4.
+.4.4...4.4...4.4
+4...4.4...4.4...
+.....4.....4....
+4...4.4...4.4...
+.4.4...4.4...4.4
+..4.....4.....4.
+.4.4...4.4...4.4
+4...4.4...4.4...
+....3EEEEEE3....
+4EE32zzzzzz23EE.
+Ezz2........2zzE
+z..............z
+................
+................
+................
+
+# A net stretched out to be mended.
+sprite big_net_s2
+size 16 16
+frame base
+...oRmWWW33Wm...
+...oRmWWWWWWm..4
+4.4.ommmmWW5m.4.
+.4..oR.4.mmmm4..
+4.4oR.4.4...4.4.
+...oR4...4.4...4
+..oR4.....4.....
+..oR.4...4.4...4
+4.4oR.4.4...4.4.
+.4.oREEEEEE3.4..
+4EE32zzzzzz23EE.
+Ezz2........2zzE
+z..............z
+................
+................
+................
+
+# A net stretched out to be mended.
+sprite big_net_s3
+size 16 16
+frame base
+4.....4....zE...
+.4...4.4...zE...
+..4.4...4.4zE...
+...4.....4.zE...
+..4.4...4.4zE...
+.4...4.4...zE...
+4.....4....zE...
+.4...4.4...zmmm.
+..4.4...4.4mSSSm
+...43EEEEEEmnnUm
+.EE32zzzzzzmnnUm
+Ezz2.......mnnUm
+z..........mnnUm
+...........mnnUm
+............mmm.
+................
+
+# Fishing rods in their box.
+sprite fishing_rods_l
+size 16 32
+frame base
+................
+................
+................
+................
+.....m....m.....
+....mEm..mNm...m
+.m..mEm..mNm...m
+mnm.mEm.mmmmm..m
+mnm.mEmmooRRRmmE
+mnm.mEmmoRWWRmmE
+mnm.mEmmRRRRrmmE
+mnm.mEm.mLYym.mE
+.mnmmEm.mYYym.mE
+.mnmmEm..mmm.mEm
+.mnmmEm..mNm.mEm
+.mnm.mEmmNm..mEm
+.mnm.mEmmNm..mEm
+.mnm.mEmmNm.mEm.
+.mnm.mEmmNm.mEm.
+.m5m.m5mm5m.m5mm
+..3nmm3mm3m.m3mm
+..mnmmEmmNm.mEmn
+..mnmmEmmNmmEmmn
+m.mnmmEmmNmmEmnm
+mSSSSSSSSSSSSSSS
+mnKKKKKKKKKKKKKK
+mUUUUUUUUUUUUUUU
+mUUUUUUUUUUUUUUU
+muuuuuuuuuuuuuuu
+mUUUUUUUUUUUUUUU
+mUUUUUUUUUUUUUUU
+.mmmmmmmmmmmmmmm
+
+# Fishing rods in their box.
+sprite fishing_rods_r
+size 16 32
+frame base
+................
+................
+................
+................
+m...............
+Em..............
+Em....m.........
+Em...mnm........
+m....mnm........
+m...mnm.........
+m...mnm.........
+m..mnm..........
+m..mnm..........
+..mnm...........
+..mnm...........
+.mnm............
+.mnm............
+mnm.............
+mnm.............
+5m..............
+3m..............
+m...............
+m...............
+.m..............
+Sm..............
+nm..............
+um..............
+um..............
+um..............
+um..............
+um..............
+m...............
+
+# Reeds in bundles.
+sprite reed_bench_nw
+size 16 24
+frame base
+................
+................
+................
+................
+................
+................
+................
+....mmmmmmmmmmmm
+...mffffRrffffff
+..mEEEXERrEEEEEE
+.mmjjjjjRrjjjjjj
+mnnEEEEERrEEEXEE
+mnneeeeeRrXeeeee
+mnnnXXXXRrXXXXXX
+mnnnUUUUUUUUUUUU
+mnnnnnnnnnnnnnnn
+mnnfffffRrffffff
+mnEEEEEXRrEEEEEE
+mnjjjjjjRrjjjjjj
+mnEEEEEERrEEEEXE
+mneeeeeeRreXeeee
+mnnXXXXXRrXXXXXX
+mnnUUUUUUUUUUUUU
+mnnnnnnnnnnnnnnn
+
+# Reeds in bundles.
+sprite reed_bench_ne
+size 16 24
+frame base
+................
+................
+................
+................
+................
+................
+..........mm....
+mmmmmmmmmmMXmm..
+ffRrffffEMXMXXm.
+EERrXEEEEXMXMMXm
+jXRrjjjjEMXMXXm.
+EERrEEEEEXMXMMXm
+eeRreeeeEMXMXXm.
+XXRrXXXXXnMXmm..
+UUUUUUUUnnnm....
+nnnnnnnnnnMXmm..
+ffRrffffEMXMXXm.
+EERrEXEEEXMXMMXm
+jjRrjjjjEMXMXXm.
+EERrEEEEEXMXMMXm
+eeRreeeeEMXMXXm.
+XXRrXXXXXnMXmm..
+UUUUUUUUnnnm....
+nnnnnnnnnnMXmm..
+
+# Reeds in bundles.
+sprite reed_bench_sw
+size 16 16
+frame base
+mnnnnfffRrffffff
+mnnnEEEERrEEEEEE
+mnnnjjjjRrjjjjjj
+mnnnEEEERrEEEEEX
+mnnneeeeRreeXeee
+mnnnnXXXRrXXXXXX
+mnnnnUUUUUUUUUUU
+mSSSSSSSSSSSSSSS
+mUUUUUUUUUUUUUUU
+mUUUUUUUUUUUUUUU
+mUUUuUUUUUUUUUUU
+mUUUuUUUUUUUUUUU
+.mUUummmmmmmmmmm
+.mUUum..........
+.mUUum..........
+..mmm...........
+
+# Reeds in bundles.
+sprite reed_bench_se
+size 16 16
+frame base
+ffRrffffEMXMXXm.
+EERrEEXEEXMXMMXm
+jjRrjjjjEMXMXXm.
+EERrEEEEEXMXMMXm
+eeRreeeeEMXMXXm.
+XXRrXXXXXnMXmm..
+UUUUUUUUnnnm....
+SSSSSSSSSnnm....
+UUUUUUUUUuum....
+UUUUUUUUUuum....
+UUUUUUUUUuum....
+UUUUUUUUUuum....
+mmmmmmmUUum.....
+......mUUum.....
+......mUUum.....
+.......mmm......
+
+# Eleven pipes.
+sprite pipe_rack_l
+size 16 24
+frame base
+................
+................
+................
+........m.....m.
+....N.Mm..U.um..
+....NNM...UUu...
+....NN....UU....
+..mSSSSSSSSSSSSS
+..mUUUUUUUUUUUUU
+...mmmmmmmmmmmmm
+....U.um..y.um..
+....UUu...yyu...
+....UU....yy....
+..mSSSSSSSSSSSSS
+..mUUUUUUUUUUUUU
+...mmmmmmmmmmmmm
+.......y.um..R.M
+.......yyu...RRM
+.......yy....RR.
+..mSSSSSSSSSSSSS
+..mUUUUUUUUUUUUU
+...mmmmmmmmmmmmm
+................
+................
+
+# Eleven pipes.
+sprite pipe_rack_r
+size 16 24
+frame base
+................
+................
+................
+....m.....m.....
+y.um..R.Mm......
+yyu...RRM.......
+yy....RR........
+SSSSSSSSSSSSSm..
+UUUUUUUUUUUUUm..
+mmmmmmmmmmmmm...
+R.Mm..N.Mm......
+RRM...NNM.......
+RR....NN........
+SSSSSSSSSSSSSm..
+UUUUUUUUUUUUUm..
+mmmmmmmmmmmmm...
+m..N.Mm.........
+...NNM..........
+...NN...........
+SSSSSSSSSSSSSm..
+UUUUUUUUUUUUUm..
+mmmmmmmmmmmmm...
+................
+................
+
+# What cuts the reeds.
+sprite reed_tools_l
+size 16 24
+frame base
+................
+................
+................
+................
+................
+................
+................
+................
+.....m...m......
+...mmMm.mMmm...m
+..mMmXImmXIMm..m
+..mXeEIMmEIXem.m
+..mjeEIXeEIjem.m
+.mSSSSSSSSSSSSmm
+.myyYYyyYYyyYYmm
+.myyYYyyYYyyYYmm
+.mYYyyYYyyYYyymm
+.mYYyyYYyyYYyymm
+.myyYYyyYYyyYYmm
+.myyYYyyYYyyYYmm
+.mYYyyYYyyYYyymm
+.mYYyyYYyyYYyymm
+.myyYYyyYYyyYYmm
+..mmmmmmmmmmmm..
+
+# What cuts the reeds.
+sprite reed_tools_r
+size 16 24
+frame base
+................
+................
+................
+................
+................
+................
+................
+................
+mmmmmmmmmmmmmmm.
+nnnnnnnnnnnnnnnm
+nnnWWWWnnnnnnnnm
+nnWWnn5Wnnnnnnnm
+nWWnnnn5nnn44nnm
+nWnnnn55nnn44nnm
+nnnnnnRRnnn33nnm
+nnnnnRRnnnnnnnnm
+SSSSSSSSSSSSSnnm
+UUUUUUUUUUUUUuum
+UUUUUUUUUUUUUuum
+UUUUUUUUUUUUUuum
+UUUUUUUUUUUUUuum
+UUUUUUUUUUUUUuum
+UUUUUUUUUUUUUuum
+mmmmmmmmmmmmmmm.
+
+# Fish hanging in the smoke.
+sprite fish_smoker_l
+size 16 32
+frame f0
+................
+..........45....
+................
+.........45.....
+.mmmmmmmmmmmmmmm
+mnnnnnnUnnnnnnnU
+mnnnnnnUnnnnnnnU
+mnnnnnnUnnnnnnnU
+mnnnnnnUnnnnnnnU
+mSSSSSSSSSSSSSSS
+mUUUUUUUUUUUUUUU
+mUUUUUUUUUUUUUUU
+mUUUKKKKKKKKKKKK
+mUUU333333333333
+mUUUKKOKOKKOKOKK
+mUUUKKKYKKKKYKKK
+mUUUKKOYyKKOYyKK
+mUUUKKYyYKKYyYKK
+mUUUKKOYyKKOYyKK
+mUUUKKYyYKKYyYKK
+mUUUKKYmYKKYmYKK
+mUUUKKK3KKKKYKKK
+mUUUKKKKKKKKKKKK
+mUUUKKKKKKKKKKK3
+mUUUKKK3KKKKK3KK
+mUUUKKKK3KKKKKKK
+mUUUKKKKKKKKKKKK
+mUUUKKOooOKoOooK
+mUUUKRrRRrRRrRRr
+mUUUUUUUUUUUUUUU
+mUUUUUUUUUUUUUUU
+.mmmmmmmmmmmmmmm
+frame f1
+..........45....
+................
+........45......
+................
+.mmmmmmmmmmmmmmm
+mnnnnnnUnnnnnnnU
+mnnnnnnUnnnnnnnU
+mnnnnnnUnnnnnnnU
+mnnnnnnUnnnnnnnU
+mSSSSSSSSSSSSSSS
+mUUUUUUUUUUUUUUU
+mUUUUUUUUUUUUUUU
+mUUUKKKKKKKKKKKK
+mUUU333333333333
+mUUUKKOKOKKOKOKK
+mUUUKKKYKKKKYKKK
+mUUUKKOYyKKOYyKK
+mUUUKKYyYKKYyYKK
+mUUUKKOYyKKOYyKK
+mUUUKKYyYKKYyYKK
+mUUUKKYmYKKYmYKK
+mUUUKKKYKKKKYK3K
+mUUUKKKKK3KKKKK3
+mUUUKKK3KKKKKKKK
+mUUUKKKKKKKKKKKK
+mUUUKKKKKKKKKKK3
+mUUUKKK3KKKKK3KK
+mUUUKKooOoKOooOK
+mUUUKRrRRrRRrRRr
+mUUUUUUUUUUUUUUU
+mUUUUUUUUUUUUUUU
+.mmmmmmmmmmmmmmm
+
+# Fish hanging in the smoke.
+sprite fish_smoker_r
+size 16 32
+frame f0
+...45...........
+................
+....45..........
+................
+mmmmmmmmmmmmmmm.
+nnnnnnnUnnnnnnnm
+nnnnnnnUnnnnnnnm
+nnnnnnnUnnnnnnnm
+nnnnnnnUnnnnnnnm
+SSSSSSSSSSSSSnnm
+UUUUUUUUUUUUUuum
+UUUUUUUUUUUUUuum
+KKKKKKKKKKKKUuum
+333333333333Uuum
+KOKOKKOKOKKKUuum
+KKYKKKKYKKKKUuum
+KOYyKKOYyKKKUuum
+KYyYKKYyYKKKUuum
+KOYyKKOYyKKKUuum
+KYyYKKYyYKKKUuum
+KYmYKKYmYKKKUuum
+KKYKKKKY3KKKUuum
+KKKK3KKKK3KKUuum
+KKKKK3KKKKKKUuum
+KKKKKKKKKKKKUuum
+KKKKKKKKK3KKUuum
+KKKKK3KKKK3KUuum
+ooOoKOooOKoKUuum
+RRrRRrRRrRRKUuum
+UUUUUUUUUUUUUuum
+UUUUUUUUUUUUUuum
+mmmmmmmmmmmmmmm.
+frame f1
+................
+....45..........
+................
+.....45.........
+mmmmmmmmmmmmmmm.
+nnnnnnnUnnnnnnnm
+nnnnnnnUnnnnnnnm
+nnnnnnnUnnnnnnnm
+nnnnnnnUnnnnnnnm
+SSSSSSSSSSSSSnnm
+UUUUUUUUUUUUUuum
+UUUUUUUUUUUUUuum
+KKKKKKKKKKKKUuum
+333333333333Uuum
+KOKOKKOKOKKKUuum
+KKYKKKKYKKKKUuum
+KOYyKKOYyKKKUuum
+KYyYKKYyYKKKUuum
+KOYyKKOYyKKKUuum
+KYyYKKYyYKKKUuum
+KYmYKKYmYKKKUuum
+KKYK3KKYKKKKUuum
+KKKKKKKKKKKKUuum
+KKKKKKKK3KKKUuum
+KKKK3KKKK3KKUuum
+KKKKK3KKKKKKUuum
+KKKKKKKKKKKKUuum
+oOooKooOoKOKUuum
+RRrRRrRRrRRKUuum
+UUUUUUUUUUUUUuum
+UUUUUUUUUUUUUuum
+mmmmmmmmmmmmmmm.
+
+# Salve and perch, the same jar.
+sprite salve_shelf
+size 16 32
+frame base
+................
+................
+.mmmmmmmmmmmmmm.
+mSSSSSSSSSSSSSSm
+mnnnnnnnnnnnnnnm
+mnuuuuuuuuuuuuUm
+mnunnuunnuunnuUm
+mnAAAAqqqNAAAAUm
+mnAWWAqWWNAWWAUm
+mnAAAAqqqNAAAAUm
+mnAAAAqNNNAAAAUm
+mnSSSSSSSSSSSSUm
+mnUUUUUUUUUUUUUm
+mnuuuuuuuuuuuuUm
+mnunnuunnuunnuUm
+mnqqqNAAAAqqqNUm
+mnqWWNAWWAqWWNUm
+mnqqqNAAAAqqqNUm
+mnqNNNAAAAqNNNUm
+mnSSSSSSSSSSSSUm
+mnUUUUUUUUUUUUUm
+mnuuuuuuuuuuuuUm
+mnunnuunnuunnuUm
+mnAAAAqqqNAAAAUm
+mnAWWAqWWNAWWAUm
+mnAAAAqqqNAAAAUm
+mnAAAAqNNNAAAAUm
+mnSSSSSSSSSSSSUm
+mnUUUUUUUUUUUUUm
+mnuuuuuuuuuuuuUm
+.mmmmmmmmmmmmmm.
+................
+
+# A hatch in the floor.
+sprite floor_hatch
+size 16 16
+frame base
+ZZZZZZZZZZZZZZZZ
+ZUUU33UUUU33UUUZ
+ZUEE43EEEE43EEUZ
+XUXX33XXXX33XXUX
+ZUZZ33ZZZZ33ZZUZ
+ZUZZZZZZZZZZZZUZ
+ZUZZZZZZZZZZZZUZ
+XUXXXXXXXXXXXXUX
+ZUZZZZUUUUZZZZUZ
+ZUZZZU4444UZZZUZ
+ZUZZZU4zz3UZZZUZ
+XUXXXU4zz3UXXXUX
+ZUZZZZU33UZZZZUZ
+ZUZZZZZZZZZZZZUZ
+ZUUUUUUUUUUUUUUZ
+XXXXXXXXXXXXXXXX
+
+# Thirty knots.
+sprite knotted_line
+size 16 24
+frame base
+................
+................
+.mmmmmmmmmmmmmm.
+mSSSSSSSSSSSSSSm
+mnnnnnnnnnnnnnnm
+.mEmmEmmEmmEmEm.
+.myXmyXmyXmyXyXm
+.mEmmEmmEmmEmEm.
+.myXmyXmEmmyXyXm
+.mEmmyXmyXmEmEm.
+.mEmmEmmEmmyXyXm
+.myXmyXmyXmyXEm.
+.mEmmyXmEmmEmEm.
+.myXmEmmEmmyXyXm
+.mEmmyXmyXmEmEm.
+.mEm.mmmEmmyXyXm
+.myXm..myXmmmEm.
+.mEm...mEm..myXm
+.myXm..mEm...mm.
+..mm...myXm.....
+........mm......
+................
+................
+................
+
+# An eel trap. It has caught a cat.
+sprite eel_trap_cat
+size 16 24
+frame base
+................
+................
+................
+................
+................
+................
+......mmmm......
+....mmYYyYmm....
+...myYYyYYyYm...
+..myYuuuuuuYym..
+.myYuuuuuuuuYYm.
+.mYuuuuuuuuuuym.
+mYYOuuuOuuuuuYYm
+mYuOOuOOOOquuuym
+myuOOOOOOqOOuuYm
+mYummOmmOOqOuuYm
+mYuOO6OOOqOOuuym
+myuWWmWWOOOquuYm
+.mYNWWWOOOOOuYm.
+.myNNNNOOWWOuYm.
+..mYNNNNNNNuYm..
+...mYYuuuuYYm...
+....myYYyYYm....
+.....mmmmmm.....
+
+# The guard's helmets.
+sprite helmet_shelf
+size 16 32
+frame base
+................
+................
+................
+.mmmmmmmmmmmmmm.
+mnnnnnnnnnnnnnnm
+muuuuuuuuuuuuuum
+muu44uuuuuu44uum
+mu4543uuuu4543um
+m454433uu454433m
+m444333uu444333m
+m3mmmm2uu3mmmm2m
+m3mum2uuu3mum2um
+mSSSSSSSSSSSSSSm
+mUUUUUUUUUUUUUUm
+muuuuuuuuuuuuuum
+muuuuuuuuuuuuuum
+muuuuuuuuuuuuuum
+muu44uuuuuu44uum
+mu4543uuuu4543um
+m454433uu454433m
+m444333uu44WWW3m
+m3mmmm2uu3mW4W2m
+m3mum2uuu3mWWWum
+mSSSSSSSSSSSSSSm
+mUUUUUUUUUUUUUUm
+muuuuuuuuuuuuuum
+.mmmmmmmmmmmmmm.
+................
+................
+................
+................
+................
+
+# A lamb in the wood box.
+sprite lamb_box
+size 16 24
+frame base
+................
+................
+................
+................
+................
+................
+.......mmmmm....
+......mWWWW5mm..
+.mmmmmWWWWWWW5m.
+mnXKXXWWWW5WWWnm
+mnzSSSzWWWWW5Wnm
+mnKSkkSW5WWWW5nm
+mnKSSSSWWWW5W5nm
+mnKKMSW5555555nm
+mnRRRRoRRRRooRnm
+mSRoRRSSSSSSSSSm
+mURRRUUUUUUUUuum
+mUrRUUUUUUUUUuum
+mUrUUUUUUUUUUuum
+mUUUUUUUUUUUUuum
+mUUUUUUUUUUUUuum
+mUUUUUUUUUUUUuum
+.mmmmmmmmmmmmmm.
+................
+
+# Boots, toes to the door.
+sprite muddy_boots
+size 16 16
+frame base
+................
+...mmmm..mmmm...
+..mKKKKmmKKKKm..
+.mmnnnUmmnnnUmm.
+mXmnUUUmmnUUUmXm
+memnUUUmmnUUUmem
+mXmnUUUmmnUUUmXm
+memnUUummnUUumem
+mXmXUUummXUUumXm
+memXXuzmmXXuzmem
+mXmzXXzmmzXXzmXm
+memzzzzmmzzzzmzm
+mXXmmmmXXmmmmXXm
+meezeeeeeeeezeem
+mXXXXXXzXXXXXXXm
+.mmmmmmmmmmmmmm.
+
+# A rag rug.
+sprite rag_rug_nw
+size 16 16
+frame base
+................
+................
+................
+................
+....rrrrrrrrrrrr
+..wWrRRErrrERRRR
+....rRRErrrERRRR
+..wWrRRErrrERRRR
+....rRRErrrERRRR
+..wWrRRErrrERRRR
+....rRRErrrERRRR
+..wWrRRErrrERRRR
+....rRRErrrERRRR
+..wWrRRErrrERRRR
+....rRRErrrERRRR
+..wWrRRErrrERRRR
+
+# A rag rug.
+sprite rag_rug_nc
+size 16 16
+frame base
+................
+................
+................
+................
+rrrrrrrrrrrrrrrr
+RRRRRRRRRRRRRRRR
+RRRRRRRRRRRRRRRR
+RRRRRRRRRRRRRRRR
+RRrrRRRRRRRRrrRR
+RrrrrRRRRRRrrrrR
+RrrrrRRRRRRrrrrR
+RRrrRRRRRRRRrrRR
+RRRRRRRRRRRRRRRR
+RRRRRRRRRRRRRRRR
+RRRRRRRRRRRRRRRR
+RRRRRRRRRRRRRRRR
+
+# A rag rug.
+sprite rag_rug_ne
+size 16 16
+frame base
+................
+................
+................
+................
+rrrrrrrrrrrr....
+RRRRErrrERRrWw..
+RRRRErrrERRr....
+RRRRErrrERRrWw..
+RRRRErrrERRr....
+RRRRErrrERRrWw..
+RRRRErrrERRr....
+RRRRErrrERRrWw..
+RRRRErrrERRr....
+RRRRErrrERRrWw..
+RRRRErrrERRr....
+RRRRErrrERRrWw..
+
+# A rag rug.
+sprite rag_rug_sw
+size 16 16
+frame base
+....rRRErrrERRRR
+..wWrRRErrrERRRR
+....rRRErrrERRRR
+..wWrRRErrrERRRR
+....rRRErrrERRRR
+..wWrRRErrrERRRR
+....rRRErrrERRRR
+..wWrRRErrrERRRR
+....rRRErrrERRRR
+..wWrRRErrrERRRR
+....rRRErrrERRRR
+..wWrrrrrrrrrrrr
+................
+................
+................
+................
+
+# A rag rug.
+sprite rag_rug_sc
+size 16 16
+frame base
+RRRRRRRRRRRRRRRR
+RRRRRRRRRRRRRRRR
+RRRRRRRRRRRRRRRR
+RRRRRRRRRRRRRRRR
+RRrrRRRRRRRRrrRR
+RrrrrRRRRRRrrrrR
+RrrrrRRRRRRrrrrR
+RRrrRRRRRRRRrrRR
+RRRRRRRRRRRRRRRR
+RRRRRRRRRRRRRRRR
+RRRRRRRRRRRRRRRR
+rrrrrrrrrrrrrrrr
+................
+................
+................
+................
+
+# A rag rug.
+sprite rag_rug_se
+size 16 16
+frame base
+RRRRErrrERRrZZZZ
+RRRRErrrERRrWwZZ
+RRRRErrrERRrZZZZ
+RRRRErrrERRrWwXX
+RRRRErrrERRrZZZZ
+RRRRErrrERRrWwZZ
+RRRRErrrERRrZZZZ
+RRRRErrrERRrWwXX
+RRRRErrrERRrZZZZ
+RRRRErrrERRrWwZZ
+RRRRErrrERRrZZZZ
+rrrrrrrrrrrrWwXX
+ZZZZZZZZZZZZZZZZ
+ZZZZZZZZZZZZZZZZ
+ZZZZZZZZZZZZZZZZ
+XXXXXXXXXXXXXXXX
+
+# The paved row inside the door.
+sprite entry_floor_0
+size 16 16
+frame base
+SSSSSSSSSSSSSSSS
+nnnnnnnnnnnnnnnn
+UUUUUUUUUUUUUUUU
+4444444444444144
+3333334444444133
+3333445555555443
+33344555K1555544
+3333444444444443
+3333334444444133
+1111111111111111
+4444444414444444
+3333333213333333
+3333333213333333
+3333333213333333
+3333333213333333
+1111111111111111
+
+# The paved row inside the door.
+sprite entry_floor_1
+size 16 16
+frame base
+SSSSSSSSSSSSSSSS
+nnnnnnnnnnnnnnnn
+UUUUUUUUUUUUUUUU
+4444444441444444
+3334444544443333
+33445555K1544333
+3334444444443333
+3333333321333333
+3333333321333333
+1111111111111111
+4444444144444444
+3333332133333333
+3333332133333333
+3333332133333333
+3333332133333333
+1111111111111111
+
+# The paved row inside the door.
+sprite entry_floor_2
+size 16 16
+frame base
+SSSSSSSSSSSSSSSS
+nnnnnnnnnnnnnnnn
+UUUUUUUUUUUUUUUU
+4444444444144444
+3333333332133333
+3333333332133333
+3333333332133333
+3K13333332133333
+3333333332133333
+1111111111111111
+4444144444444444
+3332133333333333
+3332133333333333
+3332133333333333
+3332133333333333
+1111111111111111
+
+# The paved row inside the door.
+sprite entry_floor_3
+size 16 16
+frame base
+SSSSSSSSSSSSSSSS
+nnnnnnnnnnnnnnnn
+UUUUUUUUUUUUUUUU
+4444444144444444
+3333332133333333
+3333332133333333
+3333332133333333
+3333332133333333
+3333332133333333
+1111111111111111
+4444144444444444
+3332133333333332
+3332133333333332
+3332133333333332
+3332133333333332
+1111111111111111
+
+# The paved row inside the door.
+sprite entry_floor_4
+size 16 16
+frame base
+SSSSSSSSSSSSSSSS
+nnnnnnnnnnnnnnnn
+UUUUUUUUUUUUUUUU
+4444441444444444
+3333321333333333
+3333321333333333
+3333321333333333
+3333321333333333
+3333321333333333
+1111111111111111
+1444444444444441
+1333333333333321
+1333333333333321
+1333333333333321
+1333333333333321
+1111111111111111
+
+# The paved row inside the door.
+sprite entry_floor_5
+size 16 16
+frame base
+SSSSSSSSSSSSSSSS
+nnnnnnnnnnnnnnnn
+UUUUUUUUUUUUUUUU
+4414444444444444
+3213333333333333
+3213333333333333
+3213333333333333
+3213333333333333
+3213333333333333
+1111111111111111
+4444444444444144
+3333333333332133
+3333333333332133
+3333333333332133
+3333333333332133
+1111111111111111
+
+# The paved row inside the door.
+sprite entry_floor_6
+size 16 16
+frame base
+SSSSSSSSSSSSSSSS
+nnnnnnnnnnnnnnnn
+UUUUUUUUUUUUUUUU
+4414444444444441
+3213333333333321
+3213333333333321
+3213333333333321
+3213333333333321
+3213333333333321
+1111111111111111
+4444444444444441
+3333333333333321
+3333333333333321
+3333333333333321
+3333333333333321
+1111111111111111
+
+# A wide forge.
+sprite forge_mouth_l
+size 16 48
+frame f0
+..m2232222122223
+..m2232222122223
+..m2232222122223
+..m2232222122223
+..m1111111111111
+..m2213222232221
+..m2213222232221
+..m2213222232221
+..m2213222232221
+..m1111111111111
+..m2222322123222
+..m2222322123222
+..m2222322123222
+..m2222322123222
+..m1111111111111
+..m3212232222321
+..m3212232222321
+..m3212232222321
+m444444444444444
+m444444444444444
+m111111111111111
+m222322223122232
+m222322223122232
+m222322223122232
+m1111111111KKKKK
+m2222122KKKKKKKK
+m222212KKKKKKKKK
+m2222KKKKKKKKKKK
+m2222KKKKKKKKKKK
+m111KKKKKKKKKKKK
+m322KKKKKKKKKKKK
+m322KKKKKKKKKKKK
+m322KKKKKKKKKKKK
+m322KKKKKKKKKKKK
+m111KKKKKKKKOOOO
+m232KKKKOOOOLLOO
+m232KKOOooLLooLL
+m232KOooooLLooLL
+m232KOooOOLLLLOO
+m111KOooOOLLLLOO
+m223KLOOooooOOoo
+m223KLOORRRROORR
+m223KROORROORRRR
+m223KROORROORRRR
+m144444444444444
+m244444444444444
+m222222222222222
+mmmmmmmmmmmmmmmm
+frame f1
+..m2232222122223
+..m2232222122223
+..m2232222122223
+..m2232222122223
+..m1111111111111
+..m2213222232221
+..m2213222232221
+..m2213222232221
+..m2213222232221
+..m1111111111111
+..m2222322123222
+..m2222322123222
+..m2222322123222
+..m2222322123222
+..m1111111111111
+..m3212232222321
+..m3212232222321
+..m3212232222321
+m444444444444444
+m444444444444444
+m111111111111111
+m222322223122232
+m222322223122232
+m222322223122232
+m1111111111KKKKK
+m2222122KKKKKKKK
+m222212KKKKKKKKK
+m2222KKKKKKKKKKK
+m2222KKKKKKKKKKK
+m111KKKKKKKKKKKK
+m322KKKKKKKKoooo
+m322KKKKoooooooo
+m322KKoooooooooo
+m322KoooooooOOOO
+m111KoooOOOOOOOO
+m232KoOOOOOOoooo
+m232KOOOOOLLoooo
+m232KOooOOLLoooo
+m232KOooLLOOoooo
+m111KOooLLOOoooo
+m223KOooLLooooOO
+m223KORRLLRRRROO
+m223KRRRRRRROOOO
+m223KRRRRRRROOOO
+m144444444444444
+m244444444444444
+m222222222222222
+mmmmmmmmmmmmmmmm
+
+# A wide forge.
+sprite forge_mouth_r
+size 16 48
+frame f0
+2222122223222m..
+2222122223222m..
+2222122223222m..
+2222122223222m..
+1111111111111m..
+3222232221322m..
+3222232221322m..
+3222232221322m..
+3222232221322m..
+1111111111111m..
+2322123222232m..
+2322123222232m..
+2322123222232m..
+2322123222232m..
+1111111111111m..
+2232222321223m..
+2232222321223m..
+2232222321223m..
+444444444444444m
+444444444444444m
+111111111111111m
+222312223222231m
+222312223222231m
+222312223222231m
+KKKKK1111111111m
+KKKKKKKK2122223m
+KKKKKKKKK122223m
+KKKKKKKKKKK2223m
+KKKKKKKKKKK2223m
+KKKKKKKKKKKK111m
+KKKKKKKKKKKK221m
+KKKKKKKKKKKK221m
+KKKKKKKKKKKK221m
+KKKKKKKKKKKK221m
+OOOOKKKKKKKK111m
+OOOOOOOOKKKK222m
+ooOOooooOOKK222m
+ooOOooooooOK222m
+ooLLOOooOOoK222m
+ooLLOOooOOoK111m
+ooooOOooOOoK321m
+RRRROORROORK321m
+RROORRRROOOK321m
+RROORRRROOOK321m
+444444444444441m
+444444444444442m
+222222222222222m
+mmmmmmmmmmmmmmmm
+frame f1
+2222122223222m..
+2222122223222m..
+2222122223222m..
+2222122223222m..
+1111111111111m..
+3222232221322m..
+3222232221322m..
+3222232221322m..
+3222232221322m..
+1111111111111m..
+2322123222232m..
+2322123222232m..
+2322123222232m..
+2322123222232m..
+1111111111111m..
+2232222321223m..
+2232222321223m..
+2232222321223m..
+444444444444444m
+444444444444444m
+111111111111111m
+222312223222231m
+222312223222231m
+222312223222231m
+KKKKK1111111111m
+KKKKKKKK2122223m
+KKKKKKKKK122223m
+KKKKKKKKKKK2223m
+KKKKKKKKKKK2223m
+KKKKKKKKKKKK111m
+ooooKKKKKKKK221m
+ooooooooKKKK221m
+ooooooooooKK221m
+OOOOoooooooK221m
+OOOOOOOOoooK111m
+OOooOOOOOOoK222m
+LLooOOOOOOOK222m
+LLooOOOOooOK222m
+OOOOOOooooOK222m
+OOOOOOooooOK111m
+ooOOooOOLLoK321m
+RROORROOLLRK321m
+LLOOOOLLLLOK321m
+LLOOOOLLLLOK321m
+444444444444441m
+444444444444442m
+222222222222222m
+mmmmmmmmmmmmmmmm
+
+# The same at night, its embers.
+sprite forge_mouth_low_l
+size 16 48
+frame base
+..m2232222122223
+..m2232222122223
+..m2232222122223
+..m2232222122223
+..m1111111111111
+..m2213222232221
+..m2213222232221
+..m2213222232221
+..m2213222232221
+..m1111111111111
+..m2222322123222
+..m2222322123222
+..m2222322123222
+..m2222322123222
+..m1111111111111
+..m3212232222321
+..m3212232222321
+..m3212232222321
+m444444444444444
+m444444444444444
+m111111111111111
+m222322223122232
+m222322223122232
+m222322223122232
+m1111111111KKKKK
+m2222122KKKKKKKK
+m222212KKKKKKKKK
+m2222KKKKKKKKKKK
+m2222KKKKKKKKKKK
+m111KKKKKKKKKKKK
+m322KKKKKKKKKKKK
+m322KKKKKKKKKKKK
+m322KKKKKKKKKKKK
+m322KKKKKKKKKKKK
+m111KKKKKKKKKKKK
+m232KKKKKKKKRRrr
+m232KKKK11RR11RR
+m232KK1111RR11RR
+m232Kr11rrRRRRrr
+m111Kr11rrRRRRrr
+m223KRrr1111rr11
+m223KRrr1111rr11
+m223K1rr11rr1111
+m223K1rr11rr1111
+m144444444444444
+m244444444444444
+m222222222222222
+mmmmmmmmmmmmmmmm
+
+# The same at night, its embers.
+sprite forge_mouth_low_r
+size 16 48
+frame base
+2222122223222m..
+2222122223222m..
+2222122223222m..
+2222122223222m..
+1111111111111m..
+3222232221322m..
+3222232221322m..
+3222232221322m..
+3222232221322m..
+1111111111111m..
+2322123222232m..
+2322123222232m..
+2322123222232m..
+2322123222232m..
+1111111111111m..
+2232222321223m..
+2232222321223m..
+2232222321223m..
+444444444444444m
+444444444444444m
+111111111111111m
+222312223222231m
+222312223222231m
+222312223222231m
+KKKKK1111111111m
+KKKKKKKK2122223m
+KKKKKKKKK122223m
+KKKKKKKKKKK2223m
+KKKKKKKKKKK2223m
+KKKKKKKKKKKK111m
+KKKKKKKKKKKK221m
+KKKKKKKKKKKK221m
+KKKKKKKKKKKK221m
+KKKKKKKKKKKK221m
+KKKKKKKKKKKK111m
+rrrrKKKKKKKK222m
+11rr1111KKKK222m
+11rr111111KK222m
+11RRrr11rr1K222m
+11RRrr11rr1K111m
+1111rr11rr1K321m
+1111rr11rr1K321m
+11rr1111rrrK321m
+11rr1111rrrK321m
+444444444444441m
+444444444444442m
+222222222222222m
+mmmmmmmmmmmmmmmm
+
+# A small boat for every big one.
+sprite boat_models_l
+size 16 24
+frame base
+................
+................
+................
+......mm........
+.....mnwm......m
+.....mnwm......m
+....mWnwm.....mL
+....mWnwwm....mL
+...mWWnwwm...mLL
+...mWWnwwm...mLL
+..mWWWnwwwm.mLLL
+..mWWWnwwwm.mLLL
+.mWWWWnwwwmmLLLL
+..mmmmmmmmm.mmmm
+.mSNNNNNNNSmSVVV
+..mNNNNNNNm.mVVV
+.mmmMMMMMmmmmmQQ
+mSSSSSSSSSSSSSSS
+mUUUUUUUUUUUUUUU
+mUUUUUUUUUUUUUUU
+.mmmmmUUmmmmmmmm
+.....mUUm.......
+......mm........
+................
+
+# A small boat for every big one.
+sprite boat_models_m
+size 16 24
+frame base
+................
+................
+................
+mm..............
+nYm.............
+nYm.............
+nYm.............
+nYYm............
+nYYm............
+nYYm............
+nYYYm....m......
+nYYYm...mnm.....
+nYYYm...mnm.....
+mmmmmmmmmnmmmmmm
+VVVVSSnnnnnnnSSG
+VVVVmmnnnnnnnmmG
+QQQmmmmUUUUUmmmm
+SSSSSSSSSSSSSSSS
+UUUUUUUUUUUUUUUU
+UUUUUUUUUUUUUUUU
+mmmmmmmmmmmmmmmm
+................
+................
+................
+
+# A small boat for every big one.
+sprite boat_models_r
+size 16 24
+frame base
+................
+................
+................
+................
+................
+................
+................
+................
+................
+................
+..m.......m.....
+.mnm.....mnm....
+.mnm.....mnm....
+mmnmmmmmmmnmmm..
+GGGGGGRRRRRRRSm.
+GGGGGGRRRRRRRm..
+gggggmmrrrrrmmm.
+SSSSSSSSSSSSSSSm
+UUUUUUUUUUUUUUUm
+UUUUUUUUUUUUUUUm
+mmmmmmmmUUmmmmm.
+.......mUUm.....
+........mm......
+................
+
+# A hull on trestles, the tar fresh.
+sprite hull_nw
+size 16 24
+frame base
+................
+................
+................
+................
+................
+................
+................
+...............m
+...............m
+..............m1
+.............m11
+............mK11
+............m112
+...........m1112
+..........mK1122
+..........m11122
+.........m111K22
+.mmmmmmmmK111222
+mSSSSSSSS111K222
+mnnnnnnnK111222K
+mUUUUUUU111K222K
+.mUUummK1112222l
+.mUUummK1mmmmmmm
+.mUUummK1mWWWWWW
+
+# A hull on trestles, the tar fresh.
+sprite hull_nc
+size 16 24
+frame base
+................
+................
+.....mmmmmm.....
+....m1KSU11m....
+..mm121SUKKKmm..
+.mK1212SU111K1m.
+mK12Kl2SU111111m
+K122lK2SU1111111
+1K2Kl22SU1111111
+122ll22SU111111K
+K2Kll22SU11K1111
+22llK22SUK111111
+22llK22SUK1111K1
+2Kll222SUK111111
+2lll222SUK11K11K
+2111222SUK11K11K
+K11K22KSU1111111
+111K22KSU1111111
+lll222KSU1111K11
+lll222KSU1111K11
+lll222KSU1111K11
+llK222KSU1111111
+mmmmm2KSU1111111
+WWWWm2KSU1111111
+
+# A hull on trestles, the tar fresh.
+sprite hull_ne
+size 16 24
+frame base
+................
+................
+................
+................
+................
+................
+................
+m...............
+m...............
+1m..............
+11m.............
+K11m............
+111m............
+1K11m...........
+11111m..........
+11K11m..........
+111111m.........
+K11K111mmmmmmmm.
+K111111SSSSSSSSm
+1111K111nnnnnnnm
+1K111111UUUUUUUm
+1K111K111mmUUum.
+1K111K111mmUUum.
+1K111K111mmUUum.
+
+# A hull on trestles, the tar fresh.
+sprite hull_mw
+size 16 16
+frame base
+.mUUummK1mWRRWRW
+.mUUummK1mWWWWWW
+.mUUummK1mWRRRRW
+.mUUummK1mWWWWWW
+..mmm.mK1mmmmmmm
+......mK11122221
+......mK1112222l
+......mK1112222l
+......mK1112222l
+......mK1112222l
+......mK1112222l
+......mK1112222l
+......mK1112222l
+......mK1112222l
+......mK1112222l
+......mK11122221
+
+# A hull on trestles, the tar fresh.
+sprite hull_mc
+size 16 16
+frame base
+RRRWm2KSU1111111
+WWWWm2KSU1111111
+RRWWm2KSU1111111
+WWW5m2KSU1111111
+mmmmm2KSU1111111
+11K222KSU1111111
+llK222KSU1111111
+llK222KSU1111111
+llK222KSU1111111
+llK222KSU1114141
+llK222KSU1114141
+llK222KSU1114444
+llK222KSU1111444
+llK222KSU1111444
+llK222KSU1111144
+11K222KSU1111111
+
+# A hull on trestles, the tar fresh.
+sprite hull_me
+size 16 16
+frame base
+1K111K111mmUUum.
+1K111K111mmUUum.
+1K111K111mmUUum.
+1K111K111mmUUum.
+1K111K111m.mmm..
+1K111K111m......
+1K111K111m......
+1K111K111m......
+1K111K111m......
+4K111K111m......
+4K111K111m......
+4K411K111m......
+44411K111m......
+44111K111m......
+4K111K111m......
+1K111K111m......
+
+# A hull on trestles, the tar fresh.
+sprite hull_sw
+size 16 16
+frame base
+......mK11122221
+.mmmmmmK11122221
+mSSSSSSK1112222l
+mnnnnnnK111K222l
+mUUUUUUK111K222K
+.mUUummKK111222K
+.mUUummKK111222K
+.mUUummKK111K222
+.mUUum.mKK111222
+.mUUum.mKK111222
+.mUUum.mKK111K22
+.mUUum..mKK11K22
+..mmm...mKK11122
+........mKKKKKKK
+.........mKKKKKK
+.........mKKKKKK
+
+# A hull on trestles, the tar fresh.
+sprite hull_sc
+size 16 16
+frame base
+11K222KSU1111111
+11K222KSU1111111
+llK222KSU1111111
+llK222KSU1111111
+lll222KSU1111K11
+lll222KSU1111K11
+lll222KSU1111K11
+lll222KSU1111K11
+lllK22KSU1111111
+KllK22KSU1111111
+KllK22KSU1111111
+K11K22KSU1111111
+211122211K11K11K
+KKKKKKKKKKKKKKKK
+KKKKKKKKKKKKKKKK
+KKKKKKKKKKKKKKKK
+
+# A hull on trestles, the tar fresh.
+sprite hull_se
+size 16 16
+frame base
+1K111K111m......
+1K111K111mmmmmm.
+1K111K111SSSSSSm
+1K111K111nnnnnnm
+1K111111KUUUUUUm
+1111K111KmmUUum.
+1111K111KmmUUum.
+K111111KKmmUUum.
+K11K111Km.mUUum.
+K11K11KKm.mUUum.
+111111KKm.mUUum.
+111111Km..mUUum.
+11K11KKm...mmm..
+KKKKKKKm........
+KKKKKKm.........
+KKKKKKm.........
+
+# The barge of the keep.
+sprite keep_barge_nw
+size 16 24
+frame base
+................
+................
+................
+................
+...............m
+..............mc
+.............mcS
+............mcSU
+...........mcSUZ
+..........mcSUZZ
+.........mcSUZZZ
+........mcSUUZZZ
+.......mcSSUXZZZ
+......mccSUEXZZZ
+......mcSUSSSSSS
+.....mcSSUnnnnnn
+....mcSSUEnnnnnn
+...mccSUUEUUUUUU
+..mccSSUXEEEXZZZ
+..mcSSUUXEEEXZZZ
+..mcSSUUXEEEXZZZ
+..mcSSUUXEEEXZZZ
+..mcSSUUXEEEXZZZ
+..mcSSUUXEEEXZZZ
+
+# The barge of the keep.
+sprite keep_barge_nc
+size 16 24
+frame base
+................
+....mmmmmmmm....
+..mmcZZZXEEcmm..
+.mcUXZZZXEEEUcm.
+mSEEXZZZXEEEXZSm
+SEEEXZZZXEEEXZZS
+XEEEXZZZXEEEXZZW
+XEEEXZZZXEEEXZZW
+XEEEXZZZXEEEXZZW
+XEEEXZZZXEEEXZZW
+XEEEXZZZXEEEXZZW
+XEEEXZZZXEEEXZZW
+XEEEXZZZXEEEXZZW
+XEEEXZZZXEEEXZZW
+SSSSSSSSSSSSSSSS
+nnnnnnnnnnnnnnnn
+nnnnnnnnnnnnnnnn
+UUUUUUUUUUUUUUUU
+XEEEXZZZXEEEXZZZ
+XEEEXZZZXEEEXZZZ
+XEEEXZZZXEEEXZZZ
+XEEEXZZZXEEEXZZZ
+XEEEXZZZXEEEXZZZ
+XEEEXZZZXEEEXZZZ
+
+# The barge of the keep.
+sprite keep_barge_ne
+size 16 24
+frame base
+................
+................
+................
+................
+m...............
+cmm.............
+WWWm............
+WWWm............
+WWWcm...........
+WWWScm..........
+WWWUScm.........
+WWWUUScm........
+WWWEUSScm.......
+WWWEXUSccm......
+nUSSSSUScm......
+nUnnnnUSScm.....
+nUnnnnZUSScm....
+nUUUUUZUUSccm...
+nUEEXZZZUSSccm..
+nUEEXZZZUUSScm..
+nUEEXZZZUUSScm..
+nUEEXZZZUUSScm..
+nUEEXZZZUUSScm..
+nUEEXZZZUUSScm..
+
+# The barge of the keep.
+sprite keep_barge_mw
+size 16 16
+frame base
+..mcSSUUXEEEXZZZ
+..mcSSUSSSSSSSSS
+..mcSSUnnnnnnnnn
+..mcSSUnnnnnnnnn
+..mcSSUUUUUUUUUU
+..mcSSUUXEEEXZZZ
+..mcSSUUXEEEXZZZ
+..mcSSUUXEEEXZZZ
+..mcSSUUXEEEXZZZ
+..mcSSUUXEEEXZZZ
+..mcSSUUXEEEXZZZ
+..mcSSUUXEEEXZZZ
+..mcSSUSSSSSSSSS
+..mcSSUnnnnnnnnn
+..mccSUnnnnnnnnn
+..mBcSSUUUUUUUUU
+
+# The barge of the keep.
+sprite keep_barge_mc
+size 16 16
+frame base
+XEEEXZZZXEEEXZZZ
+SSSSSSSSSSSSSSSS
+nnnnnnnnnnnnnnnn
+nnnnnnnnnnnnnnnn
+UUUUUUUUUUUUUUUU
+XEEEXZZZXEEEXZZZ
+XEEEXZZZXEEEXZZZ
+XEEEXZZZXEEEXZZZ
+XEEEXZZZXEEEXZZZ
+XEEEXZZZXEEEXZZZ
+XEEEXZZZXEEEXZZZ
+XEEEXZZZXEEEXZZZ
+SSSSSSSSSSSSSSSS
+nnnnnnnnnnnnnnnn
+nnnnnnnnnnnnnnnn
+UUUUUUUUUUUUUUUU
+
+# The barge of the keep.
+sprite keep_barge_me
+size 16 16
+frame base
+nUEEXZZZUUSScm..
+nUSSSSSSSUSScm..
+nUnnnnnnnUSScm..
+nUnnnnnnnUSScm..
+nUUUUUUUUUSScm..
+nUEEXZZZUUSScm..
+nUEEXZZZUUSScm..
+nUEEXZZZUUSScm..
+nUEEXZZZUUSScm..
+nUEEXZZZUUSScm..
+nUEEXZZZUUSScm..
+nUEEXZZZUUSScm..
+nUSSSSSSSUSScm..
+nUnnnnnnnUSScm..
+nUnnnnnnnUSccm..
+nUUUUUUUUSScBm..
+
+# The barge of the keep.
+sprite keep_barge_sw
+size 16 16
+frame base
+..mBcSSUUEEEXZZZ
+..mBBcSSUEEEXZZZ
+..mBBcSSUEEEXZZZ
+..mBBBcSSUEEXZZZ
+..mBBBcSSUEEXZZZ
+...mBBBcSUUEXZZZ
+...mBBBcSSUEXZZZ
+....mBBBcSUEXZZZ
+....mBBBBBBBBBBB
+.....mBBBBBBBBBB
+.....mBBBBBBBBBB
+......mBBBBBBBBB
+......mBBBBBBBBB
+.......mBBBBBBBB
+........mmmmmmmm
+................
+
+# The barge of the keep.
+sprite keep_barge_sc
+size 16 16
+frame base
+XEEEXZZZXEEEXZZZ
+XEEEXZZZXEEEXZZZ
+XEEEXZZZXEEEXZZZ
+XEEEXZZZXEEEXZZZ
+XEEEXZZZXEEEXZZZ
+XEEEXZZZXEEEXZZZ
+XEEEXZWWXEEEXZZZ
+XEEEXWZWYEEEXZZZ
+BBBBBWBBBBBBBBBB
+BBBBWWWWBBBBBBBB
+BBBBBWWWWBBBBBBB
+BBBBBBnBBBBBBBBB
+BBBBBBBBBBBBBBBB
+BBBBBBBBBBBBBBBB
+mmmmmmmmmmmmmmmm
+................
+
+# The barge of the keep.
+sprite keep_barge_se
+size 16 16
+frame base
+nUEEXZZUUSScBm..
+nUEEXZZUSScBBm..
+nUEEXZZUSScBBm..
+nUEEXZUSScBBBm..
+XEEEXZUSScBBBm..
+XEEEXUUScBBBm...
+XEEEXUSScBBBm...
+XEEEXUScBBBm....
+BBBBBBBBBBBm....
+BBBBBBBBBBm.....
+BBBBBBBBBBm.....
+BBBBBBBBBm......
+BBBBBBBBBm......
+BBBBBBBBm.......
+mmmmmmmm........
+................
+
+# A chair half way along a table two cells deep, on its right.
+sprite chair_mid_l
+size 16 24
+frame base
+................
+.........mmmm...
+........mSnnUm..
+........mnUUum..
+........mnUum...
+...mmmmmmnUum...
+..mSSSSSSnUum...
+..mnnnnnnnUum...
+..mnnnnnnnUum...
+..mnnnnnnnUum...
+..mUUUUUUUUum...
+..muuuuuuuuum...
+..mUm....mUum...
+..mUm....mUm....
+...m......m.....
+................
+................
+................
+................
+................
+................
+................
+................
+................

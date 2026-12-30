@@ -1,0 +1,63 @@
+# Odo's house, the narrow one on stilts at the top of the lake: one room full of mended things. The
+# kettle is on by day and quiet at night, when Odo is in bed.
+
+id = "odo_house"
+name = "Odo's House"
+kind = "interior"
+region = "Thornwick Vale"
+place = "reedholm"
+music = "town"
+exit = { at = [0, 0], to = "reedholm", pos = [23, 3] }
+
+grid = '''
+########
+##oDko##
+#H....B#
+#b.n...#
+#..e.Ts#
+#x.....#
+###_####
+'''
+
+[legend]
+"#" = "wall_boards"
+"." = "floor_wood"
+"B" = "barrel"
+"D" = "shelf_crockery"
+"H" = "bed_head"
+"T" = "table"
+"_" = "rug"
+"b" = "bed"
+"e" = "net_mended_s"
+"k" = "kettle_stove"
+"n" = "net_mended_n"
+"o" = "window_lake"
+"s" = "chair_side_l"
+"x" = "crate"
+
+[[patches]]
+at = [4, 1]
+tile = "kettle_stove_low"
+when = ["time:night"]
+
+[[patches]]
+at = [2, 1]
+tile = "window_lake_night"
+when = ["time:night"]
+
+[[patches]]
+at = [5, 1]
+tile = "window_lake_night"
+when = ["time:night"]
+
+[[signs]]
+at = [4, 1]
+scene = "odo_kettle"
+
+[[signs]]
+at = [3, 3]
+text = ["More mending than net."]
+
+[[signs]]
+at = [3, 4]
+text = ["More mending than net."]

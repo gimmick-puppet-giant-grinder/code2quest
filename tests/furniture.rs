@@ -297,6 +297,43 @@ fn read(app: &mut App, map: &str, at: Cell, d: Dir) -> Option<String> {
     said
 }
 
+/// Walking up to something written on open floor steps onto it, past the words: in a room they
+/// are on what blocks the way, and only a glint is read from where the party stands.
+#[test]
+fn nothing_written_in_the_rooms_of_thornwick_is_walked_over() {
+    let ctx = ctx();
+    let c = &ctx.content;
+    let g = demo::demo_game(&ctx);
+    let mut lost = BTreeSet::new();
+    for id in rooms(c) {
+        for g in states(c, &g, &id) {
+            let f = Field::enter(&id, &g, c);
+            for sign in &c.map(&id).def.signs {
+                let told = sign.scene.is_none() || g.check_all(&sign.when, c);
+                if told && open(c, &f, sign.at) && !f.glints(sign.at, &g, c) {
+                    lost.insert(format!("{id} {:?}", sign.at));
+                }
+            }
+        }
+    }
+    assert!(lost.is_empty(), "{lost:#?}");
+}
+
+#[test]
+fn the_hay_of_the_farm_is_read_at_each_stack() {
+    let mut app = demo::village(ctx());
+    app.ctx.settings.effects = false;
+    for (at, d) in [
+        ((3, 7), Dir::Left),
+        ((3, 11), Dir::Left),
+        ((9, 11), Dir::Right),
+    ] {
+        let said = read(&mut app, "farm", at, d).expect("the hay has its words");
+        let words = said.split_whitespace().collect::<Vec<_>>().join(" ");
+        assert!(words.contains("Only the hay is left"), "{at:?}: {said}");
+    }
+}
+
 #[test]
 fn over_a_chair_confirm_reads_the_table() {
     let mut app = demo::village(ctx());

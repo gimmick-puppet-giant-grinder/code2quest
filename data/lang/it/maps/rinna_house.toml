@@ -1,0 +1,10 @@
+# Italiano, sopra data/maps/rinna_house.toml. Solo id e testi: il resto viene dal file inglese.
+id = "rinna_house"
+name = "La casa di Rinna"
+region = "Valle di Thornwick"
+
+[[signs]]
+text = ["Una ha il campanello, imbottito con uno straccio."]
+
+[[signs]]
+text = ["Una ha il campanello, imbottito con uno straccio."]

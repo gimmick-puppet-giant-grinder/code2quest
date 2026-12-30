@@ -1,0 +1,7 @@
+# Italiano, sopra data/maps/corla_house.toml. Solo id e testi: il resto viene dal file inglese.
+id = "corla_house"
+name = "La casa di Corla"
+region = "Valle di Thornwick"
+
+[[signs]]
+text = ["Ha la chiglia, e un remo piccolissimo. Il bambino russa."]

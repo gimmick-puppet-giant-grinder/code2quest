@@ -470,7 +470,7 @@ fn map_canvas_at(app: &App, s: &Session, area: Rect, zoom: u32, lift: i32) -> Ca
         super::night::moonlight(&mut c, cam_x, cam_y);
         super::night::sparkles(&mut c, f, content, view);
     }
-    painter.paint_structures(&mut c, cam_x, cam_y, win);
+    painter.paint_structures_with(&mut c, cam_x, cam_y, win, &mut s.ground.borrow_mut());
 
     // Objects, roofs, chests and people, sorted by their feet so nearer ones overlap.
     let mut items = painter.objects(win);
@@ -724,7 +724,8 @@ fn map_canvas_at(app: &App, s: &Session, area: Rect, zoom: u32, lift: i32) -> Ca
     // Leaves on the wind, over everything that stands.
     items.extend(painter.leaves(win).into_iter().map(|l| l.item));
     let pals = painter.palettes(&look.people);
-    super::mapdraw::paint_items(&mut c, art, pals, &mut items, cam_x, cam_y);
+    let mut feet = painter.footings(win, &mut s.ground.borrow_mut());
+    super::mapdraw::paint_items_with(&mut c, art, pals, &mut items, &mut feet, cam_x, cam_y);
     super::mapdraw::paint_ghosts(&mut c, art, pals, &ghosts, cam_x, cam_y);
     if night {
         super::night::fireflies(&mut c, f, content, view);

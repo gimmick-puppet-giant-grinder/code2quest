@@ -375,6 +375,7 @@ occupation = "Apothecary and fishmonger"
 faction = "reedholm"
 personality = { greed = 0.5, compassion = 0.6, sociability = 0.9, curiosity = 0.6 }
 knows = ["Her counter is half shut while the keep mourns."]
+schedule = [{ time = "night", map = "wenna_house", at = [8, 2], activity = "asleep", pose = "sleep" }]
 talk = [
   { when = ["flag:reedholm_square_flooded"], node = "flooded" },
   { when = ["flag:met_ysmay"], node = "after" },
@@ -417,6 +418,7 @@ occupation = "Armourer of the keep"
 faction = "reedholm"
 personality = { courage = 0.6, honesty = 0.8, ambition = 0.5, caution = 0.5 }
 knows = ["Long ago the king had him forge a spear that nobody has seen since."]
+schedule = [{ time = "night", map = "halvard_forge", at = [1, 2], activity = "asleep", pose = "sleep" }]
 talk = [
   { when = ["flag:mirrorwake_found"], node = "spear" },
   { node = "first" },
@@ -458,6 +460,7 @@ occupation = "Boatwright"
 faction = "reedholm"
 personality = { courage = 0.6, honesty = 0.8, curiosity = 0.7, sociability = 0.6 }
 knows = ["The old quay lies under the water while the lake is high."]
+schedule = [{ time = "night", map = "corla_house", at = [7, 2], activity = "asleep", pose = "sleep" }]
 talk = [
   { when = ["flag:ysmay_errand", "!flag:corla_boat"], node = "barge" },
   { node = "first" },
@@ -543,6 +546,7 @@ occupation = "Fisher"
 faction = "reedholm"
 personality = { courage = 0.6, sociability = 0.5, curiosity = 0.5 }
 knows = ["Since the night of the green light the perch keep to the deep water."]
+schedule = [{ time = "night", map = "dagny_house", at = [3, 2], activity = "asleep", pose = "sleep" }]
 talk = [
   { when = ["flag:reedholm_square_flooded"], node = "flooded" },
   { when = ["flag:lake_kings_still"], node = "still" },
@@ -571,6 +575,7 @@ occupation = "Fisher"
 faction = "reedholm"
 personality = { courage = 0.3, caution = 0.8, honesty = 0.7 }
 knows = ["Nobody fishes near the island of stones out past the keep."]
+schedule = [{ time = "night", map = "odo_house", at = [1, 2], activity = "asleep", pose = "sleep" }]
 talk = [{ node = "first" }]
 
 [npc.nodes.first]
@@ -589,6 +594,7 @@ occupation = "Boatwoman"
 faction = "reedholm"
 personality = { courage = 0.7, sociability = 0.6, honesty = 0.6 }
 knows = ["She takes people round the lake, but never to the island."]
+schedule = [{ time = "night", map = "lise_house", at = [7, 2], activity = "asleep", pose = "sleep" }]
 talk = [{ node = "first" }]
 
 [npc.nodes.first]
@@ -683,6 +689,7 @@ occupation = "Fisher"
 faction = "reedholm"
 personality = { courage = 0.5, sociability = 0.3, caution = 0.6 }
 knows = ["The perch only bite out at the ends of the walks now, where the water is deep."]
+schedule = [{ time = "night", map = "rinna_house", at = [1, 2], activity = "asleep", pose = "sleep" }]
 talk = [{ node = "first" }]
 
 [npc.nodes.first]
@@ -701,6 +708,7 @@ occupation = "Fisher"
 faction = "reedholm"
 personality = { courage = 0.6, sociability = 0.7, honesty = 0.8 }
 knows = ["Her line used to touch the bottom off the south walk. This year it hangs in the water."]
+schedule = [{ time = "night", map = "halde_house", at = [1, 2], activity = "asleep", pose = "sleep" }]
 talk = [{ node = "first" }]
 
 [npc.nodes.first]
@@ -910,6 +918,7 @@ age = 44
 occupation = "Reed-cutter, waiting to be heard"
 faction = "reedholm"
 personality = { courage = 0.5, honesty = 0.8, sociability = 0.5 }
+schedule = [{ time = "night", map = "gerd_house", at = [1, 2], activity = "asleep", pose = "sleep" }]
 talk = [{ node = "first" }]
 
 [npc.nodes.first]
@@ -995,3 +1004,58 @@ say = [
   ["The king liked this hall full of noise. We keep it quiet now, and I'm not sure he'd thank us."],
   ["Walk with me, if you like. My knees prefer company to the bench."],
 ]
+
+[[npc]]
+id = "cradle_singer"
+name = "Eskil"
+sprite = "lakefolk_vendor"
+species = "Human"
+age = 35
+occupation = "Minding the baby"
+faction = "reedholm"
+personality = { compassion = 0.8, honesty = 0.7, sociability = 0.5 }
+schedule = [{ time = "night", map = "corla_house", at = [6, 2], activity = "asleep", pose = "sleep" }]
+talk = [
+  { node = "first" },
+]
+
+[npc.nodes.first]
+say = [["I can't remember the second verse.", "He can, and he cries."]]
+
+[[npc]]
+id = "fish_smoker"
+name = "Vidar"
+sprite = "lakefolk_elder"
+species = "Human"
+age = 67
+occupation = "Smokes the fish"
+faction = "reedholm"
+personality = { sociability = 0.7, honesty = 0.4, caution = 0.4 }
+schedule = [{ time = "night", map = "dagny_house", at = [1, 2], activity = "asleep", pose = "sleep" }]
+talk = [
+  { when = ["flag:lake_kings_still"], node = "still" },
+  { node = "first" },
+]
+
+[npc.nodes.still]
+say = [["Dagny told you I cried? It was the smoke."]]
+
+[npc.nodes.first]
+say = [["I smoke the fish.", "My daughter says I smoke as well."]]
+
+[[npc]]
+id = "field_keeper"
+name = "Signe"
+sprite = "villager_f_b"
+species = "Human"
+age = 48
+occupation = "Farmer"
+faction = "reedholm"
+personality = { honesty = 0.8, courage = 0.6, sociability = 0.4 }
+schedule = [{ time = "night", map = "field_house", at = [6, 2], activity = "asleep", pose = "sleep" }]
+talk = [
+  { node = "first" },
+]
+
+[npc.nodes.first]
+say = [["Everyone in this town fishes.", "Somebody has to make the bread."]]

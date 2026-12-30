@@ -61,6 +61,13 @@ text = ["A double bed. It sags on one side only."]
 at = [15, 6]
 text = ["A double bed. It sags on one side only."]
 
+# On days 2 and 3, and at dawn once the road is open, she is in the square.
 [[npcs]]
 npc = "choppina"
 at = [9, 4]
+when = ["!flag:night_passed"]
+
+[[npcs]]
+npc = "choppina"
+at = [9, 4]
+when = ["flag:thornwick_done", "!time:dawn"]

@@ -690,3 +690,33 @@ say = [
   ["Al re piaceva questa sala piena di voci. Adesso la teniamo in silenzio, e non so se ci ringrazierebbe."],
   ["Fai due passi con me, se ti va. Alle mie ginocchia la compagnia piace più della panca."],
 ]
+
+[[npc]]
+id = "cradle_singer"
+name = "Eskil"
+species = "Umano"
+occupation = "Bada al bambino"
+
+[npc.nodes.first]
+say = [["La seconda strofa non me la ricordo.", "Lui sì, e piange."]]
+
+[[npc]]
+id = "fish_smoker"
+name = "Vidar"
+species = "Umano"
+occupation = "Affumica il pesce"
+
+[npc.nodes.still]
+say = [["Dagny ti ha detto che ho pianto? Era il fumo."]]
+
+[npc.nodes.first]
+say = [["Io affumico il pesce.", "Mia figlia dice che affumico anche lei."]]
+
+[[npc]]
+id = "field_keeper"
+name = "Signe"
+species = "Umana"
+occupation = "Contadina"
+
+[npc.nodes.first]
+say = [["In questa città pescano tutti.", "A qualcuno il pane tocca farlo."]]

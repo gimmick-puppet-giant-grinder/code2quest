@@ -987,6 +987,11 @@ pub struct TileDef {
     /// moved right (see `mapdraw::building_shadow`), in the colour of the shadows of walls.
     #[serde(default)]
     pub wall_shadow: bool,
+    /// With `wall_shadow`, in a village: the shadow is laid along the ground like a building's,
+    /// and grass grows at its foot, though the sprite is as narrow as a stall. Whole buildings
+    /// need not say it.
+    #[serde(default)]
+    pub long_shadow: bool,
     /// Objects: an animal that walks about near its cell instead of standing still.
     #[serde(default)]
     pub moves: Option<Moves>,

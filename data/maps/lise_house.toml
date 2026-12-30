@@ -1,0 +1,57 @@
+# Lise's house, the stone one with the geraniums: everything in its place, and by the door the shelf
+# of what people have left behind in her boat.
+
+id = "lise_house"
+name = "Lise's House"
+kind = "interior"
+region = "Thornwick Vale"
+place = "reedholm"
+music = "town"
+exit = { at = [0, 0], to = "reedholm", pos = [14, 13] }
+
+grid = '''
+#########
+##&#O#O##
+#w...d.H#
+#..n...b#
+#..er..f#
+#lm...Pg#
+####_####
+'''
+
+[legend]
+"#" = "wall_blocks"
+"&" = "hearth_inn"
+"." = "floor_wood"
+"H" = "bed_head"
+"O" = "window_lake"
+"P" = "plant"
+"_" = "rug"
+"b" = "bed"
+"d" = "dresser_low"
+"e" = "table_long_s"
+"f" = "basket"
+"g" = "fish_basket"
+"l" = "lost_shelf_l"
+"m" = "lost_shelf_r"
+"n" = "table_long_n"
+"r" = "chair_mid_l"
+"w" = "woodpile_low"
+
+[[patches]]
+at = [4, 1]
+tile = "window_lake_night"
+when = ["time:night"]
+
+[[patches]]
+at = [6, 1]
+tile = "window_lake_night"
+when = ["time:night"]
+
+[[signs]]
+at = [1, 5]
+text = ["Things left behind in the boat: a glove, an umbrella, another glove. They are not a pair."]
+
+[[signs]]
+at = [2, 5]
+text = ["Things left behind in the boat: a glove, an umbrella, another glove. They are not a pair."]

@@ -4194,3 +4194,43 @@ KuuKKKKKKKKKKuuK
 ................
 ................
 ................
+
+sprite bed_asleep_gran
+size 16 16
+frame base
+.mmmmmmmmmmmmmm.
+mSnnnnnnnnnnnnUm
+mnUUUUUUUUUUUUum
+mnUnnmmmmmmnnUum
+mnUmm333333mmUum
+mnm3344444433mum
+mm344455554443mm
+m34455444444443m
+m34444444444443m
+m344S44SS44S443m
+m34sSSSSSSSSs43m
+m34smmSSSSmms43m
+m343sSSSSSSs343m
+m3WWWWWWWWWWWW3m
+mnWWWWWWWWWWW5um
+mn555555555555um
+
+sprite bed_asleep_mother
+size 16 16
+frame base
+.mmmmmmmmmmmmmm.
+mSnnnnmNNNmnnnUm
+mnUUUmNqNNmUUUum
+mnUnnmMNNMmnnUum
+mnUmmmMMMMmmmUum
+mnmMMNNNNNNMMmum
+mmMNNNqqqqNNNMmm
+mMNNqqNNNNNNNNMm
+mMNNNNNNNNNNNNMm
+mMNNSSSSSSSSNNMm
+mMNsSSSSSSSSsNMm
+mMMsmmSSSSmmsMMm
+mmMssSSSSSSssMmm
+mnWWWWWWWWWWWWum
+mnWWWWWWWWWWW5um
+mn555555555555um

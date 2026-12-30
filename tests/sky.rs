@@ -163,14 +163,24 @@ fn night_files_are_checked() {
 
 #[test]
 fn a_night_colour_no_tile_shows_is_reported() {
-    // Blush is only on people's cheeks.
-    let a = assets(&[("assets/night/default.toml", colour('6', "#000000"))]);
+    // A colour of the palette that nothing is drawn with.
+    let palette = Assets::embedded()
+        .get("assets/palette.toml")
+        .expect("the palette")
+        .to_string();
+    let a = assets(&[
+        (
+            "assets/palette.toml",
+            format!("{palette}\n{}", colour('%', "#ffffff")),
+        ),
+        ("assets/night/default.toml", colour('%', "#000000")),
+    ]);
     let art = Art::load(&a).unwrap();
     let c = Content::load(&a, &art).unwrap();
     assert!(
         c.warnings
             .iter()
-            .any(|w| w == "night default: no tile uses key '6'"),
+            .any(|w| w == "night default: no tile uses key '%'"),
         "{:?}",
         c.warnings
     );

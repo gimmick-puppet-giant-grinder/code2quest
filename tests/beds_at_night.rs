@@ -8,7 +8,24 @@ use code2quest::input::Keymap;
 use code2quest::render::Art;
 
 /// Where someone lies asleep: the head of a bed two cells long, with the pillow.
-const BEDS: &[&str] = &["bed_head", "keep_bed_head", "keep_cot_head"];
+const BEDS: &[&str] = &[
+    "bed_head",
+    "bed_double_nw",
+    "bed_double_ne",
+    "keep_bed_head",
+    "keep_cot_head",
+    "bed_nilo_head",
+    "bed_nilo_crumbs_head",
+];
+
+/// What covers one bed at a point of the story when nobody sleeps in it: the map, the bed's
+/// cell, what lies there, and why nobody can be asleep under it.
+const COVERED: &[(&str, (i32, i32), &str, &str)] = &[(
+    "thornwick_cottage",
+    (8, 2),
+    "sacks",
+    "on the second day nobody knows of him, and it is never night until his chapter is over",
+)];
 
 fn ctx() -> Ctx {
     let a = Assets::embedded();
@@ -52,6 +69,11 @@ fn every_sleeper_lies_in_a_bed() {
                     .filter(|(at, _)| *at == s.at)
                     .map(|&(_, t)| c.tile(t).id.as_str()),
             );
+            under.retain(|t| {
+                !COVERED
+                    .iter()
+                    .any(|c| (c.0, c.1, c.2) == (s.map.as_str(), s.at, *t))
+            });
             if under.is_empty() || !under.iter().all(|t| BEDS.contains(t)) {
                 wrong.push(format!(
                     "{id} at {} on {} ({x},{y}): {under:?}",

@@ -13,6 +13,7 @@ use code2quest::render::{font, png};
 use code2quest::ui;
 use code2quest::web::proto::grid_for;
 use ratatui::layout::Rect;
+use std::collections::BTreeMap;
 
 /// The smallest grid there is, a terminal, a phone on its side, and the windows of laptops
 /// and large screens.
@@ -433,6 +434,55 @@ fn back_goes_to_the_choice_before_even_when_an_earlier_frame_asked_for_it() {
     let g = &app.session.as_ref().unwrap().g;
     assert_eq!(g.hero().name, "Ilkas");
     assert_eq!(g.hero().class, app.ctx.content.classes[2].id);
+}
+
+/// The bag of a new game: what everyone starts with, and `keepsake`.
+fn first_bag(app: &App, keepsake: Option<&str>) -> BTreeMap<String, u32> {
+    let mut bag = BTreeMap::new();
+    let start = app.ctx.content.start.items.iter().map(String::as_str);
+    for item in start.chain(keepsake) {
+        *bag.entry(item.to_string()).or_default() += 1;
+    }
+    bag
+}
+
+#[test]
+fn a_new_game_has_the_keepsake_of_the_chosen_origin_and_no_other() {
+    let origins = Ctx::boot(None).unwrap().content.backgrounds.clone();
+    for (i, origin) in origins.iter().enumerate() {
+        let mut app = story();
+        let bag = |app: &App| app.session.as_ref().unwrap().g.inventory.clone();
+        assert_eq!(bag(&app), first_bag(&app, None), "nobody is chosen yet");
+        // The name, the look and the class as they are, then this origin.
+        for question in &QUESTIONS[..3] {
+            assert_eq!(asks(&app), question[0]);
+            enter(&mut app);
+            read_on(&mut app);
+        }
+        assert_eq!(asks(&app), QUESTIONS[3][0]);
+        for _ in 0..i {
+            app.press(Act::Down);
+        }
+        while creating(&app) {
+            enter(&mut app);
+        }
+        let wanted = first_bag(&app, origin.item.as_deref());
+        assert_eq!(bag(&app), wanted, "{}", origin.id);
+    }
+}
+
+/// A story whose opening does not ask for the hero: the creator's own screens come first, and
+/// the hero they make is the one who plays.
+#[test]
+fn without_an_opening_that_asks_the_keepsake_comes_from_the_creator() {
+    let mut app = alone("en");
+    app.ctx.content.start.scene.clear();
+    while creating(&app) {
+        enter(&mut app);
+    }
+    let origin = app.ctx.content.backgrounds[0].item.clone();
+    let wanted = first_bag(&app, origin.as_deref());
+    assert_eq!(app.session.as_ref().unwrap().g.inventory, wanted);
 }
 
 #[test]

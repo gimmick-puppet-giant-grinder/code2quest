@@ -28,7 +28,7 @@ Light from the top left. Standard library only."""
 import math
 import random
 
-from common import grid, sprite_text
+from common import grid, settle, sprite_text
 from bridges import board, jag
 from shapes import Canvas
 import fisher
@@ -861,7 +861,7 @@ def keep_wall_h_b():
     for y in range(20, 40):
         g[y][x0 - 1] = 'm'
         g[y][x1 + 3] = 'm' if y < 24 else g[y][x1 + 3]
-    return g
+    return settle(g, DARKER, seed=188)
 
 
 def keep_wall_v():
@@ -926,8 +926,9 @@ def keep_tower(b=False):
         for x in range(x1 - 3, x1 + 4):
             g[y][x] = DARKER.get(g[y][x], g[y][x])
     underside(g, x0 - 3, x1 + 3, 59, 3)
+    underside(g, x0 - 3, x1 + 3, 43, 4)                          # the eave's, on the gallery
     roof3d(g, 1, W - 2, 6, 42, 'slate', hip=16, seed=44)
-    return ink(g, 'K')
+    return settle(ink(g, 'K'), DARKER, seed=67, pebbles=1)
 
 
 def keep_tower_b():
@@ -957,8 +958,9 @@ def keep_tower_b():
         for x in range(x1 - 3, x1 + 4):
             g[y][x] = DARKER.get(g[y][x], g[y][x])
     underside(g, x0 - 3, x1 + 3, 53, 3)
+    underside(g, x0 - 3, x1 + 3, 39, 4)                          # the eave's, on the gallery
     roof3d(g, 1, W - 2, 8, 38, 'slate', hip=20, seed=47)
-    return ink(g, 'K')
+    return settle(ink(g, 'K'), DARKER, seed=61, pebbles=1)
 
 
 def keep_gate(night=False):
@@ -1003,8 +1005,9 @@ def keep_gate(night=False):
         rect(g, cxx, 48, cxx + 2, 52, 'U'); put(g, cxx, 52, 'n')
     gallery(g, 0, 32, W - 1, 48, period=14)                          # the gallery over the walls, to the edge
     underside(g, 0, W - 1, 49, 3)
+    underside(g, 0, W - 1, 35, 4)                             # the eave's, on the gallery
     roof3d(g, 1, W - 2, 6, 34, 'slate', hip=10, seed=48)
-    return ink(g, 'K')
+    return settle(ink(g, 'K'), DARKER, seed=71, pebbles=2, clear=(12, 35))
 
 
 # ---- the lake: the old pier, the ford, the shrine ---------------------------------------------
@@ -1261,7 +1264,7 @@ def lake_shrine(night=False):
         for y in (22, 23):
             if g[y][x] != '.':
                 g[y][x] = DARKER.get(g[y][x], g[y][x])
-    return ink(g, 'K')
+    return settle(ink(g, 'K'), DARKER, seed=73, deep=2)
 
 
 # ---- the sluices ------------------------------------------------------------------------------
@@ -1349,26 +1352,16 @@ def draw_fish(g, x, y, flip=False):
                 put(g, x + dx, y + dy, c)
 
 
-def fish_stall(phase=None):
-    """A fish stall, 32x32 (drawn whole, cut into _l and _r): an awning of teal and cream
-    sagging between two poles, its edge cut in scallops; under it a counter of boards seen from
-    above with the catch laid out, the front in plank, the stallholder's side behind."""
+def stall(stripe=('T', 't', 'A'), pale=('W', 'x', 'w'), down=0, wind=0):
+    """A market stall with nothing on it, 32x32, not inked yet: an awning in two colours sagging
+    between two poles, its edge cut in scallops, each colour as (face, shade, top edge); under it a
+    counter of boards seen from above, the front in plank, the stallholder's side behind. With `down`
+    the awning is let down that many rows further, over the counter; `wind` moves its
+    hem a pixel to one side."""
     g = grid(32, 32)
     for px in (1, 29):                                              # the poles
         for y in range(3, 31):
             put(g, px, y, 'n'); put(g, px + 1, y, 'U')
-    for x in range(1, 31):                                          # the awning, sagging in the middle
-        sag = round(2.5 * math.sin(math.pi * (x - 1) / 29))
-        top = 2 + sag
-        bot = 10 + sag
-        for y in range(top, bot + 1):
-            stripe = (x // 4) % 2
-            c = ('T' if stripe else 'W') if y < bot - 1 else ('t' if stripe else 'x')
-            if y == top:
-                c = 'A' if stripe else 'w'
-            g[y][x] = c
-        if x % 4 in (1, 2):                                         # the scallops
-            put(g, x, bot + 1, 't' if (x // 4) % 2 else 'x')
     # the counter: a top seen from above, the front below
     for y in range(19, 25):
         for x in range(3, 29):
@@ -1381,6 +1374,24 @@ def fish_stall(phase=None):
         put(g, x, 25, 'n')
     for x in (4, 27):
         rect(g, x, 30, x + 1, 31, 'u')
+    for x in range(1, 31):                                          # the awning, sagging in the middle
+        sag = round(2.5 * math.sin(math.pi * (x - 1) / 29))
+        top = 2 + sag
+        bot = 10 + sag + down
+        for y in range(top, bot + 2):
+            at = x - (wind if y >= bot - 1 else 0)                  # the hem moves, the rest is held by the poles
+            face, shade, edge = stripe if (at // 4) % 2 else pale
+            if y <= bot:
+                g[y][x] = edge if y == top else face if y < bot - 1 else shade
+            elif at % 4 in (1, 2):                                  # the scallops
+                put(g, x, y, shade)
+    return g
+
+
+def fish_stall(phase=None):
+    """A fish stall, 32x32 (drawn whole, cut into _l and _r): the stall in teal and cream, the catch
+    laid out on it."""
+    g = stall()
     draw_fish(g, 3, 18)                                             # the catch: two big fish on the boards
     draw_fish(g, 12, 20, flip=True)
     for y in range(16, 22):                                         # a basket at the east end, tails out of it
@@ -1871,7 +1882,7 @@ def sprites():
     out.append(one('ford_stone', base(ford_stone(1)), 'A flat stepping stone in the lake.'))
     out.append(one('ford_stone_b', base(ford_stone(2)), 'A flat stepping stone in the lake.'))
     out.append(one('lake_shrine', base(lake_shrine()), 'The lake shrine on its islet, open on four thin pillars, a bowl of water under its roof: three tiles across.'))
-    out.append(one('keep_wall_h', base(keep_wall_h()), "The keep's curtain wall, east-west."))
+    out.append(one('keep_wall_h', base(settle(keep_wall_h(), DARKER, seed=149)), "The keep's curtain wall, east-west."))
     out.append(one('keep_wall_h_b', base(keep_wall_h_b()), "The keep's curtain wall with a buttress: alternate it with keep_wall_h."))
     out.append(one('keep_wall_v', base(keep_wall_v()), "The keep's curtain wall running north-south, seen from above."))
     st = fish_stall()

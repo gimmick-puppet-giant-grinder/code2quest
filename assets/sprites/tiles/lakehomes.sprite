@@ -1,0 +1,214 @@
+# A small cooker with no pipe, the kettle whistling.
+sprite kettle_stove
+size 16 32
+frame f0
+................
+................
+................
+...W5...........
+................
+..W5............
+.W5.............
+......mmmm......
+..W5.mnnnnm.....
+....mnmmmmnm....
+.W5.mnmmmmnm....
+....mmNNNNm.....
+..mmNqqNNNNm....
+.msmqSqNNNMMm...
+.msNqSqNNNMMm...
+..msNqNNNNMMm...
+...mNNNNNMMMm...
+.mmmMMMMMMMmmmm.
+m44444444444443m
+m33333333333333m
+.m322222222211m.
+.m322222222211m.
+.m323KK3KKK211m.
+.m323KL3KLK211m.
+.m323OoOoOKY11m.
+.m323oooooK211m.
+.m323RRRRRK211m.
+.m322222222211m.
+.m322222222211m.
+.m11mmmmmmmm11m.
+.m11m......m11m.
+..mm........mm..
+frame f1
+................
+................
+..W5............
+................
+.W5.............
+................
+..W5............
+.W5...mmmm......
+.....mnnnnm.....
+W5..mnmmmmnm....
+....mnmmmmnm....
+.W5.mmNNNNm.....
+..mmNqqNNNNm....
+.msmqSqNNNMMm...
+.msNqSqNNNMMm...
+..msNqNNNNMMm...
+...mNNNNNMMMm...
+.mmmMMMMMMMmmmm.
+m44444444444443m
+m33333333333333m
+.m322222222211m.
+.m322222222211m.
+.m323KK3KKK211m.
+.m323LK3LKK211m.
+.m323oOoOoKY11m.
+.m323oooooK211m.
+.m323RRRRRK211m.
+.m322222222211m.
+.m322222222211m.
+.m11mmmmmmmm11m.
+.m11m......m11m.
+..mm........mm..
+
+# The same at night, the coals low.
+sprite kettle_stove_low
+size 16 32
+frame base
+................
+................
+................
+................
+................
+................
+................
+......mmmm......
+.....mnnnnm.....
+....mnmmmmnm....
+....mnmmmmnm....
+....mmNNNNm.....
+..mmNqqNNNNm....
+.msmqSqNNNMMm...
+.msNqSqNNNMMm...
+..msNqNNNNMMm...
+...mNNNNNMMMm...
+.mmmMMMMMMMmmmm.
+m44444444444443m
+m33333333333333m
+.m322222222211m.
+.m322222222211m.
+.m323KK3KKK211m.
+.m323KK3KKK211m.
+.m323KKKKKKY11m.
+.m323KKKKKK211m.
+.m323RrRrRK211m.
+.m322222222211m.
+.m322222222211m.
+.m11mmmmmmmm11m.
+.m11m......m11m.
+..mm........mm..
+
+# A mended net over a trestle.
+sprite net_mended_n
+size 16 24
+frame base
+................
+................
+................
+................
+................
+.mm..........mm.
+mnnm........mnnm
+mnUmmmmmmmmmmnUm
+mSSSSSSSSSSSSSSm
+mnnnnnnnnnnnnnnm
+mnUmmm4mmm4mmnUm
+mnU3m4m3m4m3mnUm
+mnUm4mmmcccc4nUm
+mnUoooo4BBBBmnUm
+mnURRRRmBBBBmnUm
+mnURRRR3W4W3mnUm
+mnURRRRm4mmm4nUm
+mnUWmWmLLLLLmnUm
+mnUmmm4YYYYYmnUm
+mnU3m4mYYYYYmnUm
+mnUHHHmYYYYY4nUm
+mnUhhhmWmWmWmnUm
+mnUhhh4mmm4mmnUm
+mnUhhhm3mqqqqnUm
+
+# A mended net over a trestle.
+sprite net_mended_s
+size 16 16
+frame base
+mnUhhhmm4NNNNnUm
+mnUWmWm4mNNNNnUm
+mnUmmm4mmW4WmnUm
+mnU3mTTTT4m3mnUm
+mnUm4VVVVmmm4nUm
+mnU4mVVVV3vvvnUm
+mnUmmVVVVmPPPnUm
+mnU3mWmWm4PPPnUm
+mnUooomm4mPPPnUm
+mnURRRm4m3W4WnUm
+mnUWmW4mmm4mmnUm
+mnUO33O33O33OnUm
+mnUmmmmmmmmmmnUm
+mnUm........mnUm
+.mm..........mm.
+................
+
+# Things left behind in a boat.
+sprite lost_shelf_l
+size 16 24
+frame base
+...............m
+.............mmY
+.....m.m...mmHhh
+...mmomom.mHhhHh
+..momRmRmmHhhHhh
+..mRmRmRmoHhmhhh
+..mRmRmRmRmm.mmn
+.mmRmRmRmRm...mn
+momRRRRRRrmmmmmn
+mRoRRRRRRrnnnnnn
+mnRRRRRRRrnnnnnn
+mnnnRRRrnnnnnnnn
+mnnWWWW5nnnnnnnn
+mSSSSSSSSSSSSSSS
+mUUUUUUUUUUUUUUU
+mUUUUUUUUUUUUUUU
+mUUKKKKKKKKKKKKU
+mUUuuuuuuuuuuuuU
+mUUuuuYyyuuuuuuU
+mUUuuYLYyYuuuuuU
+mUUuuYYyYyuuuuuU
+mUUuuyYyyyuuuuuU
+mUUUUUUUUUUUUUUU
+.mmmmmmmmmmmmmmm
+
+# Things left behind in a boat.
+sprite lost_shelf_r
+size 16 24
+frame base
+................
+mm..............
+GGmm.....m.m....
+GGGgm..mmcmcm...
+hGGggmmcmBmBmm..
+GGmggmmBmBmBmcm.
+mm.mm.mBmBmBmBm.
+m....mmBmBmBmBm.
+mmmmmcmBBBBBBbm.
+nnnnnBcBBBBBBbnm
+nnnnnnBBBBBBBbnm
+nnnnnnnnBBBbnnnm
+nnnnnnnWWWW5nnnm
+SSSSSSSSSSSSSnnm
+UUUUUUUUUUUUUuum
+UUUUUUUUUUUUUuum
+UKKKKKKKKKKKUuum
+UuuuuuuuuuuuUuum
+UuuWWuqquuuuUuum
+Uuu5W5NquuuuUuum
+Uuu444NMuuuuUuum
+Uuu444MMuuuuUuum
+UUUUUUUUUUUUUuum
+mmmmmmmmmmmmmmm.

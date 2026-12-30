@@ -93,7 +93,7 @@ when = ["flag:massacre", "!flag:left_saltmere"]
 # Bedtime: Gran is asleep.
 [[patches]]
 at = [1, 5]
-tile = "bed_asleep_head"
+tile = "bed_asleep_gran"
 when = ["flag:bedtime", "!flag:massacre"]
 
 [[patches]]

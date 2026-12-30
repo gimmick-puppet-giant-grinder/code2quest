@@ -1,0 +1,69 @@
+# Dagny's house: one enters on stone, and the stone goes as far as the smoker. Her father keeps it by
+# day; the pipes on the wall are his.
+
+id = "dagny_house"
+name = "Dagny's House"
+kind = "interior"
+region = "Thornwick Vale"
+place = "reedholm"
+music = "town"
+exit = { at = [0, 0], to = "reedholm", pos = [3, 17] }
+
+grid = '''
+#########
+##o14#&##
+#H.H.a.w#
+#b.b....#
+#....sTl#
+#23t....#
+#56789cB#
+####_####
+'''
+
+[legend]
+"#" = "wall_wood"
+"&" = "hearth_inn"
+"." = "floor_wood"
+"1" = "pipe_rack_l"
+"2" = "fish_smoker_l"
+"3" = "fish_smoker_r"
+"4" = "pipe_rack_r"
+"5" = "entry_floor_0"
+"6" = "entry_floor_1"
+"7" = "entry_floor_2"
+"8" = "entry_floor_3"
+"9" = "entry_floor_4"
+"B" = "barrel_entry"
+"H" = "bed_head"
+"T" = "table"
+"_" = "rug"
+"a" = "armchair_side_r"
+"b" = "bed"
+"c" = "crate_entry"
+"l" = "chair_side_l"
+"o" = "window_lake"
+"s" = "chair_side_r"
+"t" = "smoke_tools"
+"w" = "woodpile_low"
+
+[[patches]]
+at = [2, 1]
+tile = "window_lake_night"
+when = ["time:night"]
+
+[[signs]]
+at = [4, 1]
+text = ["Eleven pipes. One for each day of the week, and four 'for when there's company'."]
+
+[[signs]]
+at = [1, 5]
+text = ["Perch. Or the pipe, it's hard to say."]
+
+[[signs]]
+at = [2, 5]
+text = ["Perch. Or the pipe, it's hard to say."]
+
+[[npcs]]
+npc = "fish_smoker"
+at = [6, 2]
+facing = "down"

@@ -4,8 +4,8 @@
 //! no longer stands inside a closed door. A door with a warp stays open, whatever the warp's
 //! conditions: it is a real door, only locked for now.
 //!
-//! Reedholm is the town with the most of them, and its houses open one after the other. So that
-//! what is asked of a shut door goes on being asked of all fifteen, these tests play on a copy of
+//! Reedholm was the town with the most of them, and now all its houses are open. So that what
+//! is asked of a shut door goes on being asked of all fifteen, these tests play on a copy of
 //! the town with every house shut (`shut_town`), each with its sign. Of the game as it is they ask
 //! that each of those doors is either shut or a way in.
 
@@ -272,7 +272,7 @@ fn the_doors_with_no_way_in_are_shut_and_look_the_same() {
         }
     }
     assert_eq!(
-        open, 21,
+        open, 33,
         "doors with a warp or a trigger on them, laid open"
     );
     // A door with a trigger on it plays its scene when stepped on: it stays open too, like
@@ -327,12 +327,11 @@ fn the_copy_of_the_town_shuts_a_house_that_has_opened() {
         let warps = &c.map("reedholm").def.warps;
         warps.iter().map(|w| w.at).collect()
     };
-    let way = "\n[[warps]]\nat = [3, 9]\nto = \"inn\"\npos = [7, 8]\n";
-    let open = load(&[(TOWN, way)]);
-    assert!(shut_cells(&open).iter().all(|s| s.1 != (3, 9)));
-    let c = load_shut(&[(TOWN, way)]);
+    let open = load(&[]);
+    assert!(shut_cells(&open).iter().all(|s| s.0 != "reedholm"));
+    let c = load_shut(&[]);
     assert_eq!(shut_cells(&c).len(), SHUT.len());
-    let mut kept = ways(&load(&[]));
+    let mut kept = ways(&open);
     kept.retain(|at| TOWN_SIGNS.iter().all(|s| s.0 != *at));
     let left = ways(&c);
     assert_eq!(left, kept);
@@ -441,8 +440,9 @@ fn a_sign_on_a_shut_door_is_read_from_the_cell_in_front() {
 }
 
 /// Someone of our own in Reedholm with its houses shut: by day on the grass by
-/// Tobb, at dusk home to the doorstep of the long house (14,33), at night to the slate
-/// cottage's (14,12): the tiled one's (31,33) is where Old Aldous and the children go in.
+/// Tobb, at dusk home to the doorstep of the long house (14,33), at night to that of
+/// the house by the field (11,41), where nobody else comes home: on the doorstep of a house
+/// somebody sleeps in he would keep them out.
 const HOMER: &str = r#"
 [[npc]]
 id = "test_homer"
@@ -454,7 +454,7 @@ occupation = "Boatman"
 personality = { sociability = 0.5, honesty = 0.5, caution = 0.5 }
 schedule = [
   { time = "dusk", map = "reedholm", at = [14, 34], activity = "home from the lake" },
-  { time = "night", map = "reedholm", at = [14, 13], activity = "at the neighbours'" },
+  { time = "night", map = "reedholm", at = [11, 42], activity = "at the neighbours'" },
 ]
 talk = [{ node = "first" }]
 
@@ -480,7 +480,7 @@ fn in_reedholm_people_still_get_home_in_the_evening() {
     let mut g = game(&c, 12);
     let mut f = Field::enter("reedholm", &g, &c);
     let mut rng = Rng::new(7);
-    for (hour, home) in [(18, (14, 34)), (21, (14, 13)), (30, (36, 27))] {
+    for (hour, home) in [(18, (14, 34)), (21, (11, 42)), (30, (36, 27))] {
         let was = g.clone();
         g.time = GameTime(hour * 60);
         f.change_phase(&was, &g, &c);

@@ -74,6 +74,15 @@ text = ["Ten scythes hung in a row. Nine of them are rusty."]
 at = [10, 12]
 text = ["Grain ready for the mill. The sacks are full of cobwebs."]
 
+# On the stacks, which block the way: the loose hay is walked on, and nothing is read underfoot.
 [[signs]]
-at = [11, 9]
+at = [2, 7]
+text = ["There would be room for six cows. Only the hay is left."]
+
+[[signs]]
+at = [2, 11]
+text = ["There would be room for six cows. Only the hay is left."]
+
+[[signs]]
+at = [10, 11]
 text = ["There would be room for six cows. Only the hay is left."]

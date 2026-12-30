@@ -768,6 +768,7 @@ color = "cream"
 layer = "object"
 shadow = false
 
+# From the foot of a bed one speaks to whoever lies in it, as across a counter.
 [[tile]]
 id = "bed"
 sprite = "bed"
@@ -776,6 +777,7 @@ encounter = 0.0
 glyph = "b"
 color = "cream"
 layer = "object"
+counter = true
 
 [[tile]]
 id = "table"
@@ -1121,6 +1123,16 @@ glyph = "v"
 color = "cream"
 layer = "object"
 moves = { gait = "hop", range = 4, on = ["grass", "field"], flies = true }
+
+[[tile]]
+id = "sparrow"
+sprite = "sparrow"
+walk = false
+encounter = 0.0
+glyph = "v"
+color = "oak"
+layer = "object"
+moves = { gait = "hop", range = 4, on = ["grass", "cobble"], flies = true }
 
 [[tile]]
 id = "butterflies"
@@ -1826,6 +1838,27 @@ layer = "object"
 [[tile]]
 id = "bed_asleep_head"
 sprite = "bed_asleep_head"
+walk = false
+encounter = 0.0
+glyph = "b"
+color = "red"
+layer = "object"
+shadow = false
+
+# The same bed with Gran in it, and with Mum: their own hair on the pillow.
+[[tile]]
+id = "bed_asleep_gran"
+sprite = "bed_asleep_gran"
+walk = false
+encounter = 0.0
+glyph = "b"
+color = "red"
+layer = "object"
+shadow = false
+
+[[tile]]
+id = "bed_asleep_mother"
+sprite = "bed_asleep_mother"
 walk = false
 encounter = 0.0
 glyph = "b"
@@ -5953,6 +5986,7 @@ tall = true
 layer = "object"
 shadow = false
 wall_shadow = true
+long_shadow = true
 
 [[tile]]
 id = "fish_stall_l"
@@ -5963,6 +5997,7 @@ glyph = "m"
 color = "rune"
 tall = true
 layer = "object"
+shadow = false
 wall_shadow = true
 
 [[tile]]
@@ -5974,7 +6009,306 @@ glyph = "m"
 color = "rune"
 tall = true
 layer = "object"
+shadow = false
 wall_shadow = true
+
+# The stalls of Thornwick's square, from tools/art/square.py.
+[[tile]]
+id = "veg_stall_l"
+sprite = "veg_stall_l"
+walk = false
+encounter = 0
+glyph = "m"
+color = "leaf"
+tall = true
+layer = "object"
+wall_shadow = true
+long_shadow = true
+
+[[tile]]
+id = "veg_stall_r"
+sprite = "veg_stall_r"
+walk = false
+encounter = 0
+glyph = "m"
+color = "leaf"
+tall = true
+layer = "object"
+wall_shadow = true
+long_shadow = true
+
+[[tile]]
+id = "cloth_stall_l"
+sprite = "cloth_stall_l"
+walk = false
+encounter = 0
+glyph = "m"
+color = "clay-2"
+tall = true
+layer = "object"
+wall_shadow = true
+long_shadow = true
+
+[[tile]]
+id = "cloth_stall_r"
+sprite = "cloth_stall_r"
+walk = false
+encounter = 0
+glyph = "m"
+color = "clay-2"
+tall = true
+layer = "object"
+wall_shadow = true
+long_shadow = true
+
+[[tile]]
+id = "veg_stall_shut_l"
+sprite = "veg_stall_shut_l"
+walk = false
+encounter = 0
+glyph = "m"
+color = "leaf"
+tall = true
+layer = "object"
+wall_shadow = true
+long_shadow = true
+
+[[tile]]
+id = "veg_stall_shut_r"
+sprite = "veg_stall_shut_r"
+walk = false
+encounter = 0
+glyph = "m"
+color = "leaf"
+tall = true
+layer = "object"
+wall_shadow = true
+long_shadow = true
+
+[[tile]]
+id = "cloth_stall_shut_l"
+sprite = "cloth_stall_shut_l"
+walk = false
+encounter = 0
+glyph = "m"
+color = "clay-2"
+tall = true
+layer = "object"
+wall_shadow = true
+long_shadow = true
+
+[[tile]]
+id = "cloth_stall_shut_r"
+sprite = "cloth_stall_shut_r"
+walk = false
+encounter = 0
+glyph = "m"
+color = "clay-2"
+tall = true
+layer = "object"
+wall_shadow = true
+long_shadow = true
+
+[[tile]]
+id = "empty_stall_l"
+sprite = "empty_stall_l"
+walk = false
+encounter = 0
+glyph = "m"
+color = "sand-2"
+tall = true
+layer = "object"
+wall_shadow = true
+long_shadow = true
+
+[[tile]]
+id = "empty_stall_r"
+sprite = "empty_stall_r"
+walk = false
+encounter = 0
+glyph = "m"
+color = "sand-2"
+tall = true
+layer = "object"
+wall_shadow = true
+long_shadow = true
+
+[[tile]]
+id = "eel_stall_l"
+sprite = "eel_stall_l"
+walk = false
+encounter = 0
+glyph = "m"
+color = "sand-2"
+tall = true
+layer = "object"
+wall_shadow = true
+long_shadow = true
+
+[[tile]]
+id = "eel_stall_r"
+sprite = "eel_stall_r"
+walk = false
+encounter = 0
+glyph = "m"
+color = "sand-2"
+tall = true
+layer = "object"
+wall_shadow = true
+long_shadow = true
+
+[[tile]]
+id = "eel_barrel"
+sprite = "eel_barrel"
+walk = false
+encounter = 0
+glyph = "o"
+color = "tan"
+tall = true
+layer = "object"
+wall_shadow = true
+
+# What stands beside the stalls, from tools/art/market.py.
+[[tile]]
+id = "apple_barrel"
+sprite = "apple_barrel"
+walk = false
+encounter = 0
+glyph = "0"
+color = "red"
+tall = true
+layer = "object"
+wall_shadow = true
+
+[[tile]]
+id = "scale_table"
+sprite = "scale_table"
+walk = false
+encounter = 0
+glyph = "T"
+color = "gold"
+tall = true
+layer = "object"
+wall_shadow = true
+
+[[tile]]
+id = "market_cart_l"
+sprite = "market_cart_l"
+walk = false
+encounter = 0
+glyph = "c"
+color = "leaf"
+tall = true
+layer = "object"
+wall_shadow = true
+
+[[tile]]
+id = "market_cart_r"
+sprite = "market_cart_r"
+walk = false
+encounter = 0
+glyph = "c"
+color = "leaf"
+tall = true
+layer = "object"
+wall_shadow = true
+
+[[tile]]
+id = "bowls_crate"
+sprite = "bowls_crate"
+walk = false
+encounter = 0
+glyph = "x"
+color = "clay-2"
+layer = "object"
+wall_shadow = true
+
+# The bunting is drawn whole on the middle of its five cells and walked under; `block` goes on the
+# two end cells, under its poles. Not `tall`: a tall thing walked onto is a door, shut without a warp.
+[[tile]]
+id = "bunting"
+sprite = "bunting"
+walk = true
+encounter = 0
+glyph = "~"
+color = "red"
+layer = "object"
+shadow = false
+
+[[tile]]
+id = "notice_board_out"
+sprite = "notice_board_out"
+walk = false
+encounter = 0
+glyph = "?"
+color = "tan"
+tall = true
+layer = "object"
+wall_shadow = true
+
+[[tile]]
+id = "cauldron"
+sprite = "cauldron"
+walk = false
+encounter = 0
+glyph = "*"
+color = "flame"
+tall = true
+layer = "object"
+glow = 24
+
+# The wind in the awnings and in the flags: no `phase`, so that the two halves of a stall move together.
+[anim.bunting]
+frames = ["base", "w1", "base", "w2"]
+ticks = [24, 16, 24, 16]
+wind = true
+
+[anim.veg_stall_l]
+frames = ["base", "w1", "base", "w2"]
+ticks = [24, 16, 24, 16]
+wind = true
+
+[anim.veg_stall_r]
+frames = ["base", "w1", "base", "w2"]
+ticks = [24, 16, 24, 16]
+wind = true
+
+[anim.cloth_stall_l]
+frames = ["base", "w1", "base", "w2"]
+ticks = [24, 16, 24, 16]
+wind = true
+
+[anim.cloth_stall_r]
+frames = ["base", "w1", "base", "w2"]
+ticks = [24, 16, 24, 16]
+wind = true
+
+[anim.empty_stall_l]
+frames = ["base", "w1", "base", "w2"]
+ticks = [24, 16, 24, 16]
+wind = true
+
+[anim.empty_stall_r]
+frames = ["base", "w1", "base", "w2"]
+ticks = [24, 16, 24, 16]
+wind = true
+
+[anim.eel_stall_l]
+frames = ["base", "w1", "base", "w2"]
+ticks = [24, 16, 24, 16]
+wind = true
+
+[anim.eel_stall_r]
+frames = ["base", "w1", "base", "w2"]
+ticks = [24, 16, 24, 16]
+wind = true
+
+# The soup steams by day; at night only the embers breathe.
+[anim.cauldron]
+frames = ["f0", "f1", "f2"]
+ticks = [12, 11, 13]
+night = ["n0", "n1"]
+night_ticks = [30, 26]
 
 [[tile]]
 id = "reeds_dense_b"
@@ -6074,6 +6408,7 @@ tall = true
 layer = "object"
 shadow = false
 wall_shadow = true
+long_shadow = true
 
 [[tile]]
 id = "keep_wall_v"
@@ -6305,7 +6640,7 @@ ticks = [90, 30, 12, 30, 40, 8, 50, 30, 12]
 night = ["n0", "n1"]
 night_ticks = [70, 70]
 
-# Vale animals. The dog and the crow sleep from dusk to dawn; butterflies are gone at night.
+# Vale animals. The dog, the crow and the sparrow sleep from dusk to dawn; butterflies are gone at night.
 # A fish shows only a ripple most of the time and leaps now and then, each at its own moment.
 [anim.dog]
 frames = ["f0", "f1", "f0", "f1", "f0", "f2", "f0", "f3"]
@@ -6314,6 +6649,12 @@ night = ["n0", "n1"]
 night_ticks = [65, 65]
 
 [anim.crow]
+frames = ["f0", "f1", "f0", "f1", "f0", "f2"]
+ticks = [93, 10, 20, 10, 45, 30]
+night = ["n0", "n1"]
+night_ticks = [70, 70]
+
+[anim.sparrow]
 frames = ["f0", "f1", "f0", "f1", "f0", "f2"]
 ticks = [93, 10, 20, 10, 45, 30]
 night = ["n0", "n1"]
@@ -10590,6 +10931,7 @@ glyph = "b"
 color = "cream"
 layer = "object"
 ground = "floor_wood"
+counter = true
 
 [[tile]]
 id = "bed_double_se"
@@ -10600,6 +10942,7 @@ glyph = "b"
 color = "cream"
 layer = "object"
 ground = "floor_wood"
+counter = true
 
 [[tile]]
 id = "bed_double_worn_sw"
@@ -13109,3 +13452,892 @@ glyph = "="
 color = "stone-4"
 layer = "floor"
 ground = "path_hill_c2"
+
+[[tile]]
+id = "kettle_stove"
+sprite = "kettle_stove"
+walk = false
+encounter = 0.0
+glyph = "&"
+color = "flame"
+layer = "structure"
+tall = true
+autotile = "overlay"
+glow = 14
+
+[[tile]]
+id = "kettle_stove_low"
+sprite = "kettle_stove_low"
+walk = false
+encounter = 0.0
+glyph = "&"
+color = "flame"
+layer = "structure"
+tall = true
+autotile = "overlay"
+glow = 6
+
+[[tile]]
+id = "net_mended_n"
+sprite = "net_mended_n"
+walk = false
+encounter = 0.0
+glyph = "#"
+color = "oak"
+layer = "object"
+wall_shadow = true
+
+[[tile]]
+id = "net_mended_s"
+sprite = "net_mended_s"
+walk = false
+encounter = 0.0
+glyph = "#"
+color = "oak"
+layer = "object"
+wall_shadow = true
+
+[[tile]]
+id = "lost_shelf_l"
+sprite = "lost_shelf_l"
+walk = false
+encounter = 0.0
+glyph = "n"
+color = "oak"
+layer = "object"
+wall_shadow = true
+
+[[tile]]
+id = "lost_shelf_r"
+sprite = "lost_shelf_r"
+walk = false
+encounter = 0.0
+glyph = "n"
+color = "oak"
+layer = "object"
+wall_shadow = true
+
+# What each home of Reedholm has and no other does. From tools/art/lakethings.py.
+[[tile]]
+id = "princess_list"
+sprite = "princess_list"
+walk = false
+encounter = 0.0
+glyph = "="
+color = "oak"
+layer = "structure"
+tall = true
+autotile = "overlay"
+
+[[tile]]
+id = "boat_cradle"
+sprite = "boat_cradle"
+walk = false
+encounter = 0.0
+glyph = "="
+color = "oak"
+layer = "object"
+wall_shadow = true
+
+[[tile]]
+id = "hook_cushion"
+sprite = "hook_cushion"
+walk = false
+encounter = 0.0
+glyph = "="
+color = "oak"
+layer = "object"
+shadow = false
+
+[[tile]]
+id = "woodpile_low"
+sprite = "woodpile_low"
+walk = false
+encounter = 0.0
+glyph = "="
+color = "oak"
+layer = "object"
+wall_shadow = true
+
+[[tile]]
+id = "chair_in_r"
+sprite = "chair_in_r"
+walk = false
+encounter = 0.0
+glyph = "="
+color = "oak"
+layer = "object"
+shadow = false
+
+[[tile]]
+id = "chair_in_l"
+sprite = "chair_in_l"
+walk = false
+encounter = 0.0
+glyph = "="
+color = "oak"
+layer = "object"
+shadow = false
+
+# Drawn above the foot of its cell: only its own shape falls on the floor.
+[[tile]]
+id = "chair_mid_l"
+sprite = "chair_mid_l"
+walk = false
+encounter = 0.0
+glyph = "h"
+color = "tan"
+layer = "object"
+wall_shadow = true
+shadow = false
+
+[[tile]]
+id = "chair_in_down"
+sprite = "chair_in_down"
+walk = false
+encounter = 0.0
+glyph = "="
+color = "oak"
+layer = "object"
+shadow = false
+
+[[tile]]
+id = "smoke_tools"
+sprite = "smoke_tools"
+walk = false
+encounter = 0.0
+glyph = "="
+color = "oak"
+layer = "object"
+wall_shadow = true
+
+[[tile]]
+id = "nightstand_small"
+sprite = "nightstand_small"
+walk = false
+encounter = 0.0
+glyph = "="
+color = "oak"
+layer = "object"
+wall_shadow = true
+
+[[tile]]
+id = "name_hooks_l"
+sprite = "name_hooks_l"
+walk = false
+encounter = 0.0
+glyph = "="
+color = "oak"
+layer = "structure"
+tall = true
+autotile = "overlay"
+
+[[tile]]
+id = "name_hooks_m"
+sprite = "name_hooks_m"
+walk = false
+encounter = 0.0
+glyph = "="
+color = "oak"
+layer = "structure"
+tall = true
+autotile = "overlay"
+
+[[tile]]
+id = "name_hooks_r"
+sprite = "name_hooks_r"
+walk = false
+encounter = 0.0
+glyph = "="
+color = "oak"
+layer = "structure"
+tall = true
+autotile = "overlay"
+
+[[tile]]
+id = "big_net_n0"
+sprite = "big_net_n0"
+walk = false
+encounter = 0.0
+glyph = "="
+color = "oak"
+layer = "object"
+wall_shadow = true
+
+[[tile]]
+id = "big_net_n1"
+sprite = "big_net_n1"
+walk = false
+encounter = 0.0
+glyph = "="
+color = "oak"
+layer = "object"
+wall_shadow = true
+
+[[tile]]
+id = "big_net_n2"
+sprite = "big_net_n2"
+walk = false
+encounter = 0.0
+glyph = "="
+color = "oak"
+layer = "object"
+wall_shadow = true
+
+[[tile]]
+id = "big_net_n3"
+sprite = "big_net_n3"
+walk = false
+encounter = 0.0
+glyph = "="
+color = "oak"
+layer = "object"
+wall_shadow = true
+
+[[tile]]
+id = "big_net_s0"
+sprite = "big_net_s0"
+walk = false
+encounter = 0.0
+glyph = "="
+color = "oak"
+layer = "object"
+wall_shadow = true
+
+[[tile]]
+id = "big_net_s1"
+sprite = "big_net_s1"
+walk = false
+encounter = 0.0
+glyph = "="
+color = "oak"
+layer = "object"
+wall_shadow = true
+
+[[tile]]
+id = "big_net_s2"
+sprite = "big_net_s2"
+walk = false
+encounter = 0.0
+glyph = "="
+color = "oak"
+layer = "object"
+wall_shadow = true
+
+[[tile]]
+id = "big_net_s3"
+sprite = "big_net_s3"
+walk = false
+encounter = 0.0
+glyph = "="
+color = "oak"
+layer = "object"
+wall_shadow = true
+
+[[tile]]
+id = "fishing_rods_l"
+sprite = "fishing_rods_l"
+walk = false
+encounter = 0.0
+glyph = "="
+color = "oak"
+layer = "object"
+wall_shadow = true
+
+[[tile]]
+id = "fishing_rods_r"
+sprite = "fishing_rods_r"
+walk = false
+encounter = 0.0
+glyph = "="
+color = "oak"
+layer = "object"
+wall_shadow = true
+
+[[tile]]
+id = "reed_bench_nw"
+sprite = "reed_bench_nw"
+walk = false
+encounter = 0.0
+glyph = "="
+color = "oak"
+layer = "object"
+wall_shadow = true
+
+[[tile]]
+id = "reed_bench_ne"
+sprite = "reed_bench_ne"
+walk = false
+encounter = 0.0
+glyph = "="
+color = "oak"
+layer = "object"
+wall_shadow = true
+
+[[tile]]
+id = "reed_bench_sw"
+sprite = "reed_bench_sw"
+walk = false
+encounter = 0.0
+glyph = "="
+color = "oak"
+layer = "object"
+wall_shadow = true
+
+[[tile]]
+id = "reed_bench_se"
+sprite = "reed_bench_se"
+walk = false
+encounter = 0.0
+glyph = "="
+color = "oak"
+layer = "object"
+wall_shadow = true
+
+[[tile]]
+id = "pipe_rack_l"
+sprite = "pipe_rack_l"
+walk = false
+encounter = 0.0
+glyph = "="
+color = "oak"
+layer = "structure"
+tall = true
+autotile = "overlay"
+
+[[tile]]
+id = "pipe_rack_r"
+sprite = "pipe_rack_r"
+walk = false
+encounter = 0.0
+glyph = "="
+color = "oak"
+layer = "structure"
+tall = true
+autotile = "overlay"
+
+[[tile]]
+id = "reed_tools_l"
+sprite = "reed_tools_l"
+walk = false
+encounter = 0.0
+glyph = "="
+color = "oak"
+layer = "object"
+wall_shadow = true
+
+[[tile]]
+id = "reed_tools_r"
+sprite = "reed_tools_r"
+walk = false
+encounter = 0.0
+glyph = "="
+color = "oak"
+layer = "object"
+wall_shadow = true
+
+[[tile]]
+id = "fish_smoker_l"
+sprite = "fish_smoker_l"
+walk = false
+encounter = 0.0
+glyph = "="
+color = "oak"
+layer = "object"
+wall_shadow = true
+glow = 8
+
+[[tile]]
+id = "fish_smoker_r"
+sprite = "fish_smoker_r"
+walk = false
+encounter = 0.0
+glyph = "="
+color = "oak"
+layer = "object"
+wall_shadow = true
+glow = 8
+
+[[tile]]
+id = "salve_shelf"
+sprite = "salve_shelf"
+walk = false
+encounter = 0.0
+glyph = "="
+color = "oak"
+layer = "structure"
+tall = true
+autotile = "overlay"
+
+[[tile]]
+id = "floor_hatch"
+sprite = "floor_hatch"
+walk = false
+encounter = 0.0
+glyph = "="
+color = "oak"
+layer = "object"
+shadow = false
+
+[[tile]]
+id = "knotted_line"
+sprite = "knotted_line"
+walk = false
+encounter = 0.0
+glyph = "="
+color = "oak"
+layer = "structure"
+tall = true
+autotile = "overlay"
+
+[[tile]]
+id = "eel_trap_cat"
+sprite = "eel_trap_cat"
+walk = false
+encounter = 0.0
+glyph = "="
+color = "oak"
+layer = "object"
+wall_shadow = true
+
+[[tile]]
+id = "helmet_shelf"
+sprite = "helmet_shelf"
+walk = false
+encounter = 0.0
+glyph = "="
+color = "oak"
+layer = "structure"
+tall = true
+autotile = "overlay"
+
+[[tile]]
+id = "lamb_box"
+sprite = "lamb_box"
+walk = false
+encounter = 0.0
+glyph = "="
+color = "oak"
+layer = "object"
+wall_shadow = true
+
+[[tile]]
+id = "muddy_boots"
+sprite = "muddy_boots"
+walk = false
+encounter = 0.0
+glyph = "="
+color = "oak"
+layer = "object"
+wall_shadow = true
+
+[[tile]]
+id = "rag_rug_nw"
+sprite = "rag_rug_nw"
+walk = true
+encounter = 0
+glyph = "_"
+color = "red"
+layer = "floor"
+
+[[tile]]
+id = "rag_rug_nc"
+sprite = "rag_rug_nc"
+walk = true
+encounter = 0
+glyph = "_"
+color = "red"
+layer = "floor"
+
+[[tile]]
+id = "rag_rug_ne"
+sprite = "rag_rug_ne"
+walk = true
+encounter = 0
+glyph = "_"
+color = "red"
+layer = "floor"
+
+[[tile]]
+id = "rag_rug_sw"
+sprite = "rag_rug_sw"
+walk = true
+encounter = 0
+glyph = "_"
+color = "red"
+layer = "floor"
+
+[[tile]]
+id = "rag_rug_sc"
+sprite = "rag_rug_sc"
+walk = true
+encounter = 0
+glyph = "_"
+color = "red"
+layer = "floor"
+
+[[tile]]
+id = "rag_rug_se"
+sprite = "rag_rug_se"
+walk = true
+encounter = 0
+glyph = "_"
+color = "red"
+layer = "ground"
+
+[[tile]]
+id = "entry_floor_0"
+sprite = "entry_floor_0"
+walk = true
+encounter = 0
+glyph = "_"
+color = "stone-4"
+layer = "ground"
+
+[[tile]]
+id = "entry_floor_1"
+sprite = "entry_floor_1"
+walk = true
+encounter = 0
+glyph = "_"
+color = "stone-4"
+layer = "ground"
+
+[[tile]]
+id = "entry_floor_2"
+sprite = "entry_floor_2"
+walk = true
+encounter = 0
+glyph = "_"
+color = "stone-4"
+layer = "ground"
+
+[[tile]]
+id = "entry_floor_3"
+sprite = "entry_floor_3"
+walk = true
+encounter = 0
+glyph = "_"
+color = "stone-4"
+layer = "ground"
+
+[[tile]]
+id = "entry_floor_4"
+sprite = "entry_floor_4"
+walk = true
+encounter = 0
+glyph = "_"
+color = "stone-4"
+layer = "ground"
+
+[[tile]]
+id = "entry_floor_5"
+sprite = "entry_floor_5"
+walk = true
+encounter = 0
+glyph = "_"
+color = "stone-4"
+layer = "ground"
+
+[[tile]]
+id = "entry_floor_6"
+sprite = "entry_floor_6"
+walk = true
+encounter = 0
+glyph = "_"
+color = "stone-4"
+layer = "ground"
+
+[[tile]]
+id = "forge_mouth_l"
+sprite = "forge_mouth_l"
+walk = false
+encounter = 0.0
+glyph = "="
+color = "oak"
+layer = "structure"
+tall = true
+autotile = "overlay"
+glow = 20
+
+[[tile]]
+id = "forge_mouth_r"
+sprite = "forge_mouth_r"
+walk = false
+encounter = 0.0
+glyph = "="
+color = "oak"
+layer = "structure"
+tall = true
+autotile = "overlay"
+glow = 20
+
+[[tile]]
+id = "forge_mouth_low_l"
+sprite = "forge_mouth_low_l"
+walk = false
+encounter = 0.0
+glyph = "="
+color = "oak"
+layer = "structure"
+tall = true
+autotile = "overlay"
+glow = 8
+
+[[tile]]
+id = "forge_mouth_low_r"
+sprite = "forge_mouth_low_r"
+walk = false
+encounter = 0.0
+glyph = "="
+color = "oak"
+layer = "structure"
+tall = true
+autotile = "overlay"
+glow = 8
+
+[[tile]]
+id = "boat_models_l"
+sprite = "boat_models_l"
+walk = false
+encounter = 0.0
+glyph = "="
+color = "oak"
+layer = "structure"
+tall = true
+autotile = "overlay"
+
+[[tile]]
+id = "boat_models_m"
+sprite = "boat_models_m"
+walk = false
+encounter = 0.0
+glyph = "="
+color = "oak"
+layer = "structure"
+tall = true
+autotile = "overlay"
+
+[[tile]]
+id = "boat_models_r"
+sprite = "boat_models_r"
+walk = false
+encounter = 0.0
+glyph = "="
+color = "oak"
+layer = "structure"
+tall = true
+autotile = "overlay"
+
+[[tile]]
+id = "hull_nw"
+sprite = "hull_nw"
+walk = false
+encounter = 0.0
+glyph = "="
+color = "oak"
+layer = "object"
+wall_shadow = true
+
+[[tile]]
+id = "hull_nc"
+sprite = "hull_nc"
+walk = false
+encounter = 0.0
+glyph = "="
+color = "oak"
+layer = "object"
+wall_shadow = true
+
+[[tile]]
+id = "hull_ne"
+sprite = "hull_ne"
+walk = false
+encounter = 0.0
+glyph = "="
+color = "oak"
+layer = "object"
+wall_shadow = true
+
+[[tile]]
+id = "hull_mw"
+sprite = "hull_mw"
+walk = false
+encounter = 0.0
+glyph = "="
+color = "oak"
+layer = "object"
+wall_shadow = true
+
+[[tile]]
+id = "hull_mc"
+sprite = "hull_mc"
+walk = false
+encounter = 0.0
+glyph = "="
+color = "oak"
+layer = "object"
+wall_shadow = true
+
+[[tile]]
+id = "hull_me"
+sprite = "hull_me"
+walk = false
+encounter = 0.0
+glyph = "="
+color = "oak"
+layer = "object"
+wall_shadow = true
+
+[[tile]]
+id = "hull_sw"
+sprite = "hull_sw"
+walk = false
+encounter = 0.0
+glyph = "="
+color = "oak"
+layer = "object"
+wall_shadow = true
+
+[[tile]]
+id = "hull_sc"
+sprite = "hull_sc"
+walk = false
+encounter = 0.0
+glyph = "="
+color = "oak"
+layer = "object"
+wall_shadow = true
+
+[[tile]]
+id = "hull_se"
+sprite = "hull_se"
+walk = false
+encounter = 0.0
+glyph = "="
+color = "oak"
+layer = "object"
+wall_shadow = true
+
+[[tile]]
+id = "keep_barge_nw"
+sprite = "keep_barge_nw"
+walk = false
+encounter = 0.0
+glyph = "="
+color = "oak"
+layer = "object"
+wall_shadow = true
+
+[[tile]]
+id = "keep_barge_nc"
+sprite = "keep_barge_nc"
+walk = false
+encounter = 0.0
+glyph = "="
+color = "oak"
+layer = "object"
+wall_shadow = true
+
+[[tile]]
+id = "keep_barge_ne"
+sprite = "keep_barge_ne"
+walk = false
+encounter = 0.0
+glyph = "="
+color = "oak"
+layer = "object"
+wall_shadow = true
+
+[[tile]]
+id = "keep_barge_mw"
+sprite = "keep_barge_mw"
+walk = false
+encounter = 0.0
+glyph = "="
+color = "oak"
+layer = "object"
+wall_shadow = true
+
+[[tile]]
+id = "keep_barge_mc"
+sprite = "keep_barge_mc"
+walk = false
+encounter = 0.0
+glyph = "="
+color = "oak"
+layer = "object"
+wall_shadow = true
+
+[[tile]]
+id = "keep_barge_me"
+sprite = "keep_barge_me"
+walk = false
+encounter = 0.0
+glyph = "="
+color = "oak"
+layer = "object"
+wall_shadow = true
+
+[[tile]]
+id = "keep_barge_sw"
+sprite = "keep_barge_sw"
+walk = false
+encounter = 0.0
+glyph = "="
+color = "oak"
+layer = "object"
+wall_shadow = true
+
+[[tile]]
+id = "keep_barge_sc"
+sprite = "keep_barge_sc"
+walk = false
+encounter = 0.0
+glyph = "="
+color = "oak"
+layer = "object"
+wall_shadow = true
+
+[[tile]]
+id = "keep_barge_se"
+sprite = "keep_barge_se"
+walk = false
+encounter = 0.0
+glyph = "="
+color = "oak"
+layer = "object"
+wall_shadow = true
+
+[[tile]]
+id = "chair_in_r_rag"
+sprite = "chair_in_r"
+walk = false
+encounter = 0.0
+glyph = "h"
+color = "tan"
+layer = "object"
+ground = "rag_rug_se"
+shadow = false
+
+[[tile]]
+id = "crate_entry"
+sprite = "crate"
+walk = false
+encounter = 0.0
+glyph = "="
+color = "oak"
+layer = "object"
+wall_shadow = true
+ground = "entry_floor_5"
+
+[[tile]]
+id = "barrel_entry"
+sprite = "barrel"
+walk = false
+encounter = 0.0
+glyph = "="
+color = "oak"
+layer = "object"
+wall_shadow = true
+ground = "entry_floor_6"

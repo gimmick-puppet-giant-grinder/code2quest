@@ -175,11 +175,14 @@ fn check_catches_bad_biomes() {
     let e = Art::load(&a).unwrap_err();
     assert!(e.starts_with("assets/palettes/test.toml: key '~'"), "{e}");
 
-    // Blush is on people's cheeks only: recolouring it in a biome changes nothing, so --check
-    // warns.
+    // A colour of the palette that nothing is drawn with: recolouring it in a biome changes
+    // nothing, so --check warns.
     let a = assets(
-        &[("assets/palettes/test.toml", biome('j') + &biome('6'))],
-        |_, t| t.to_string(),
+        &[("assets/palettes/test.toml", biome('j') + &biome('%'))],
+        |p, t| match p {
+            "assets/palette.toml" => format!("{t}\n{}", biome('%')),
+            _ => t.to_string(),
+        },
     );
     let content = load(&a).1.expect("a warning is not an error");
     assert_eq!(
@@ -188,7 +191,7 @@ fn check_catches_bad_biomes() {
             .iter()
             .filter(|w| w.starts_with("biome test"))
             .collect::<Vec<_>>(),
-        vec!["biome test: no tile uses key '6'"]
+        vec!["biome test: no tile uses key '%'"]
     );
 }
 

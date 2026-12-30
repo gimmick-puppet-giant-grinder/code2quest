@@ -41,7 +41,8 @@ small test island.
 ## Files
 
 - `common.py`: periodic noise, Bayer dithering, sprite text, and `replace_block`, which swaps a
-  sprite block (and the comment lines above it) inside a `.sprite` file.
+  sprite block (and the comment lines above it) inside a `.sprite` file; `settle`, which gives a building an uneven
+  foot that sits on any ground.
 - `terrain.py`: 64x64 ground textures that tile without a visible grid.
 - `items.py`: the 16x16 item icons in `assets/sprites/ui/items.sprite`, a frame per item id and
   one per kind (group `items`).

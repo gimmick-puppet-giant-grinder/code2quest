@@ -1,0 +1,7 @@
+# Italiano, sopra data/maps/gerd_house.toml. Solo id e testi: il resto viene dal file inglese.
+id = "gerd_house"
+name = "La casa di Gerd"
+region = "Valle di Thornwick"
+
+[[signs]]
+text = ["'Cose da dire alla principessa.' La prima è: 'Buongiorno'."]

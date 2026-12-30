@@ -22,7 +22,7 @@ import os
 
 import scenery
 from buildings import DARKER, LIGHTER, glass
-from common import ROOT, bayer, grid, sprite_text
+from common import ROOT, bayer, grid, settle, sprite_text
 from keep import rug_study
 
 OUT = 'assets/sprites/tiles/saltmere.sprite'
@@ -267,6 +267,10 @@ LTOP, LHW = 25, 19                 # the lantern: the centre of its top and its 
 DOME_H = 14                        # how high the dome rises over the lantern's top
 
 
+# One step darker, for what the lighthouse shades of itself: stone, red paint, glass.
+SHADE = {'5': '4', '4': '3', '3': '2', '2': '1', 'o': 'R', 'R': 'r', 'C': 'l', 'l': 'b', 'b': 'm', 'm': 'K'}
+
+
 def half_at(h):
     t = (h - BODY_TOP) / (BODY_FOOT - BODY_TOP)
     return HW_TOP + (HW_FOOT - HW_TOP) * t
@@ -490,6 +494,19 @@ def lighthouse(night=False):
                 if int(front) + 3 == y and x % 6 == 0:
                     g[y + 1][x] = '1'                                # corbels
                     g[y + 2][x] = 'K'
+    # the gallery's shade on the tower: deep right under the deck, then thinning out, and longer
+    # to the east, away from the light
+    for x in range(cx - HW_FOOT, cx + HW_FOOT):
+        front = arc(GY, GHW, x)
+        if front is None:
+            continue
+        under = int(front) + 4
+        deep = 9 + 4 * (x + 0.5 - cx) / HW_TOP
+        for y in range(under, under + 16):
+            t = (y - under) / deep
+            steps = 2 if t < 0.35 else 1 if t < 0.8 or t < 1.15 and bayer(x, y) < 0.5 else 0
+            for _ in range(steps):
+                g[y][x] = SHADE.get(g[y][x], g[y][x])
     # the lantern: a glazed drum on the deck, out by day and lit at night; its stone base, then the glass
     for y in range(LH):
         for x in range(cx - LHW, cx + LHW + 1):
@@ -530,6 +547,12 @@ def lighthouse(night=False):
             if y >= rim - 2:
                 c = 'K' if y >= rim - 1 else 'r'                     # the rim's lip, inked
             g[y][x] = c
+    # the dome's shade on the glass, by day: at night the glass is the light
+    for x in range(cx - LHW, cx + LHW + 1):
+        rim = arc(LTOP, drx, x)
+        for y in range(math.ceil(rim), math.ceil(rim) + 5):
+            if not night and (y < rim + 3 or bayer(x, y) < 0.5):
+                g[y][x] = SHADE.get(g[y][x], g[y][x])
     vt = int(LTOP - DOME_H) - 5
     for y in range(vt, vt + 6):
         for x in range(cx - 2, cx + 3):
@@ -743,7 +766,7 @@ def boathouse():
         for x in range(wall_r - 5, wall_r + 1):
             if g[y][x] not in '.K':
                 g[y][x] = DARKER.get(g[y][x], g[y][x])
-    return g
+    return settle(g, DARKER, seed=83, deep=2, pebbles=3, clear=(36, 74))
 
 
 def darker(c, n):

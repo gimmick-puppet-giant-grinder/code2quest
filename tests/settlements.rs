@@ -41,6 +41,9 @@ enum Rule {
 type Excused = [(&'static str, &'static str, (i32, i32), Rule, &'static str)];
 
 const SQUARE: &str = "square furniture, with three free cells or more all round";
+const MARKET: &str = "the market in the square, crossed two abreast all the same: \
+                      tests/thornwick_square_ways.rs";
+const BUNTING: &str = "a pole of the bunting, with three free cells between the two";
 
 const EXCUSED: &Excused = &[
     (
@@ -128,6 +131,141 @@ const EXCUSED: &Excused = &[
         SQUARE,
     ),
     ("thornwick", "well", (48, 29), Rule::StandsOnAWay, SQUARE),
+    ("thornwick", "barrel", (41, 25), Rule::StandsOnAWay, MARKET),
+    ("thornwick", "barrel", (48, 25), Rule::StandsOnAWay, MARKET),
+    (
+        "thornwick",
+        "empty_stall_l",
+        (46, 25),
+        Rule::StandsOnAWay,
+        MARKET,
+    ),
+    (
+        "thornwick",
+        "empty_stall_r",
+        (47, 25),
+        Rule::StandsOnAWay,
+        MARKET,
+    ),
+    ("thornwick", "lamp", (49, 24), Rule::StandsOnAWay, MARKET),
+    ("thornwick", "basket", (38, 26), Rule::StandsOnAWay, MARKET),
+    (
+        "thornwick",
+        "veg_stall_l",
+        (39, 26),
+        Rule::StandsOnAWay,
+        MARKET,
+    ),
+    (
+        "thornwick",
+        "veg_stall_l",
+        (39, 26),
+        Rule::DrawnOverAWay,
+        MARKET,
+    ),
+    (
+        "thornwick",
+        "veg_stall_r",
+        (40, 26),
+        Rule::StandsOnAWay,
+        MARKET,
+    ),
+    (
+        "thornwick",
+        "veg_stall_r",
+        (40, 26),
+        Rule::DrawnOverAWay,
+        MARKET,
+    ),
+    (
+        "thornwick",
+        "scale_table",
+        (42, 26),
+        Rule::StandsOnAWay,
+        MARKET,
+    ),
+    (
+        "thornwick",
+        "flowerpot",
+        (42, 28),
+        Rule::StandsOnAWay,
+        MARKET,
+    ),
+    (
+        "thornwick",
+        "apple_barrel",
+        (49, 29),
+        Rule::StandsOnAWay,
+        MARKET,
+    ),
+    (
+        "thornwick",
+        "cloth_stall_shut_l",
+        (53, 29),
+        Rule::StandsOnAWay,
+        MARKET,
+    ),
+    (
+        "thornwick",
+        "cloth_stall_shut_l",
+        (53, 29),
+        Rule::DrawnOverAWay,
+        MARKET,
+    ),
+    (
+        "thornwick",
+        "cloth_stall_shut_r",
+        (54, 29),
+        Rule::StandsOnAWay,
+        MARKET,
+    ),
+    (
+        "thornwick",
+        "cloth_stall_shut_r",
+        (54, 29),
+        Rule::DrawnOverAWay,
+        MARKET,
+    ),
+    ("thornwick", "crate", (38, 30), Rule::StandsOnAWay, MARKET),
+    ("thornwick", "crate", (39, 30), Rule::StandsOnAWay, MARKET),
+    ("thornwick", "crate", (40, 30), Rule::StandsOnAWay, MARKET),
+    (
+        "thornwick",
+        "cauldron",
+        (39, 33),
+        Rule::StandsOnAWay,
+        MARKET,
+    ),
+    (
+        "thornwick",
+        "bowls_crate",
+        (40, 33),
+        Rule::StandsOnAWay,
+        MARKET,
+    ),
+    (
+        "thornwick",
+        "market_cart_l",
+        (41, 34),
+        Rule::DrawnOverAWay,
+        MARKET,
+    ),
+    (
+        "thornwick",
+        "market_cart_r",
+        (42, 34),
+        Rule::StandsOnAWay,
+        MARKET,
+    ),
+    (
+        "thornwick",
+        "flowerbed",
+        (51, 34),
+        Rule::StandsOnAWay,
+        MARKET,
+    ),
+    ("thornwick", "block", (44, 36), Rule::StandsOnAWay, BUNTING),
+    ("thornwick", "block", (48, 36), Rule::StandsOnAWay, BUNTING),
 ];
 
 /// Exceptions a change on its way takes back: each says which, and that change removes it.

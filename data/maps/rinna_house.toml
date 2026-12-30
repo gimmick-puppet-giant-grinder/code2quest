@@ -1,0 +1,52 @@
+# Rinna's house, small, on stilts: a bed, a desk, and the rods in the corner by the door.
+
+id = "rinna_house"
+name = "Rinna's House"
+kind = "interior"
+region = "Thornwick Vale"
+place = "reedholm"
+music = "town"
+exit = { at = [0, 0], to = "reedholm", pos = [38, 5] }
+
+grid = '''
+#######
+##o#o##
+#Ht.sD#
+#b....#
+#..Tl.#
+#12...#
+###_###
+'''
+
+[legend]
+"#" = "wall_boards"
+"." = "floor_wood"
+"1" = "fishing_rods_l"
+"2" = "fishing_rods_r"
+"D" = "side_shelf_r"
+"H" = "bed_head"
+"T" = "table"
+"_" = "rug"
+"b" = "bed"
+"l" = "chair_side_l"
+"o" = "window_lake"
+"s" = "chair_in_r"
+"t" = "nightstand_small"
+
+[[patches]]
+at = [2, 1]
+tile = "window_lake_night"
+when = ["time:night"]
+
+[[patches]]
+at = [4, 1]
+tile = "window_lake_night"
+when = ["time:night"]
+
+[[signs]]
+at = [1, 5]
+text = ["One of them has a bell, muffled with a rag."]
+
+[[signs]]
+at = [2, 5]
+text = ["One of them has a bell, muffled with a rag."]

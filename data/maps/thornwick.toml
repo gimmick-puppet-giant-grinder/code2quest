@@ -41,20 +41,20 @@ grid = '''
 &&&&&&&....,,,===============..{SSSSGDDDBSSSGDDDBSSSGLMDBSSSSS......====.....&&....&&&&&&&
 &&&&&&&...,,,,,......==========.....{SSSS...{SSSS...{==SS..........====....&&&.....&&z&&&&
 &&&&&b.....................======.................<<===.<<&&&.....===......&&&.........&&&
-&&&&&..........///............=====................====...&&&b....===.....y&&&.........&&&
-&&&&&............/.&&..&&.......====..1.........::::::=...&&&.....==1........&&HHHH....&&&
-&&&&&............/.&&..&&.y......====..::::::::::::::::...&&......==.........&&I.w.....&&&
-&&&............../..........&&....====:::::::::::::::::..[[......===.........&&I.......&&&
+&&&&&..........///............=====......Ψ..Ψ......====...&&&b....===.....y&&&.........&&&
+&&&&&............/.&&..&&.......====..1....Ψ....:1::::=...&&&.....==1........&&HHHH....&&&
+&&&&&............/.&&..&&.y......====.δ::Δ::::ηθΔ::::::...&&......==.........&&I.w.....&&&
+&&&............../..........&&....====γΓβ:ζ::::::::φ:::..[[......===.........&&I.......&&&
 &&&.........................&&......==:::::::::::::::::..].......===.,.......&&........&&&
-&&&&..XXXXXXXXX.............,,,......=:::::YZ::::::::::..]r......==.,XXXXXXX....XXXXXXX&&&
-&&&&..XXXXXXXXX../..XXXXX...,,,......:::::::::::e::::::..]ΦXXXXX.==..XXXXXXX....XXXXXXX&&&
-&&&&..XXXXXXXXX../!#XX;XX.f.,2,..zP.::::::::::::::::::=...rXX_XX.==..XXXWXXX....XXX?XXX.&&
+&&&&..XXXXXXXXX.............,,,......=:::φhYZ::::::::::δ.]r......==.,XXXXXXX....XXXXXXX&&&
+&&&&..XXXXXXXXX../..XXXXX...,,,.....1:::::::::::eΣ:::ΘΛΔ.]ΦXXXXX.==..XXXXXXX....XXXXXXX&&&
+&&&&..XXXXXXXXX../!#XX;XX.f.,2,..zP.::δδδ::φ:φ::::Ω:::=...rXX_XX.==..XXXWXXX....XXX?XXX.&&
 &&&&..XXXXaXXXX.......=....P.....===:::::::::::::::::===.,Φrh=h..===..h.=.h.J...P..==...&&
 &&&&..J...=p....1....4=.....========:::::::::::::::::=====,..=..=====..===....1..===f...&&
-&&&......==..=======..==============:::::::::::::::::===============================..&&&&
-&&&......========================..1...::..:::::::::..1===============================&&&&
+&&&......==..=======..==============:::λμ::::::::::::===============================..&&&&
+&&&......========================..1.Ξ.::ξπ::::::::<<.1===============================&&&&
 &&&........==============.......,,,........==:::::.......===.....===================..&&&&
-&&&&&.........======P....,,,,,.,,,,,........=====......,,,.P...........................&&&
+&&&&&.........======P....,,,,,.,,,,,.......hX=σ=Xh.....,,,.P...........................&&&
 &&&&&....~~....====.............,,,.......1.=====.....,,,,,............................&&&
 &&&&.....~~....g===.........&&&&..&&&&.....=====....&&..............&&..........UUUUUUU&&&
 &&&&...~~~~~~~~..==....y....&&&&..&&&&.&&..=====....&&y...y.&&&.....&&y.........Q.....V&&&
@@ -81,6 +81,26 @@ grid = '''
 '''
 
 [legend]
+"Γ" = "veg_stall_l"
+"β" = "veg_stall_r"
+"γ" = "basket"
+"δ" = "crate"
+"Δ" = "barrel"
+"ζ" = "scale_table"
+"η" = "empty_stall_l"
+"θ" = "empty_stall_r"
+"Θ" = "cloth_stall_shut_l"
+"Λ" = "cloth_stall_shut_r"
+"λ" = "cauldron"
+"μ" = "bowls_crate"
+"Ξ" = "woodpile_low"
+"ξ" = "market_cart_l"
+"π" = "market_cart_r"
+"Σ" = "apple_barrel"
+"σ" = "bunting"
+"Ψ" = "hen"
+"Ω" = "cat"
+"φ" = "sparrow"
 "!" = "woodpile_l"
 "#" = "woodpile_r"
 "%" = "dock_h_shore"
@@ -509,6 +529,67 @@ text = ["Wood cut with care. Every log has a C carved on it."]
 at = [26, 30]
 text = ["Wood cut with care. Every log has a C carved on it."]
 
+# What there is to read in the square on a market day.
+[[signs]]
+at = [39, 26]
+scene = "square_vegetables"
+
+[[signs]]
+at = [40, 26]
+scene = "square_vegetables"
+
+[[signs]]
+at = [46, 25]
+scene = "square_empty_stall"
+
+[[signs]]
+at = [47, 25]
+scene = "square_empty_stall"
+
+[[signs]]
+at = [53, 29]
+scene = "square_cloth"
+
+[[signs]]
+at = [54, 29]
+scene = "square_cloth"
+
+[[signs]]
+at = [39, 33]
+scene = "square_broth"
+
+[[signs]]
+at = [40, 33]
+scene = "square_broth"
+
+[[signs]]
+at = [49, 29]
+scene = "square_apples"
+
+[[signs]]
+at = [38, 30]
+text = ["Three crates in a row. The one in the middle is the most worn."]
+
+[[signs]]
+at = [39, 30]
+text = ["Three crates in a row. The one in the middle is the most worn."]
+
+[[signs]]
+at = [40, 30]
+text = ["Three crates in a row. The one in the middle is the most worn."]
+
+[[signs]]
+at = [42, 26]
+text = ["A pair of scales. On one side there's a stone, on the other Haybetta's word."]
+
+[[signs]]
+at = [41, 34]
+text = ["Haybetta's cart. The wheels are clean: it hasn't gone far in a long time."]
+
+[[signs]]
+at = [42, 34]
+text = ["Haybetta's cart. The wheels are clean: it hasn't gone far in a long time."]
+
 # On day 3 Mira goes nowhere before seeing Nilo: not out of the gate, nor through the doors of
 # her mother, the archivist and the store, whose people no longer know her (the "when" of those
 # warps, where the line is hers).
@@ -564,13 +645,80 @@ at = [[44, 56], [45, 56], [46, 56], [24, 47], [34, 47]]
 when = ["flag:night_passed", "!flag:keeper_down", "flag:heard_cave", "party:mira", "any:flag:shell_1_sold|flag:shell_2_sold|flag:shell_3_sold|flag:shell_4_sold|flag:shell_5_sold|flag:shell_6_sold|flag:shell_7_sold"]
 scene = "shells_sold"
 
+# The square. Twondo opens his awning when he is there to sell (his places are below), the stall
+# nobody uses is Eelwin's by day once the road is open again, and at night the vegetables are
+# covered. Every one of these cells is closed whatever stands on it, so nobody is caught under one.
+[[patches]]
+at = [53, 29]
+tile = "cloth_stall_l"
+when = ["!flag:night_passed", "flag:twondo_out", "any:quest:mill_wolves=active|flag:wolves_done"]
+
+[[patches]]
+at = [54, 29]
+tile = "cloth_stall_r"
+when = ["!flag:night_passed", "flag:twondo_out", "any:quest:mill_wolves=active|flag:wolves_done"]
+
+[[patches]]
+at = [53, 29]
+tile = "cloth_stall_l"
+when = ["flag:night_passed", "!flag:thornwick_done"]
+
+[[patches]]
+at = [54, 29]
+tile = "cloth_stall_r"
+when = ["flag:night_passed", "!flag:thornwick_done"]
+
+[[patches]]
+at = [53, 29]
+tile = "cloth_stall_l"
+when = ["flag:thornwick_done", "time:day"]
+
+[[patches]]
+at = [54, 29]
+tile = "cloth_stall_r"
+when = ["flag:thornwick_done", "time:day"]
+
+[[patches]]
+at = [46, 25]
+tile = "eel_stall_l"
+when = ["flag:thornwick_done", "time:day"]
+
+[[patches]]
+at = [47, 25]
+tile = "eel_stall_r"
+when = ["flag:thornwick_done", "time:day"]
+
+[[patches]]
+at = [48, 25]
+tile = "eel_barrel"
+when = ["flag:thornwick_done", "time:day"]
+
+[[patches]]
+at = [39, 26]
+tile = "veg_stall_shut_l"
+when = ["time:night"]
+
+[[patches]]
+at = [40, 26]
+tile = "veg_stall_shut_r"
+when = ["time:night"]
+
+# Twondo goes out to sell only once the hero has left his house, or he would vanish from the room
+# while they talk: like Aldren's chairs, it is set at the door.
+[[triggers]]
+id = "twondo_out"
+at = [[61, 31]]
+when = ["any:flag:twinda_prima_1|flag:twondo_prima_1", "!flag:twondo_out", "!flag:night_passed"]
+scene = "twondo_out"
+on_arrive = true
+
 # The people of chapter 1 (data/npcs/thornwick_people.toml). Nilo is away on day 2, and on
 # day 3 until he has run to meet the hero. Mira is here on day 1 only: on day 2 she is at home,
 # and on day 3 she is with the hero.
 [[npcs]]
 npc = "nilo"
 at = [46, 28]
-when = ["any:!flag:night_passed|flag:keeper_down", "any:!flag:night_passed|flag:nilo_met_after"]
+when = ["any:!flag:night_passed|flag:keeper_down", "any:!flag:night_passed|flag:nilo_met_after", "any:!flag:thornwick_done|!time:night"]
 wander = 1
 
 [[npcs]]
@@ -584,12 +732,103 @@ npc = "dozzo"
 at = [43, 55]
 facing = "right"
 
+# Haybetta is in her field unless she is at her stall in the square, or by the crates at dusk.
 [[npcs]]
 npc = "haybetta"
 at = [75, 51]
+when = ["!flag:night_passed", "!flag:wolves_done", "quest:mill_wolves=active", "flag:twondo_out"]
+wander = 2
+
+[[npcs]]
+npc = "haybetta"
+at = [75, 51]
+when = ["flag:night_passed", "!flag:thornwick_done"]
+wander = 2
+
+[[npcs]]
+npc = "haybetta"
+at = [75, 51]
+when = ["flag:thornwick_done", "!time:dawn", "!time:dusk"]
 wander = 2
 
 [[npcs]]
 npc = "grunk"
 at = [82, 31]
+facing = "down"
+
+# The square. On day 1 the clock stands still and the story moves the hours: Haybetta sells until
+# the hero takes on the wolves, then Twondo does if he has said who he is at home, and at dusk she
+# is by the crates. On days 2 and 3 two people work as if nothing had happened, away from Nilo's
+# empty place. Once the chapter is over each comes at their own hour, and at night there is nobody.
+# Whoever is here has no place at home meanwhile: their places there hold the opposite conditions.
+[[npcs]]
+npc = "haybetta"
+at = [41, 26]
+when = ["!flag:night_passed", "!flag:wolves_done", "any:!quest:mill_wolves=active|!flag:twondo_out"]
+facing = "down"
+
+[[npcs]]
+npc = "haybetta"
+at = [41, 26]
+when = ["flag:thornwick_done", "time:dawn"]
+facing = "down"
+
+[[npcs]]
+npc = "haybetta"
+at = [41, 30]
+when = ["!flag:night_passed", "flag:wolves_done"]
+facing = "down"
+
+[[npcs]]
+npc = "haybetta"
+at = [41, 30]
+when = ["flag:thornwick_done", "time:dusk"]
+facing = "down"
+
+[[npcs]]
+npc = "twondo"
+at = [52, 29]
+when = ["!flag:night_passed", "flag:twondo_out", "any:quest:mill_wolves=active|flag:wolves_done"]
+facing = "down"
+
+[[npcs]]
+npc = "twondo"
+at = [52, 29]
+when = ["flag:night_passed", "!flag:thornwick_done"]
+facing = "down"
+
+[[npcs]]
+npc = "twondo"
+at = [52, 29]
+when = ["flag:thornwick_done", "time:day"]
+facing = "down"
+
+[[npcs]]
+npc = "grumbolt"
+at = [37, 30]
+when = ["!flag:night_passed"]
+facing = "down"
+
+[[npcs]]
+npc = "grumbolt"
+at = [37, 30]
+when = ["flag:thornwick_done", "time:dusk"]
+facing = "down"
+
+[[npcs]]
+npc = "choppina"
+at = [38, 33]
+when = ["flag:night_passed", "!flag:thornwick_done"]
+facing = "down"
+
+[[npcs]]
+npc = "choppina"
+at = [38, 33]
+when = ["flag:thornwick_done", "time:dawn"]
+facing = "down"
+
+[[npcs]]
+npc = "eelwin"
+at = [45, 25]
+when = ["flag:thornwick_done", "time:day"]
 facing = "down"

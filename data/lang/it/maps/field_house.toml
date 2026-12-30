@@ -1,0 +1,10 @@
+# Italiano, sopra data/maps/field_house.toml. Solo id e testi: il resto viene dal file inglese.
+id = "field_house"
+name = "La casa accanto al campo"
+region = "Valle di Thornwick"
+
+[[signs]]
+text = ["Dorme nella cassa della legna. Ha già mangiato un angolo della coperta."]
+
+[[signs]]
+text = ["Infangati, con le punte verso la porta. Sono pronti prima di lei."]

@@ -2,6 +2,20 @@
 
 What changed in each version, as a player sees it.
 
+## 0.1.3.3 (2026-12-30)
+
+- **The houses of Reedholm.** All fifteen are open now, not only three. The new ones are the homes of Odo, Rinna, Corla, Gerd, Lise, Dagny and Halde, the house by the field, the net house, Wenna's shop, Halvard's forge and Corla's boathouse. Each has something of its own to read.
+- **Who is at home.** By day somebody is in at Corla's, at Dagny's and in the house by the field, with a word for whoever comes in. At night the people of the town walk home and sleep in their own beds.
+- **Things that change.** Odo's kettle whistles by day and is only lukewarm at night, Halvard's forge burns down to its embers after dark, and the keep's barge leaves the boathouse once Corla has sent it to the landing.
+- **The square of Thornwick.** Haybetta sells vegetables and Twondo cloth, Grumbolt keeps to the crates, and Choppina brings wood to Burpina's cauldron, each at their own hour and with something new to say. There are hens, a cat, sparrows that fly off when you come close, and awnings and flags that move in the wind. One stall stands empty. Nothing is sold here: the shops are where they were.
+- **Eelwin.** The first to arrive from Reedholm once the road east is open. By day he is in the square with his eels, and in the evening he goes to Burpina's.
+- **Nilo's bed.** When the chapter is over, he goes home at night.
+- **Buildings on their ground.** In the towns and on the island the shadow of a building lies along the ground in its own outline, and grass and earth gather at the foot of its walls instead of a straight cut.
+- **The hay at the farm.** In Thornwick, what there is to read about the hay can be read now.
+- **Asleep at the lighthouse.** Gran and Mum have their own hair in bed.
+- **A new game's bag.** It holds the three herbs everyone starts with and the keepsake of the origin you choose, if it has one. Until now there was one herb too many.
+- **Your saves.** Games from 0.1.3.2 go on where you left them. If a stall or a crate of the square now stands on that spot, the party is moved to a free place close by.
+
 ## 0.1.3.2 (2026-12-29)
 
 - **Walking.** The hero answers at once. A quick tap always turns, a key kept down keeps you walking through doors and after menus and battles, and with two directions held the open one is taken. With two keys down for the same direction, letting one go no longer stops you. Everyone walks with both legs, not only the left one. Crossing the Vale is twice as fast.

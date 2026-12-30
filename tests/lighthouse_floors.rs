@@ -233,13 +233,16 @@ fn the_story_keeps_its_places() {
             .iter()
             .any(|p| p.at == at && p.tile == tile)
     };
-    let asleep = |map: &str, at: (i32, i32)| patched(map, at, "bed_asleep_head");
-    assert!(
-        asleep("lighthouse_parents", (2, 3)),
-        "Mum and Dad asleep at bedtime"
-    );
-    assert!(asleep("lighthouse_parents", (3, 3)), "both of them");
-    assert!(asleep("lighthouse_gran", (1, 5)), "Gran asleep at bedtime");
+    for (map, at, head) in [
+        ("lighthouse_parents", (2, 3), "bed_asleep_mother"),
+        ("lighthouse_parents", (3, 3), "bed_asleep_head"),
+        ("lighthouse_gran", (1, 5), "bed_asleep_gran"),
+    ] {
+        assert!(
+            patched(map, at, head),
+            "{map} {at:?}: asleep at bedtime, with their own hair"
+        );
+    }
     for (map, at) in [
         ("lighthouse_parents", (2, 4)),
         ("lighthouse_parents", (3, 4)),

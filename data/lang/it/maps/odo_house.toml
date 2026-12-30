@@ -1,0 +1,12 @@
+# Italiano, sopra data/maps/odo_house.toml. Solo id e testi: il resto viene dal file inglese.
+id = "odo_house"
+name = "La casa di Odo"
+region = "Valle di Thornwick"
+
+[[signs]]
+
+[[signs]]
+text = ["Più rammendi che rete."]
+
+[[signs]]
+text = ["Più rammendi che rete."]
