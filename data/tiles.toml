@@ -8401,7 +8401,7 @@ shadow = false
 # The rail runs along the lower row, so the steps are taken from the upper one alone.
 [[tile]]
 id = "stair_down_w_n"
-stair = { by = [14, 27], rail = [19, 19] }
+stair = { by = [30, 7], rail = [19, 19], posts = [4, 6], treads = [[8, 1], [16, 3], [23, 4], [30, 6], [37, 7]] }
 sprite = "stair_down_w_n"
 walk = true
 enter_from = "left"
@@ -8705,7 +8705,7 @@ ground = "carpet_c"
 # walked on and holds the warp.
 [[tile]]
 id = "stair_down_round_w_n"
-stair = { by = [14, 27], rail = [19, 19] }
+stair = { by = [15, 4], rail = [19, 19], posts = [4, 6], treads = [[8, 1], [16, 3], [23, 4]] }
 sprite = "stair_down_round_w_n"
 walk = true
 enter_from = "left"

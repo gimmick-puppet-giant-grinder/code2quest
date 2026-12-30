@@ -1064,9 +1064,26 @@ pub struct Stair {
     /// its right, and so on past it. It hides whoever is behind.
     #[serde(default)]
     pub rail: Option<(i32, i32)>,
+    /// One sees through the rail, two pixels of handrail on thin posts: the column of the first
+    /// of them and how far apart they are.
+    #[serde(default)]
+    pub posts: Option<(i32, i32)>,
     /// Going down: the edge of the floor they sink behind, from the top of the cell.
     #[serde(default)]
     pub sill: Option<i32>,
+    /// Down a flight taken from the side: where each step after the first begins, from the left
+    /// of the cell, and how much lower than the first it is drawn. The feet follow them.
+    #[serde(default)]
+    pub treads: Vec<(i32, i32)>,
+}
+
+impl Stair {
+    /// The step under feet `x` pixels from the left of the cell, from 0, and how much lower
+    /// than the first it is.
+    pub fn tread(&self, x: i32) -> (usize, i32) {
+        let n = self.treads.iter().take_while(|t| t.0 <= x).count();
+        (n, n.checked_sub(1).map_or(0, |i| self.treads[i].1))
+    }
 }
 
 fn bottom() -> i32 {
