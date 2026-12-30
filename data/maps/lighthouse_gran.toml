@@ -58,21 +58,16 @@ grid = '''
 "L" = "lectern"
 "B" = "lh_basket"
 
-[[warps]]
-at = [9, 4]
-to = "lighthouse_parents"
-pos = [6, 2]
-
 # Up the steps and through Grandpa's door, once it is broken open: only once the hero has been
 # down and seen the family.
 [[warps]]
 at = [7, 2]
 to = "lighthouse_attic"
-pos = [7, 4]
+pos = [7, 3]
 when = ["flag:saw_family"]
 blocked = "I have to find the others first."
 
-# The stairs down again, from the other cell of the rug beside them.
+# The stairs down again.
 [[warps]]
 at = [9, 3]
 to = "lighthouse_parents"
@@ -156,10 +151,11 @@ when = ["flag:massacre", "flag:saw_family", "!flag:grandpa_clothes"]
 scene = "grandpa_room"
 
 # Into Gran's room the morning after, before or after the kitchen. From the stairs the hero
-# lands on 8,4, and the only ways on are these three cells.
+# lands on 8,3, and the only ways on are 7,3 and 8,4; the other two are for a game saved on 8,4,
+# where the hero landed before.
 [[triggers]]
 id = "door_seen"
-at = [[8, 3], [7, 4], [8, 5]]
+at = [[7, 3], [8, 4], [7, 4], [8, 5]]
 when = ["flag:massacre", "!flag:door_seen"]
 scene = "door_seen"
 repeat = true

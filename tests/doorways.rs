@@ -104,9 +104,7 @@ fn the_hero_comes_out_as_the_dark_clears() {
 fn the_hero_climbs_the_steps_before_it_goes_dark() {
     for (from, to, stair) in [
         ("inn", "inn_upstairs", (10, 2)),
-        ("inn", "inn_upstairs", (10, 3)),
         ("inn_upstairs", "inn", (10, 2)),
-        ("inn_upstairs", "inn", (10, 3)),
     ] {
         let mut app = at_the_inn(true);
         app.warp(from, stair.0 - 1, stair.1);
@@ -195,7 +193,12 @@ fn every_flight_is_climbed_in_its_middle() {
     let mut flights = 0;
     for t in c.tiles.iter().filter(|t| t.enter_from.is_some()) {
         if let Some(s) = &t.stair {
-            assert!(s.foot < 16 && s.foot > -16, "{}: {}", t.id, s.foot);
+            // Up from the middle of the first step; down straight from the floor.
+            if s.by.1 < 0 {
+                assert!(s.foot < 16 && s.foot > -16, "{}: {}", t.id, s.foot);
+            } else {
+                assert_eq!(s.foot, 16, "{}", t.id);
+            }
             // Where the steps are drawn behind their rail it hides the legs, never more: the
             // lighthouse's are in front of theirs.
             let hidden = s.rail.map_or(0, |(left, _)| s.foot - left);
@@ -203,7 +206,7 @@ fn every_flight_is_climbed_in_its_middle() {
             flights += 1;
         }
     }
-    assert_eq!(flights, 8);
+    assert_eq!(flights, 5);
     for id in [
         "hatch_open",
         "rope_shaft",

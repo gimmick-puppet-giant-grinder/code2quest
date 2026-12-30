@@ -998,13 +998,13 @@ when = ["flag:thornwick_done", "any:time:dawn|time:day"]
 facing = "left"
 
 [[npcs]]
-npc = "silvandro"
+npc = "teoval"
 at = [49, 22]
 when = ["flag:thornwick_done", "any:time:dawn|time:day"]
 facing = "right"
 
 [[npcs]]
-npc = "grunilde"
+npc = "ramalda"
 at = [45, 40]
 when = ["flag:thornwick_done", "any:time:dawn|time:day"]
 facing = "down"

@@ -75,14 +75,9 @@ grid = '''
 "~" = "counter"
 
 [[warps]]
-at = [10, 3]
-to = "inn_upstairs"
-pos = [9, 3]
-
-[[warps]]
 at = [10, 2]
 to = "inn_upstairs"
-pos = [9, 3]
+pos = [9, 2]
 
 [[npcs]]
 npc = "burpina"
@@ -134,13 +129,13 @@ when = ["flag:thornwick_done", "any:time:dusk|time:night"]
 facing = "up"
 
 [[npcs]]
-npc = "silvandro"
+npc = "teoval"
 at = [9, 6]
 when = ["flag:thornwick_done", "any:time:dusk|time:night"]
 facing = "right"
 
 [[npcs]]
-npc = "grunilde"
+npc = "ramalda"
 at = [17, 5]
 when = ["flag:thornwick_done", "any:time:dusk|time:night"]
 facing = "down"

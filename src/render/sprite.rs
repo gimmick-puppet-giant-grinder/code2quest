@@ -29,6 +29,26 @@ pub struct Frame {
     pub name: String,
     /// Row-major palette indices; None is transparent.
     pub pixels: Vec<Option<u8>>,
+    /// The box round its opaque pixels, see `Sprite::bounds`. Worked out once, when the sprite
+    /// is read: a wood asks for it hundreds of times a frame.
+    bounds: Option<(usize, usize, usize, usize)>,
+}
+
+impl Frame {
+    fn new(name: &str, pixels: Vec<Option<u8>>, width: usize) -> Self {
+        let (mut x0, mut y0, mut x1, mut y1) = (usize::MAX, usize::MAX, 0, 0);
+        for (y, row) in pixels.chunks(width).enumerate() {
+            for (x, _) in row.iter().enumerate().filter(|(_, px)| px.is_some()) {
+                (x0, y0) = (x0.min(x), y0.min(y));
+                (x1, y1) = (x1.max(x), y1.max(y));
+            }
+        }
+        Self {
+            name: name.to_string(),
+            pixels,
+            bounds: (x0 != usize::MAX).then(|| (x0, y0, x1 - x0 + 1, y1 - y0 + 1)),
+        }
+    }
 }
 
 #[derive(Clone, Debug, PartialEq)]
@@ -65,18 +85,7 @@ impl Sprite {
 
     /// Bounding box of the opaque pixels of a frame: (x, y, w, h).
     pub fn bounds(&self, frame: &Frame) -> Option<(usize, usize, usize, usize)> {
-        let (mut x0, mut y0, mut x1, mut y1) = (usize::MAX, usize::MAX, 0, 0);
-        for y in 0..self.height {
-            for x in 0..self.width {
-                if self.pixel(frame, x, y).is_some() {
-                    x0 = x0.min(x);
-                    y0 = y0.min(y);
-                    x1 = x1.max(x);
-                    y1 = y1.max(y);
-                }
-            }
-        }
-        (x0 != usize::MAX).then(|| (x0, y0, x1 - x0 + 1, y1 - y0 + 1))
+        frame.bounds
     }
 }
 
@@ -186,10 +195,8 @@ pub fn parse(origin: &str, text: &str, palette: &Palette) -> Result<Vec<Sprite>,
                         }
                         _ => return Err(err(i, format!("unknown frame operation {op:?}"))),
                     };
-                    s.frames.push(Frame {
-                        name: name.to_string(),
-                        pixels,
-                    });
+                    let frame = Frame::new(name, pixels, s.width);
+                    s.frames.push(frame);
                     i += 1;
                     continue;
                 }
@@ -227,10 +234,8 @@ pub fn parse(origin: &str, text: &str, palette: &Palette) -> Result<Vec<Sprite>,
                         }
                     }
                 }
-                s.frames.push(Frame {
-                    name: name.to_string(),
-                    pixels,
-                });
+                let frame = Frame::new(name, pixels, s.width);
+                s.frames.push(frame);
                 i += s.height + 1;
                 continue;
             }
@@ -277,6 +282,16 @@ mod tests {
         );
         assert_eq!(s.frame("c").unwrap().pixels, s.frame("a").unwrap().pixels);
         assert_eq!(s.bounds(s.frame("a").unwrap()), Some((0, 0, 2, 2)));
+    }
+
+    #[test]
+    fn the_box_of_a_frame_is_round_its_own_pixels() {
+        let text = "sprite s\nsize 4 3\nframe a\n....\n.K..\nKW..\nframe b = mirror a\nframe c\n....\n....\n....\n";
+        let s = &parse("t", text, &palette()).unwrap()[0];
+        let of = |name: &str| s.bounds(s.frame(name).unwrap());
+        assert_eq!(of("a"), Some((0, 1, 2, 2)));
+        assert_eq!(of("b"), Some((2, 1, 2, 2)));
+        assert_eq!(of("c"), None);
     }
 
     #[test]

@@ -120,7 +120,7 @@ fn where_two_shadows_cross_it_is_no_darker_and_water_stays_clear() {
     let mut app = village();
     let blue = water_colours(&app.ctx.art);
     let mut wet = std::collections::BTreeMap::new();
-    for map in VILLAGES {
+    for map in VILLAGES.into_iter().chain(["coast"]) {
         app.warp(map, 5, 5);
         let f = &app.session.as_ref().unwrap().field;
         let content = &app.ctx.content;
@@ -268,4 +268,44 @@ fn a_hidden_way_has_the_shadows_of_its_wood() {
         }
     }
     assert!(ways > 20, "{ways} cells of hidden ways");
+}
+
+/// Out in the valley, where the trees stand close to the river: a window at a time, no shadow
+/// on a cell with nothing but water all round. Marshes and reeds are walked through, by people
+/// with shadows of their own, and take them.
+#[test]
+fn no_shadow_lies_on_the_river() {
+    let mut app = village();
+    app.warp("vale", 72, 58);
+    let f = &app.session.as_ref().unwrap().field;
+    let content = &app.ctx.content;
+    let river = |x: i32, y: i32| {
+        let tile = f.tile(x, y).map(|t| content.tile(t));
+        tile.is_some_and(|d| d.id == "river" || d.id == "pond" || d.water)
+    };
+    let around = |x: i32, y: i32| (-1..=1).all(|b| (-1..=1).all(|a| river(x + a, y + b)));
+    // The sea has no trees near: only the windows with some of the river.
+    let stream = |x: i32, y: i32| f.tile(x, y).is_some_and(|t| content.tile(t).id == "river");
+    let mut open = 0;
+    for top in (0..f.height).step_by(16) {
+        for left in (0..f.width).step_by(24) {
+            let win = (left, top, left + 23, top + 15);
+            let cells = || (top..top + 16).flat_map(|y| (left..left + 24).map(move |x| (x, y)));
+            if !cells().any(|(x, y)| stream(x, y)) {
+                continue;
+            }
+            for hour in [6, 18] {
+                let c = shaded(&app, f, hour * 60, win, &mut GroundCache::new());
+                for (x, y) in cells().filter(|&(x, y)| around(x, y)) {
+                    open += 1;
+                    let px = ((x - left) * TILE) as usize;
+                    let py = ((y - top) * TILE) as usize;
+                    let side = TILE as usize;
+                    let clear = (py..py + side).all(|b| (px..px + side).all(|a| c.get(a, b) == BG));
+                    assert!(clear, "a shadow on the water at ({x}, {y}) at {hour}");
+                }
+            }
+        }
+    }
+    assert!(open > 500, "{open} cells of open water");
 }

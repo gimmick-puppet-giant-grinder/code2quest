@@ -82,12 +82,7 @@ grid = '''
 [[warps]]
 at = [11, 2]
 to = "aldren_upstairs"
-pos = [10, 3]
-
-[[warps]]
-at = [11, 3]
-to = "aldren_upstairs"
-pos = [10, 3]
+pos = [10, 2]
 
 # With his family's four shells home, the four chairs from upstairs stand at the table again. The
 # flag is set outside the door (data/maps/thornwick.toml), so they never move in front of anyone.

@@ -43,11 +43,6 @@ grid = '''
 "B" = "barrel"
 
 [[warps]]
-at = [9, 4]
-to = "lighthouse_gran"
-pos = [6, 2]
-
-[[warps]]
 at = [9, 3]
 to = "lighthouse_gran"
 pos = [6, 2]
@@ -87,8 +82,8 @@ look_open = "sea_chest_open"
 text = ["Ropes, hooks, a lantern with no oil."]
 
 # Not on the stairs: a trigger never fires on a warp cell, so they sit on the cells beside the
-# first step (9,3 and 9,4): 8,3 and 8,4, where it is entered from, and 9,5. Coming up, the hero
-# lands past them, on 7,4.
+# first step (9,3, and the rail under it on 9,4): 8,3, where it is entered from, 8,4 and 9,5.
+# Coming up, the hero lands past them, on 7,3.
 [[triggers]]
 id = "look_again"
 at = [[8, 3], [8, 4], [9, 5]]

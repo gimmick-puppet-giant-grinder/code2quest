@@ -122,12 +122,27 @@ fn the_night_and_the_morning_after(app: &mut App) {
     settle(app);
     assert!(flag(app, "door_seen"), "the broken door");
     enter(app, "lighthouse_attic");
-    walk_to(app, &[(9, 4)]);
-    settle(app);
-    assert_eq!(pos(app), (7, 4), "not out before the wardrobe");
-    assert_eq!(app.session.as_ref().unwrap().g.map, "lighthouse_attic");
+    // One step toward the way out, twice: each time the hero speaks and is back where the stairs
+    // came up. Looked at right after the scene, with no other try in between. The words are not
+    // the same twice, in either language.
+    let mut heard = Vec::new();
+    for _ in 0..2 {
+        assert_eq!(pos(app), (7, 3), "before the steps");
+        app.session.as_mut().unwrap().g.facing = Dir::Right;
+        app.press(Act::Right);
+        ticks(app, 7);
+        let said = settle_reading(app, true);
+        assert!(!said.trim().is_empty(), "the hero has a reason to stay");
+        assert!(
+            !heard.contains(&said),
+            "other words the second time: {said}"
+        );
+        heard.push(said);
+        assert_eq!(pos(app), (7, 3), "not out before the wardrobe");
+        assert_eq!(app.session.as_ref().unwrap().g.map, "lighthouse_attic");
+    }
     use_at(app, (5, 2));
-    walk_to(app, &[(9, 4)]);
+    walk_to(app, &[(9, 3)]);
     settle(app);
     assert!(flag(app, "take_boat"));
     let s = app.session.as_ref().unwrap();
@@ -431,7 +446,7 @@ fn finish_the_island(app: &mut App) {
     }
     if !flag(app, "take_boat") {
         go(app, "lighthouse_attic");
-        walk_to(app, &[(9, 4)]);
+        walk_to(app, &[(9, 3)]);
         settle(app);
     }
     assert!(flag(app, "take_boat"), "the boat in mind");

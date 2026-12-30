@@ -11,8 +11,10 @@ use code2quest::input::Act;
 use code2quest::render::Art;
 
 /// The first step of the inn's stair, and the cell at its side.
-const FOOT: (i32, i32) = (10, 3);
-const MOUTH: (i32, i32) = (9, 3);
+const FOOT: (i32, i32) = (10, 2);
+const MOUTH: (i32, i32) = (9, 2);
+/// The rail, in front of the flight: the lower row of the same step, shut.
+const RAIL: (i32, i32) = (10, 3);
 
 fn load(change: impl Fn(&str, &str) -> String) -> Result<Content, Vec<String>> {
     let files = Assets::embedded()
@@ -73,34 +75,34 @@ fn coming_off_a_stair_the_party_looks_away_from_it() {
 }
 
 #[test]
-fn a_step_two_cells_tall_is_taken_from_either() {
-    // Side by side, each cell of the step has its own cell of the rug, and all of them behave
-    // the same: in by the side, not from one half of the step to the other, and out facing away.
+fn a_step_two_cells_tall_is_taken_from_the_row_of_the_steps() {
+    // Side by side, each cell of the step has its own cell of the rug. From the upper one a step
+    // leads onto the stair, and one comes out there facing away; from the lower one the rail
+    // stops it.
     let c = real();
     let app = in_the_inn(real(), MOUTH);
     let mut g = app.session.as_ref().unwrap().g.clone();
     let field = Field::enter("inn", &g, &c);
-    let mut ends = Vec::new();
-    for y in [MOUTH.1 - 1, MOUTH.1] {
-        (g.x, g.y) = (MOUTH.0, y);
-        let Step::Warp(map, x, y) = field.step(&g, Dir::Right, &c) else {
-            panic!("no way in from {:?}", (g.x, g.y));
-        };
-        ends.push((map, x, y));
-        assert_eq!(field.off_a_stair(&c, (g.x, g.y)), Some(Dir::Left));
-    }
-    assert_eq!(ends[0], ends[1], "one stair");
-    let above = (FOOT.0, FOOT.1 - 1);
-    assert!(!field.joined(&c, FOOT, above) && !field.joined(&c, above, FOOT));
-    assert!(field.joined(&c, MOUTH, (MOUTH.0, MOUTH.1 - 1)), "the rug");
+    (g.x, g.y) = MOUTH;
+    let up = field.step(&g, Dir::Right, &c);
+    assert!(matches!(up, Step::Warp(m, ..) if m == "inn_upstairs"));
+    assert_eq!(field.off_a_stair(&c, MOUTH), Some(Dir::Left));
+    let low = (MOUTH.0, RAIL.1);
+    (g.x, g.y) = low;
+    assert!(matches!(field.step(&g, Dir::Right, &c), Step::Blocked));
+    assert!(!field.walkable(RAIL.0, RAIL.1, &c, &g), "the rail");
+    assert!(
+        !field.joined(&c, FOOT, RAIL),
+        "nor from one half to the other"
+    );
+    assert!(field.joined(&c, MOUTH, low), "the rug");
 }
 
 #[test]
 fn people_take_the_stair_from_its_side_too() {
-    // Nobody walks onto a door, so the lower half of the step leads nowhere here: only its upper
-    // half is one.
+    // Nobody walks onto a door, so the step leads nowhere here: only the rail beside it is one.
     let c = load(|p, t| match p {
-        "data/maps/inn.toml" => t.replacen("at = [10, 3]", "at = [10, 2]", 1),
+        "data/maps/inn.toml" => t.replacen("at = [10, 2]", "at = [10, 3]", 1),
         _ => t.to_string(),
     })
     .unwrap();

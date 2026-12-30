@@ -37,14 +37,9 @@ WWWWWWWWWWWWWW
 "x" = "crate"
 
 [[warps]]
-at = [6, 2]
-to = "shop"
-pos = [9, 3]
-
-[[warps]]
 at = [6, 1]
 to = "shop"
-pos = [9, 3]
+pos = [9, 2]
 
 [[chests]]
 id = "pell_cellar_tonic"

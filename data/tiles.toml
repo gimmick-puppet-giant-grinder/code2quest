@@ -91,6 +91,7 @@ blend = true
 
 [[tile]]
 id = "pond"
+no_shadow = true
 sprite = "pond"
 walk = false
 encounter = 0.0
@@ -4595,6 +4596,7 @@ wall_shadow = true
 
 [[tile]]
 id = "river"
+no_shadow = true
 sprite = "river"
 walk = false
 encounter = 0.0
@@ -8331,8 +8333,8 @@ wind = true
 
 # ---- interiors at the scale of the people (tools/art/furnish.py) ----
 # The stairs up: three cells along the back wall and two deep, rising east into the corner. The
-# west column is the foot, both cells walked on from the west, where the warps go; the rest is the
-# flight itself.
+# west column is the foot: its upper cell is walked on from the west and holds the warp, the lower
+# one is shut by the rail; the rest is the flight itself.
 [[tile]]
 id = "stair_up_w_n"
 stair = { by = [14, -5], foot = 9, rail = [16, 13] }
@@ -8367,10 +8369,8 @@ shadow = false
 
 [[tile]]
 id = "stair_up_w_s"
-stair = { by = [14, -5], foot = -7, rail = [0, -3] }
 sprite = "stair_up_w_s"
-walk = true
-enter_from = "left"
+walk = false
 encounter = 0.0
 glyph = "<"
 color = "tan"
@@ -8398,9 +8398,10 @@ layer = "object"
 shadow = false
 
 # The stairs down, the same three cells by two: an opening in the floor, its foot the west column.
+# The rail runs along the lower row, so the steps are taken from the upper one alone.
 [[tile]]
 id = "stair_down_w_n"
-stair = { by = [14, 27], foot = 14, rail = [19, 19] }
+stair = { by = [14, 27], rail = [19, 19] }
 sprite = "stair_down_w_n"
 walk = true
 enter_from = "left"
@@ -8432,10 +8433,8 @@ shadow = false
 
 [[tile]]
 id = "stair_down_w_s"
-stair = { by = [14, 27], foot = -2, rail = [3, 3] }
 sprite = "stair_down_w_s"
-walk = true
-enter_from = "left"
+walk = false
 encounter = 0.0
 glyph = ">"
 color = "tan"
@@ -8706,7 +8705,7 @@ ground = "carpet_c"
 # walked on and holds the warp.
 [[tile]]
 id = "stair_down_round_w_n"
-stair = { by = [14, 27], foot = 14, rail = [19, 19] }
+stair = { by = [14, 27], rail = [19, 19] }
 sprite = "stair_down_round_w_n"
 walk = true
 enter_from = "left"
@@ -8728,10 +8727,8 @@ shadow = false
 
 [[tile]]
 id = "stair_down_round_w_s"
-stair = { by = [14, 27], foot = -2, rail = [3, 3] }
 sprite = "stair_down_round_w_s"
-walk = true
-enter_from = "left"
+walk = false
 encounter = 0.0
 glyph = ">"
 color = "tan"

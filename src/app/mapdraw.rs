@@ -2562,10 +2562,10 @@ impl<'a> Painter<'a> {
         }
     }
 
-    /// Whether a ground is water to a shadow: a pond inside its bank of stones is too.
+    /// Whether a ground is water to a shadow: a river and a pond are too.
     fn takes_no_shadow(&self, ground: usize) -> bool {
         let def = self.kind(ground).def;
-        def.water || def.bank.is_some()
+        def.water || def.no_shadow
     }
 
     /// Whether the ground at a world pixel is water, along the shore as it is drawn. A jetty

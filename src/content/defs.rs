@@ -938,6 +938,10 @@ pub struct TileDef {
     pub color: String,
     #[serde(default)]
     pub water: bool,
+    /// Grounds: water to the shadows alone, which never fall on it. Its shore is drawn as any
+    /// other ground's, where `water` has foam.
+    #[serde(default)]
+    pub no_shadow: bool,
     /// Blocks sight for the ASCII renderer and lighting; purely cosmetic.
     #[serde(default)]
     pub tall: bool,

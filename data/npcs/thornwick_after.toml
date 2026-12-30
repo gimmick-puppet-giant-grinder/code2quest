@@ -95,7 +95,7 @@ say = [["They're asleep. Keep your voice down: if they wake up, they're yours."]
 # chapter is over; on day 3 she has hardly met him.
 [[npc]]
 id = "granddaughter"
-name = "Nerissa"
+name = "Elvie"
 sprite = "granddaughter"
 species = "Human"
 age = 9
@@ -115,7 +115,7 @@ say = [["Nilo says you can hear people talking in shells. All I heard was the se
 do = ["set:granddaughter_met"]
 
 [npc.nodes.then]
-say = [["When I grow up I'm going to be a captain. My brother's cleaning the ship."]]
+say = [["When I grow up I'm going to be a captain. My brother's going to clean the ship."]]
 
 [npc.nodes.evening]
 say = [["I'm not sleepy. You tell Gran. She doesn't believe me."]]
@@ -214,7 +214,7 @@ do = ["set:grindo_met"]
 say = [["The wolves are no trouble. They lie there and watch me work. Like my father-in-law."]]
 
 [npc.nodes.evening]
-say = [["Haybetta's looking for somebody to help with the reaping. I started coughing."]]
+say = [["Haybetta wanted a hand with the reaping. I told her wheat makes me sneeze. Then she remembered I'm a miller."]]
 
 [[npc]]
 id = "lavrenna"
@@ -250,7 +250,7 @@ say = [["Suit yourself. You stink like a sewer."]]
 say = [["I washed Nilo's trousers. Half the beach was in the pockets. And a crab. Alive."]]
 
 [npc.nodes.evening]
-say = [["Burpina gave me every sheet in the inn to wash. They itch even when they're wet."]]
+say = [["Burpina gave me every sheet in the inn to wash. I can tell you from the stains who has supper in bed."]]
 
 [[npc]]
 id = "gorrund"
@@ -279,8 +279,8 @@ say = [["It's not set yet, don't lean on it. ...There. You leaned on it."]]
 say = [["My back's in bits. If you don't see me tomorrow, you finish the wall."]]
 
 [[npc]]
-id = "silvandro"
-name = "Silvandro"
+id = "teoval"
+name = "Teoval"
 sprite = "gardener"
 species = "Human"
 age = 29
@@ -290,13 +290,13 @@ personality = { courage = 0.5, compassion = 0.6, honesty = 0.8, sociability = 0.
 knows = ["He looks after the Bailiff's flowers and knows nothing about flowers."]
 talk = [
   { when = ["flag:thornwick_done", "any:time:dusk|time:night"], node = "evening" },
-  { when = ["flag:thornwick_done", "!flag:silvandro_met"], node = "first" },
+  { when = ["flag:thornwick_done", "!flag:teoval_met"], node = "first" },
   { when = ["flag:thornwick_done"], node = "then" },
 ]
 
 [npc.nodes.first]
 say = [["I look after the flowers. I don't know a thing about them, but they're still alive. Most of them."]]
-do = ["set:silvandro_met"]
+do = ["set:teoval_met"]
 
 [npc.nodes.then]
 say = [["The yellow ones are called \"yellows\"."]]
@@ -305,8 +305,8 @@ say = [["The yellow ones are called \"yellows\"."]]
 say = [["I pulled up all the weeds today. The Bailiff says they were tulips."]]
 
 [[npc]]
-id = "grunilde"
-name = "Grunilde"
+id = "ramalda"
+name = "Ramalda"
 sprite = "sweeper"
 species = "Human"
 age = 55
@@ -316,13 +316,13 @@ personality = { courage = 0.5, compassion = 0.6, honesty = 0.8, sociability = 0.
 knows = ["She sweeps the square of Thornwick, and the wind blows it back."]
 talk = [
   { when = ["flag:thornwick_done", "any:time:dusk|time:night"], node = "evening" },
-  { when = ["flag:thornwick_done", "!flag:grunilde_met"], node = "first" },
+  { when = ["flag:thornwick_done", "!flag:ramalda_met"], node = "first" },
   { when = ["flag:thornwick_done"], node = "then" },
 ]
 
 [npc.nodes.first]
 say = [["I sweep, the wind blows, I start again. That's a job for life."]]
-do = ["set:grunilde_met"]
+do = ["set:ramalda_met"]
 
 [npc.nodes.then]
 say = [["Lift your foot. ...Now the other. ...One at a time, you'll fall over!"]]
