@@ -21,10 +21,10 @@ grid = '''
 &&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&R&&&&&&&&&&&&&&&&&&&&&&&&&&&5.&&&&&R&&&&&&&&&&&&&&&&&&&&&&
 &&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&R&&&&&&&&&&&&&&&&&&&&&&&&&&&5.&&&&&R&&&&&&&&&&&&&&&&&&&&&&
 &&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&R&&&&&&&&&&&&&&&&&&&&&&&&&&&5.&&&&&R&&&&&&&&&&&&&&&&&&&&&&
-&&&&&&&&&&&&&&&&&&&&&&&&&&&&&...R...&&&&&&&&&&&&&&&..&&&&&&.5.o&&&&R.&&&&&&..&&..&&&&&&&&&
-&&&&&&&&&&&&&&y&&..&&&&&&&&&&...R...&&&&&&&&&&&&&&&..&&&y...5.o...C6.&&&&....&&...&&&&&&&&
-&&&&&&&&&&.........&&&&........C6..&&&&&&&&&&&&&&&&&.......o-3.o..R..&&b....&&&&..&&&&&&&&
-&&&&&&&&&&.........&&&&........R...&&&&&&&&&&&&&&&&&.........5.o.oR.........&&&&...&&&&&&&
+&&&&&&&&&&&&&&&&&&&&&&&&&&&&&...R...&&&&&&&&&&&ωψψψ.±&&&&&&.5.o&&&&R.&&&&&&..&&.w&&&&&&&&&
+&&&&&&&&&&&&&&y&&..&&&&&&&&&&...R...&&&&&&&&&ψψψ&&&..&&&y...5.o...C6.&&&&....&&...ψψψω&&&&
+&&&&&&&&&&.........&&&&........C6..&&&&&&&&&&&&&&&&&.......o-3.o..R..&&b....&&&&..&&&ψψ&&&
+&&&&&&&&&&.........&&&&........R...&&&&&&&&&&&&&&&&&.........5.o.oR.........&&&&...&&ψψ&&&
 &&&&&&&&........+..&&&&........R...&&&&&&&.....&&&&&.........5o...R.........&&&&...&&&&&&&
 &&&&&&&&...........&&&&....¤§..R...&&&z&&&./....y&&..........5....R...........y.....&&&&&&
 &&&>>&&&...........&&b........oR......&&&&&/.../.............5o...O9................b&&&&&
@@ -34,9 +34,9 @@ grid = '''
 &&&&&&&.XXXXXXX.........X0X..]T.R..&&&&.......,,,XXXXXXXXXXX5..&&..RP.==.w...P..u..J..&&&&
 &&&&&&&.XXX(XXX...+...Tg.=.gT...R..2&&..&&&...,,.XXXXXXXXXXX5.....C6..===========.....&&&&
 &&&&&&&....=..........g..=..g.oC6.......&&&......XXXXXcXXXXX-3....R....==========.....&&&&
-&&&&&&&....=.....J..[[[..==....R..b.............///@.==..@/..5....GDDE9...8FDDDE9...8FDDDD
-&&&&&&&///.==..+.........==....R,,,................<.==.<....5....{SSSGKDDBSSSSSGDDDBSS&&&
-&&&&&&&....====..........==....R,,,..................==......5........{=SSS....,{SSSS..&&&
+&&&ψψ&&....=.....J..[[[..==....R..b.............///@.==..@/..5....GDDE9...8FDDDE9...8FDDDD
+&&&&ψ&&///.==..+.........==....R,,,................<.==.<....5....{SSSGKDDBSSSSSGDDDBSS&&&
+&&&&ωψψ.¶..====..........==....R,,,..................==......5........{=SSS....,{SSSS..&&&
 &&&&&&&.....===============....GDDDE9...8FDE9...8FDE9==.8FDDDB.......===.....&&.......&&&&
 &&&&&&&....,,,===============..{SSSSGDDDBSSSGDDDBSSSGLMDBSSSSS......====.....&&....&&&&&&&
 &&&&&&&...,,,,,......==========.....{SSSS...{SSSS...{==SS..........====....&&&.....&&z&&&&
@@ -74,13 +74,17 @@ grid = '''
 &&&&&&&.~~~~~~~...........................1====1....................]}}}}}}}}}}}}}}}}}}&&&
 &&&&&&..~~~~~~........&&&&&.&&.............====.....................]}..}}}}}}}}}}}}}}&&&&
 &&&&&&..........&&&...&&&&&z&&&&&..&&&&&&..====...&&&&&&..&&&&b&&...].........}}}}}}&&&&&&
-&&&&&&&&&....&&&&&&..&&&&&&&&&&&&&&&&&y&&&&&===&&&&&y&&&..&&&&&&&&&&&&......&&&&&&&&&&&&&&
-&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&===&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&
+&&&&&&&&&....&&&&&&g.&&&&&&&ψ&&&&&&&&&y&&&&&===&&&&&y&&&..&&&&&&&&&&&&......&&&&&&&&&&&&&&
+&&&&&&&&&&&&&&&&&&&&ωψψψψψψψψ&&&&&&&&&&&&&&&===&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&
 &&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&===&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&
 &&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&===&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&
 '''
 
 [legend]
+"ψ" = "canopy_way"
+"ω" = "way_pebbles"
+"¶" = "log_hollow_empty"
+"±" = "stump"
 "Γ" = "veg_stall_l"
 "β" = "veg_stall_r"
 "γ" = "basket"
@@ -590,6 +594,18 @@ text = ["Haybetta's cart. The wheels are clean: it hasn't gone far in a long tim
 at = [42, 34]
 text = ["Haybetta's cart. The wheels are clean: it hasn't gone far in a long time."]
 
+[[signs]]
+at = [3, 15]
+scene = "two_stumps"
+
+[[signs]]
+at = [4, 15]
+scene = "two_stumps"
+
+[[signs]]
+at = [45, 3]
+scene = "tally_tree"
+
 # On day 3 Mira goes nowhere before seeing Nilo: not out of the gate, nor through the doors of
 # her mother, the archivist and the store, whose people no longer know her (the "when" of those
 # warps, where the line is hers).
@@ -711,6 +727,101 @@ at = [[61, 31]]
 when = ["any:flag:twinda_prima_1|flag:twondo_prima_1", "!flag:twondo_out", "!flag:night_passed"]
 scene = "twondo_out"
 on_arrive = true
+
+# Hidden ways: four paths one cell wide lead in under the trees at the edges of town, each from
+# something small beside its mouth. Two cells in a row before its end tell the game that it has
+# been walked, and only then do the trees there open and does the way show on the maps. Nobody can
+# touch what is at the end before them. All of a way can be walked before and after.
+[[patch_sets]]
+id = "way_den"
+when = ["flag:way_den"]
+at = [20, 56]
+legend = { "a" = "canopy_way_found", "b" = "way_pebbles_found", "c" = "wood_glade" }
+grid = '''
+        c
+baaaaaaccc
+       cc
+'''
+
+[[patch_sets]]
+id = "way_stakes"
+when = ["flag:way_stakes"]
+at = [82, 4]
+legend = { "a" = "canopy_way_found", "b" = "way_pebbles_found", "c" = "wood_glade" }
+grid = '''
+aaab
+   cc
+   cc
+   cc
+'''
+
+[[patch_sets]]
+id = "way_stumps"
+when = ["flag:way_stumps"]
+at = [3, 15]
+legend = { "a" = "canopy_way_found", "b" = "stump", "c" = "way_pebbles_found", "d" = "wood_glade" }
+grid = '''
+bb
+dd
+dd
+dcaa
+'''
+
+[[patch_sets]]
+id = "way_tally"
+when = ["flag:way_tally"]
+at = [44, 2]
+legend = { "a" = "bush", "b" = "canopy_way_found", "c" = "tree_dark", "d" = "way_pebbles_found", "e" = "wood_glade" }
+grid = '''
+eee
+ecedbbb
+eeee
+eee
+aaa
+'''
+
+[[triggers]]
+id = "way_den"
+at = [[26, 57], [27, 57]]
+when = ["!flag:way_den", "any:!flag:night_passed|flag:keeper_down"]
+scene = "way_den"
+
+[[triggers]]
+id = "den_gone"
+at = [[26, 57], [27, 57]]
+when = ["flag:night_passed", "!flag:keeper_down", "!flag:den_gone"]
+scene = "den_gone"
+
+[[triggers]]
+id = "way_stakes"
+at = [[84, 4], [85, 4]]
+when = ["!flag:way_stakes"]
+scene = "way_stakes"
+
+[[triggers]]
+id = "way_stumps"
+at = [[4, 18], [4, 17]]
+when = ["!flag:way_stumps"]
+scene = "way_stumps"
+
+[[triggers]]
+id = "way_tally"
+at = [[47, 4], [46, 4]]
+when = ["!flag:way_tally"]
+scene = "way_tally"
+
+[[chests]]
+id = "nilo_den"
+at = [28, 56]
+item = "honey_lozenge"
+text = ["Three broken shells, some carved bits of wood and a sheet of paper: 'ALL THE WAY ROUND THE SEA. ALL OF IT. EVEN UNDERNEATH.'"]
+when = ["any:!flag:night_passed|flag:keeper_down"]
+
+[[chests]]
+id = "card_stakes"
+at = [86, 5]
+gold = 20
+text = ["Twenty coins and a note: 'The stakes. No cheating, I know you.'"]
 
 # The people of chapter 1 (data/npcs/thornwick_people.toml). Nilo is away on day 2, and on
 # day 3 until he has run to meet the hero. Mira is here on day 1 only: on day 2 she is at home,

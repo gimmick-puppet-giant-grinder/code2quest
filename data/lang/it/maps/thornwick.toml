@@ -202,3 +202,17 @@ text = ["Il carretto di Haybetta. Le ruote sono pulite: da un pezzo non va lonta
 
 [[signs]]
 text = ["Il carretto di Haybetta. Le ruote sono pulite: da un pezzo non va lontano."]
+
+[[signs]]
+
+[[signs]]
+
+[[signs]]
+
+[[chests]]
+id = "nilo_den"
+text = ["Tre conchiglie rotte, dei pezzetti di legno intagliati e un foglio: 'IL GIRO DEL MARE. TUTTO. ANCHE IL SOTTO.'"]
+
+[[chests]]
+id = "card_stakes"
+text = ["Venti monete e un biglietto: 'La posta. Non barare, tanto ti conosco.'"]

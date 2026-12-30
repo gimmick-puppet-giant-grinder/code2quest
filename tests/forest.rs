@@ -62,6 +62,130 @@ fn places(content: &Content, id: &str) -> Vec<((i32, i32), String)> {
     out
 }
 
+/// Whether a cell is part of a wood and one walks on it.
+fn wooded_way(f: &Field, content: &Content, (x, y): (i32, i32)) -> bool {
+    f.tile(x, y)
+        .map(|t| content.tile(t))
+        .is_some_and(|t| t.walk && t.forest.is_some())
+}
+
+/// How much the trees hide of someone standing on a cell.
+fn share_hidden(art: &Art, content: &Content, f: &Field, (x, y): (i32, i32)) -> f32 {
+    let (woods, _) = Painter::new(art, content, f, 0).woods_and_objects(whole(f));
+    let sprite = content.classes[0].hero_sprite();
+    let at = (x * TILE, y * TILE);
+    let there = person_item(art, sprite, Vec::new(), at, "down_0".into());
+    hidden(art, &there, &woods)
+}
+
+/// The conditions of each change of map `id` that lays another tile on a cell, with that tile.
+fn changes(content: &Content, id: &str, at: (i32, i32)) -> Vec<(Vec<String>, usize)> {
+    let m = &content.maps[id];
+    let single = m.def.patches.iter().filter(|p| p.at == at);
+    let mut out: Vec<_> = single
+        .map(|p| (p.when.clone(), content.tile_index[&p.tile]))
+        .collect();
+    for (set, cells) in m.def.patch_sets.iter().zip(&m.sets) {
+        let here = cells.iter().filter(|(c, _)| *c == at);
+        out.extend(here.map(|&(_, tile)| (set.when.clone(), tile)));
+    }
+    out
+}
+
+/// Whether a change of the map on the cell itself leaves it in plain sight.
+fn uncovered_by_a_change(art: &Art, content: &Content, id: &str, at: (i32, i32)) -> bool {
+    changes(content, id, at).iter().any(|(when, _)| {
+        let mut g = game(content);
+        for flag in when.iter().filter_map(|w| w.strip_prefix("flag:")) {
+            g.flags.insert(flag.into());
+        }
+        let f = Field::enter(id, &g, content);
+        g.check_all(when, content) && share_hidden(art, content, &f, at) <= GHOST_FROM
+    })
+}
+
+/// The wood of every map is made of trees: the tile has them, and each of its cells grows a
+/// tree, or low bushes where one would hide something.
+#[test]
+fn every_cell_of_a_wood_grows_something() {
+    let (art, content) = load();
+    let canopy = content.tile_index["canopy"];
+    let wood = content.tile(canopy).forest.as_ref().expect("its trees");
+    assert!(!wood.trees.is_empty() && wood.low.is_some());
+    let with: Vec<&String> = (content.maps.iter())
+        .filter(|(_, m)| m.tiles.contains(&canopy))
+        .map(|(id, _)| id)
+        .collect();
+    assert!(with.len() >= 4, "maps with a wood: {with:?}");
+    for id in with {
+        let f = Field::enter(id, &game(&content), &content);
+        let cells = f.tiles.iter().filter(|&&t| t == canopy).count();
+        let (woods, _) = Painter::new(&art, &content, &f, 0).woods_and_objects(whole(&f));
+        assert!(
+            woods.len() >= cells,
+            "{id}: {} on {cells} cells",
+            woods.len()
+        );
+    }
+}
+
+/// What is wrong with the hidden ways of a map: something one can use while still under the
+/// trees, reached without treading on what opens its clearing; an opener of a single cell,
+/// where a game saved on it would not see it; a cell of a way that a change shuts under
+/// whoever stands there.
+fn wrong_ways(art: &Art, content: &Content, id: &str) -> Vec<String> {
+    let mut bad = Vec::new();
+    let f = Field::enter(id, &game(content), content);
+    let d = &content.maps[id].def;
+    let cells: Vec<(i32, i32)> = (0..f.height)
+        .flat_map(|y| (0..f.width).map(move |x| (x, y)))
+        .collect();
+    let covered = |&at: &(i32, i32)| wooded_way(&f, content, at);
+    for &at in cells.iter().filter(|at| covered(at)) {
+        for (when, tile) in changes(content, id, at) {
+            if !content.tile(tile).walk {
+                bad.push(format!("{id} {at:?}: shut under the party by {when:?}"));
+            }
+        }
+    }
+    let mut openers = BTreeSet::new();
+    for t in d.triggers.iter().filter(|t| t.at.iter().any(&covered)) {
+        if t.at.len() < 2 {
+            bad.push(format!("{id} {}: an opener needs two cells in a row", t.id));
+        }
+        openers.extend(t.at.iter().copied());
+    }
+    // Everywhere the party goes without an opener, from the open ground.
+    let walks = |&(x, y): &(i32, i32)| content.walk_at(|x, y| f.tile(x, y), x, y);
+    let mut todo: Vec<_> = cells
+        .iter()
+        .copied()
+        .filter(|at| walks(at) && !covered(at) && !openers.contains(at))
+        .collect();
+    let mut been: BTreeSet<_> = todo.iter().copied().collect();
+    let beside = |(x, y): (i32, i32)| [(x - 1, y), (x + 1, y), (x, y - 1), (x, y + 1)];
+    while let Some(at) = todo.pop() {
+        for n in beside(at) {
+            if walks(&n) && !openers.contains(&n) && f.joined(content, at, n) && been.insert(n) {
+                todo.push(n);
+            }
+        }
+    }
+    let chests = d.chests.iter().map(|c| (c.at, "chest"));
+    let signs = d.signs.iter().map(|s| (s.at, "sign"));
+    for (at, what) in chests.chain(signs) {
+        let near = beside(at)
+            .into_iter()
+            .any(|n| been.contains(&n) && covered(&n));
+        if near && share_hidden(art, content, &f, at) > GHOST_FROM {
+            bad.push(format!(
+                "{id} {at:?}: a {what} reached before its clearing opens"
+            ));
+        }
+    }
+    bad
+}
+
 fn whole(f: &Field) -> (i32, i32, i32, i32) {
     (0, 0, f.width - 1, f.height - 1)
 }
@@ -86,7 +210,13 @@ fn the_woods_hide_no_one_and_nothing_to_use() {
                 "down_0".into(),
             );
             let h = hidden(&art, &who, &woods);
-            if h > 0.5 {
+            // What the party discovers may be under the trees until a change of the map on its
+            // own cell uncovers it, and what opens a clearing may lie on the covered way to it.
+            let on_the_way = what == "trigger"
+                && (content.maps[id].def.triggers.iter())
+                    .filter(|t| t.at.contains(&at))
+                    .any(|t| t.at.iter().any(|&at| wooded_way(&f, &content, at)));
+            if h > 0.5 && !on_the_way && !uncovered_by_a_change(&art, &content, id, at) {
                 bad.push(format!("{id} {at:?} {what}: {:.0}% hidden", h * 100.0));
             }
         }
@@ -432,5 +562,197 @@ fn the_trees_of_a_wood_stand_on_the_grid() {
     for id in ["forest", "forest_b", "pine_b"] {
         let d = content.tile(content.tile_index[id]);
         assert!(!d.jitter, "{id} strays from its cell");
+    }
+}
+
+/// A wood with a way into it from the open ground on its east side, all under the trees, and a
+/// chest at its end on (9, 9). `opener`: the cells of the silent trigger that opens the
+/// clearing; `changed`: the cells the clearing takes.
+fn grove(opener: &[(i32, i32)], changed: &[(i32, i32)]) -> (Art, Content) {
+    let game = Assets::embedded();
+    let tiles = game.get("data/tiles.toml").unwrap();
+    let start = tiles.find("[[tile]]\nid = \"canopy\"\n").expect("the wood");
+    let rest = &tiles[start + 1..];
+    let end = start + 1 + rest.find("[[tile]]").unwrap_or(rest.len());
+    let way = tiles[start..end]
+        .replace(
+            "id = \"canopy\"\n",
+            "id = \"test_way\"\nterrain = \"canopy\"\n",
+        )
+        .replace("walk = false", "walk = true");
+    assert!(way.contains("walk = true"));
+    let mut rows = vec![vec!['%'; 24]; 18];
+    rows[9][9..].fill('_');
+    for row in &mut rows {
+        row[23] = '.';
+    }
+    let grid: String = rows
+        .iter()
+        .map(|r| r.iter().collect::<String>() + "\n")
+        .collect();
+    let patches: String = changed
+        .iter()
+        .map(|(x, y)| {
+            format!("[[patches]]\nat = [{x}, {y}]\ntile = \"grass\"\nwhen = [\"flag:found\"]\n\n")
+        })
+        .collect();
+    let trigger = if opener.is_empty() {
+        String::new()
+    } else {
+        let at: Vec<String> = opener.iter().map(|(x, y)| format!("[{x}, {y}]")).collect();
+        let at = at.join(", ");
+        format!("[[triggers]]\nid = \"open\"\nat = [{at}]\nscene = \"test_open\"\n\n")
+    };
+    let map = format!(
+        "id = \"grove\"\nname = \"Grove\"\nkind = \"town\"\nregion = \"Test\"\n\
+         grid = \'\'\'\n{grid}\'\'\'\n\n[legend]\n\"%\" = \"canopy\"\n\"_\" = \"test_way\"\n\
+         \".\" = \"grass\"\n\n[[chests]]\nid = \"grove_chest\"\nat = [9, 9]\ngold = 5\n\n\
+         {trigger}{patches}"
+    );
+    let scene = "[[scene]]\nid = \"test_open\"\nstart = \"a\"\n\n[scene.nodes.a]\nquiet = true\ndo = [\"set:found\"]\n";
+    let files = game.under("", "").map(|(p, t)| {
+        let more = if p == "data/tiles.toml" {
+            way.as_str()
+        } else {
+            ""
+        };
+        (p.to_string(), format!("{t}\n{more}"))
+    });
+    let own = [
+        ("data/maps/grove.toml".to_string(), map),
+        ("data/scenes/test_open.toml".to_string(), scene.to_string()),
+    ];
+    let a = Assets::from_files(files.chain(own).collect::<Vec<_>>());
+    let art = Art::load(&a).expect("art loads");
+    let content = Content::load(&a, &art).unwrap_or_else(|e| panic!("{e:?}"));
+    (art, content)
+}
+
+/// The clearing round the chest, and the two cells of the way before the one beside it.
+const CLEARING: [(i32, i32); 5] = [(8, 9), (9, 9), (10, 9), (9, 8), (10, 8)];
+const OPENER: [(i32, i32); 2] = [(12, 9), (13, 9)];
+
+/// A chest in the wood itself, on a cell of it one walks on: the trees stand about it as
+/// anywhere, so nothing tells it from outside. Once a flag opens a clearing there they give way
+/// to low bushes, as about any chest.
+#[test]
+fn a_chest_in_the_wood_is_told_by_nothing_until_its_clearing_opens() {
+    let (art, content) = grove(&[], &CLEARING);
+    let mut g = game(&content);
+    let about = |f: &Field| {
+        let near = |&&(x, y): &&(i32, i32)| (7..=11).contains(&x) && (6..=13).contains(&y);
+        f.bushes.keys().filter(near).count()
+    };
+    let mut f = Field::enter("grove", &g, &content);
+    assert_eq!(about(&f), 0, "low bushes about it");
+    let share = |f: &Field| share_hidden(&art, &content, f, (9, 9));
+    assert!(share(&f) > GHOST_FROM, "the wood is open over it");
+    g.flags.insert("found".into());
+    f.refresh(&g, &content);
+    assert!(about(&f) > 3, "trees still about the clearing");
+    assert!(share(&f) < GHOST_FROM, "the chest is under the trees");
+}
+
+/// Every hidden way of the game: nothing at its end is used blind, before the clearing opens,
+/// and no one is ever shut in it. The rule is tried on woods with each fault first.
+#[test]
+fn a_hidden_way_opens_its_clearing_before_anything_is_reached() {
+    let told = |opener: &[(i32, i32)], changed: &[(i32, i32)]| {
+        let (art, content) = grove(opener, changed);
+        let shown = uncovered_by_a_change(&art, &content, "grove", (9, 9));
+        (shown, wrong_ways(&art, &content, "grove"))
+    };
+    assert_eq!(told(&OPENER, &CLEARING), (true, Vec::new()));
+    let fault = |opener: &[(i32, i32)], said: &str| {
+        let (_, bad) = told(opener, &CLEARING);
+        assert!(bad.iter().any(|b| b.contains(said)), "{said}: {bad:?}");
+    };
+    fault(&[], "reached before");
+    fault(&[(9, 9), (8, 9)], "reached before");
+    fault(&[(12, 9)], "two cells");
+    // With nothing to uncover it the chest is simply lost in the wood.
+    assert!(!told(&OPENER, &[(10, 9)]).0);
+    let (art, content) = load();
+    let bad: Vec<String> = wooded(&content)
+        .iter()
+        .flat_map(|id| wrong_ways(&art, &content, id))
+        .collect();
+    assert!(bad.is_empty(), "{}", bad.join("\n"));
+    // The four of Thornwick are there to be looked at: what each hides, all of it under the
+    // trees until its clearing opens, and the trigger on the way to it.
+    let f = Field::enter("thornwick", &game(&content), &content);
+    let d = &content.maps["thornwick"].def;
+    let chests = d.chests.iter().map(|c| c.at);
+    let lost: BTreeSet<(i32, i32)> = chests
+        .chain(d.signs.iter().map(|s| s.at))
+        .filter(|&at| share_hidden(&art, &content, &f, at) > GHOST_FROM)
+        .collect();
+    let ends = [(3, 15), (4, 15), (28, 56), (45, 3), (86, 5)];
+    assert_eq!(lost, BTreeSet::from(ends));
+    let ways: BTreeSet<(i32, i32)> = (d.triggers.iter())
+        .filter(|t| t.at.iter().any(|&at| wooded_way(&f, &content, at)))
+        .map(|t| t.at[0])
+        .collect();
+    assert_eq!(ways.len(), 4, "openers on the ways: {ways:?}");
+}
+
+/// The way played: a trigger without a word opens the clearing, at a walk and with the
+/// hourglass, and from a game left under the trees, on the opener itself too.
+#[test]
+fn a_silent_trigger_opens_the_clearing_however_one_comes() {
+    use code2quest::app::{App, Ctx, Settings, demo};
+    use code2quest::input::{Act, Keymap};
+    use code2quest::key::{KeyCode, KeyEvent};
+    let start = |at: (i32, i32)| {
+        let (art, content) = grove(&OPENER, &CLEARING);
+        let settings = Settings {
+            effects: false,
+            ..Settings::default()
+        };
+        let keys = Keymap::parse(Keymap::default_text()).unwrap();
+        let mut app = demo::village(Ctx::new(art, content, settings, keys));
+        app.warp("grove", at.0, at.1);
+        for _ in 0..5 {
+            app.tick();
+        }
+        app
+    };
+    let state = |app: &App| {
+        let s = app.session.as_ref().unwrap();
+        let open = !wooded_way(&s.field, &app.ctx.content, (9, 9));
+        ((s.g.x, s.g.y), s.g.flags.contains("found"), open)
+    };
+    // From the open ground, from the middle of the way, and from either cell of the opener; and
+    // running from the open ground, three times as fast.
+    let starts = [(23, 9), (16, 9), OPENER[1], OPENER[0]].map(|at| (at, false));
+    for (from, running) in starts.into_iter().chain([((23, 9), true)]) {
+        let mut app = start(from);
+        if running {
+            let g = &mut app.session.as_mut().unwrap().g;
+            g.inventory.insert("ferry_glass".into(), 1);
+            app.key(KeyEvent::from(KeyCode::Char('f')));
+            assert_eq!(app.hurry(), 3);
+        }
+        assert_eq!(state(&app), (from, false, false), "before a step");
+        for _ in 0..400 {
+            if state(&app).0 == (10, 9) {
+                break;
+            }
+            app.press(Act::Left);
+            app.tick();
+        }
+        // A game left on the last cell of the opener has to step back on it.
+        if from == OPENER[0] {
+            assert!(!state(&app).1);
+            for _ in 0..400 {
+                if state(&app).1 {
+                    break;
+                }
+                app.press(Act::Right);
+                app.tick();
+            }
+        }
+        let (at, found, open) = state(&app);
+        assert!(found && open, "from {from:?}, at {at:?}: {found} {open}");
     }
 }

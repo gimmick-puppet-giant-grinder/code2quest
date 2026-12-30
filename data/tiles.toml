@@ -198,6 +198,92 @@ hide = ["block", "tree", "tree_dark", "tree_gold", "pine", "apple_tree", "palm_a
 stagger = 2
 behind = { offset = [-8, -3], skip = ["bush_d"] }
 
+# Hidden ways: cells of a wood that are walked, with its trees growing on them and its colour on
+# the maps, so nothing tells them from the rest. `_found` is the same once somebody has been to
+# the end (the map's patch sets), when they show on the maps. Pebbles lie where a way turns.
+[[tile]]
+id = "canopy_way"
+terrain = "canopy"
+sprite = "canopy"
+walk = true
+encounter = 0.0
+glyph = "%"
+color = "canopy-2"
+layer = "ground"
+priority = 7
+blend = true
+edge = "m"
+
+[tile.forest]
+trees = ["tree_c", "tree_d", "tree_e", "pine_a", "pine_b", "pine_c"]
+
+[tile.forest.low]
+bushes = ["bush_a", "bush_b", "bush_c", "bush_d", "bush_e", "bush_f"]
+reach = [1, 3]
+ways = ["path", "cobble"]
+hide = ["block", "tree", "tree_dark", "tree_gold", "pine", "apple_tree", "palm_a", "palm_b", "palm_c", "palm_d", "tree_hollow", "tree_hollow_empty", "mountain", "mountains", "mountains_small", "mountains_wide"]
+stagger = 2
+behind = { offset = [-8, -3], skip = ["bush_d"] }
+
+[[tile]]
+id = "canopy_way_found"
+terrain = "canopy"
+sprite = "canopy"
+walk = true
+encounter = 0.0
+glyph = "%"
+color = "foliage-3"
+layer = "ground"
+priority = 7
+blend = true
+edge = "m"
+
+[tile.forest]
+trees = ["tree_c", "tree_d", "tree_e", "pine_a", "pine_b", "pine_c"]
+
+[tile.forest.low]
+bushes = ["bush_a", "bush_b", "bush_c", "bush_d", "bush_e", "bush_f"]
+reach = [1, 3]
+ways = ["path", "cobble"]
+hide = ["block", "tree", "tree_dark", "tree_gold", "pine", "apple_tree", "palm_a", "palm_b", "palm_c", "palm_d", "tree_hollow", "tree_hollow_empty", "mountain", "mountains", "mountains_small", "mountains_wide"]
+stagger = 2
+behind = { offset = [-8, -3], skip = ["bush_d"] }
+
+[[tile]]
+id = "way_pebbles"
+sprite = "glowstones"
+walk = true
+encounter = 0.0
+glyph = "."
+color = "canopy-2"
+layer = "object"
+shadow = false
+ground = "forest_floor"
+
+[[tile]]
+id = "way_pebbles_found"
+sprite = "glowstones"
+walk = true
+encounter = 0.0
+glyph = "."
+color = "foliage-3"
+layer = "object"
+shadow = false
+ground = "forest_floor"
+
+[[tile]]
+id = "wood_glade"
+sprite = "forest_floor"
+walk = true
+encounter = 0.0
+glyph = ";"
+color = "foliage-3"
+layer = "ground"
+priority = 6
+blend = true
+edge = "i"
+decals = [["leaf", 0.25], ["moss", 0.15], ["mushroom", 0.06], ["tuft_b", 0.1]]
+
 [[tile]]
 id = "pine"
 sprite = "pine_a"

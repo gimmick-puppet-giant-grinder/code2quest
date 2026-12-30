@@ -210,8 +210,14 @@ fn picture(app: &App, s: &Session, (w, h): (i32, i32)) -> Canvas {
                 Some(Danger::Deadly) => col = col.lerp(RED, 0.45),
                 _ => {}
             }
+            // Not one still under the trees: it would tell of the way to it.
+            let in_wood = content.tile(idx).forest.is_some();
             if f.chest_at(mx, my).is_some_and(|ch| {
-                !ch.hidden && ch.breaks.is_none() && ch.opens() && !g.chests.contains(&ch.id)
+                !in_wood
+                    && !ch.hidden
+                    && ch.breaks.is_none()
+                    && ch.opens()
+                    && !g.chests.contains(&ch.id)
             }) {
                 col = GOLD;
             }

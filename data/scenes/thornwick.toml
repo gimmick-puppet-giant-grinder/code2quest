@@ -1607,6 +1607,108 @@ say = [["Small, sour apples. One has a bite in it, a small one. Nobody pays it a
 speaker = ""
 say = [["Small, sour apples. There are three bites now."]]
 
+# --- The hidden ways ------------------------------------------------------------------------------
+# Under the trees at the edges of the town (data/maps/thornwick.toml). Nobody speaks of them and no
+# quest leads there: each ends at a place somebody was fond of, and nothing says whose it was. The
+# `way_*` scenes say nothing: they play at the end of a way, once, and the map shows it from then on.
+
+# Nilo's den. On the second day it is not there, like his desk and his bed.
+[[scene]]
+id = "way_den"
+start = "a"
+
+[scene.nodes.a]
+quiet = true
+do = ["set:way_den"]
+go = "day_1"
+
+[scene.nodes.day_1]
+when = ["!flag:night_passed"]
+quiet = true
+do = ["set:den_seen"]
+
+[[scene]]
+id = "den_gone"
+talk = [
+  { when = ["flag:den_seen"], node = "seen" },
+  { when = ["!flag:den_seen"], node = "new" },
+]
+
+[scene.nodes.seen]
+speaker = ""
+say = [["The box is gone. There isn't even a mark on the grass."]]
+do = ["set:way_den", "set:den_gone"]
+
+[scene.nodes.new]
+speaker = ""
+say = [["A clearing among the trees. The grass is tall: nobody comes here."]]
+do = ["set:way_den", "set:den_gone"]
+
+[[scene]]
+id = "way_stakes"
+start = "a"
+
+[scene.nodes.a]
+quiet = true
+do = ["set:way_stakes"]
+
+[[scene]]
+id = "way_stumps"
+start = "a"
+
+[scene.nodes.a]
+quiet = true
+do = ["set:way_stumps"]
+
+[[scene]]
+id = "way_tally"
+start = "a"
+
+[scene.nodes.a]
+quiet = true
+do = ["set:way_tally"]
+
+# Two seats and the sea. Mira knows the place: on day 2 without knowing why she brings two of
+# everything, and once she has seen Nilo again, knowing.
+[[scene]]
+id = "two_stumps"
+talk = [
+  { when = ["flag:night_passed", "!flag:keeper_down", "party:mira", "!down:mira", "!flag:stumps_day_2"], node = "sandwiches" },
+  { when = ["flag:nilo_met_after", "party:mira", "!down:mira", "!flag:stumps_day_3"], node = "cried" },
+  { node = "sea" },
+]
+
+[scene.nodes.sea]
+speaker = ""
+say = [["Two stumps, a tall one and a short one, facing west. Between the trunks you can see the sea."]]
+
+[scene.nodes.sandwiches]
+speaker = "mira"
+say = [["I come here when I want some peace. I don't know why I always bring two sandwiches."]]
+do = ["set:stumps_day_2"]
+
+[scene.nodes.cried]
+speaker = "mira"
+say = [["I used to bring Nilo here when he cried. ...Who brings him now?"]]
+do = ["set:stumps_day_3"]
+
+# Somebody counted here, with their face to the bark, up to a hundred.
+[[scene]]
+id = "tally_tree"
+talk = [
+  { when = ["!flag:seen_tally"], node = "first" },
+  { when = ["flag:seen_tally"], node = "again" },
+]
+
+[scene.nodes.first]
+speaker = ""
+say = [["Notches in the bark, in groups of five. They stop at ninety-five."]]
+do = ["set:seen_tally"]
+
+[scene.nodes.again]
+speaker = ""
+say = [["Behind the tree the grass is flattened in three places."]]
+
 # The narrow house at the top of town, the first time in: a trigger inside the door.
 [[scene]]
 id = "empty_house_door"

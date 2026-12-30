@@ -322,6 +322,22 @@ map = "thornwick"
 from = [49, 36, 49, 36]
 to = [49, 37]
 
+# Something small lies beside the mouth of three hidden ways.
+[[move]]
+map = "thornwick"
+from = [80, 3, 80, 3]
+to = [80, 4]
+
+[[move]]
+map = "thornwick"
+from = [8, 18, 8, 18]
+to = [8, 19]
+
+[[move]]
+map = "thornwick"
+from = [52, 3, 52, 3]
+to = [52, 4]
+
 # At the inn Eelwin has the room to himself once the road is open.
 [[move]]
 map = "inn"
