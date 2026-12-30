@@ -2,7 +2,7 @@
 //! light, and the sidebar.
 
 use super::mapdraw::Item;
-use super::{App, PLACE_STEP_FRAMES, Session, coffin};
+use super::{App, PLACE_STEP_FRAMES, STAIR_FRAMES, Session, coffin};
 use crate::content::MapKind;
 use crate::field::NPC_STEP_FRAMES;
 use crate::game::{Character, DayPhase, Dir};
@@ -689,6 +689,16 @@ fn map_canvas_at(app: &App, s: &Session, area: Rect, zoom: u32, lift: i32) -> Ca
             frames,
         ),
         Some(_) => stepping(g.steps % 2 == 1, left, frames),
+        // Down the stairs as it goes dark: on with the same steps.
+        None if app.in_door().is_some_and(|(_, d)| d < 1.0) && g.facing != Dir::Down => {
+            let depth = app.in_door().map_or(0.0, |d| d.1);
+            let gone = (depth * STAIR_FRAMES as f32).round() as u32 - 1;
+            stepping(
+                (g.steps + u64::from(gone / PLACE_STEP_FRAMES)).is_multiple_of(2),
+                PLACE_STEP_FRAMES - gone % PLACE_STEP_FRAMES,
+                PLACE_STEP_FRAMES,
+            )
+        }
         None => Motion::Still {
             bob: false,
             beat: clock / 24,

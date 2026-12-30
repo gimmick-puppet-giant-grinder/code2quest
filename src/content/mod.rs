@@ -1234,6 +1234,16 @@ impl Content {
                     err(format!("tile {}: doorway without walk", t.id));
                 }
             }
+            if let Some(s) = t.stair.as_ref().filter(|s| !s.treads.is_empty()) {
+                let on = |w: &[(i32, i32)]| w[0].0 < w[1].0 && w[0].1 <= w[1].1;
+                let end = s.tread(crate::field::TILE / 2 + s.by.0).1;
+                if !s.treads.windows(2).all(on) || s.by.1 != end || s.sill.is_some() {
+                    err(format!(
+                        "tile {}: its treads go on and down, to where `by` ends, with no sill",
+                        t.id
+                    ));
+                }
+            }
             if let Some(c) = &t.glow_color {
                 if art.palette.by_name(c).is_none() {
                     err(format!("tile {}: glow_color: no colour {c}", t.id));

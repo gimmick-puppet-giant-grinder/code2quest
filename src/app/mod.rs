@@ -236,6 +236,9 @@ pub fn step_frames(kind: crate::content::MapKind) -> u32 {
 
 /// Frames the hero takes to go in through a door or along some steps, once there: 0.27 s.
 pub const DOOR_FRAMES: u32 = 8;
+/// Frames the hero takes along a flight of steps going down: 0.5 s. It begins to go dark half
+/// way, after `DOOR_FRAMES`.
+pub const STAIR_FRAMES: u32 = 15;
 
 /// Frames the screen takes to go dark before another map: 0.5 s. Nothing moves meanwhile.
 pub const FADE_OUT_FRAMES: u32 = 15;
@@ -1675,15 +1678,29 @@ impl App {
     pub fn in_door(&self) -> Option<((i32, i32), f32)> {
         let s = self.session.as_ref()?;
         let here = (s.g.x, s.g.y);
+        let tile = s
+            .field
+            .tile(here.0, here.1)
+            .map(|t| self.ctx.content.tile(t));
+        let stair = tile.and_then(|t| t.stair.as_ref());
+        let down = stair.is_some_and(|st| !st.treads.is_empty());
         if let Some(w) = &s.walk {
             let frames = s.step_frames();
+            let all = if down { STAIR_FRAMES } else { w.door };
             return (w.door > 0 && w.frame >= frames)
-                .then(|| (here, (w.frame - frames + 1) as f32 / w.door as f32));
+                .then(|| (here, (w.frame - frames + 1) as f32 / all as f32));
         }
         let f = self.fade.as_ref()?;
         if matches!(f.cut, Some(Cut::Warp(..))) {
             let seen = (s.field).seen_leaving(here, s.g.facing, &self.ctx.content);
-            return seen.then_some((here, 1.0));
+            // Still going down as it goes dark.
+            let gone = DOOR_FRAMES + 1 + (self.frame - f.since) as u32;
+            let depth = if down {
+                gone as f32 / STAIR_FRAMES as f32
+            } else {
+                1.0
+            };
+            return seen.then_some((here, depth.min(1.0)));
         }
         // Out again as the dark clears, and in front of the door just before it is gone.
         let door = f.out_of.filter(|_| s.g.facing == Dir::Down)?;

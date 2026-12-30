@@ -506,7 +506,8 @@ pub fn in_doorway(
 
 /// The hero on the steps of `cell`, `near` of the way onto it and `depth` of the way along
 /// them: `who` is moved there, or gone if a rail or the edge of the floor hides part of them,
-/// and drawn only as far as that.
+/// and drawn only as far as that. Down a flight their feet are on one step after the other, and
+/// they grow darker with each, as the steps do.
 pub fn on_stair(
     art: &Art,
     pals: Palettes,
@@ -518,7 +519,14 @@ pub fn on_stair(
     let it = who.as_mut()?;
     let along = |by: i32| (by as f32 * depth).round() as i32;
     let across = along(stair.by.0);
-    let up = along(stair.by.1) + ((stair.foot - TILE) as f32 * near).round() as i32;
+    let (step, lower) = stair.tread(TILE / 2 + across);
+    let down = if stair.treads.is_empty() {
+        along(stair.by.1)
+    } else {
+        lower
+    };
+    let up = down + ((stair.foot - TILE) as f32 * near).round() as i32;
+    let dark = step as f32 * 0.1;
     it.x += across;
     it.y += up;
     // On the way to the cell nothing but the rail is in front.
@@ -541,17 +549,26 @@ pub fn on_stair(
         }
         _ => sill,
     };
+    // Under the handrail, where no post stands.
+    const HANDRAIL: i32 = 2;
+    let between = |x: i32, y: i32| {
+        stair.posts.is_some_and(|(first, every)| {
+            y >= edge(x) + HANDRAIL && (x - left - first).rem_euclid(every) != 0
+        })
+    };
     let sp = art.sprite(&it.sprite)?;
     let pixels = (sp.frame_or_first(&it.frame).pixels.iter().enumerate())
         .filter_map(|(i, px)| {
             let (x, y) = (it.x + (i % sp.width) as i32, it.y + (i / sp.width) as i32);
-            let px = (*px).filter(|_| y < edge(x))?;
+            let px = (*px).filter(|_| y < edge(x) || between(x, y))?;
             let to = it.recolor.iter().find(|(from, _)| *from == px);
             let px = to.map_or(px, |(_, to)| *to);
-            Some((x, y, Some(pals.people.colors[usize::from(px)])))
+            let colour = pals.people.colors[usize::from(px)];
+            Some((x, y, Some(colour.lerp(INK, dark))))
         })
         .collect();
-    let feet = it.feet;
+    // The steps go on in the cell below, up to the rail: the hero is on them, not under.
+    let feet = it.feet + if stair.treads.is_empty() { 0 } else { TILE };
     *who = None;
     Some(Footing { feet, pixels })
 }

@@ -2,10 +2,11 @@
 //! hero goes down without moving aside, or up; from the row of the rail they stop in front of it,
 //! as at a wall.
 
-use code2quest::app::{App, Ctx, PLACE_STEP_FRAMES, demo};
+use code2quest::app::{App, Ctx, FPS, PLACE_STEP_FRAMES, STAIR_FRAMES, demo, view};
 use code2quest::field::Step;
 use code2quest::game::Dir;
 use code2quest::key::{KeyCode, KeyEvent, KeyEventKind, KeyModifiers};
+use ratatui::layout::Rect;
 
 /// The room, the first step, and the floor below.
 const DOWN: [(&str, (i32, i32), &str); 7] = [
@@ -129,5 +130,112 @@ fn coming_up_one_is_in_front_of_the_steps() {
             ways += 1;
         }
         assert!(ways > 0, "{map}");
+    }
+}
+
+/// Where the hero's feet are said to go is where the steps are drawn: the back edge of each step
+/// is the first thing seen under the dark of the opening.
+#[test]
+fn the_treads_are_those_of_the_drawing() {
+    let c = Ctx::boot(None).expect("content loads");
+    let ink = c.art.palette.index('K').unwrap();
+    for (row, last) in [("stair_down_w_n", 5), ("stair_down_round_w_n", 3)] {
+        let stair = c.content.tile(c.content.tile_index[row]).stair.clone();
+        let stair = stair.expect("a flight");
+        let columns = ["w", "m", "e"].map(|c| row.replace("_w_n", &format!("_{c}_n")));
+        let art: Vec<_> = columns.iter().filter_map(|n| c.art.sprite(n)).collect();
+        // From the top of the cell, below the wall at the back of the opening.
+        let edge = |x: i32| {
+            let sp = art[x as usize / 16];
+            let up = sp.height as i32 - 16;
+            let at = |y: i32| sp.pixel(&sp.frames[0], x as usize % 16, (y + up) as usize);
+            (6..16).find(|y| at(*y).is_some_and(|p| p != ink)).unwrap()
+        };
+        assert_eq!(stair.treads.len(), last, "{row}");
+        for (n, (x, lower)) in stair.treads.iter().enumerate() {
+            assert_eq!(edge(x + 2) - edge(3), *lower, "{row}: step {}", n + 2);
+            assert!(edge(x + 2) > edge(x - 2), "{row}: a step at {x}");
+        }
+    }
+}
+
+/// Down every flight, frame by frame: the feet are on a step, no lower than it is drawn; the rail
+/// hides the boots at most, so the hero is seen from the waist up until the screen is dark; and
+/// it goes on, never back, for half a second.
+#[test]
+fn the_hero_walks_down_the_steps_in_full_view() {
+    const BOOTS: i32 = 4;
+    for (map, step, below) in DOWN {
+        let mut app = beside(map, step, 0);
+        right(&mut app, KeyEventKind::Press);
+        let mut seen = Vec::new();
+        for _ in 0..90 {
+            app.tick();
+            if at(&app).0 != map {
+                break;
+            }
+            let Some((cell, depth)) = app.in_door() else {
+                assert!(seen.is_empty(), "{map}: gone before the dark");
+                continue;
+            };
+            assert_eq!(cell, step, "{map}");
+            seen.push((depth, app.darkness().unwrap_or(0.0)));
+        }
+        assert_eq!(at(&app).0, below, "{map}");
+        let tile = app.ctx.content.map(map).tile_at(step.0, step.1).unwrap();
+        let stair = app.ctx.content.tile(tile).stair.clone().unwrap();
+        let rail = stair.rail.expect("a rail").0;
+        let mut last = (0.0, 0);
+        for (depth, _) in &seen {
+            let x = 8 + (stair.by.0 as f32 * depth).round() as i32;
+            let (n, lower) = stair.tread(x);
+            assert!(*depth >= last.0 && lower >= last.1, "{map}: on and down");
+            assert!(lower - last.1 <= 2, "{map}: one step at a time, at {depth}");
+            assert!(stair.foot + lower - rail <= BOOTS, "{map}: step {n}");
+            last = (*depth, lower);
+        }
+        assert_eq!(last, (1.0, stair.by.1), "{map}: to the last step");
+        let walked = seen.iter().filter(|(d, _)| *d < 1.0).count() + 1;
+        assert_eq!(walked as u32, STAIR_FRAMES, "{map}");
+        assert!(f64::from(STAIR_FRAMES) / FPS as f64 <= 0.5);
+        // It begins to go dark half way, not before.
+        let dark = seen.iter().find(|(_, k)| *k > 0.0).expect("it goes dark").0;
+        assert!((0.4..0.8).contains(&dark), "{map}: {dark}");
+    }
+}
+
+/// The steps are drawn on in the cell below, down to the rail: the boots are seen there too, and
+/// under the handrail between its posts.
+#[test]
+fn the_boots_are_seen_down_to_the_rail_and_between_its_posts() {
+    let area = Rect::new(0, 0, 160, 45);
+    let shot = |app: &App| view::map_canvas(app, app.session.as_ref().unwrap(), area).pixels;
+    for (map, step, _) in DOWN {
+        let mut app = beside(map, step, 0);
+        right(&mut app, KeyEventKind::Press);
+        // The last frame before it begins to go dark.
+        while app
+            .in_door()
+            .is_none_or(|(_, d)| d < 8.0 / STAIR_FRAMES as f32)
+        {
+            app.tick();
+        }
+        let tile = app.ctx.content.map(map).tile_at(step.0, step.1).unwrap();
+        let whole = shot(&app);
+        let mut with = |rail, posts| {
+            let stair = app.ctx.content.tiles[tile].stair.as_mut().unwrap();
+            (stair.rail, stair.posts) = (Some(rail), posts);
+            shot(&app)
+        };
+        let boots = with((16, 16), None);
+        assert!(
+            whole != boots,
+            "{map}: nothing of the hero below their own cell"
+        );
+        assert!(with((17, 17), None) != boots, "{map}: a row of boots");
+        assert!(
+            with((15, 15), Some((4, 6))) != with((15, 15), None),
+            "{map}: posts"
+        );
     }
 }
